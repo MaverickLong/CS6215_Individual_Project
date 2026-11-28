@@ -4,3 +4,10 @@ project_documents
 # claude configs
 CLAUDE.md
 .claude
+
+# downloaded archives and scratch build copies of the evaluation subjects
+subjects/dl/
+subjects/build/
+
+# macOS metadata
+.DS_Store
