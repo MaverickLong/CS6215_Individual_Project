@@ -1,0 +1,11 @@
+project: redis
+fact files: 102
+compile errors: 0
+failed build steps: 0
+fact extraction errors: 0
+pairs: 1715
+tier1_pairs: 0
+tier2_pairs: 1715
+free_sites: 67
+tier1_free_sites: 0
+tier2_free_sites: 67

@@ -1,0 +1,11 @@
+sed      paper figure 12a regexec.c:4282 -> regexec.c:4292  tier 2
+sed      paper figure 12a regexec.c:4282 -> regexec.c:4294  tier 2
+sed      paper figure 12a regexec.c:4282 -> regexec.c:4295  tier 2
+redis    paper figure 12b strbuf.c:113 -> strbuf.h:119  no
+sed      baseline warning execute.c:780 -> execute.c:775  tier 2
+sed      baseline warning execute.c:780 -> execute.c:779  tier 2
+sed      baseline warning utils.c:501 -> utils.c:112  no
+sed      baseline warning utils.c:470 -> utils.c:366  no
+sed      baseline warning utils.c:470 -> utils.c:391  no
+gzip     baseline warning vasnprintf.c:5199 -> vasnprintf.c:5203  tier 2
+phptrace baseline warning trace_count.c:208 -> trace_count.c:207  no

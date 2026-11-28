@@ -1,0 +1,3512 @@
+{
+ "counts": {
+  "pairs": 50,
+  "tier1_pairs": 1,
+  "tier2_pairs": 49,
+  "free_sites": 6,
+  "tier1_free_sites": 1,
+  "tier2_free_sites": 5
+ },
+ "free_sites": [
+  {
+   "free": {
+    "file": "lib/regcomp.c",
+    "line": 1733,
+    "function": "calc_eclosure_iter"
+   },
+   "tier": 2,
+   "uses": [
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regex_internal.c",
+      "line": 1215,
+      "function": "re_node_set_merge",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "local45->struct.re_node_set#2*",
+     "common_caller": {
+      "function": "calc_eclosure_iter",
+      "file": "lib/regcomp.c"
+     },
+     "free_chain": [
+      [
+       "calc_eclosure_iter",
+       "lib/regcomp.c",
+       1733
+      ]
+     ],
+     "use_chain": [
+      [
+       "calc_eclosure_iter",
+       "lib/regcomp.c",
+       1727
+      ],
+      [
+       "re_node_set_merge",
+       "lib/regex_internal.c",
+       1215
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regex_internal.c",
+      "line": 1225,
+      "function": "re_node_set_merge",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "local45->struct.re_node_set#2*",
+     "common_caller": {
+      "function": "calc_eclosure_iter",
+      "file": "lib/regcomp.c"
+     },
+     "free_chain": [
+      [
+       "calc_eclosure_iter",
+       "lib/regcomp.c",
+       1733
+      ]
+     ],
+     "use_chain": [
+      [
+       "calc_eclosure_iter",
+       "lib/regcomp.c",
+       1727
+      ],
+      [
+       "re_node_set_merge",
+       "lib/regex_internal.c",
+       1225
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regex_internal.c",
+      "line": 1227,
+      "function": "re_node_set_merge",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "local45->struct.re_node_set#2*",
+     "common_caller": {
+      "function": "calc_eclosure_iter",
+      "file": "lib/regcomp.c"
+     },
+     "free_chain": [
+      [
+       "calc_eclosure_iter",
+       "lib/regcomp.c",
+       1733
+      ]
+     ],
+     "use_chain": [
+      [
+       "calc_eclosure_iter",
+       "lib/regcomp.c",
+       1727
+      ],
+      [
+       "re_node_set_merge",
+       "lib/regex_internal.c",
+       1227
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regex_internal.c",
+      "line": 1228,
+      "function": "re_node_set_merge",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "local45->struct.re_node_set#2*",
+     "common_caller": {
+      "function": "calc_eclosure_iter",
+      "file": "lib/regcomp.c"
+     },
+     "free_chain": [
+      [
+       "calc_eclosure_iter",
+       "lib/regcomp.c",
+       1733
+      ]
+     ],
+     "use_chain": [
+      [
+       "calc_eclosure_iter",
+       "lib/regcomp.c",
+       1727
+      ],
+      [
+       "re_node_set_merge",
+       "lib/regex_internal.c",
+       1228
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regex_internal.c",
+      "line": 1237,
+      "function": "re_node_set_merge",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "local45->struct.re_node_set#2*",
+     "common_caller": {
+      "function": "calc_eclosure_iter",
+      "file": "lib/regcomp.c"
+     },
+     "free_chain": [
+      [
+       "calc_eclosure_iter",
+       "lib/regcomp.c",
+       1733
+      ]
+     ],
+     "use_chain": [
+      [
+       "calc_eclosure_iter",
+       "lib/regcomp.c",
+       1727
+      ],
+      [
+       "re_node_set_merge",
+       "lib/regex_internal.c",
+       1237
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "free": {
+    "file": "lib/regcomp.c",
+    "line": 3289,
+    "function": "parse_bracket_exp"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "lib/regcomp.c",
+      "line": 3305,
+      "function": "parse_bracket_exp",
+      "kind": "free"
+     },
+     "unconditional_free": true,
+     "pointer": "value6",
+     "common_caller": {
+      "function": "parse_bracket_exp",
+      "file": "lib/regcomp.c"
+     },
+     "free_chain": [
+      [
+       "parse_bracket_exp",
+       "lib/regcomp.c",
+       3289
+      ]
+     ],
+     "use_chain": [
+      [
+       "parse_bracket_exp",
+       "lib/regcomp.c",
+       3305
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "free": {
+    "file": "lib/regcomp.c",
+    "line": 3713,
+    "function": "free_charset"
+   },
+   "tier": 2,
+   "uses": [
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regcomp.c",
+      "line": 3713,
+      "function": "free_charset",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "value6->struct.re_charset_t#0*",
+     "common_caller": {
+      "function": "parse_bracket_exp",
+      "file": "lib/regcomp.c"
+     },
+     "free_chain": [
+      [
+       "parse_bracket_exp",
+       "lib/regcomp.c",
+       3289
+      ],
+      [
+       "free_charset",
+       "lib/regcomp.c",
+       3713
+      ]
+     ],
+     "use_chain": [
+      [
+       "parse_bracket_exp",
+       "lib/regcomp.c",
+       3305
+      ],
+      [
+       "free_charset",
+       "lib/regcomp.c",
+       3713
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "free": {
+    "file": "lib/regcomp.c",
+    "line": 3720,
+    "function": "free_charset"
+   },
+   "tier": 2,
+   "uses": [
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regcomp.c",
+      "line": 3720,
+      "function": "free_charset",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "value6->struct.re_charset_t#3*",
+     "common_caller": {
+      "function": "parse_bracket_exp",
+      "file": "lib/regcomp.c"
+     },
+     "free_chain": [
+      [
+       "parse_bracket_exp",
+       "lib/regcomp.c",
+       3289
+      ],
+      [
+       "free_charset",
+       "lib/regcomp.c",
+       3720
+      ]
+     ],
+     "use_chain": [
+      [
+       "parse_bracket_exp",
+       "lib/regcomp.c",
+       3305
+      ],
+      [
+       "free_charset",
+       "lib/regcomp.c",
+       3720
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "free": {
+    "file": "lib/regexec.c",
+    "line": 4282,
+    "function": "match_ctx_add_entry"
+   },
+   "tier": 2,
+   "uses": [
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 1941,
+      "function": "check_dst_limits",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       883
+      ],
+      [
+       "prune_impossible_nodes",
+       "lib/regexec.c",
+       1016
+      ],
+      [
+       "sift_states_backward",
+       "lib/regexec.c",
+       1671
+      ],
+      [
+       "build_sifted_states",
+       "lib/regexec.c",
+       1737
+      ],
+      [
+       "check_dst_limits",
+       "lib/regexec.c",
+       1941
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 1987,
+      "function": "check_dst_limits_calc_pos_1",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       883
+      ],
+      [
+       "prune_impossible_nodes",
+       "lib/regexec.c",
+       1016
+      ],
+      [
+       "sift_states_backward",
+       "lib/regexec.c",
+       1671
+      ],
+      [
+       "build_sifted_states",
+       "lib/regexec.c",
+       1737
+      ],
+      [
+       "check_dst_limits",
+       "lib/regexec.c",
+       1943
+      ],
+      [
+       "check_dst_limits_calc_pos",
+       "lib/regexec.c",
+       2067
+      ],
+      [
+       "check_dst_limits_calc_pos_1",
+       "lib/regexec.c",
+       1987
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 1991,
+      "function": "check_dst_limits_calc_pos_1",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       883
+      ],
+      [
+       "prune_impossible_nodes",
+       "lib/regexec.c",
+       1016
+      ],
+      [
+       "sift_states_backward",
+       "lib/regexec.c",
+       1671
+      ],
+      [
+       "build_sifted_states",
+       "lib/regexec.c",
+       1737
+      ],
+      [
+       "check_dst_limits",
+       "lib/regexec.c",
+       1943
+      ],
+      [
+       "check_dst_limits_calc_pos",
+       "lib/regexec.c",
+       2067
+      ],
+      [
+       "check_dst_limits_calc_pos_1",
+       "lib/regexec.c",
+       1991
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 2020,
+      "function": "check_dst_limits_calc_pos_1",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       883
+      ],
+      [
+       "prune_impossible_nodes",
+       "lib/regexec.c",
+       1016
+      ],
+      [
+       "sift_states_backward",
+       "lib/regexec.c",
+       1671
+      ],
+      [
+       "build_sifted_states",
+       "lib/regexec.c",
+       1737
+      ],
+      [
+       "check_dst_limits",
+       "lib/regexec.c",
+       1943
+      ],
+      [
+       "check_dst_limits_calc_pos",
+       "lib/regexec.c",
+       2067
+      ],
+      [
+       "check_dst_limits_calc_pos_1",
+       "lib/regexec.c",
+       2020
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 2022,
+      "function": "check_dst_limits_calc_pos_1",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       883
+      ],
+      [
+       "prune_impossible_nodes",
+       "lib/regexec.c",
+       1016
+      ],
+      [
+       "sift_states_backward",
+       "lib/regexec.c",
+       1671
+      ],
+      [
+       "build_sifted_states",
+       "lib/regexec.c",
+       1737
+      ],
+      [
+       "check_dst_limits",
+       "lib/regexec.c",
+       1943
+      ],
+      [
+       "check_dst_limits_calc_pos",
+       "lib/regexec.c",
+       2067
+      ],
+      [
+       "check_dst_limits_calc_pos_1",
+       "lib/regexec.c",
+       2022
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 2054,
+      "function": "check_dst_limits_calc_pos",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       883
+      ],
+      [
+       "prune_impossible_nodes",
+       "lib/regexec.c",
+       1016
+      ],
+      [
+       "sift_states_backward",
+       "lib/regexec.c",
+       1671
+      ],
+      [
+       "build_sifted_states",
+       "lib/regexec.c",
+       1737
+      ],
+      [
+       "check_dst_limits",
+       "lib/regexec.c",
+       1943
+      ],
+      [
+       "check_dst_limits_calc_pos",
+       "lib/regexec.c",
+       2054
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 2057,
+      "function": "check_dst_limits_calc_pos",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       883
+      ],
+      [
+       "prune_impossible_nodes",
+       "lib/regexec.c",
+       1016
+      ],
+      [
+       "sift_states_backward",
+       "lib/regexec.c",
+       1671
+      ],
+      [
+       "build_sifted_states",
+       "lib/regexec.c",
+       1737
+      ],
+      [
+       "check_dst_limits",
+       "lib/regexec.c",
+       1943
+      ],
+      [
+       "check_dst_limits_calc_pos",
+       "lib/regexec.c",
+       2057
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 2061,
+      "function": "check_dst_limits_calc_pos",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       883
+      ],
+      [
+       "prune_impossible_nodes",
+       "lib/regexec.c",
+       1016
+      ],
+      [
+       "sift_states_backward",
+       "lib/regexec.c",
+       1671
+      ],
+      [
+       "build_sifted_states",
+       "lib/regexec.c",
+       1737
+      ],
+      [
+       "check_dst_limits",
+       "lib/regexec.c",
+       1943
+      ],
+      [
+       "check_dst_limits_calc_pos",
+       "lib/regexec.c",
+       2061
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 2062,
+      "function": "check_dst_limits_calc_pos",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       883
+      ],
+      [
+       "prune_impossible_nodes",
+       "lib/regexec.c",
+       1016
+      ],
+      [
+       "sift_states_backward",
+       "lib/regexec.c",
+       1671
+      ],
+      [
+       "build_sifted_states",
+       "lib/regexec.c",
+       1737
+      ],
+      [
+       "check_dst_limits",
+       "lib/regexec.c",
+       1943
+      ],
+      [
+       "check_dst_limits_calc_pos",
+       "lib/regexec.c",
+       2062
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 2089,
+      "function": "check_subexp_limits",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       883
+      ],
+      [
+       "prune_impossible_nodes",
+       "lib/regexec.c",
+       1016
+      ],
+      [
+       "sift_states_backward",
+       "lib/regexec.c",
+       1650
+      ],
+      [
+       "update_cur_sifted_state",
+       "lib/regexec.c",
+       1831
+      ],
+      [
+       "check_subexp_limits",
+       "lib/regexec.c",
+       2089
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 2092,
+      "function": "check_subexp_limits",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       883
+      ],
+      [
+       "prune_impossible_nodes",
+       "lib/regexec.c",
+       1016
+      ],
+      [
+       "sift_states_backward",
+       "lib/regexec.c",
+       1650
+      ],
+      [
+       "update_cur_sifted_state",
+       "lib/regexec.c",
+       1831
+      ],
+      [
+       "check_subexp_limits",
+       "lib/regexec.c",
+       2092
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 2093,
+      "function": "check_subexp_limits",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       883
+      ],
+      [
+       "prune_impossible_nodes",
+       "lib/regexec.c",
+       1016
+      ],
+      [
+       "sift_states_backward",
+       "lib/regexec.c",
+       1650
+      ],
+      [
+       "update_cur_sifted_state",
+       "lib/regexec.c",
+       1831
+      ],
+      [
+       "check_subexp_limits",
+       "lib/regexec.c",
+       2093
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 2201,
+      "function": "sift_states_bkref",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       883
+      ],
+      [
+       "prune_impossible_nodes",
+       "lib/regexec.c",
+       1016
+      ],
+      [
+       "sift_states_backward",
+       "lib/regexec.c",
+       1650
+      ],
+      [
+       "update_cur_sifted_state",
+       "lib/regexec.c",
+       1845
+      ],
+      [
+       "sift_states_bkref",
+       "lib/regexec.c",
+       2201
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 2203,
+      "function": "sift_states_bkref",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       883
+      ],
+      [
+       "prune_impossible_nodes",
+       "lib/regexec.c",
+       1016
+      ],
+      [
+       "sift_states_backward",
+       "lib/regexec.c",
+       1650
+      ],
+      [
+       "update_cur_sifted_state",
+       "lib/regexec.c",
+       1845
+      ],
+      [
+       "sift_states_bkref",
+       "lib/regexec.c",
+       2203
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 2248,
+      "function": "sift_states_bkref",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       883
+      ],
+      [
+       "prune_impossible_nodes",
+       "lib/regexec.c",
+       1016
+      ],
+      [
+       "sift_states_backward",
+       "lib/regexec.c",
+       1650
+      ],
+      [
+       "update_cur_sifted_state",
+       "lib/regexec.c",
+       1845
+      ],
+      [
+       "sift_states_bkref",
+       "lib/regexec.c",
+       2248
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 2651,
+      "function": "transit_state_bkref",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2651
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 2653,
+      "function": "transit_state_bkref",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2653
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 2657,
+      "function": "transit_state_bkref",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2657
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 2658,
+      "function": "transit_state_bkref",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2658
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 2732,
+      "function": "get_subexp",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2732
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 2734,
+      "function": "get_subexp",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2734
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 3280,
+      "function": "expand_bkref_cache",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2843
+      ],
+      [
+       "check_arrival",
+       "lib/regexec.c",
+       2989
+      ],
+      [
+       "expand_bkref_cache",
+       "lib/regexec.c",
+       3280
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 3283,
+      "function": "expand_bkref_cache",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2843
+      ],
+      [
+       "check_arrival",
+       "lib/regexec.c",
+       2989
+      ],
+      [
+       "expand_bkref_cache",
+       "lib/regexec.c",
+       3283
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 3292,
+      "function": "expand_bkref_cache",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2843
+      ],
+      [
+       "check_arrival",
+       "lib/regexec.c",
+       2989
+      ],
+      [
+       "expand_bkref_cache",
+       "lib/regexec.c",
+       3292
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 3312,
+      "function": "expand_bkref_cache",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2843
+      ],
+      [
+       "check_arrival",
+       "lib/regexec.c",
+       2989
+      ],
+      [
+       "expand_bkref_cache",
+       "lib/regexec.c",
+       3312
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 3342,
+      "function": "expand_bkref_cache",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2843
+      ],
+      [
+       "check_arrival",
+       "lib/regexec.c",
+       2989
+      ],
+      [
+       "expand_bkref_cache",
+       "lib/regexec.c",
+       3342
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 4262,
+      "function": "match_ctx_free",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       971
+      ],
+      [
+       "match_ctx_free",
+       "lib/regexec.c",
+       4262
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 4278,
+      "function": "match_ctx_add_entry",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4278
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 4282,
+      "function": "match_ctx_add_entry",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 4291,
+      "function": "match_ctx_add_entry",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4291
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 4292,
+      "function": "match_ctx_add_entry",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4292
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 4294,
+      "function": "match_ctx_add_entry",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4294
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 4295,
+      "function": "match_ctx_add_entry",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4295
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 4296,
+      "function": "match_ctx_add_entry",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4296
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 4297,
+      "function": "match_ctx_add_entry",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4297
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 4308,
+      "function": "match_ctx_add_entry",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4308
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 4310,
+      "function": "match_ctx_add_entry",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4310
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 4328,
+      "function": "search_cur_bkref_entry",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2726
+      ],
+      [
+       "search_cur_bkref_entry",
+       "lib/regexec.c",
+       4328
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/regexec.c",
+      "line": 4333,
+      "function": "search_cur_bkref_entry",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local12->struct.re_match_context_t#9*",
+     "common_caller": {
+      "function": "re_search_internal",
+      "file": "lib/regexec.c"
+     },
+     "free_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2782
+      ],
+      [
+       "get_subexp_sub",
+       "lib/regexec.c",
+       2881
+      ],
+      [
+       "match_ctx_add_entry",
+       "lib/regexec.c",
+       4282
+      ]
+     ],
+     "use_chain": [
+      [
+       "re_search_internal",
+       "lib/regexec.c",
+       862
+      ],
+      [
+       "check_matching",
+       "lib/regexec.c",
+       1152
+      ],
+      [
+       "transit_state_bkref",
+       "lib/regexec.c",
+       2636
+      ],
+      [
+       "get_subexp",
+       "lib/regexec.c",
+       2726
+      ],
+      [
+       "search_cur_bkref_entry",
+       "lib/regexec.c",
+       4333
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "free": {
+    "file": "sed/execute.c",
+    "line": 780,
+    "function": "closedown"
+   },
+   "tier": 2,
+   "uses": [
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "sed/execute.c",
+      "line": 780,
+      "function": "closedown",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "local20->struct.input#5*",
+     "common_caller": {
+      "function": "process_files",
+      "file": "sed/execute.c"
+     },
+     "free_chain": [
+      [
+       "process_files",
+       "sed/execute.c",
+       1806
+      ],
+      [
+       "read_pattern_space",
+       "sed/execute.c",
+       823
+      ],
+      [
+       "closedown",
+       "sed/execute.c",
+       780
+      ]
+     ],
+     "use_chain": [
+      [
+       "process_files",
+       "sed/execute.c",
+       1806
+      ],
+      [
+       "read_pattern_space",
+       "sed/execute.c",
+       823
+      ],
+      [
+       "closedown",
+       "sed/execute.c",
+       780
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "sed/utils.c",
+      "line": 421,
+      "function": "ck_rename",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local20->struct.input#5*",
+     "common_caller": {
+      "function": "process_files",
+      "file": "sed/execute.c"
+     },
+     "free_chain": [
+      [
+       "process_files",
+       "sed/execute.c",
+       1806
+      ],
+      [
+       "read_pattern_space",
+       "sed/execute.c",
+       823
+      ],
+      [
+       "closedown",
+       "sed/execute.c",
+       780
+      ]
+     ],
+     "use_chain": [
+      [
+       "process_files",
+       "sed/execute.c",
+       1806
+      ],
+      [
+       "read_pattern_space",
+       "sed/execute.c",
+       823
+      ],
+      [
+       "closedown",
+       "sed/execute.c",
+       779
+      ],
+      [
+       "ck_rename",
+       "sed/utils.c",
+       421
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "sed/utils.c",
+      "line": 429,
+      "function": "ck_rename",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local20->struct.input#5*",
+     "common_caller": {
+      "function": "process_files",
+      "file": "sed/execute.c"
+     },
+     "free_chain": [
+      [
+       "process_files",
+       "sed/execute.c",
+       1806
+      ],
+      [
+       "read_pattern_space",
+       "sed/execute.c",
+       823
+      ],
+      [
+       "closedown",
+       "sed/execute.c",
+       780
+      ]
+     ],
+     "use_chain": [
+      [
+       "process_files",
+       "sed/execute.c",
+       1806
+      ],
+      [
+       "read_pattern_space",
+       "sed/execute.c",
+       823
+      ],
+      [
+       "closedown",
+       "sed/execute.c",
+       775
+      ],
+      [
+       "ck_rename",
+       "sed/utils.c",
+       429
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

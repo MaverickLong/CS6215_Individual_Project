@@ -1,0 +1,12 @@
+subject,source,free_file,free_line,use_file,use_line,note,reported
+sed,paper figure 12a,regexec.c,4282,regexec.c,4292,freed on a failed realloc and used on the next call,tier 2
+sed,paper figure 12a,regexec.c,4282,regexec.c,4294,same free,tier 2
+sed,paper figure 12a,regexec.c,4282,regexec.c,4295,same free,tier 2
+redis,paper figure 12b,strbuf.c,113,strbuf.h,119,the free is followed by luaL_error which does not return,no
+sed,baseline warning,execute.c,780,execute.c,775,not triaged,tier 2
+sed,baseline warning,execute.c,780,execute.c,779,not triaged,tier 2
+sed,baseline warning,utils.c,501,utils.c,112,not triaged,no
+sed,baseline warning,utils.c,470,utils.c,366,not triaged,no
+sed,baseline warning,utils.c,470,utils.c,391,not triaged,no
+gzip,baseline warning,vasnprintf.c,5199,vasnprintf.c,5203,reads a directive after freeing the directive array,tier 2
+phptrace,baseline warning,trace_count.c,208,trace_count.c,207,not triaged,no

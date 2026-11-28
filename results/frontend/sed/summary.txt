@@ -1,0 +1,11 @@
+project: sed
+fact files: 18
+compile errors: 0
+failed build steps: 0
+fact extraction errors: 0
+pairs: 50
+tier1_pairs: 1
+tier2_pairs: 49
+free_sites: 6
+tier1_free_sites: 1
+tier2_free_sites: 5

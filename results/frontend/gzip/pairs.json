@@ -1,0 +1,8132 @@
+{
+ "counts": {
+  "pairs": 223,
+  "tier1_pairs": 0,
+  "tier2_pairs": 223,
+  "free_sites": 5,
+  "tier1_free_sites": 0,
+  "tier2_free_sites": 5
+ },
+ "free_sites": [
+  {
+   "free": {
+    "file": "lib/printf-parse.c",
+    "line": 619,
+    "function": "printf_parse"
+   },
+   "tier": 2,
+   "uses": [
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 42,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       42
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 45,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       45
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 48,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       48
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 51,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       51
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 54,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       54
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 57,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       57
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 60,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       60
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 63,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       63
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 66,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       66
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 70,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       70
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 73,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       73
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 77,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       77
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 80,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       80
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 83,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       83
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 90,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       90
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 97,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       97
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 101,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       101
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 102,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       102
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 106,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       106
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 110,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       110
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 119,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       119
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 124,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       124
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 127,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       127
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 130,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       130
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 133,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       133
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 136,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       136
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 140,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       140
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1791,
+      "function": "vasnprintf",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1791
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1915,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1915
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1918,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1918
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1921,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1921
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1924,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1924
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1927,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1927
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1931,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1931
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4606,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4606
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4912,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4912
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4914,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4914
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4918,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4918
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4920,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4920
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5000,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5000
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5006,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5006
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5012,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5012
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5018,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5018
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5024,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5024
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5030,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5030
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5036,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5036
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5042,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5042
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5049,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5049
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5055,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5055
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5062,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5062
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5068,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5068
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5074,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5074
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5081,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5081
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5088,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5088
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5095,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5095
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5102,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5102
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5199,
+      "function": "vasnprintf",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5199
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5563,
+      "function": "vasnprintf",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5563
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5577,
+      "function": "vasnprintf",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5577
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5588,
+      "function": "vasnprintf",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       619
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5588
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "free": {
+    "file": "lib/printf-parse.c",
+    "line": 621,
+    "function": "printf_parse"
+   },
+   "tier": 2,
+   "uses": [
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1791,
+      "function": "vasnprintf",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1791
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1870,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1870
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1872,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1872
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1874,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1874
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1897,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1897
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1901,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1901
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1910,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1910
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1913,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1913
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1915,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1915
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1918,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1918
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1921,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1921
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1924,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1924
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1927,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1927
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1931,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1931
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4606,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4606
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4607,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4607
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4794,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4794
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4796,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4796
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4801,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4801
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4815,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4815
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4817,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4817
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4822,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4822
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4871,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4871
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4910,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4910
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4912,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4912
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4914,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4914
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4916,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4916
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4918,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4918
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4920,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4920
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5000,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5000
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5006,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5006
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5012,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5012
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5018,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5018
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5024,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5024
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5030,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5030
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5036,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5036
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5042,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5042
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5049,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5049
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5055,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5055
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5062,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5062
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5068,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5068
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5074,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5074
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5081,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5081
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5088,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5088
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5095,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5095
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5102,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5102
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5199,
+      "function": "vasnprintf",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5199
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5203,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5203
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5563,
+      "function": "vasnprintf",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5563
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5577,
+      "function": "vasnprintf",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5577
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5588,
+      "function": "vasnprintf",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       621
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5588
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "free": {
+    "file": "lib/printf-parse.c",
+    "line": 627,
+    "function": "printf_parse"
+   },
+   "tier": 2,
+   "uses": [
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 42,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       42
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 45,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       45
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 48,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       48
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 51,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       51
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 54,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       54
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 57,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       57
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 60,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       60
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 63,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       63
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 66,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       66
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 70,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       70
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 73,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       73
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 77,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       77
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 80,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       80
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 83,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       83
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 90,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       90
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 97,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       97
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 101,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       101
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 102,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       102
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 106,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       106
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 110,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       110
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 119,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       119
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 124,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       124
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 127,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       127
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 130,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       130
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 133,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       133
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 136,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       136
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/printf-args.c",
+      "line": 140,
+      "function": "printf_fetchargs",
+      "kind": "callee"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1789
+      ],
+      [
+       "printf_fetchargs",
+       "lib/printf-args.c",
+       140
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1791,
+      "function": "vasnprintf",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1791
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1915,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1915
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1918,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1918
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1921,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1921
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1924,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1924
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1927,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1927
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1931,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1931
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4606,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4606
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4912,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4912
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4914,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4914
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4918,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4918
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4920,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4920
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5000,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5000
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5006,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5006
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5012,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5012
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5018,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5018
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5024,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5024
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5030,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5030
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5036,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5036
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5042,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5042
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5049,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5049
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5055,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5055
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5062,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5062
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5068,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5068
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5074,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5074
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5081,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5081
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5088,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5088
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5095,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5095
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5102,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5102
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5199,
+      "function": "vasnprintf",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5199
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5563,
+      "function": "vasnprintf",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5563
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5577,
+      "function": "vasnprintf",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5577
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5588,
+      "function": "vasnprintf",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "local5->struct.arguments#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       627
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5588
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "free": {
+    "file": "lib/printf-parse.c",
+    "line": 629,
+    "function": "printf_parse"
+   },
+   "tier": 2,
+   "uses": [
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1791,
+      "function": "vasnprintf",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1791
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1870,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1870
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1872,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1872
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1874,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1874
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1897,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1897
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1901,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1901
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1910,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1910
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1913,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1913
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1915,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1915
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1918,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1918
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1921,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1921
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1924,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1924
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1927,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1927
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 1931,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1931
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4606,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4606
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4607,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4607
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4794,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4794
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4796,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4796
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4801,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4801
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4815,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4815
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4817,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4817
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4822,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4822
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4871,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4871
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4910,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4910
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4912,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4912
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4914,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4914
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4916,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4916
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4918,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4918
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 4920,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       4920
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5000,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5000
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5006,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5006
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5012,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5012
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5018,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5018
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5024,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5024
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5030,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5030
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5036,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5036
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5042,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5042
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5049,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5049
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5055,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5055
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5062,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5062
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5068,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5068
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5074,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5074
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5081,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5081
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5088,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5088
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5095,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5095
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5102,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5102
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5199,
+      "function": "vasnprintf",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5199
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5203,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5203
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5563,
+      "function": "vasnprintf",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5563
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5577,
+      "function": "vasnprintf",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5577
+      ]
+     ]
+    },
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5588,
+      "function": "vasnprintf",
+      "kind": "free"
+     },
+     "unconditional_free": false,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       1779
+      ],
+      [
+       "printf_parse",
+       "lib/printf-parse.c",
+       629
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5588
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "free": {
+    "file": "lib/vasnprintf.c",
+    "line": 5199,
+    "function": "vasnprintf"
+   },
+   "tier": 2,
+   "uses": [
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "lib/vasnprintf.c",
+      "line": 5203,
+      "function": "vasnprintf",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "local4->struct.char_directives#1*",
+     "common_caller": {
+      "function": "vasnprintf",
+      "file": "lib/vasnprintf.c"
+     },
+     "free_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5199
+      ]
+     ],
+     "use_chain": [
+      [
+       "vasnprintf",
+       "lib/vasnprintf.c",
+       5203
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+project: gzip
+fact files: 71
+compile errors: 0
+failed build steps: 0
+fact extraction errors: 0
+pairs: 223
+tier1_pairs: 0
+tier2_pairs: 223
+free_sites: 5
+tier1_free_sites: 0
+tier2_free_sites: 5
