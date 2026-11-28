@@ -1,0 +1,94 @@
+# Environment
+
+All baseline numbers come from the Docker image defined in `docker/Dockerfile`.
+Why Docker and not the host is explained in
+[baseline-exploration.md](baseline-exploration.md).
+
+## Versions
+
+| Component | Version |
+|---|---|
+| Host | macOS 27.2.1 on Apple Silicon (arm64) |
+| Docker | 28.5.1 |
+| Container platform | linux/arm64 |
+| Base image | `ubuntu:24.04` (Ubuntu 24.04.5 LTS) |
+| C library | glibc 2.39 (package 2.39-0ubuntu8.12) |
+| Analyzer | Clang Static Analyzer, clang 18.1.3 (package 1:18.1.3-1ubuntu1) |
+| Analyzer driver | `scan-build` from clang-tools-18 |
+| Python | 3.12.3 |
+| GNU Make | 4.3 |
+| Autoconf, Automake | 2.71, 1.16.5 |
+| PHP headers | 5.6.40, copied from `php:5.6-cli` |
+
+Image digests at the time of the run:
+
+| Image | Digest |
+|---|---|
+| `ubuntu:24.04` | `sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b` |
+| `php:5.6-cli` | `sha256:6ce95208609dc66df163ab936c970b3b34cd901b85c747102c5999f08ade9143` |
+
+The Dockerfile refers to tags, not digests. A later build may install newer
+package revisions. Only arm64 has been tested.
+
+## Analyzer settings
+
+1. Default checkers. Nothing is enabled or disabled.
+2. Each source file is analysed as its own translation unit. Cross translation
+   unit analysis is off.
+3. Output format is SARIF.
+4. Two messages count as memory lifetime warnings: "Use of memory after it is
+   freed" and "Attempt to free released memory".
+5. For Juliet, a warning is attributed to the function that contains it. Juliet
+   names flawed functions `bad` and fixed functions `good`.
+6. The result files are deterministic. `scan-build` gives its SARIF files
+   random names, so the script renumbers them in order of their checksum.
+
+## Subjects
+
+Sources are extracted unmodified into `subjects/src`.
+
+| Subject | Version | Lines (.c and .h) | Archive |
+|---|---|---|---|
+| ed | 1.1 | 3,061 | https://ftp.gnu.org/gnu/ed/ed-1.1.tar.bz2 |
+| sed | 4.2 | 35,164 | https://ftp.gnu.org/gnu/sed/sed-4.2.tar.gz |
+| gzip | 1.6 | 48,436 | https://ftp.gnu.org/gnu/gzip/gzip-1.6.tar.gz |
+| redis | 3.2.6 | 129,516 | https://download.redis.io/releases/redis-3.2.6.tar.gz |
+| phptrace | 0.3.0 | 6,123 | https://github.com/Qihoo360/phptrace/archive/refs/tags/v0.3.0.tar.gz |
+| Juliet C/C++ | 1.3 | 138 C test cases | https://samate.nist.gov/SARD/downloads/test-suites/2017-10-01-juliet-test-suite-for-c-cplusplus-v1-3.zip |
+
+SHA-256 of the archives:
+
+| Archive | SHA-256 |
+|---|---|
+| ed-1.1.tar.bz2 | `a6ac771381ac2bdc4e9637c3e828d474640189f660a6540cf29d7b2940b03342` |
+| sed-4.2.tar.gz | `db45cd63fd010e650537d65d5dfce7689a652745236606e5e5c782937267d983` |
+| gzip-1.6.tar.gz | `97eb83b763d9e5ad35f351fe5517e6b71521d7aac7acf3e3cacdb6b1496d8f7e` |
+| redis-3.2.6.tar.gz | `2e1831c5a315e400d72bda4beaa98c0cfbe3f4eb8b20c269371634390cf729fa` |
+| phptrace v0.3.0 tarball | `f226e4da0ab3f12b07840f10faf498ff080c1e79acb15344291a86ede9b82c22` |
+| Juliet 1.3 zip | `ada9d7e1c323d283446df3f55bdee0d00bda1fed786785fe98764d58688f38eb` |
+
+Only part of Juliet is kept: `testcases/CWE416_Use_After_Free`,
+`testcasesupport` and the changelog. Three files in `testcasesupport` are left
+out (`main.cpp`, `main_linux.cpp`, `testcases.h`). They are drivers for the
+whole suite, take 43 MB, and are not used here.
+
+## Build settings
+
+The scripts never change `subjects/src`. Each run copies a subject to a scratch
+directory and builds it there.
+
+| Subject | Setting | Reason |
+|---|---|---|
+| sed, gzip | Replace `config.guess` and `config.sub` with the image's versions | The bundled ones do not know Linux on arm64 |
+| sed | `--with-included-regex` | Otherwise glibc's regex is used and the bundled `lib/regexec.c` is not analysed |
+| gzip | Apply gnulib's upstream fix for glibc 2.28 and later | Three gnulib files refuse to compile without it |
+| redis | `MALLOC=libc` | `zfree` then wraps `free` directly. jemalloc is not analysed |
+| phptrace | `-fcommon` | The command line tool does not link without it |
+| all | Give every file in the build copy the same timestamp | Git does not keep timestamps. Otherwise make tries to regenerate autotools files |
+
+## Model endpoint
+
+The neuro-symbolic analyzer will use SoCLaaS through its OpenAI-compatible API.
+The configured model id is `x-test-2` (DeepSeek V4.1 Flash 1017) with reasoning
+effort `max`. A tool-calling round trip was checked with the `openai` Python
+client. The baseline does not use the endpoint.
