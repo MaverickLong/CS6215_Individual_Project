@@ -11,20 +11,26 @@ Analyzer, one of the tools that paper compares against.
 
 ## Status
 
-The baseline and the evaluation subjects are in place. The neuro-symbolic
-analyzer is not in the repository yet.
+In place: the baseline, the evaluation subjects, and the pair frontend. The
+pair frontend is the mechanical first half of the neuro-symbolic analyzer. It
+proposes candidate pairs of a free and a later use. The agent that filters
+these pairs is not in the repository yet.
 
 ## Layout
 
 | Path | Content |
 |---|---|
 | `baseline/` | Scripts that run the Clang Static Analyzer baseline |
+| `frontend/` | The pair frontend: fact extractor, analysis, tests, evaluation scripts |
 | `docker/` | Dockerfile of the analysis environment |
 | `subjects/src/` | Sources of the evaluation subjects |
+| `subjects/build_subject.sh` | Build recipe shared by the baseline and the frontend |
 | `subjects/juliet_stripped/` | Juliet test cases with the ground-truth labels removed |
 | `subjects/juliet_labels.csv` | Mapping from the stripped units back to Juliet |
 | `subjects/strip_juliet_labels.py` | Script that produces the stripped units |
+| `subjects/reference_points.csv` | Known bugs and baseline warnings used as reference points |
 | `results/baseline/` | Baseline output |
+| `results/frontend/` | Pair frontend output |
 | `docs/` | Notes. Start at [docs/README.md](docs/README.md) |
 
 ## Subjects
@@ -38,7 +44,7 @@ analyzer is not in the repository yet.
 | redis | 3.2.6 | 130 KLOC |
 | phptrace | 0.3.0 | 6 KLOC |
 
-## Reproducing the baseline
+## Reproducing the results
 
 The only requirement is Docker. Tested with Docker 28.5.1 on an arm64 host.
 Run the commands from the repository root.
@@ -55,11 +61,21 @@ Run the commands from the repository root.
    docker run --rm -v "$PWD":/work cs6215-uaf baseline/run_all.sh
    ```
 
-3. Read the results. Each directory under `results/baseline/` has a
-   `summary.txt`. The real-world subjects also have `warnings.csv`, `build.log`
-   and the raw SARIF files. Juliet has `verdicts.csv`.
+3. Run the pair frontend. It takes about seven minutes, most of it in the
+   ablation.
 
-Expected output:
+   ```sh
+   docker run --rm -v "$PWD":/work cs6215-uaf frontend/run_all.sh
+   ```
+
+The result files are deterministic, so `git status` should show no changes
+after either run.
+
+## Expected baseline output
+
+Each directory under `results/baseline/` has a `summary.txt`. The real-world
+subjects also have `warnings.csv`, `build.log` and the raw SARIF files. Juliet
+has `verdicts.csv`.
 
 | Subject | Result |
 |---|---|
@@ -70,17 +86,41 @@ Expected output:
 | redis | 0 use after free warnings |
 | phptrace | 1 use after free warning |
 
-Every subject should report 0 compile errors. The result files are
-deterministic, so `git status` should show no changes after the run.
+Every subject should report 0 compile errors.
 
-To run one subject only:
+## Expected frontend output
+
+`results/frontend/` holds `tests.txt`, `juliet/`, one directory per real-world
+subject with `pairs.json` and `summary.txt`, `references.csv` and
+`ablation.csv`. The numbers are explained in
+[docs/frontend.md](docs/frontend.md).
+
+| Subject | Result |
+|---|---|
+| Tests | 31 runs, 0 failures |
+| Juliet CWE-416 | 138 of 138 found, 126 by tier 1, no pair in a fixed unit |
+| ed | 0 pairs |
+| sed | 50 pairs at 6 free sites |
+| gzip | 223 pairs at 5 free sites |
+| redis | 1715 pairs at 67 free sites |
+| phptrace | 0 pairs |
+
+## Other commands
+
+Run the baseline on one subject:
 
 ```sh
 docker run --rm -v "$PWD":/work cs6215-uaf baseline/csa_project.sh sed subjects/src/sed/sed-4.2 /tmp/build/sed results/baseline/sed
 ```
 
-To regenerate the stripped Juliet units:
+Regenerate the stripped Juliet units:
 
 ```sh
 docker run --rm -v "$PWD":/work cs6215-uaf python3 -I subjects/strip_juliet_labels.py subjects/src/juliet/C subjects/juliet_stripped subjects/juliet_labels.csv
+```
+
+List the switches of the pair frontend:
+
+```sh
+docker run --rm -v "$PWD":/work cs6215-uaf python3 frontend/find_pairs.py --help
 ```
