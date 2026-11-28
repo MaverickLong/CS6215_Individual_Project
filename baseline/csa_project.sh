@@ -19,36 +19,10 @@ build=$3
 out=$4
 here=$(cd "$(dirname "$0")" && pwd)
 
-mkdir -p "$out" "$(dirname "$build")"
+mkdir -p "$out"
 out=$(cd "$out" && pwd)
-rm -rf "$build" "$out/sarif"
-cp -R "$src" "$build"
-build=$(cd "$build" && pwd)
-# Git does not record timestamps, so a checkout has them in arbitrary order
-# and make would try to regenerate the shipped autotools files. Give every
-# file in the build copy the same timestamp.
-find "$build" -exec touch -h -d '2000-01-01 00:00:00' {} +
+rm -rf "$out/sarif"
 log=$out/build.log
-: > "$log"
-
-# The bundled config.guess/config.sub predate Linux/arm64. Replace them in the
-# build copy with the versions shipped in the image.
-refresh_config_scripts() {
-    for name in config.guess config.sub; do
-        find . -name "$name" -exec cp "/usr/share/misc/$name" {} \;
-    done
-}
-
-# gnulib releases before 2018 refuse to compile against glibc >= 2.28, which
-# hid the stdio internals they probe. Apply gnulib's own upstream fix to the
-# build copy.
-patch_gnulib_stdio() {
-    for file in $(grep -l IO_ftrylockfile lib/*.c); do
-        sed 's/IO_ftrylockfile/IO_EOF_SEEN/' "$file" > "$file.tmp"
-        mv "$file.tmp" "$file"
-    done
-    echo '#define _IO_IN_BACKUP 0x100' >> lib/stdio-impl.h
-}
 
 # Build under scan-build. A failing build step must not abort the run: the
 # compile errors are counted from the log afterwards.
@@ -57,41 +31,19 @@ analyse() {
         echo "csa_project: build command exited non-zero: $*" >> "$log"
 }
 
-cd "$build"
-case "$project" in
-ed)
-    ./configure CC=clang >> "$log" 2>&1
-    analyse make -k
-    ;;
-gzip)
-    refresh_config_scripts
-    patch_gnulib_stdio
-    ./configure CC=clang >> "$log" 2>&1
-    analyse make -k
-    ;;
-sed)
-    refresh_config_scripts
-    # Force the bundled regex so that lib/regexec.c is analysed; configure
-    # would otherwise pick the glibc regex.
-    ./configure CC=clang --with-included-regex >> "$log" 2>&1
-    analyse make -k
-    ;;
-redis)
-    # libc malloc keeps zfree() a direct wrapper of free().
-    analyse make -k MALLOC=libc
-    ;;
-phptrace)
-    # The Makefile hard-codes CC, so hand it the analyzer's compiler wrapper.
-    # -fcommon lets the tentative definitions in its headers link.
-    (cd cmdtool && analyse sh -c 'make -k CC="$CC -fcommon"')
-    (cd extension && phpize >> "$log" 2>&1 &&
-        ./configure CC=clang >> "$log" 2>&1 && analyse make -k)
-    ;;
-*)
-    echo "unknown project: $project" >&2
-    exit 2
-    ;;
-esac
+# scan-build passes its compiler wrapper to make as CC. Extra compiler flags
+# have to be appended to that wrapper by hand.
+run_make() {
+    flags=$1
+    shift
+    if [ -n "$flags" ]; then
+        analyse sh -c "make $* CC=\"\$CC $flags\""
+    else
+        analyse make "$@"
+    fi
+}
+
+. "$here/../subjects/build_subject.sh"
 
 # scan-build names its output directory after the time and its files at
 # random. The file contents are deterministic, so number the files in order of
