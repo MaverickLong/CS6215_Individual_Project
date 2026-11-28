@@ -1,0 +1,1804 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/cos02/schemas/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "artifacts": [
+        {
+          "length": 223717,
+          "location": {
+            "index": 0,
+            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+          },
+          "mimeType": "text/plain",
+          "roles": [
+            "resultFile"
+          ]
+        }
+      ],
+      "columnKind": "unicodeCodePoints",
+      "results": [
+        {
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 40,
+                            "endLine": 1779,
+                            "startColumn": 7,
+                            "startLine": 1779
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 3,
+                            "startColumn": 3,
+                            "startLine": 1779
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 38,
+                            "endLine": 1789,
+                            "startColumn": 7,
+                            "startLine": 1789
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 3,
+                            "startColumn": 3,
+                            "startLine": 1789
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 51,
+                            "endLine": 1813,
+                            "startColumn": 9,
+                            "startLine": 1813
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 1813
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming 'resultbuf' is equal to NULL"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 26,
+                            "endLine": 1830,
+                            "startColumn": 9,
+                            "startLine": 1830
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 1830
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is true.  Entering loop body"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 1870
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming 'cp' is equal to field 'dir_start'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 32,
+                            "endLine": 1872,
+                            "startColumn": 13,
+                            "startLine": 1872
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 1872
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming 'i' is not equal to field 'count'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 25,
+                            "endLine": 1893,
+                            "startColumn": 13,
+                            "startLine": 1893
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 1893
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 34,
+                            "endLine": 1897,
+                            "startColumn": 13,
+                            "startLine": 1897
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 1897
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 44,
+                            "endLine": 1910,
+                            "startColumn": 19,
+                            "startLine": 1910
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 13,
+                            "startColumn": 13,
+                            "startLine": 1910
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 38,
+                            "endLine": 1913,
+                            "startColumn": 17,
+                            "startLine": 1913
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 13,
+                            "startColumn": 13,
+                            "startLine": 1913
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 39,
+                            "endLine": 4775,
+                            "startColumn": 21,
+                            "startLine": 4775
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4775
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 38,
+                            "endLine": 4778,
+                            "startColumn": 21,
+                            "startLine": 4778
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4778
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 42,
+                            "endLine": 4780,
+                            "startColumn": 21,
+                            "startLine": 4780
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4780
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 39,
+                            "endLine": 4782,
+                            "startColumn": 21,
+                            "startLine": 4782
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4782
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 37,
+                            "endLine": 4784,
+                            "startColumn": 21,
+                            "startLine": 4784
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4784
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 43,
+                            "endLine": 4787,
+                            "startColumn": 21,
+                            "startLine": 4787
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4787
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4790
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 42,
+                            "endLine": 4792,
+                            "startColumn": 25,
+                            "startLine": 4792
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 21,
+                            "startColumn": 21,
+                            "startLine": 4792
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'width_start' is equal to field 'width_end'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 57,
+                            "endLine": 4794,
+                            "startColumn": 25,
+                            "startLine": 4794
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 21,
+                            "startColumn": 21,
+                            "startLine": 4794
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4813
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'precision_start' is equal to field 'precision_end'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 65,
+                            "endLine": 4815,
+                            "startColumn": 25,
+                            "startLine": 4815
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 21,
+                            "startColumn": 21,
+                            "startLine": 4815
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Control jumps to the 'default' case at line 4863"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4835
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": " Execution continues on line 4871"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 21,
+                            "startColumn": 21,
+                            "startLine": 4864
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 35,
+                            "endLine": 4910,
+                            "startColumn": 21,
+                            "startLine": 4910
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 70,
+                            "endLine": 4910,
+                            "startColumn": 39,
+                            "startLine": 4910
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4910
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 36,
+                            "endLine": 4916,
+                            "startColumn": 21,
+                            "startLine": 4916
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 75,
+                            "endLine": 4916,
+                            "startColumn": 40,
+                            "startLine": 4916
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4916
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4932
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'allocated' is <= 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4932
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'?' condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4932
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4932
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'?' condition is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4932
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'memory_size' is not equal to -1"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 1,
+                            "endLine": 0,
+                            "startColumn": 17,
+                            "startLine": 4932
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4932
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'result' is equal to 'resultbuf'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4932
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '||' is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4932
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming 'memory' is not equal to null"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 1,
+                            "endLine": 0,
+                            "startColumn": 17,
+                            "startLine": 4932
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4932
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'result' is equal to 'resultbuf'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4932
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 1,
+                            "endLine": 0,
+                            "startColumn": 17,
+                            "startLine": 4932
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'length' is <= 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4932
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4932
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is true.  Entering loop body"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 4942
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 21,
+                            "startColumn": 21,
+                            "startLine": 4951
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Control jumps to 'case TYPE_POINTER:'  at line 5100"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 21,
+                            "startColumn": 21,
+                            "startLine": 4996
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Control jumps to 'case 0:'  at line 5103"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 27,
+                            "startColumn": 27,
+                            "startLine": 5103
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": " Execution continues on line 5105"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 27,
+                            "startColumn": 27,
+                            "startLine": 5103
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": " Execution continues on line 5115"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 25,
+                            "startColumn": 25,
+                            "startLine": 5105
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming 'count' is < 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 35,
+                            "endLine": 5115,
+                            "startColumn": 25,
+                            "startLine": 5115
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 21,
+                            "startColumn": 21,
+                            "startLine": 5115
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 25,
+                            "startColumn": 25,
+                            "startLine": 5130
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming 'retcount' is < 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 45,
+                            "endLine": 5140,
+                            "startColumn": 33,
+                            "startLine": 5140
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 29,
+                            "startColumn": 29,
+                            "startLine": 5140
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'count' is < 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 25,
+                            "startColumn": 25,
+                            "startLine": 5189
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 21,
+                            "startColumn": 21,
+                            "startLine": 5189
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'result' is not equal to 'resultbuf'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 31,
+                            "startColumn": 31,
+                            "startLine": 5195
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '||' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 50,
+                            "endLine": 5195,
+                            "startColumn": 31,
+                            "startLine": 5195
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'result' is not equal to NULL"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 54,
+                            "startColumn": 54,
+                            "startLine": 5195
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 25,
+                            "startColumn": 25,
+                            "startLine": 5195
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'buf_malloced' is equal to NULL"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 29,
+                            "startColumn": 29,
+                            "startLine": 5197
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 25,
+                            "startColumn": 25,
+                            "startLine": 5197
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Field 'dir' is not equal to field 'direct_alloc_dir'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 25,
+                            "startColumn": 25,
+                            "startLine": 5199
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 25,
+                            "startColumn": 25,
+                            "startLine": 5199
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Memory is released"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 1,
+                            "endLine": 0,
+                            "startColumn": 25,
+                            "startLine": 5199
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Field 'arg' is not equal to field 'direct_alloc_arg'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 25,
+                            "startColumn": 25,
+                            "startLine": 5199
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 25,
+                            "startColumn": 25,
+                            "startLine": 5199
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming 'saved_errno' is equal to 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 44,
+                            "endLine": 5201,
+                            "startColumn": 28,
+                            "startLine": 5201
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'?' condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 28,
+                            "startColumn": 28,
+                            "startLine": 5201
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Use of memory after it is freed"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                          },
+                          "region": {
+                            "endColumn": 45,
+                            "endLine": 5203,
+                            "startColumn": 31,
+                            "startLine": 5203
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "index": 0,
+                  "uri": "file:///tmp/build/gzip/lib/vasnprintf.c"
+                },
+                "region": {
+                  "endColumn": 45,
+                  "endLine": 5203,
+                  "startColumn": 31,
+                  "startLine": 5203
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Use of memory after it is freed"
+          },
+          "ruleId": "unix.Malloc",
+          "ruleIndex": 0
+        }
+      ],
+      "tool": {
+        "driver": {
+          "fullName": "clang static analyzer",
+          "informationUri": "https://clang.llvm.org/docs/UsersManual.html",
+          "language": "en-US",
+          "name": "clang",
+          "rules": [
+            {
+              "defaultConfiguration": {
+                "enabled": true,
+                "level": "warning",
+                "rank": -1
+              },
+              "fullDescription": {
+                "text": "Check for memory leaks, double free, and use-after-free problems. Traces memory managed by malloc()/free()."
+              },
+              "helpUri": "https://clang.llvm.org/docs/analyzer/checkers.html#unix-malloc",
+              "id": "unix.Malloc",
+              "name": "unix.Malloc"
+            }
+          ],
+          "version": "Ubuntu clang version 18.1.3 (1ubuntu1)"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

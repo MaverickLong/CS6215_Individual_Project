@@ -1,0 +1,4103 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/cos02/schemas/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "artifacts": [
+        {
+          "length": 8934,
+          "location": {
+            "index": 0,
+            "uri": "file:///tmp/build/redis/deps/hiredis/sds.h"
+          },
+          "mimeType": "text/plain",
+          "roles": [
+            "resultFile"
+          ]
+        },
+        {
+          "length": 90077,
+          "location": {
+            "index": 1,
+            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+          },
+          "mimeType": "text/plain",
+          "roles": [
+            "resultFile"
+          ]
+        }
+      ],
+      "columnKind": "unicodeCodePoints",
+      "results": [
+        {
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 32,
+                            "endLine": 2590,
+                            "startColumn": 9,
+                            "startLine": 2590
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 33,
+                            "startColumn": 33,
+                            "startLine": 2590
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'latency_mode' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 28,
+                            "endLine": 2606,
+                            "startColumn": 9,
+                            "startLine": 2606
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2606
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'latency_dist_mode' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 33,
+                            "endLine": 2612,
+                            "startColumn": 9,
+                            "startLine": 2612
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2612
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'slave_mode' is not equal to 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 26,
+                            "endLine": 2618,
+                            "startColumn": 9,
+                            "startLine": 2618
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2618
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 2619
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'slaveMode'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 20,
+                            "endLine": 2620,
+                            "startColumn": 9,
+                            "startLine": 2620
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is false. Execution continues on line 1707"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 1697
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'cliReadReply'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 27,
+                            "endLine": 1711,
+                            "startColumn": 12,
+                            "startLine": 1711
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "'out' initialized to a null pointer value"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 12,
+                            "endLine": 753,
+                            "startColumn": 5,
+                            "startLine": 753
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 51,
+                            "endLine": 756,
+                            "startColumn": 9,
+                            "startLine": 756
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 756
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'cluster_mode' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 28,
+                            "endLine": 781,
+                            "startColumn": 9,
+                            "startLine": 781
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 29,
+                            "startColumn": 29,
+                            "startLine": 781
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'output' is 1"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 809
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 809
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'output_raw_strings' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 13,
+                            "startColumn": 13,
+                            "startLine": 810
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 810
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'output' is not equal to OUTPUT_RAW"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 44,
+                            "endLine": 813,
+                            "startColumn": 17,
+                            "startLine": 813
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 13,
+                            "startColumn": 13,
+                            "startLine": 813
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'output' is not equal to OUTPUT_STANDARD"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 56,
+                            "endLine": 816,
+                            "startColumn": 24,
+                            "startLine": 816
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 20,
+                            "startColumn": 20,
+                            "startLine": 816
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'output' is not equal to OUTPUT_CSV"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 51,
+                            "endLine": 818,
+                            "startColumn": 24,
+                            "startLine": 818
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 20,
+                            "startColumn": 20,
+                            "startLine": 818
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Passing null pointer value via 1st parameter 's'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 27,
+                            "startColumn": 27,
+                            "startLine": 823
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'sdslen'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 31,
+                            "endLine": 823,
+                            "startColumn": 20,
+                            "startLine": 823
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Array access (from variable 's') results in a null pointer dereference"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/hiredis/sds.h"
+                          },
+                          "region": {
+                            "endColumn": 32,
+                            "endLine": 87,
+                            "startColumn": 27,
+                            "startLine": 87
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "index": 0,
+                  "uri": "file:///tmp/build/redis/deps/hiredis/sds.h"
+                },
+                "region": {
+                  "endColumn": 32,
+                  "endLine": 87,
+                  "startColumn": 27,
+                  "startLine": 87
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Array access (from variable 's') results in a null pointer dereference"
+          },
+          "ruleId": "core.NullDereference",
+          "ruleIndex": 0
+        },
+        {
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 32,
+                            "endLine": 2590,
+                            "startColumn": 9,
+                            "startLine": 2590
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 33,
+                            "startColumn": 33,
+                            "startLine": 2590
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'latency_mode' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 28,
+                            "endLine": 2606,
+                            "startColumn": 9,
+                            "startLine": 2606
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2606
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'latency_dist_mode' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 33,
+                            "endLine": 2612,
+                            "startColumn": 9,
+                            "startLine": 2612
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2612
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'slave_mode' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 26,
+                            "endLine": 2618,
+                            "startColumn": 9,
+                            "startLine": 2618
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2618
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'getrdb_mode' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 27,
+                            "endLine": 2624,
+                            "startColumn": 9,
+                            "startLine": 2624
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2624
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'pipe_mode' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 25,
+                            "endLine": 2630,
+                            "startColumn": 9,
+                            "startLine": 2630
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2630
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'bigkeys' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 23,
+                            "endLine": 2636,
+                            "startColumn": 9,
+                            "startLine": 2636
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2636
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'stat_mode' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 25,
+                            "endLine": 2642,
+                            "startColumn": 9,
+                            "startLine": 2642
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2642
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'scan_mode' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 25,
+                            "endLine": 2649,
+                            "startColumn": 9,
+                            "startLine": 2649
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2649
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'lru_test_mode' is not equal to 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 29,
+                            "endLine": 2655,
+                            "startColumn": 9,
+                            "startLine": 2655
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2655
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 2656
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'intrinsic_latency_mode' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 38,
+                            "endLine": 2661,
+                            "startColumn": 9,
+                            "startLine": 2661
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2661
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'argc' is equal to 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 2664
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 18,
+                            "endLine": 2664,
+                            "startColumn": 9,
+                            "startLine": 2664
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'eval' is null"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 34,
+                            "endLine": 2664,
+                            "startColumn": 22,
+                            "startLine": 2664
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2664
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 34,
+                            "endLine": 2675,
+                            "startColumn": 9,
+                            "startLine": 2675
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2675
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'eval' is null"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 20,
+                            "endLine": 2676,
+                            "startColumn": 9,
+                            "startLine": 2676
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2676
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'noninteractive'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 60,
+                            "endLine": 2679,
+                            "startColumn": 16,
+                            "startLine": 2679
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'stdinarg' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 24,
+                            "endLine": 1361,
+                            "startColumn": 9,
+                            "startLine": 1361
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 1361
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'issueCommand'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 42,
+                            "endLine": 1366,
+                            "startColumn": 18,
+                            "startLine": 1366
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'issueCommandRepeat'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 57,
+                            "endLine": 1198,
+                            "startColumn": 12,
+                            "startLine": 1198
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is true.  Entering loop body"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 1175
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'cliSendCommand'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 45,
+                            "endLine": 1177,
+                            "startColumn": 13,
+                            "startLine": 1177
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'eval_ldb' is not equal to 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 25,
+                            "endLine": 835,
+                            "startColumn": 9,
+                            "startLine": 835
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 26,
+                            "startColumn": 26,
+                            "startLine": 835
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming 'context' is not equal to NULL"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 24,
+                            "endLine": 841,
+                            "startColumn": 9,
+                            "startLine": 841
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 841
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 36,
+                            "endLine": 844,
+                            "startColumn": 9,
+                            "startLine": 844
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '||' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 36,
+                            "endLine": 844,
+                            "startColumn": 9,
+                            "startLine": 844
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'argc' is < 2"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 10,
+                            "startColumn": 10,
+                            "startLine": 845
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 20,
+                            "startColumn": 20,
+                            "startLine": 845
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'argc' is not equal to 2"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 10,
+                            "startColumn": 10,
+                            "startLine": 848
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 20,
+                            "startColumn": 20,
+                            "startLine": 848
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'argc' is not equal to 2"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 10,
+                            "startColumn": 10,
+                            "startLine": 851
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 20,
+                            "startColumn": 20,
+                            "startLine": 851
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'argc' is not equal to 3"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 10,
+                            "startColumn": 10,
+                            "startLine": 853
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 20,
+                            "startColumn": 20,
+                            "startLine": 853
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'argc' is not equal to 2"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 10,
+                            "startColumn": 10,
+                            "startLine": 855
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 20,
+                            "startColumn": 20,
+                            "startLine": 855
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 40,
+                            "endLine": 861,
+                            "startColumn": 9,
+                            "startLine": 861
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 861
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 39,
+                            "endLine": 862,
+                            "startColumn": 9,
+                            "startLine": 862
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 862
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 41,
+                            "endLine": 863,
+                            "startColumn": 9,
+                            "startLine": 863
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '||' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 41,
+                            "endLine": 863,
+                            "startColumn": 9,
+                            "startLine": 863
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 42,
+                            "endLine": 864,
+                            "startColumn": 9,
+                            "startLine": 864
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 863
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '||' is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 37,
+                            "startColumn": 37,
+                            "startLine": 865
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'argc' is not equal to 3"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 870
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 19,
+                            "startColumn": 19,
+                            "startLine": 870
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 36,
+                            "endLine": 881,
+                            "startColumn": 9,
+                            "startLine": 881
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 37,
+                            "startColumn": 37,
+                            "startLine": 881
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is false. Execution continues on line 891"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 888
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is true.  Entering loop body"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 891
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is true.  Entering loop body"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 893
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'cliReadReply'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 41,
+                            "endLine": 894,
+                            "startColumn": 17,
+                            "startLine": 894
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "'out' initialized to a null pointer value"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 12,
+                            "endLine": 753,
+                            "startColumn": 5,
+                            "startLine": 753
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 51,
+                            "endLine": 756,
+                            "startColumn": 9,
+                            "startLine": 756
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 756
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'cluster_mode' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 28,
+                            "endLine": 781,
+                            "startColumn": 9,
+                            "startLine": 781
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 29,
+                            "startColumn": 29,
+                            "startLine": 781
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'output' is 1"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 809
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 809
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'output_raw_strings' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 13,
+                            "startColumn": 13,
+                            "startLine": 810
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 810
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'output' is not equal to OUTPUT_RAW"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 44,
+                            "endLine": 813,
+                            "startColumn": 17,
+                            "startLine": 813
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 13,
+                            "startColumn": 13,
+                            "startLine": 813
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'output' is not equal to OUTPUT_STANDARD"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 56,
+                            "endLine": 816,
+                            "startColumn": 24,
+                            "startLine": 816
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 20,
+                            "startColumn": 20,
+                            "startLine": 816
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'output' is not equal to OUTPUT_CSV"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 51,
+                            "endLine": 818,
+                            "startColumn": 24,
+                            "startLine": 818
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 20,
+                            "startColumn": 20,
+                            "startLine": 818
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "The 1st argument to 'fwrite' is NULL but should not be NULL"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 41,
+                            "endLine": 823,
+                            "startColumn": 9,
+                            "startLine": 823
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "index": 1,
+                  "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                },
+                "region": {
+                  "endColumn": 41,
+                  "endLine": 823,
+                  "startColumn": 9,
+                  "startLine": 823
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "The 1st argument to 'fwrite' is NULL but should not be NULL"
+          },
+          "ruleId": "unix.StdCLibraryFunctions",
+          "ruleIndex": 1
+        },
+        {
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 32,
+                            "endLine": 2590,
+                            "startColumn": 9,
+                            "startLine": 2590
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 33,
+                            "startColumn": 33,
+                            "startLine": 2590
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'latency_mode' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 28,
+                            "endLine": 2606,
+                            "startColumn": 9,
+                            "startLine": 2606
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2606
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'latency_dist_mode' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 33,
+                            "endLine": 2612,
+                            "startColumn": 9,
+                            "startLine": 2612
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2612
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'slave_mode' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 26,
+                            "endLine": 2618,
+                            "startColumn": 9,
+                            "startLine": 2618
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2618
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'getrdb_mode' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 27,
+                            "endLine": 2624,
+                            "startColumn": 9,
+                            "startLine": 2624
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2624
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'pipe_mode' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 25,
+                            "endLine": 2630,
+                            "startColumn": 9,
+                            "startLine": 2630
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2630
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'bigkeys' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 23,
+                            "endLine": 2636,
+                            "startColumn": 9,
+                            "startLine": 2636
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2636
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'stat_mode' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 25,
+                            "endLine": 2642,
+                            "startColumn": 9,
+                            "startLine": 2642
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2642
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'scan_mode' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 25,
+                            "endLine": 2649,
+                            "startColumn": 9,
+                            "startLine": 2649
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2649
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'lru_test_mode' is not equal to 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 29,
+                            "endLine": 2655,
+                            "startColumn": 9,
+                            "startLine": 2655
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2655
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 2656
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'intrinsic_latency_mode' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 38,
+                            "endLine": 2661,
+                            "startColumn": 9,
+                            "startLine": 2661
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2661
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'argc' is equal to 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 2664
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 18,
+                            "endLine": 2664,
+                            "startColumn": 9,
+                            "startLine": 2664
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'eval' is null"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 34,
+                            "endLine": 2664,
+                            "startColumn": 22,
+                            "startLine": 2664
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2664
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 34,
+                            "endLine": 2675,
+                            "startColumn": 9,
+                            "startLine": 2675
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2675
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'eval' is null"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 20,
+                            "endLine": 2676,
+                            "startColumn": 9,
+                            "startLine": 2676
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 2676
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'noninteractive'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 60,
+                            "endLine": 2679,
+                            "startColumn": 16,
+                            "startLine": 2679
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'stdinarg' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 24,
+                            "endLine": 1361,
+                            "startColumn": 9,
+                            "startLine": 1361
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 1361
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'issueCommand'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 42,
+                            "endLine": 1366,
+                            "startColumn": 18,
+                            "startLine": 1366
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'issueCommandRepeat'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 57,
+                            "endLine": 1198,
+                            "startColumn": 12,
+                            "startLine": 1198
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is true.  Entering loop body"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 1175
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'cliSendCommand'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 45,
+                            "endLine": 1177,
+                            "startColumn": 13,
+                            "startLine": 1177
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'eval_ldb' is not equal to 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 25,
+                            "endLine": 835,
+                            "startColumn": 9,
+                            "startLine": 835
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 26,
+                            "startColumn": 26,
+                            "startLine": 835
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming 'context' is not equal to NULL"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 24,
+                            "endLine": 841,
+                            "startColumn": 9,
+                            "startLine": 841
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 841
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 36,
+                            "endLine": 844,
+                            "startColumn": 9,
+                            "startLine": 844
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '||' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 36,
+                            "endLine": 844,
+                            "startColumn": 9,
+                            "startLine": 844
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'argc' is < 2"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 10,
+                            "startColumn": 10,
+                            "startLine": 845
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 20,
+                            "startColumn": 20,
+                            "startLine": 845
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'argc' is not equal to 2"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 10,
+                            "startColumn": 10,
+                            "startLine": 848
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 20,
+                            "startColumn": 20,
+                            "startLine": 848
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'argc' is not equal to 2"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 10,
+                            "startColumn": 10,
+                            "startLine": 851
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 20,
+                            "startColumn": 20,
+                            "startLine": 851
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'argc' is not equal to 3"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 10,
+                            "startColumn": 10,
+                            "startLine": 853
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 20,
+                            "startColumn": 20,
+                            "startLine": 853
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'argc' is not equal to 2"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 10,
+                            "startColumn": 10,
+                            "startLine": 855
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 20,
+                            "startColumn": 20,
+                            "startLine": 855
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 40,
+                            "endLine": 861,
+                            "startColumn": 9,
+                            "startLine": 861
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 861
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 39,
+                            "endLine": 862,
+                            "startColumn": 9,
+                            "startLine": 862
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 862
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 41,
+                            "endLine": 863,
+                            "startColumn": 9,
+                            "startLine": 863
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '||' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 41,
+                            "endLine": 863,
+                            "startColumn": 9,
+                            "startLine": 863
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 42,
+                            "endLine": 864,
+                            "startColumn": 9,
+                            "startLine": 864
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 863
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '||' is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 37,
+                            "startColumn": 37,
+                            "startLine": 865
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'argc' is not equal to 3"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 870
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 19,
+                            "startColumn": 19,
+                            "startLine": 870
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 36,
+                            "endLine": 881,
+                            "startColumn": 9,
+                            "startLine": 881
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 37,
+                            "startColumn": 37,
+                            "startLine": 881
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is false. Execution continues on line 891"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 888
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is true.  Entering loop body"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 891
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is true.  Entering loop body"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 893
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'cliReadReply'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 41,
+                            "endLine": 894,
+                            "startColumn": 17,
+                            "startLine": 894
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 51,
+                            "endLine": 756,
+                            "startColumn": 9,
+                            "startLine": 756
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 756
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'shutdown' is not equal to 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 28,
+                            "endLine": 757,
+                            "startColumn": 13,
+                            "startLine": 757
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 757
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Null pointer value stored to 'context'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 27,
+                            "endLine": 759,
+                            "startColumn": 13,
+                            "startLine": 759
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Returning from 'cliReadReply'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 41,
+                            "endLine": 894,
+                            "startColumn": 17,
+                            "startLine": 894
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 13,
+                            "startColumn": 13,
+                            "startLine": 894
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is false. Execution continues on line 898"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 893
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'pubsub_mode' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 31,
+                            "endLine": 898,
+                            "startColumn": 13,
+                            "startLine": 898
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 898
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'slave_mode' is not equal to 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 30,
+                            "endLine": 906,
+                            "startColumn": 13,
+                            "startLine": 906
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 906
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'slaveMode'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 24,
+                            "endLine": 908,
+                            "startColumn": 13,
+                            "startLine": 908
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Access to field 'fd' results in a dereference of a null pointer (loaded from variable 'context')"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 1,
+                            "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                          },
+                          "region": {
+                            "endColumn": 25,
+                            "endLine": 1688,
+                            "startColumn": 14,
+                            "startLine": 1688
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "index": 1,
+                  "uri": "file:///tmp/build/redis/src/redis-cli.c"
+                },
+                "region": {
+                  "endColumn": 25,
+                  "endLine": 1688,
+                  "startColumn": 14,
+                  "startLine": 1688
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Access to field 'fd' results in a dereference of a null pointer (loaded from variable 'context')"
+          },
+          "ruleId": "core.NullDereference",
+          "ruleIndex": 0
+        }
+      ],
+      "tool": {
+        "driver": {
+          "fullName": "clang static analyzer",
+          "informationUri": "https://clang.llvm.org/docs/UsersManual.html",
+          "language": "en-US",
+          "name": "clang",
+          "rules": [
+            {
+              "defaultConfiguration": {
+                "enabled": true,
+                "level": "warning",
+                "rank": -1
+              },
+              "fullDescription": {
+                "text": "Check for dereferences of null pointers"
+              },
+              "helpUri": "https://clang.llvm.org/docs/analyzer/checkers.html#core-nulldereference",
+              "id": "core.NullDereference",
+              "name": "core.NullDereference"
+            },
+            {
+              "defaultConfiguration": {
+                "enabled": true,
+                "level": "warning",
+                "rank": -1
+              },
+              "fullDescription": {
+                "text": "Check for invalid arguments of C standard library functions, and apply relations between arguments and return value"
+              },
+              "helpUri": "https://clang.llvm.org/docs/analyzer/checkers.html#unix-stdclibraryfunctions",
+              "id": "unix.StdCLibraryFunctions",
+              "name": "unix.StdCLibraryFunctions"
+            }
+          ],
+          "version": "Ubuntu clang version 18.1.3 (1ubuntu1)"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

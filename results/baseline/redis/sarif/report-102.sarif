@@ -1,0 +1,2241 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/cos02/schemas/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "artifacts": [
+        {
+          "length": 100429,
+          "location": {
+            "index": 0,
+            "uri": "file:///tmp/build/redis/src/quicklist.c"
+          },
+          "mimeType": "text/plain",
+          "roles": [
+            "resultFile"
+          ]
+        }
+      ],
+      "columnKind": "unicodeCodePoints",
+      "results": [
+        {
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'quicklistNew'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 73,
+                            "endLine": 568,
+                            "startColumn": 45,
+                            "startLine": 568
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'quicklistCreate'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 45,
+                            "endLine": 133,
+                            "startColumn": 28,
+                            "startLine": 133
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Null pointer value stored to field 'tail'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 45,
+                            "endLine": 98,
+                            "startColumn": 23,
+                            "startLine": 98
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Returning from 'quicklistCreate'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 45,
+                            "endLine": 133,
+                            "startColumn": 28,
+                            "startLine": 133
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'quicklistSetOptions'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 51,
+                            "endLine": 134,
+                            "startColumn": 5,
+                            "startLine": 134
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'quicklistSetFill'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 38,
+                            "endLine": 127,
+                            "startColumn": 5,
+                            "startLine": 127
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 24,
+                            "endLine": 118,
+                            "startColumn": 9,
+                            "startLine": 118
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 118
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 25,
+                            "endLine": 120,
+                            "startColumn": 16,
+                            "startLine": 120
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 12,
+                            "startColumn": 12,
+                            "startLine": 120
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Returning without writing to 'quicklist->tail'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 1,
+                            "startColumn": 1,
+                            "startLine": 124
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Returning from 'quicklistSetFill'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 38,
+                            "endLine": 127,
+                            "startColumn": 5,
+                            "startLine": 127
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'quicklistSetCompressDepth'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 48,
+                            "endLine": 128,
+                            "startColumn": 5,
+                            "startLine": 128
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 32,
+                            "endLine": 108,
+                            "startColumn": 9,
+                            "startLine": 108
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 108
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming 'compress' is >= 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 28,
+                            "endLine": 110,
+                            "startColumn": 16,
+                            "startLine": 110
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 12,
+                            "startColumn": 12,
+                            "startLine": 110
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Returning without writing to 'quicklist->tail'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 1,
+                            "startColumn": 1,
+                            "startLine": 114
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Returning from 'quicklistSetCompressDepth'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 48,
+                            "endLine": 128,
+                            "startColumn": 5,
+                            "startLine": 128
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Returning without writing to 'quicklist->tail'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 1,
+                            "startColumn": 1,
+                            "startLine": 129
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Returning from 'quicklistSetOptions'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 51,
+                            "endLine": 134,
+                            "startColumn": 5,
+                            "startLine": 134
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Returning from 'quicklistNew'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 73,
+                            "endLine": 568,
+                            "startColumn": 45,
+                            "startLine": 568
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'quicklistAppendValuesFromZiplist'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 78,
+                            "endLine": 568,
+                            "startColumn": 12,
+                            "startLine": 568
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is true.  Entering loop body"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 550
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming 'value' is non-null"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 19,
+                            "endLine": 551,
+                            "startColumn": 13,
+                            "startLine": 551
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 551
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'quicklistPushTail'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 48,
+                            "endLine": 556,
+                            "startColumn": 9,
+                            "startLine": 556
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 1,
+                            "endLine": 0,
+                            "startColumn": 9,
+                            "startLine": 505
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 505
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Access to field 'zl' results in a dereference of a null pointer (loaded from field 'tail')"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 44,
+                            "endLine": 508,
+                            "startColumn": 25,
+                            "startLine": 508
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "index": 0,
+                  "uri": "file:///tmp/build/redis/src/quicklist.c"
+                },
+                "region": {
+                  "endColumn": 44,
+                  "endLine": 508,
+                  "startColumn": 25,
+                  "startLine": 508
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Access to field 'zl' results in a dereference of a null pointer (loaded from field 'tail')"
+          },
+          "ruleId": "core.NullDereference",
+          "ruleIndex": 0
+        },
+        {
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming 'node' is non-null"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 14,
+                            "endLine": 839,
+                            "startColumn": 9,
+                            "startLine": 839
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 839
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 851
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming 'after' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 857
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 15,
+                            "startColumn": 15,
+                            "startLine": 857
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'after' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 10,
+                            "startColumn": 10,
+                            "startLine": 866
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 15,
+                            "endLine": 866,
+                            "startColumn": 9,
+                            "startLine": 866
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'offset' is not equal to 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 38,
+                            "endLine": 866,
+                            "startColumn": 20,
+                            "startLine": 866
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 866
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'full' is 1"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 10,
+                            "startColumn": 10,
+                            "startLine": 876
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 15,
+                            "startColumn": 15,
+                            "startLine": 876
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'full' is 1"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "startColumn": 17,
+                            "startLine": 888
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 22,
+                            "startColumn": 22,
+                            "startLine": 888
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'full' is 1"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 16,
+                            "startColumn": 16,
+                            "startLine": 895
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 16,
+                            "startColumn": 16,
+                            "startLine": 895
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'at_tail' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 24,
+                            "startColumn": 24,
+                            "startLine": 895
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 32,
+                            "startColumn": 32,
+                            "startLine": 895
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'full' is 1"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 16,
+                            "startColumn": 16,
+                            "startLine": 905
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 16,
+                            "startColumn": 16,
+                            "startLine": 905
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'at_head' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 24,
+                            "startColumn": 24,
+                            "startLine": 905
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 32,
+                            "startColumn": 32,
+                            "startLine": 905
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'full' is 1"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 16,
+                            "startColumn": 16,
+                            "startLine": 915
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 16,
+                            "startColumn": 16,
+                            "startLine": 915
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'at_tail' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 26,
+                            "startColumn": 26,
+                            "startLine": 915
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 34,
+                            "startColumn": 34,
+                            "startLine": 915
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'at_head' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 26,
+                            "startColumn": 26,
+                            "startLine": 916
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 34,
+                            "startColumn": 34,
+                            "startLine": 916
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'full' is 1"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 16,
+                            "startColumn": 16,
+                            "startLine": 925
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 12,
+                            "startColumn": 12,
+                            "startLine": 925
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'node' is non-null"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 929
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 1,
+                            "endLine": 0,
+                            "startColumn": 9,
+                            "startLine": 929
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'encoding' is not equal to 2"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 1,
+                            "endLine": 0,
+                            "startColumn": 9,
+                            "startLine": 929
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 929
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is false.  Exiting loop"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 929
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'after' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 36,
+                            "startColumn": 36,
+                            "startLine": 932
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'?' condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 36,
+                            "startColumn": 36,
+                            "startLine": 932
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is false.  Exiting loop"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 934
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling '_quicklistMergeNodes'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 46,
+                            "endLine": 936,
+                            "startColumn": 9,
+                            "startLine": 936
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'prev' is non-null"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 21,
+                            "endLine": 739,
+                            "startColumn": 9,
+                            "startLine": 739
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 739
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'prev' is non-null"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 31,
+                            "endLine": 741,
+                            "startColumn": 13,
+                            "startLine": 741
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 741
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'next' is null"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 21,
+                            "endLine": 745,
+                            "startColumn": 9,
+                            "startLine": 745
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 745
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 752
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling '_quicklistZiplistMerge'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 59,
+                            "endLine": 753,
+                            "startColumn": 9,
+                            "startLine": 753
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'a' is non-null"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 700
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 1,
+                            "endLine": 0,
+                            "startColumn": 5,
+                            "startLine": 700
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'encoding' is not equal to 2"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 1,
+                            "endLine": 0,
+                            "startColumn": 5,
+                            "startLine": 700
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 700
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is false.  Exiting loop"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 700
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'b' is non-null"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 701
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 1,
+                            "endLine": 0,
+                            "startColumn": 5,
+                            "startLine": 701
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'encoding' is not equal to 2"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 1,
+                            "endLine": 0,
+                            "startColumn": 5,
+                            "startLine": 701
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 701
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is false.  Exiting loop"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 701
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 38,
+                            "endLine": 702,
+                            "startColumn": 10,
+                            "startLine": 702
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 702
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "'keep' initialized to a null pointer value"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 24,
+                            "startColumn": 24,
+                            "startLine": 704
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'zl' is non-null"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 19,
+                            "endLine": 705,
+                            "startColumn": 13,
+                            "startLine": 705
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 705
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'zl' is non-null"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 26,
+                            "endLine": 708,
+                            "startColumn": 20,
+                            "startLine": 708
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 16,
+                            "startColumn": 16,
+                            "startLine": 708
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Access to field 'zl' results in a dereference of a null pointer (loaded from variable 'keep')"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 42,
+                            "endLine": 712,
+                            "startColumn": 34,
+                            "startLine": 712
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "index": 0,
+                  "uri": "file:///tmp/build/redis/src/quicklist.c"
+                },
+                "region": {
+                  "endColumn": 42,
+                  "endLine": 712,
+                  "startColumn": 34,
+                  "startLine": 712
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Access to field 'zl' results in a dereference of a null pointer (loaded from variable 'keep')"
+          },
+          "ruleId": "core.NullDereference",
+          "ruleIndex": 0
+        },
+        {
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is false.  Exiting loop"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 1118
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming 'iter' is non-null"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 14,
+                            "endLine": 1120,
+                            "startColumn": 9,
+                            "startLine": 1120
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 1120
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'current' is non-null"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 23,
+                            "endLine": 1128,
+                            "startColumn": 9,
+                            "startLine": 1128
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 1128
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "'nextFn' initialized to a null pointer value"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 28,
+                            "endLine": 1133,
+                            "startColumn": 5,
+                            "startLine": 1133
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'zi' is non-null"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 18,
+                            "endLine": 1136,
+                            "startColumn": 9,
+                            "startLine": 1136
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 1136
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'direction' is not equal to AL_START_HEAD"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 45,
+                            "endLine": 1142,
+                            "startColumn": 13,
+                            "startLine": 1142
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 1142
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'direction' is not equal to AL_START_TAIL"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 52,
+                            "endLine": 1145,
+                            "startColumn": 20,
+                            "startLine": 1145
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 16,
+                            "startColumn": 16,
+                            "startLine": 1145
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Called function pointer is null (null dereference)"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/quicklist.c"
+                          },
+                          "region": {
+                            "endColumn": 55,
+                            "endLine": 1149,
+                            "startColumn": 20,
+                            "startLine": 1149
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "index": 0,
+                  "uri": "file:///tmp/build/redis/src/quicklist.c"
+                },
+                "region": {
+                  "endColumn": 55,
+                  "endLine": 1149,
+                  "startColumn": 20,
+                  "startLine": 1149
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Called function pointer is null (null dereference)"
+          },
+          "ruleId": "core.CallAndMessage",
+          "ruleIndex": 1
+        }
+      ],
+      "tool": {
+        "driver": {
+          "fullName": "clang static analyzer",
+          "informationUri": "https://clang.llvm.org/docs/UsersManual.html",
+          "language": "en-US",
+          "name": "clang",
+          "rules": [
+            {
+              "defaultConfiguration": {
+                "enabled": true,
+                "level": "warning",
+                "rank": -1
+              },
+              "fullDescription": {
+                "text": "Check for dereferences of null pointers"
+              },
+              "helpUri": "https://clang.llvm.org/docs/analyzer/checkers.html#core-nulldereference",
+              "id": "core.NullDereference",
+              "name": "core.NullDereference"
+            },
+            {
+              "defaultConfiguration": {
+                "enabled": true,
+                "level": "warning",
+                "rank": -1
+              },
+              "fullDescription": {
+                "text": "Check for logical errors for function calls and Objective-C message expressions (e.g., uninitialized arguments, null function pointers)"
+              },
+              "helpUri": "https://clang.llvm.org/docs/analyzer/checkers.html#core-callandmessage",
+              "id": "core.CallAndMessage",
+              "name": "core.CallAndMessage"
+            }
+          ],
+          "version": "Ubuntu clang version 18.1.3 (1ubuntu1)"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

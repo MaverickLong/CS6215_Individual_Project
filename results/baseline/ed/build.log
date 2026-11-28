@@ -1,0 +1,80 @@
+
+creating config.status
+creating Makefile
+VPATH = .
+prefix = /usr/local
+exec_prefix = $(prefix)
+bindir = $(exec_prefix)/bin
+datadir = $(prefix)/share
+infodir = $(datadir)/info
+mandir = $(datadir)/man
+sysconfdir = $(prefix)/etc
+program_prefix = 
+CC = clang
+CXX = c++
+CPPFLAGS = 
+CFLAGS = -Wall -W -O2
+CXXFLAGS = -Wall -W -O2
+LDFLAGS = 
+OK. Now you can run make.
+scan-build: Using '/usr/lib/llvm-18/bin/clang' for static analysis
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer  -Wall -W -O2 -c -o buf.o buf.c
+buf.c:132:39: warning: while loop has empty body [-Wempty-body]
+  132 |     else { while( *ibufp2++ != '\n' ) ; len = ibufp2 - txt; }
+      |                                       ^
+buf.c:132:39: note: put the semicolon on a separate line to silence this warning
+1 warning generated.
+buf.c:448:7: warning: Potential leak of memory pointed to by 'lp' [unix.Malloc]
+  448 |       show_strerror( 0, errno );
+      |       ^~~~~~~~~~~~~
+1 warning generated.
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer  -Wall -W -O2 -c -o carg_parser.o carg_parser.c
+carg_parser.c:230:18: warning: Potential memory leak [unix.Malloc]
+  230 |           return 0;
+      |                  ^
+1 warning generated.
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer  -Wall -W -O2 -c -o glbl.o glbl.c
+glbl.c:66:10: warning: Access to field 'q_forw' results in a dereference of a null pointer (loaded from variable 'lp') [core.NullDereference]
+   66 |     lp = lp->q_forw;
+      |          ^~~~~~~~~~
+1 warning generated.
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer  -Wall -W -O2 -c -o io.o io.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer  -Wall -W -O2 -DPROGVERSION=\"1.1\" -c -o main.o main.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer  -Wall -W -O2 -c -o main_loop.o main_loop.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer  -Wall -W -O2 -c -o re.o re.c
+re.c:170:9: warning: logical not is only applied to the left hand side of this comparison [-Wlogical-not-parentheses]
+  170 |     if( !regexec( pat, s, 0, 0, 0 ) == match && !set_active_node( lp ) )
+      |         ^                           ~~
+re.c:170:9: note: add parentheses after the '!' to evaluate the comparison first
+  170 |     if( !regexec( pat, s, 0, 0, 0 ) == match && !set_active_node( lp ) )
+      |         ^
+      |          (                                  )
+re.c:170:9: note: add parentheses around left hand side expression to silence this warning
+  170 |     if( !regexec( pat, s, 0, 0, 0 ) == match && !set_active_node( lp ) )
+      |         ^
+      |         (                          )
+1 warning generated.
+re.c:254:12: warning: Value stored to 'tpat' during its initialization is never read [deadcode.DeadStores]
+  254 |   regex_t *tpat = global_pat;
+      |            ^~~~   ~~~~~~~~~~
+1 warning generated.
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer  -Wall -W -O2 -c -o signal.o signal.c
+signal.c:40:26: warning: parameter 'signum' set but not used [-Wunused-but-set-parameter]
+   40 | void sighup_handler( int signum )
+      |                          ^
+signal.c:85:28: warning: parameter 'signum' set but not used [-Wunused-but-set-parameter]
+   85 | void sigwinch_handler( int signum )
+      |                            ^
+2 warnings generated.
+signal.c:42:3: warning: Value stored to 'signum' is never read [deadcode.DeadStores]
+   42 |   signum = 0;                   /* keep compiler happy */
+      |   ^        ~
+signal.c:97:3: warning: Value stored to 'signum' is never read [deadcode.DeadStores]
+   97 |   signum = 0;                   /* keep compiler happy */
+      |   ^        ~
+signal.c:214:22: warning: Array access (from variable 'file') results in a null pointer dereference [core.NullDereference]
+  214 |   while( ( file[i++] = ( (*s == '\\' ) ? *++s : *s ) ) )
+      |            ~~~~      ^
+3 warnings generated.
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer  -o ed buf.o carg_parser.o glbl.o io.o main.o main_loop.o re.o signal.o
+scan-build: Analysis run complete.

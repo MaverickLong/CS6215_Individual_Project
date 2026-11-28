@@ -1,0 +1,308 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/cos02/schemas/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "artifacts": [
+        {
+          "length": 20633,
+          "location": {
+            "index": 0,
+            "uri": "file:///tmp/build/redis/src/anet.c"
+          },
+          "mimeType": "text/plain",
+          "roles": [
+            "resultFile"
+          ]
+        }
+      ],
+      "columnKind": "unicodeCodePoints",
+      "results": [
+        {
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'anetPeerToString'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/anet.c"
+                          },
+                          "region": {
+                            "endColumn": 45,
+                            "endLine": 623,
+                            "startColumn": 5,
+                            "startLine": 623
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/anet.c"
+                          },
+                          "region": {
+                            "endColumn": 59,
+                            "endLine": 578,
+                            "startColumn": 9,
+                            "startLine": 578
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/anet.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 578
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'ip_len' is not equal to 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/anet.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 579
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/anet.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 579
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "The left operand of '==' is a garbage value"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/anet.c"
+                          },
+                          "region": {
+                            "endColumn": 22,
+                            "startColumn": 22,
+                            "startLine": 581
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "index": 0,
+                  "uri": "file:///tmp/build/redis/src/anet.c"
+                },
+                "region": {
+                  "endColumn": 22,
+                  "startColumn": 22,
+                  "startLine": 581
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "The left operand of '==' is a garbage value"
+          },
+          "ruleId": "core.UndefinedBinaryOperatorResult",
+          "ruleIndex": 0
+        },
+        {
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'anetSockName'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/anet.c"
+                          },
+                          "region": {
+                            "endColumn": 41,
+                            "endLine": 653,
+                            "startColumn": 5,
+                            "startLine": 653
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/anet.c"
+                          },
+                          "region": {
+                            "endColumn": 59,
+                            "endLine": 631,
+                            "startColumn": 9,
+                            "startLine": 631
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/anet.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 631
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "The left operand of '==' is a garbage value"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/src/anet.c"
+                          },
+                          "region": {
+                            "endColumn": 22,
+                            "startColumn": 22,
+                            "startLine": 637
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "index": 0,
+                  "uri": "file:///tmp/build/redis/src/anet.c"
+                },
+                "region": {
+                  "endColumn": 22,
+                  "startColumn": 22,
+                  "startLine": 637
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "The left operand of '==' is a garbage value"
+          },
+          "ruleId": "core.UndefinedBinaryOperatorResult",
+          "ruleIndex": 0
+        }
+      ],
+      "tool": {
+        "driver": {
+          "fullName": "clang static analyzer",
+          "informationUri": "https://clang.llvm.org/docs/UsersManual.html",
+          "language": "en-US",
+          "name": "clang",
+          "rules": [
+            {
+              "defaultConfiguration": {
+                "enabled": true,
+                "level": "warning",
+                "rank": -1
+              },
+              "fullDescription": {
+                "text": "Check for undefined results of binary operators"
+              },
+              "helpUri": "https://clang.llvm.org/docs/analyzer/checkers.html#core-undefinedbinaryoperatorresult",
+              "id": "core.UndefinedBinaryOperatorResult",
+              "name": "core.UndefinedBinaryOperatorResult"
+            }
+          ],
+          "version": "Ubuntu clang version 18.1.3 (1ubuntu1)"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

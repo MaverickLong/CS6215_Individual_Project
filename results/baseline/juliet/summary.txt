@@ -1,0 +1,6 @@
+cases: 138
+cases with a warning in flawed code (detected): 36
+cases with no warning in flawed code (missed): 102
+cases with a warning in fixed code (false alarm): 0
+cases with an unattributed warning: 0
+compile errors: 0

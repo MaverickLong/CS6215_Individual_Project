@@ -1,0 +1,8 @@
+checker,message,file,line
+core.CallAndMessage,1st function call argument is an uninitialized value,cmdtool/trace_status.c,213
+core.DivideZero,Division by zero,cmdtool/trace_count.c,46
+core.DivideZero,Division by zero,cmdtool/trace_count.c,192
+deadcode.DeadStores,"Although the value stored to 'ret' is used in the enclosing expression, the value is never actually read from 'ret'",cmdtool/trace_status.c,123
+deadcode.DeadStores,Value stored to 'ret' is never read,cmdtool/trace_status.c,121
+unix.Malloc,Use of memory after it is freed,cmdtool/trace_count.c,207
+unix.MallocSizeof,"Result of 'calloc' is converted to a pointer of type 'pt_frame_t', which is incompatible with sizeof operand type 'pt_status_t'",common/trace_type.c,274

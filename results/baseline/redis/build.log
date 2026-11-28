@@ -1,0 +1,806 @@
+scan-build: Using '/usr/lib/llvm-18/bin/clang' for static analysis
+cd src && make all
+make[1]: Entering directory '/tmp/build/redis/src'
+rm -rf redis-server redis-sentinel redis-cli redis-benchmark redis-check-rdb redis-check-aof *.o *.gcda *.gcno *.gcov redis.info lcov-html
+(cd ../deps && make distclean)
+make[2]: Entering directory '/tmp/build/redis/deps'
+(cd hiredis && make clean) > /dev/null || true
+(cd linenoise && make clean) > /dev/null || true
+(cd lua && make clean) > /dev/null || true
+(cd geohash-int && make clean) > /dev/null || true
+(cd jemalloc && [ -f Makefile ] && make distclean) > /dev/null || true
+(rm -f .make-*)
+make[2]: Leaving directory '/tmp/build/redis/deps'
+(rm -f .make-*)
+echo STD=-std=c99 -pedantic -DREDIS_STATIC='' >> .make-settings
+echo WARN=-Wall -W >> .make-settings
+echo OPT=-O2 >> .make-settings
+echo MALLOC=libc >> .make-settings
+echo CFLAGS= >> .make-settings
+echo LDFLAGS= >> .make-settings
+echo REDIS_CFLAGS= >> .make-settings
+echo REDIS_LDFLAGS= >> .make-settings
+echo PREV_FINAL_CFLAGS=-std=c99 -pedantic -DREDIS_STATIC='' -Wall -W -O2 -g -ggdb   -I../deps/geohash-int -I../deps/hiredis -I../deps/linenoise -I../deps/lua/src >> .make-settings
+echo PREV_FINAL_LDFLAGS=  -g -ggdb -rdynamic >> .make-settings
+(cd ../deps && make hiredis linenoise lua geohash-int)
+make[2]: Entering directory '/tmp/build/redis/deps'
+(cd hiredis && make clean) > /dev/null || true
+(cd linenoise && make clean) > /dev/null || true
+(cd lua && make clean) > /dev/null || true
+(cd geohash-int && make clean) > /dev/null || true
+(cd jemalloc && [ -f Makefile ] && make distclean) > /dev/null || true
+(rm -f .make-*)
+(echo "" > .make-cflags)
+(echo "" > .make-ldflags)
+[32;1mMAKE[0m [37;1mhiredis[0m
+cd hiredis && make static
+make[3]: Entering directory '/tmp/build/redis/deps/hiredis'
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -std=c99 -pedantic -c -O3 -fPIC  -Wall -W -Wstrict-prototypes -Wwrite-strings -g -ggdb  net.c
+In file included from net.c:34:
+In file included from /usr/include/aarch64-linux-gnu/sys/types.h:25:
+/usr/include/features.h:196:3: warning: "_BSD_SOURCE and _SVID_SOURCE are deprecated, use _DEFAULT_SOURCE" [-W#warnings]
+  196 | # warning "_BSD_SOURCE and _SVID_SOURCE are deprecated, use _DEFAULT_SOURCE"
+      |   ^
+1 warning generated.
+net.c:274:10: warning: Although the value stored to 'rv' is used in the enclosing expression, the value is never actually read from 'rv' [deadcode.DeadStores]
+  274 |     if ((rv = getaddrinfo(addr,_port,&hints,&servinfo)) != 0) {
+      |          ^    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1 warning generated.
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -std=c99 -pedantic -c -O3 -fPIC  -Wall -W -Wstrict-prototypes -Wwrite-strings -g -ggdb  hiredis.c
+In file included from hiredis.c:33:
+In file included from /usr/include/string.h:26:
+In file included from /usr/include/aarch64-linux-gnu/bits/libc-header-start.h:33:
+/usr/include/features.h:196:3: warning: "_BSD_SOURCE and _SVID_SOURCE are deprecated, use _DEFAULT_SOURCE" [-W#warnings]
+  196 | # warning "_BSD_SOURCE and _SVID_SOURCE are deprecated, use _DEFAULT_SOURCE"
+      |   ^
+1 warning generated.
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -std=c99 -pedantic -c -O3 -fPIC  -Wall -W -Wstrict-prototypes -Wwrite-strings -g -ggdb  sds.c
+sds.c:221:17: warning: Argument to realloc() is offset by 12 bytes from the start of memory allocated by malloc() [unix.Malloc]
+  221 |         newsh = s_realloc(sh, hdrlen+newlen+1);
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+./sdsalloc.h:41:19: note: expanded from macro 's_realloc'
+   41 | #define s_realloc zrealloc
+      |                   ^
+./zmalloc.h:8:18: note: expanded from macro 'zrealloc'
+    8 | #define zrealloc realloc
+      |                  ^
+sds.c:221:17: warning: Argument to realloc() is offset by 14 bytes from the start of memory allocated by malloc() [unix.Malloc]
+  221 |         newsh = s_realloc(sh, hdrlen+newlen+1);
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+./sdsalloc.h:41:19: note: expanded from macro 's_realloc'
+   41 | #define s_realloc zrealloc
+      |                   ^
+./zmalloc.h:8:18: note: expanded from macro 'zrealloc'
+    8 | #define zrealloc realloc
+      |                  ^
+sds.c:221:17: warning: Argument to realloc() is offset by 8 bytes from the start of memory allocated by malloc() [unix.Malloc]
+  221 |         newsh = s_realloc(sh, hdrlen+newlen+1);
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+./sdsalloc.h:41:19: note: expanded from macro 's_realloc'
+   41 | #define s_realloc zrealloc
+      |                   ^
+./zmalloc.h:8:18: note: expanded from macro 'zrealloc'
+    8 | #define zrealloc realloc
+      |                  ^
+sds.c:230:9: warning: Argument to free() is offset by 12 bytes from the start of memory allocated by malloc() [unix.Malloc]
+  230 |         s_free(sh);
+      |         ^~~~~~~~~~
+./sdsalloc.h:42:16: note: expanded from macro 's_free'
+   42 | #define s_free zfree
+      |                ^
+./zmalloc.h:10:15: note: expanded from macro 'zfree'
+   10 | #define zfree free
+      |               ^
+sds.c:230:9: warning: Argument to free() is offset by 14 bytes from the start of memory allocated by malloc() [unix.Malloc]
+  230 |         s_free(sh);
+      |         ^~~~~~~~~~
+./sdsalloc.h:42:16: note: expanded from macro 's_free'
+   42 | #define s_free zfree
+      |                ^
+./zmalloc.h:10:15: note: expanded from macro 'zfree'
+   10 | #define zfree free
+      |               ^
+sds.c:230:9: warning: Argument to free() is offset by 16 bytes from the start of memory allocated by malloc() [unix.Malloc]
+  230 |         s_free(sh);
+      |         ^~~~~~~~~~
+./sdsalloc.h:42:16: note: expanded from macro 's_free'
+   42 | #define s_free zfree
+      |                ^
+./zmalloc.h:10:15: note: expanded from macro 'zfree'
+   10 | #define zfree free
+      |               ^
+sds.c:230:9: warning: Argument to free() is offset by 17 bytes from the start of memory allocated by malloc() [unix.Malloc]
+  230 |         s_free(sh);
+      |         ^~~~~~~~~~
+./sdsalloc.h:42:16: note: expanded from macro 's_free'
+   42 | #define s_free zfree
+      |                ^
+./zmalloc.h:10:15: note: expanded from macro 'zfree'
+   10 | #define zfree free
+      |               ^
+sds.c:230:9: warning: Argument to free() is offset by 8 bytes from the start of memory allocated by malloc() [unix.Malloc]
+  230 |         s_free(sh);
+      |         ^~~~~~~~~~
+./sdsalloc.h:42:16: note: expanded from macro 's_free'
+   42 | #define s_free zfree
+      |                ^
+./zmalloc.h:10:15: note: expanded from macro 'zfree'
+   10 | #define zfree free
+      |               ^
+sds.c:687:10: warning: Although the value stored to 'start' is used in the enclosing expression, the value is never actually read from 'start' [deadcode.DeadStores]
+  687 |     sp = start = s;
+      |          ^       ~
+sds.c:1084:27: warning: Potential memory leak [unix.Malloc]
+ 1084 |     for (j = 0; j < argc; j++) {
+      |                           ^
+sds.c:1084:27: warning: Potential memory leak [unix.Malloc]
+ 1084 |     for (j = 0; j < argc; j++) {
+      |                           ^
+sds.c:1084:27: warning: Potential memory leak [unix.Malloc]
+ 1084 |     for (j = 0; j < argc; j++) {
+      |                           ^
+12 warnings generated.
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -std=c99 -pedantic -c -O3 -fPIC  -Wall -W -Wstrict-prototypes -Wwrite-strings -g -ggdb  async.c
+In file included from async.c:33:
+In file included from /usr/include/stdlib.h:26:
+In file included from /usr/include/aarch64-linux-gnu/bits/libc-header-start.h:33:
+/usr/include/features.h:196:3: warning: "_BSD_SOURCE and _SVID_SOURCE are deprecated, use _DEFAULT_SOURCE" [-W#warnings]
+  196 | # warning "_BSD_SOURCE and _SVID_SOURCE are deprecated, use _DEFAULT_SOURCE"
+      |   ^
+1 warning generated.
+ar rcs libhiredis.a net.o hiredis.o sds.o async.o
+make[3]: Leaving directory '/tmp/build/redis/deps/hiredis'
+[32;1mMAKE[0m [37;1mlinenoise[0m
+cd linenoise && make
+make[3]: Entering directory '/tmp/build/redis/deps/linenoise'
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer  -Wall -Os -g  -c linenoise.c
+make[3]: Leaving directory '/tmp/build/redis/deps/linenoise'
+[32;1mMAKE[0m [37;1mlua[0m
+cd lua/src && make all CFLAGS="-O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' " MYLDFLAGS="" AR="ar rcu"
+make[3]: Entering directory '/tmp/build/redis/deps/lua/src'
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o lapi.o lapi.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o lcode.o lcode.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o ldebug.o ldebug.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o ldo.o ldo.c
+ldo.c:496:7: warning: unused variable 'c' [-Wunused-variable]
+  496 |   int c = luaZ_lookahead(p->z);
+      |       ^
+1 warning generated.
+ldo.c:496:7: warning: Value stored to 'c' during its initialization is never read [deadcode.DeadStores]
+  496 |   int c = luaZ_lookahead(p->z);
+      |       ^   ~~~~~~~~~~~~~~~~~~~~
+1 warning generated.
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o ldump.o ldump.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o lfunc.o lfunc.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o lgc.o lgc.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o llex.o llex.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o lmem.o lmem.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o lobject.o lobject.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o lopcodes.o lopcodes.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o lparser.o lparser.c
+lparser.c:986:32: warning: Access to field 'nactvar' results in a dereference of a null pointer (loaded from variable 'bl') [core.NullDereference]
+  986 |     luaK_codeABC(fs, OP_CLOSE, bl->nactvar, 0, 0);
+      |                                ^~~~~~~~~~~
+lparser.c:1229:13: warning: The left operand of '==' is a garbage value [core.UndefinedBinaryOperatorResult]
+ 1229 |   if (v.v.k == VCALL)  /* stat -> func */
+      |       ~~~~~ ^
+2 warnings generated.
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o lstate.o lstate.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o lstring.o lstring.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o ltable.o ltable.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o ltm.o ltm.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o lundump.o lundump.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o lvm.o lvm.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o lzio.o lzio.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o strbuf.o strbuf.c
+In file included from strbuf.c:30:
+./strbuf.h:142:23: warning: Array access (via field 'buf') results in a null pointer dereference [core.NullDereference]
+  142 |     s->buf[s->length] = 0;
+      |        ~~~            ^
+strbuf.c:53:12: warning: Access to field 'buf' results in a dereference of a null pointer (loaded from variable 's') [core.NullDereference]
+   53 |     s->buf = NULL;
+      |     ~      ^
+2 warnings generated.
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o fpconv.o fpconv.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o lauxlib.o lauxlib.c
+lauxlib.c:577:61: warning: while loop has empty body [-Wempty-body]
+  577 |    while ((c = getc(lf.f)) != EOF && c != LUA_SIGNATURE[0]) ;
+      |                                                             ^
+lauxlib.c:577:61: note: put the semicolon on a separate line to silence this warning
+1 warning generated.
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o lbaselib.o lbaselib.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o ldblib.o ldblib.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o liolib.o liolib.c
+liolib.c:300:9: warning: Null pointer passed to 3rd parameter expecting 'nonnull' [core.NonNullParamChecker]
+  300 |     if (fgets(p, LUAL_BUFFERSIZE, f) == NULL) {  /* eof? */
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1 warning generated.
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o lmathlib.o lmathlib.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o loslib.o loslib.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o ltablib.o ltablib.c
+ltablib.c:140:5: warning: misleading indentation; statement is not part of the previous 'if' [-Wmisleading-indentation]
+  140 |     luaL_addvalue(b);
+      |     ^
+ltablib.c:137:3: note: previous statement is here
+  137 |   if (!lua_isstring(L, -1))
+      |   ^
+1 warning generated.
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o lstrlib.o lstrlib.c
+lstrlib.c:322:43: warning: Dereference of null pointer (loaded from variable 's') [core.NullDereference]
+  322 |     else if (s<ms->src_end && singlematch(uchar(*s), p, ep))
+      |                                           ^~~~~~~~~
+lstrlib.c:24:41: note: expanded from macro 'uchar'
+   24 | #define uchar(c)        ((unsigned char)(c))
+      |                                         ^~~
+1 warning generated.
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o loadlib.o loadlib.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o linit.o linit.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o lua_cjson.o lua_cjson.c
+lua_cjson.c:1022:23: warning: Array access (from variable 'ch2token') results in a null pointer dereference [core.NullDereference]
+ 1022 |         token->type = ch2token[ch];
+      |                       ^~~~~~~~~~~~
+lua_cjson.c:1229:9: warning: 2nd function call argument is an uninitialized value [core.CallAndMessage]
+ 1229 |         lua_pushlstring(l, token->value.string, token->string_len);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+lua_cjson.c:1232:9: warning: 2nd function call argument is an uninitialized value [core.CallAndMessage]
+ 1232 |         lua_pushnumber(l, token->value.number);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+lua_cjson.c:1235:9: warning: 2nd function call argument is an uninitialized value [core.CallAndMessage]
+ 1235 |         lua_pushboolean(l, token->value.boolean);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+4 warnings generated.
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o lua_struct.o lua_struct.c
+lua_struct.c:285:48: warning: Right operand is negative in left shift [core.BitwiseShift]
+  285 |     Uinttype mask = (Uinttype)(~((Uinttype)0)) << (size*8 - 1);
+      |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~
+lua_struct.c:322:9: warning: 2nd function call argument is an uninitialized value [core.CallAndMessage]
+  322 |         lua_pushnumber(L, f);
+      |         ^~~~~~~~~~~~~~~~~~~~
+lua_struct.c:329:9: warning: 2nd function call argument is an uninitialized value [core.CallAndMessage]
+  329 |         lua_pushnumber(L, d);
+      |         ^~~~~~~~~~~~~~~~~~~~
+3 warnings generated.
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o lua_cmsgpack.o lua_cmsgpack.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o lua_bit.o lua_bit.c
+lua_bit.c:117:17: warning: Right shift by '32' overflows the capacity of 'UBits' [core.BitwiseShift]
+  117 | BIT_SH(bit_rol, brol)
+      | ~~~~~~~~~~~~~~~~^~~~~
+lua_bit.c:113:59: note: expanded from macro 'BIT_SH'
+  113 |     UBits b = barg(L, 1); UBits n = barg(L, 2) & 31; BRET(fn(b, n)) }
+      |                                                      ~~~~~^~~~~~~~~
+lua_bit.c:109:36: note: expanded from macro 'brol'
+  109 | #define brol(b, n)  ((b << n) | (b >> (32-n)))
+      |                                    ^
+lua_bit.c:94:56: note: expanded from macro 'BRET'
+   94 | #define BRET(b)  lua_pushnumber(L, (lua_Number)(SBits)(b)); return 1;
+      |                                                        ^
+lua_bit.c:118:17: warning: Left shift by '32' overflows the capacity of 'UBits' [core.BitwiseShift]
+  118 | BIT_SH(bit_ror, bror)
+      | ~~~~~~~~~~~~~~~~^~~~~
+lua_bit.c:113:59: note: expanded from macro 'BIT_SH'
+  113 |     UBits b = barg(L, 1); UBits n = barg(L, 2) & 31; BRET(fn(b, n)) }
+      |                                                      ~~~~~^~~~~~~~~
+lua_bit.c:110:25: note: expanded from macro 'bror'
+  110 | #define bror(b, n)  ((b << (32-n)) | (b >> n))
+      |                         ^
+lua_bit.c:94:56: note: expanded from macro 'BRET'
+   94 | #define BRET(b)  lua_pushnumber(L, (lua_Number)(SBits)(b)); return 1;
+      |                                                        ^
+2 warnings generated.
+ar rcu liblua.a lapi.o lcode.o ldebug.o ldo.o ldump.o lfunc.o lgc.o llex.o lmem.o lobject.o lopcodes.o lparser.o lstate.o lstring.o ltable.o ltm.o lundump.o lvm.o lzio.o strbuf.o fpconv.o lauxlib.o lbaselib.o ldblib.o liolib.o lmathlib.o loslib.o ltablib.o lstrlib.o loadlib.o linit.o lua_cjson.o lua_struct.o lua_cmsgpack.o lua_bit.o	# DLL needs all object files
+ar: `u' modifier ignored since `D' is the default (see `U')
+ranlib liblua.a
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o lua.o lua.c
+lua.c:245:34: warning: Null pointer passed to 1st parameter expecting 'nonnull' [core.NonNullParamChecker]
+  245 |   if (strcmp(fname, "-") == 0 && strcmp(argv[n-1], "--") != 0) 
+      |                                  ^~~~~~~~~~~~~~~~~~~~~~~
+1 warning generated.
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -o lua  lua.o liblua.a -lm 
+/usr/bin/ld: liblua.a(loslib.o): in function `os_tmpname':
+loslib.c:(.text+0x8d8): warning: the use of `tmpnam' is dangerous, better use `mkstemp'
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o luac.o luac.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -O2 -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC=''    -c -o print.o print.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer -o luac  luac.o print.o liblua.a -lm 
+make[3]: Leaving directory '/tmp/build/redis/deps/lua/src'
+[32;1mMAKE[0m [37;1mgeohash-int[0m
+cd geohash-int && make
+make[3]: Entering directory '/tmp/build/redis/deps/geohash-int'
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer  -Wall -O2 -g  -c geohash.c
+/usr/share/clang/scan-build-18/bin/../libexec/ccc-analyzer  -Wall -O2 -g  -c geohash_helper.c
+make[3]: Leaving directory '/tmp/build/redis/deps/geohash-int'
+make[2]: Leaving directory '/tmp/build/redis/deps'
+    [34mCC[0m [33madlist.o[0m
+    [34mCC[0m [33mquicklist.o[0m
+quicklist.c:508:25: warning: Access to field 'zl' results in a dereference of a null pointer (loaded from field 'tail') [core.NullDereference]
+  508 |             ziplistPush(quicklist->tail->zl, value, sz, ZIPLIST_TAIL);
+      |                         ^~~~~~~~~~~~~~~~~~~
+quicklist.c:712:34: warning: Access to field 'zl' results in a dereference of a null pointer (loaded from variable 'keep') [core.NullDereference]
+  712 |         keep->count = ziplistLen(keep->zl);
+      |                                  ^~~~~~~~
+quicklist.c:1149:20: warning: Called function pointer is null (null dereference) [core.CallAndMessage]
+ 1149 |         iter->zi = nextFn(iter->current->zl, iter->zi);
+      |                    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+3 warnings generated.
+    [34mCC[0m [33mae.o[0m
+    [34mCC[0m [33manet.o[0m
+anet.c:581:22: warning: The left operand of '==' is a garbage value [core.UndefinedBinaryOperatorResult]
+  581 |     if (sa.ss_family == AF_INET) {
+      |         ~~~~~~~~~~~~ ^
+anet.c:637:22: warning: The left operand of '==' is a garbage value [core.UndefinedBinaryOperatorResult]
+  637 |     if (sa.ss_family == AF_INET) {
+      |         ~~~~~~~~~~~~ ^
+2 warnings generated.
+    [34mCC[0m [33mdict.o[0m
+dict.c:663:27: warning: Access to field 'next' results in a dereference of a null pointer (loaded from variable 'he') [core.NullDereference]
+  663 |     while(listele--) he = he->next;
+      |                           ^~~~~~~~
+1 warning generated.
+    [34mCC[0m [33mserver.o[0m
+In file included from server.c:30:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+server.c:1134:31: warning: passing arguments to 'prepareForShutdown' without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+ 1134 |         if (prepareForShutdown(SHUTDOWN_NOFLAGS) == C_OK) exit(0);
+      |                               ^
+server.c:1640:27: warning: passing arguments to 'prepareForShutdown' without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+ 1640 |         prepareForShutdown(SHUTDOWN_NOFLAGS) != C_OK) return C_ERR;
+      |                           ^
+In file included from server.c:30:
+./server.h:1319:5: warning: a function declaration without a prototype is deprecated in all versions of C and is treated as a zero-parameter prototype in C23, conflicting with a subsequent definition [-Wdeprecated-non-prototype]
+ 1319 | int prepareForShutdown();
+      |     ^
+server.c:2554:5: note: conflicting prototype is here
+ 2554 | int prepareForShutdown(int flags) {
+      |     ^
+4 warnings generated.
+    [34mCC[0m [33msds.o[0m
+sds.c:687:10: warning: Although the value stored to 'start' is used in the enclosing expression, the value is never actually read from 'start' [deadcode.DeadStores]
+  687 |     sp = start = s;
+      |          ^       ~
+1 warning generated.
+    [34mCC[0m [33mzmalloc.o[0m
+zmalloc.c:132:21: warning: Dereference of null pointer [core.NullDereference]
+  132 |     *((size_t*)ptr) = size;
+      |     ~~~~~~~~~~~~~~~~^~~~~~
+zmalloc.c:146:21: warning: Dereference of null pointer [core.NullDereference]
+  146 |     *((size_t*)ptr) = size;
+      |     ~~~~~~~~~~~~~~~~^~~~~~
+zmalloc.c:174:24: warning: Dereference of null pointer [core.NullDereference]
+  174 |     *((size_t*)newptr) = size;
+      |     ~~~~~~~~~~~~~~~~~~~^~~~~~
+3 warnings generated.
+    [34mCC[0m [33mlzf_c.o[0m
+In file included from lzf_c.c:37:
+./lzfP.h:168:6: warning: macro expansion producing 'defined' has undefined behavior [-Wexpansion-to-defined]
+  168 | #if !STRICT_ALIGN
+      |      ^
+./lzfP.h:82:25: note: expanded from macro 'STRICT_ALIGN'
+   82 | # define STRICT_ALIGN !(defined(__i386) || defined (__amd64))
+      |                         ^
+./lzfP.h:168:6: warning: macro expansion producing 'defined' has undefined behavior [-Wexpansion-to-defined]
+./lzfP.h:82:44: note: expanded from macro 'STRICT_ALIGN'
+   82 | # define STRICT_ALIGN !(defined(__i386) || defined (__amd64))
+      |                                            ^
+lzf_c.c:155:5: warning: macro expansion producing 'defined' has undefined behavior [-Wexpansion-to-defined]
+  155 | #if STRICT_ALIGN
+      |     ^
+./lzfP.h:82:25: note: expanded from macro 'STRICT_ALIGN'
+   82 | # define STRICT_ALIGN !(defined(__i386) || defined (__amd64))
+      |                         ^
+lzf_c.c:155:5: warning: macro expansion producing 'defined' has undefined behavior [-Wexpansion-to-defined]
+./lzfP.h:82:44: note: expanded from macro 'STRICT_ALIGN'
+   82 | # define STRICT_ALIGN !(defined(__i386) || defined (__amd64))
+      |                                            ^
+4 warnings generated.
+    [34mCC[0m [33mlzf_d.o[0m
+In file included from lzf_d.c:37:
+./lzfP.h:168:6: warning: macro expansion producing 'defined' has undefined behavior [-Wexpansion-to-defined]
+  168 | #if !STRICT_ALIGN
+      |      ^
+./lzfP.h:82:25: note: expanded from macro 'STRICT_ALIGN'
+   82 | # define STRICT_ALIGN !(defined(__i386) || defined (__amd64))
+      |                         ^
+./lzfP.h:168:6: warning: macro expansion producing 'defined' has undefined behavior [-Wexpansion-to-defined]
+./lzfP.h:82:44: note: expanded from macro 'STRICT_ALIGN'
+   82 | # define STRICT_ALIGN !(defined(__i386) || defined (__amd64))
+      |                                            ^
+2 warnings generated.
+    [34mCC[0m [33mpqsort.o[0m
+pqsort.c:106:7: warning: performing pointer subtraction with a null pointer has undefined behavior [-Wnull-pointer-subtraction]
+  106 | loop:   SWAPINIT(a, es);
+      |         ^~~~~~~~~~~~~~~
+pqsort.c:65:47: note: expanded from macro 'SWAPINIT'
+   65 | #define SWAPINIT(a, es) swaptype = ((char *)a - (char *)0) % sizeof(long) || \
+      |                                               ^ ~~~~~~~~~
+1 warning generated.
+    [34mCC[0m [33mzipmap.o[0m
+    [34mCC[0m [33msha1.o[0m
+sha1.c:108:5: warning: Value stored to 'a' is never read [deadcode.DeadStores]
+  108 |     a = b = c = d = e = 0;
+      |     ^   ~~~~~~~~~~~~~~~~~
+sha1.c:108:9: warning: Although the value stored to 'b' is used in the enclosing expression, the value is never actually read from 'b' [deadcode.DeadStores]
+  108 |     a = b = c = d = e = 0;
+      |         ^   ~~~~~~~~~~~~~
+sha1.c:108:13: warning: Although the value stored to 'c' is used in the enclosing expression, the value is never actually read from 'c' [deadcode.DeadStores]
+  108 |     a = b = c = d = e = 0;
+      |             ^   ~~~~~~~~~
+sha1.c:108:17: warning: Although the value stored to 'd' is used in the enclosing expression, the value is never actually read from 'd' [deadcode.DeadStores]
+  108 |     a = b = c = d = e = 0;
+      |                 ^   ~~~~~
+sha1.c:108:21: warning: Although the value stored to 'e' is used in the enclosing expression, the value is never actually read from 'e' [deadcode.DeadStores]
+  108 |     a = b = c = d = e = 0;
+      |                     ^   ~
+5 warnings generated.
+    [34mCC[0m [33mziplist.o[0m
+    [34mCC[0m [33mrelease.o[0m
+    [34mCC[0m [33mnetworking.o[0m
+In file included from networking.c:30:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+networking.c:959:13: warning: Value stored to 'nwritten' is never read [deadcode.DeadStores]
+  959 |             nwritten = 0;
+      |             ^          ~
+1 warning generated.
+    [34mCC[0m [33mutil.o[0m
+util.c:517:13: warning: Value stored to 'l' is never read [deadcode.DeadStores]
+  517 |             l -= sizeof(pid);
+      |             ^    ~~~~~~~~~~~
+util.c:518:13: warning: Value stored to 'x' is never read [deadcode.DeadStores]
+  518 |             x += sizeof(pid);
+      |             ^    ~~~~~~~~~~~
+2 warnings generated.
+    [34mCC[0m [33mobject.o[0m
+In file included from object.c:31:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+    [34mCC[0m [33mdb.o[0m
+In file included from db.c:30:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+db.c:727:27: warning: passing arguments to 'prepareForShutdown' without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  727 |     if (prepareForShutdown(flags) == C_OK) exit(0);
+      |                           ^
+2 warnings generated.
+db.c:580:16: warning: Access to field 'type' results in a dereference of a null pointer (loaded from variable 'o') [core.NullDereference]
+  580 |     } else if (o->type == OBJ_SET) {
+      |                ^~~~~~~
+1 warning generated.
+    [34mCC[0m [33mreplication.o[0m
+In file included from replication.c:32:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+    [34mCC[0m [33mrdb.o[0m
+In file included from rdb.c:30:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+    [34mCC[0m [33mt_string.o[0m
+In file included from t_string.c:30:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+    [34mCC[0m [33mt_list.o[0m
+In file included from t_list.c:30:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+    [34mCC[0m [33mt_set.o[0m
+In file included from t_set.c:30:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+    [34mCC[0m [33mt_zset.o[0m
+In file included from t_zset.c:52:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+t_zset.c:144:31: warning: Dereference of undefined pointer value [core.NullDereference]
+  144 |         x->level[i].forward = update[i]->level[i].forward;
+      |                               ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+t_zset.c:157:30: warning: The left operand of '==' is a garbage value [core.UndefinedBinaryOperatorResult]
+  157 |     x->backward = (update[0] == zsl->header) ? NULL : update[0];
+      |                    ~~~~~~~~~ ^
+t_zset.c:1052:13: warning: Although the value stored to 'sptr' is used in the enclosing expression, the value is never actually read from 'sptr' [deadcode.DeadStores]
+ 1052 |     while ((sptr = ziplistNext(zl,eptr)) != NULL) {
+      |             ^      ~~~~~~~~~~~~~~~~~~~~
+3 warnings generated.
+    [34mCC[0m [33mt_hash.o[0m
+In file included from t_hash.c:30:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+    [34mCC[0m [33mconfig.o[0m
+In file included from config.c:31:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+config.c:1420:17: warning: Array access (via field 'lines') results in a null pointer dereference [core.NullDereference]
+ 1420 |         sdsfree(state->lines[linenum]);
+      |                 ^~~~~~~~~~~~~~~~~~~~~
+1 warning generated.
+    [34mCC[0m [33maof.o[0m
+In file included from aof.c:30:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+    [34mCC[0m [33mpubsub.o[0m
+In file included from pubsub.c:30:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+    [34mCC[0m [33mmulti.o[0m
+In file included from multi.c:30:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+    [34mCC[0m [33mdebug.o[0m
+In file included from debug.c:30:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+debug.c:651:41: warning: unused parameter 'uc' [-Wunused-parameter]
+  651 | static void *getMcontextEip(ucontext_t *uc) {
+      |                                         ^
+debug.c:682:1: warning: non-void function does not return a value [-Wreturn-type]
+  682 | }
+      | ^
+debug.c:697:31: warning: unused parameter 'uc' [-Wunused-parameter]
+  697 | void logRegisters(ucontext_t *uc) {
+      |                               ^
+4 warnings generated.
+debug.c:399:13: warning: Value stored to 'nextra' is never read [deadcode.DeadStores]
+  399 |             nextra += used;
+      |             ^         ~~~~
+debug.c:400:13: warning: Value stored to 'remaining' is never read [deadcode.DeadStores]
+  400 |             remaining -= used;
+      |             ^            ~~~~
+2 warnings generated.
+    [34mCC[0m [33msort.o[0m
+In file included from sort.c:32:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+sort.c:313:14: warning: Value stored to 'vectorlen' is never read [deadcode.DeadStores]
+  313 |     default: vectorlen = 0; serverPanic("Bad SORT type"); /* Avoid GCC warning */
+      |              ^           ~
+1 warning generated.
+    [34mCC[0m [33mintset.o[0m
+    [34mCC[0m [33msyncio.o[0m
+In file included from syncio.c:31:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+    [34mCC[0m [33mcluster.o[0m
+In file included from cluster.c:31:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+    [34mCC[0m [33mcrc16.o[0m
+In file included from crc16.c:1:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+    [34mCC[0m [33mendianconv.o[0m
+    [34mCC[0m [33mslowlog.o[0m
+In file included from slowlog.c:42:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+    [34mCC[0m [33mscripting.o[0m
+In file included from scripting.c:30:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+In file included from scripting.c:32:
+./rand.h:33:21: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+   33 | int32_t redisLrand48();
+      |                     ^
+      |                      void
+2 warnings generated.
+    [34mCC[0m [33mbio.o[0m
+In file included from bio.c:61:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+    [34mCC[0m [33mrio.o[0m
+In file included from rio.c:56:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+    [34mCC[0m [33mrand.o[0m
+rand.c:71:21: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+   71 | int32_t redisLrand48() {
+      |                     ^
+      |                      void
+1 warning generated.
+    [34mCC[0m [33mmemtest.o[0m
+    [34mCC[0m [33mcrc64.o[0m
+    [34mCC[0m [33mbitops.o[0m
+In file included from bitops.c:31:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+bitops.c:309:40: warning: Left shift by '64' overflows the capacity of 'uint64_t' [core.BitwiseShift]
+  309 |         uint64_t mask = ((uint64_t)-1) << bits;
+      |                         ~~~~~~~~~~~~~~~^~~~~~~
+bitops.c:352:40: warning: Left shift by '64' overflows the capacity of 'uint64_t' [core.BitwiseShift]
+  352 |         uint64_t mask = ((uint64_t)-1) << bits;
+      |                         ~~~~~~~~~~~~~~~^~~~~~~
+bitops.c:1022:42: warning: Assigned value is garbage or undefined [core.uninitialized.Assign]
+ 1022 |                     if (overflow) newval = wrapped;
+      |                                          ^ ~~~~~~~
+bitops.c:1028:42: warning: Assigned value is garbage or undefined [core.uninitialized.Assign]
+ 1028 |                     if (overflow) newval = wrapped;
+      |                                          ^ ~~~~~~~
+bitops.c:1052:42: warning: Assigned value is garbage or undefined [core.uninitialized.Assign]
+ 1052 |                     if (overflow) newval = wrapped;
+      |                                          ^ ~~~~~~~
+bitops.c:1058:42: warning: Assigned value is garbage or undefined [core.uninitialized.Assign]
+ 1058 |                     if (overflow) newval = wrapped;
+      |                                          ^ ~~~~~~~
+6 warnings generated.
+    [34mCC[0m [33msentinel.o[0m
+In file included from sentinel.c:31:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+sentinel.c:1659:14: warning: Although the value stored to 'slave' is used in the enclosing expression, the value is never actually read from 'slave' [deadcode.DeadStores]
+ 1659 |         if ((slave = createSentinelRedisInstance(NULL,SRI_SLAVE,argv[2],
+      |              ^       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ 1660 |                     atoi(argv[3]), ri->quorum, ri)) == NULL)
+      |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1 warning generated.
+    [34mCC[0m [33mnotify.o[0m
+In file included from notify.c:30:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+    [34mCC[0m [33msetproctitle.o[0m
+setproctitle.c:46:6: warning: macro expansion producing 'defined' has undefined behavior [-Wexpansion-to-defined]
+   46 | #if !HAVE_SETPROCTITLE
+      |      ^
+setproctitle.c:42:28: note: expanded from macro 'HAVE_SETPROCTITLE'
+   42 | #define HAVE_SETPROCTITLE (defined __NetBSD__ || defined __FreeBSD__ || defined __OpenBSD__)
+      |                            ^
+setproctitle.c:46:6: warning: macro expansion producing 'defined' has undefined behavior [-Wexpansion-to-defined]
+setproctitle.c:42:50: note: expanded from macro 'HAVE_SETPROCTITLE'
+   42 | #define HAVE_SETPROCTITLE (defined __NetBSD__ || defined __FreeBSD__ || defined __OpenBSD__)
+      |                                                  ^
+setproctitle.c:46:6: warning: macro expansion producing 'defined' has undefined behavior [-Wexpansion-to-defined]
+setproctitle.c:42:73: note: expanded from macro 'HAVE_SETPROCTITLE'
+   42 | #define HAVE_SETPROCTITLE (defined __NetBSD__ || defined __FreeBSD__ || defined __OpenBSD__)
+      |                                                                         ^
+3 warnings generated.
+    [34mCC[0m [33mblocked.o[0m
+In file included from blocked.c:66:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+    [34mCC[0m [33mhyperloglog.o[0m
+In file included from hyperloglog.c:32:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+    [34mCC[0m [33mlatency.o[0m
+In file included from latency.c:36:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+    [34mCC[0m [33msparkline.o[0m
+In file included from sparkline.c:33:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+    [34mCC[0m [33mredis-check-rdb.o[0m
+In file included from redis-check-rdb.c:30:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+1 warning generated.
+redis-check-rdb.c:246:18: warning: Although the value stored to 'db_size' is used in the enclosing expression, the value is never actually read from 'db_size' [deadcode.DeadStores]
+  246 |             if ((db_size = rdbLoadLen(&rdb,NULL)) == RDB_LENERR)
+      |                  ^         ~~~~~~~~~~~~~~~~~~~~~
+redis-check-rdb.c:248:18: warning: Although the value stored to 'expires_size' is used in the enclosing expression, the value is never actually read from 'expires_size' [deadcode.DeadStores]
+  248 |             if ((expires_size = rdbLoadLen(&rdb,NULL)) == RDB_LENERR)
+      |                  ^              ~~~~~~~~~~~~~~~~~~~~~
+2 warnings generated.
+    [34mCC[0m [33mgeo.o[0m
+In file included from geo.c:31:
+In file included from ./geo.h:4:
+./server.h:1319:23: warning: a function declaration without a prototype is deprecated in all versions of C [-Wstrict-prototypes]
+ 1319 | int prepareForShutdown();
+      |                       ^
+      |                        void
+geo.c:355:38: warning: missing field 'longitude' initializer [-Wmissing-field-initializers]
+  355 |             GeoHashArea myarea = {{0}};
+      |                                      ^
+2 warnings generated.
+    [34;1mLINK[0m [37;1mredis-server[0m
+    [34;1mINSTALL[0m [37;1mredis-sentinel[0m
+    [34mCC[0m [33mredis-cli.o[0m
+In file included from redis-cli.c:50:
+../deps/hiredis/sds.h:87:27: warning: Array access (from variable 's') results in a null pointer dereference [core.NullDereference]
+   87 |     unsigned char flags = s[-1];
+      |                           ^~~~~
+redis-cli.c:823:9: warning: The 1st argument to 'fwrite' is NULL but should not be NULL [unix.StdCLibraryFunctions]
+  823 |         fwrite(out,sdslen(out),1,stdout);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+redis-cli.c:1688:14: warning: Access to field 'fd' results in a dereference of a null pointer (loaded from variable 'context') [core.NullDereference]
+ 1688 |     int fd = context->fd;
+      |              ^~~~~~~~~~~
+3 warnings generated.
+    [34;1mLINK[0m [37;1mredis-cli[0m
+    [34mCC[0m [33mredis-benchmark.o[0m
+    [34;1mLINK[0m [37;1mredis-benchmark[0m
+    [34;1mINSTALL[0m [37;1mredis-check-rdb[0m
+    [34mCC[0m [33mredis-check-aof.o[0m
+    [34;1mLINK[0m [37;1mredis-check-aof[0m
+
+Hint: It's a good idea to run 'make test' ;)
+
+make[1]: Leaving directory '/tmp/build/redis/src'
+scan-build: Analysis run complete.

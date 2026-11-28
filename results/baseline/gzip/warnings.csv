@@ -1,0 +1,2 @@
+checker,message,file,line
+unix.Malloc,Use of memory after it is freed,lib/vasnprintf.c,5203

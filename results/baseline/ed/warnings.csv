@@ -1,0 +1,8 @@
+checker,message,file,line
+core.NullDereference,Access to field 'q_forw' results in a dereference of a null pointer (loaded from variable 'lp'),glbl.c,66
+core.NullDereference,Array access (from variable 'file') results in a null pointer dereference,signal.c,214
+deadcode.DeadStores,Value stored to 'signum' is never read,signal.c,42
+deadcode.DeadStores,Value stored to 'signum' is never read,signal.c,97
+deadcode.DeadStores,Value stored to 'tpat' during its initialization is never read,re.c,254
+unix.Malloc,Potential leak of memory pointed to by 'lp',buf.c,441
+unix.Malloc,Potential memory leak,carg_parser.c,230

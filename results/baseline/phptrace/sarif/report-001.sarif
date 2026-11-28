@@ -1,0 +1,611 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/cos02/schemas/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "artifacts": [
+        {
+          "length": 12530,
+          "location": {
+            "index": 0,
+            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+          },
+          "mimeType": "text/plain",
+          "roles": [
+            "resultFile"
+          ]
+        }
+      ],
+      "columnKind": "unicodeCodePoints",
+      "results": [
+        {
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Value stored to 'ret' is never read"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 121
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "index": 0,
+                  "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                },
+                "region": {
+                  "endColumn": 5,
+                  "startColumn": 5,
+                  "startLine": 121
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Value stored to 'ret' is never read"
+          },
+          "ruleId": "deadcode.DeadStores",
+          "ruleIndex": 0
+        },
+        {
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Although the value stored to 'ret' is used in the enclosing expression, the value is never actually read from 'ret'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                          },
+                          "region": {
+                            "endColumn": 14,
+                            "startColumn": 14,
+                            "startLine": 123
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "index": 0,
+                  "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                },
+                "region": {
+                  "endColumn": 14,
+                  "startColumn": 14,
+                  "startLine": 123
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Although the value stored to 'ret' is used in the enclosing expression, the value is never actually read from 'ret'"
+          },
+          "ruleId": "deadcode.DeadStores",
+          "ruleIndex": 0
+        },
+        {
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'sapi_globals_addr' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                          },
+                          "region": {
+                            "endColumn": 42,
+                            "endLine": 314,
+                            "startColumn": 9,
+                            "startLine": 314
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                          },
+                          "region": {
+                            "endColumn": 42,
+                            "endLine": 314,
+                            "startColumn": 9,
+                            "startLine": 314
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 314
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                          },
+                          "region": {
+                            "endColumn": 82,
+                            "endLine": 316,
+                            "startColumn": 13,
+                            "startLine": 316
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 316
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                          },
+                          "region": {
+                            "endColumn": 1,
+                            "endLine": 0,
+                            "startColumn": 13,
+                            "startLine": 323
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 323
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'status_dump'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                          },
+                          "region": {
+                            "endColumn": 35,
+                            "endLine": 328,
+                            "startColumn": 13,
+                            "startLine": 328
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                          },
+                          "region": {
+                            "endColumn": 49,
+                            "endLine": 251,
+                            "startColumn": 12,
+                            "startLine": 251
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is false. Execution continues on line 267"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 251
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming 'interrupted' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                          },
+                          "region": {
+                            "endColumn": 24,
+                            "endLine": 270,
+                            "startColumn": 12,
+                            "startLine": 270
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                          },
+                          "region": {
+                            "endColumn": 24,
+                            "endLine": 270,
+                            "startColumn": 12,
+                            "startLine": 270
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is true.  Entering loop body"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 270
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming 'type' is not equal to PT_MSG_EMPTY"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                          },
+                          "region": {
+                            "endColumn": 33,
+                            "endLine": 276,
+                            "startColumn": 13,
+                            "startLine": 276
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 276
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming the condition is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                          },
+                          "region": {
+                            "endColumn": 60,
+                            "endLine": 284,
+                            "startColumn": 13,
+                            "startLine": 284
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 284
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'type' is not equal to PT_MSG_RET"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                          },
+                          "region": {
+                            "endColumn": 36,
+                            "endLine": 289,
+                            "startColumn": 13,
+                            "startLine": 289
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking false branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                          },
+                          "region": {
+                            "endColumn": 9,
+                            "startColumn": 9,
+                            "startLine": 289
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'type_status_free'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                          },
+                          "region": {
+                            "endColumn": 30,
+                            "endLine": 297,
+                            "startColumn": 9,
+                            "startLine": 297
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "1st function call argument is an uninitialized value"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                          },
+                          "region": {
+                            "endColumn": 29,
+                            "endLine": 213,
+                            "startColumn": 5,
+                            "startLine": 213
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "index": 0,
+                  "uri": "file:///tmp/build/phptrace/cmdtool/trace_status.c"
+                },
+                "region": {
+                  "endColumn": 29,
+                  "endLine": 213,
+                  "startColumn": 5,
+                  "startLine": 213
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "1st function call argument is an uninitialized value"
+          },
+          "ruleId": "core.CallAndMessage",
+          "ruleIndex": 1
+        }
+      ],
+      "tool": {
+        "driver": {
+          "fullName": "clang static analyzer",
+          "informationUri": "https://clang.llvm.org/docs/UsersManual.html",
+          "language": "en-US",
+          "name": "clang",
+          "rules": [
+            {
+              "defaultConfiguration": {
+                "enabled": true,
+                "level": "warning",
+                "rank": -1
+              },
+              "fullDescription": {
+                "text": "Check for values stored to variables that are never read afterwards"
+              },
+              "helpUri": "https://clang.llvm.org/docs/analyzer/checkers.html#deadcode-deadstores",
+              "id": "deadcode.DeadStores",
+              "name": "deadcode.DeadStores"
+            },
+            {
+              "defaultConfiguration": {
+                "enabled": true,
+                "level": "warning",
+                "rank": -1
+              },
+              "fullDescription": {
+                "text": "Check for logical errors for function calls and Objective-C message expressions (e.g., uninitialized arguments, null function pointers)"
+              },
+              "helpUri": "https://clang.llvm.org/docs/analyzer/checkers.html#core-callandmessage",
+              "id": "core.CallAndMessage",
+              "name": "core.CallAndMessage"
+            }
+          ],
+          "version": "Ubuntu clang version 18.1.3 (1ubuntu1)"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

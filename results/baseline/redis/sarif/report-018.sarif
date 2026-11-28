@@ -1,0 +1,846 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/cos02/schemas/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "artifacts": [
+        {
+          "length": 36696,
+          "location": {
+            "index": 0,
+            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+          },
+          "mimeType": "text/plain",
+          "roles": [
+            "resultFile"
+          ]
+        }
+      ],
+      "columnKind": "unicodeCodePoints",
+      "results": [
+        {
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'chunk'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 19,
+                            "endLine": 391,
+                            "startColumn": 3,
+                            "startLine": 391
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'islast' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 11,
+                            "startColumn": 11,
+                            "startLine": 1329
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "endLine": 1329,
+                            "startColumn": 10,
+                            "startLine": 1329
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is true.  Entering loop body"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 3,
+                            "startColumn": 3,
+                            "startLine": 1329
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'statement'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 27,
+                            "endLine": 1330,
+                            "startColumn": 14,
+                            "startLine": 1330
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Control jumps to 'case TK_BREAK:'  at line 1312"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 3,
+                            "startColumn": 3,
+                            "startLine": 1273
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'breakstat'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 20,
+                            "endLine": 1314,
+                            "startColumn": 7,
+                            "startLine": 1314
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming 'bl' is non-null"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 10,
+                            "startColumn": 10,
+                            "startLine": 979
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 10,
+                            "startColumn": 10,
+                            "startLine": 979
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming field 'isbreakable' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 32,
+                            "endLine": 979,
+                            "startColumn": 16,
+                            "startLine": 979
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is true.  Entering loop body"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 3,
+                            "startColumn": 3,
+                            "startLine": 979
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Value assigned to 'bl'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 22,
+                            "endLine": 981,
+                            "startColumn": 5,
+                            "startLine": 981
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming 'bl' is null"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 10,
+                            "startColumn": 10,
+                            "startLine": 979
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Assuming pointer value is null"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 10,
+                            "startColumn": 10,
+                            "startLine": 979
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is false"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 13,
+                            "startColumn": 13,
+                            "startLine": 979
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'bl' is null"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 8,
+                            "startColumn": 8,
+                            "startLine": 983
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 3,
+                            "startColumn": 3,
+                            "startLine": 983
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "important",
+                      "location": {
+                        "message": {
+                          "text": "Assuming 'upval' is not equal to 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 7,
+                            "startColumn": 7,
+                            "startLine": 985
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Taking true branch"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 3,
+                            "startColumn": 3,
+                            "startLine": 985
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Access to field 'nactvar' results in a dereference of a null pointer (loaded from variable 'bl')"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 43,
+                            "endLine": 986,
+                            "startColumn": 32,
+                            "startLine": 986
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "index": 0,
+                  "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                },
+                "region": {
+                  "endColumn": 43,
+                  "endLine": 986,
+                  "startColumn": 32,
+                  "startLine": 986
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Access to field 'nactvar' results in a dereference of a null pointer (loaded from variable 'bl')"
+          },
+          "ruleId": "core.NullDereference",
+          "ruleIndex": 0
+        },
+        {
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'chunk'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 19,
+                            "endLine": 391,
+                            "startColumn": 3,
+                            "startLine": 391
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "'islast' is 0"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 11,
+                            "startColumn": 11,
+                            "startLine": 1329
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Left side of '&&' is true"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 17,
+                            "endLine": 1329,
+                            "startColumn": 10,
+                            "startLine": 1329
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is true.  Entering loop body"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 3,
+                            "startColumn": 3,
+                            "startLine": 1329
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'statement'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 27,
+                            "endLine": 1330,
+                            "startColumn": 14,
+                            "startLine": 1330
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Control jumps to the 'default' case at line 1317"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 3,
+                            "startColumn": 3,
+                            "startLine": 1273
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'exprstat'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 19,
+                            "endLine": 1318,
+                            "startColumn": 7,
+                            "startLine": 1318
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'primaryexp'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 23,
+                            "endLine": 1228,
+                            "startColumn": 3,
+                            "startLine": 1228
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Calling 'prefixexp'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 19,
+                            "endLine": 694,
+                            "startColumn": 3,
+                            "startLine": 694
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Control jumps to the 'default' case at line 682"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 3,
+                            "startColumn": 3,
+                            "startLine": 669
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Returning without writing to 'v->k'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 7,
+                            "startColumn": 7,
+                            "startLine": 684
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Returning from 'prefixexp'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 19,
+                            "endLine": 694,
+                            "startColumn": 3,
+                            "startLine": 694
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Loop condition is true.  Entering loop body"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 3,
+                            "startColumn": 3,
+                            "startLine": 695
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "unimportant",
+                      "location": {
+                        "message": {
+                          "text": "Control jumps to the 'default' case at line 721"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 5,
+                            "startColumn": 5,
+                            "startLine": 696
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Returning without writing to 'v->k'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 16,
+                            "startColumn": 16,
+                            "startLine": 721
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "Returning from 'primaryexp'"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 23,
+                            "endLine": 1228,
+                            "startColumn": 3,
+                            "startLine": 1228
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "importance": "essential",
+                      "location": {
+                        "message": {
+                          "text": "The left operand of '==' is a garbage value"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "index": 0,
+                            "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                          },
+                          "region": {
+                            "endColumn": 13,
+                            "startColumn": 13,
+                            "startLine": 1229
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "index": 0,
+                  "uri": "file:///tmp/build/redis/deps/lua/src/lparser.c"
+                },
+                "region": {
+                  "endColumn": 13,
+                  "startColumn": 13,
+                  "startLine": 1229
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "The left operand of '==' is a garbage value"
+          },
+          "ruleId": "core.UndefinedBinaryOperatorResult",
+          "ruleIndex": 1
+        }
+      ],
+      "tool": {
+        "driver": {
+          "fullName": "clang static analyzer",
+          "informationUri": "https://clang.llvm.org/docs/UsersManual.html",
+          "language": "en-US",
+          "name": "clang",
+          "rules": [
+            {
+              "defaultConfiguration": {
+                "enabled": true,
+                "level": "warning",
+                "rank": -1
+              },
+              "fullDescription": {
+                "text": "Check for dereferences of null pointers"
+              },
+              "helpUri": "https://clang.llvm.org/docs/analyzer/checkers.html#core-nulldereference",
+              "id": "core.NullDereference",
+              "name": "core.NullDereference"
+            },
+            {
+              "defaultConfiguration": {
+                "enabled": true,
+                "level": "warning",
+                "rank": -1
+              },
+              "fullDescription": {
+                "text": "Check for undefined results of binary operators"
+              },
+              "helpUri": "https://clang.llvm.org/docs/analyzer/checkers.html#core-undefinedbinaryoperatorresult",
+              "id": "core.UndefinedBinaryOperatorResult",
+              "name": "core.UndefinedBinaryOperatorResult"
+            }
+          ],
+          "version": "Ubuntu clang version 18.1.3 (1ubuntu1)"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

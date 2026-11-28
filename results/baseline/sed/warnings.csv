@@ -1,0 +1,15 @@
+checker,message,file,line
+core.NullDereference,Dereference of null pointer,sed/regexp.c,247
+core.uninitialized.Assign,Assigned value is garbage or undefined,sed/execute.c,771
+core.uninitialized.UndefReturn,Undefined or garbage value returned to caller,sed/utils.c,273
+deadcode.DeadStores,"Although the value stored to 'c' is used in the enclosing expression, the value is never actually read from 'c'",sed/compile.c,1450
+deadcode.DeadStores,Value stored to 'clone_dest' is never read,lib/regcomp.c,1503
+deadcode.DeadStores,Value stored to 'idx' is never read,lib/regex_internal.c,1311
+deadcode.DeadStores,Value stored to 'match_last' is never read,lib/regexec.c,888
+deadcode.DeadStores,Value stored to 'repl_mod' is never read,sed/execute.c,1193
+deadcode.DeadStores,Value stored to 'special' during its initialization is never read,sed/compile.c,396
+unix.Malloc,Use of memory after it is freed,sed/execute.c,775
+unix.Malloc,Use of memory after it is freed,sed/execute.c,779
+unix.Malloc,Use of memory after it is freed,sed/utils.c,112
+unix.Malloc,Use of memory after it is freed,sed/utils.c,366
+unix.Malloc,Use of memory after it is freed,sed/utils.c,391

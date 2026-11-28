@@ -1,0 +1,654 @@
+checking for a BSD-compatible install... /usr/bin/install -c
+checking whether build environment is sane... yes
+checking for a thread-safe mkdir -p... /usr/bin/mkdir -p
+checking for gawk... no
+checking for mawk... mawk
+checking whether make sets $(MAKE)... yes
+checking whether make supports nested variables... yes
+checking whether make supports nested variables... (cached) yes
+checking for style of include used by make... GNU
+checking for gcc... clang
+checking whether the C compiler works... yes
+checking for C compiler default output file name... a.out
+checking for suffix of executables... 
+checking whether we are cross compiling... no
+checking for suffix of object files... o
+checking whether we are using the GNU C compiler... yes
+checking whether clang accepts -g... yes
+checking for clang option to enable C11 features... none needed
+checking whether clang understands -c and -o together... yes
+checking dependency style of clang... gcc3
+checking how to run the C preprocessor... clang -E
+checking for grep that handles long lines and -e... /usr/bin/grep
+checking for nm... nm
+checking whether ln -s works... yes
+checking for ranlib... ranlib
+checking for a POSIX-compliant shell... /bin/sh
+checking for egrep... /usr/bin/grep -E
+checking for Minix Amsterdam compiler... no
+checking for ar... ar
+checking for ANSI C header files... yes
+checking for sys/types.h... yes
+checking for sys/stat.h... yes
+checking for stdlib.h... yes
+checking for string.h... yes
+checking for memory.h... yes
+checking for strings.h... yes
+checking for inttypes.h... yes
+checking for stdint.h... yes
+checking for unistd.h... yes
+checking minix/config.h usability... no
+checking minix/config.h presence... no
+checking for minix/config.h... no
+checking whether it is safe to define __EXTENSIONS__... yes
+checking whether _XOPEN_SOURCE should be defined... no
+checking for _LARGEFILE_SOURCE value needed for large files... no
+checking build system type... aarch64-unknown-linux-gnu
+checking host system type... aarch64-unknown-linux-gnu
+checking for special C compiler options needed for large files... no
+checking for _FILE_OFFSET_BITS value needed for large files... no
+checking for size_t... yes
+checking for working alloca.h... yes
+checking for alloca... yes
+checking whether malloc, realloc, calloc are POSIX compliant... yes
+checking for unistd.h... (cached) yes
+checking for sys/param.h... yes
+checking for sys/socket.h... yes
+checking for dirent.h... yes
+checking for stdio_ext.h... yes
+checking for features.h... yes
+checking for sys/stat.h... (cached) yes
+checking for getopt.h... yes
+checking for sys/time.h... yes
+checking for math.h... yes
+checking for sys/mman.h... yes
+checking for wchar.h... yes
+checking for stdint.h... (cached) yes
+checking for utime.h... yes
+checking for wctype.h... yes
+checking for fcntl.h... yes
+checking for limits.h... yes
+checking for memory.h... (cached) yes
+checking for time.h... yes
+checking for _set_invalid_parameter_handler... no
+checking for fchdir... yes
+checking for fdopendir... yes
+checking for fcntl... yes
+checking for symlink... yes
+checking for mempcpy... yes
+checking for __fpending... yes
+checking for vasnprintf... no
+checking for snprintf... yes
+checking for fpurge... no
+checking for __fpurge... yes
+checking for __freadahead... no
+checking for __freading... yes
+checking for __fseterr... no
+checking for getdtablesize... yes
+checking for gettimeofday... yes
+checking for nanotime... no
+checking for lstat... yes
+checking for mbsinit... yes
+checking for mbrtowc... yes
+checking for mprotect... yes
+checking for openat... yes
+checking for strerror_r... yes
+checking for __xpg_strerror_r... yes
+checking for strdup... yes
+checking for catgets... yes
+checking for pipe... yes
+checking for futimes... yes
+checking for futimesat... yes
+checking for futimens... yes
+checking for utimensat... yes
+checking for lutimes... yes
+checking for iswcntrl... yes
+checking for chown... yes
+checking for fchmod... yes
+checking for fchown... yes
+checking for siginterrupt... yes
+checking whether the preprocessor supports include_next... yes
+checking whether system header files limit the line length... no
+checking whether // is distinct from /... no
+checking for complete errno.h... yes
+checking whether strerror_r is declared... yes
+checking for strerror_r... (cached) yes
+checking whether strerror_r returns char *... yes
+checking whether fchdir is declared... yes
+checking for working fcntl.h... yes
+checking for pid_t... yes
+checking for mode_t... yes
+checking for promoted mode_t type... mode_t
+checking for stdint.h... yes
+checking for inttypes.h... yes
+checking whether printf supports size specifiers as in C99... yes
+checking whether printf supports 'long double' arguments... yes
+checking whether printf supports infinite 'double' arguments... yes
+checking whether byte ordering is bigendian... no
+checking whether long double and double are the same... no
+checking whether printf supports infinite 'long double' arguments... yes
+checking whether printf supports the 'a' and 'A' directives... yes
+checking whether printf supports the 'F' directive... yes
+checking whether printf supports the 'n' directive... yes
+checking whether printf supports the 'ls' directive... yes
+checking whether printf supports POSIX/XSI format strings with positions... yes
+checking whether printf supports the grouping flag... yes
+checking whether printf supports the left-adjust flag correctly... yes
+checking whether printf supports the zero flag correctly... yes
+checking whether printf supports large precisions... yes
+checking whether printf survives out-of-memory conditions... yes
+checking for unsigned long long int... yes
+checking for long long int... yes
+checking for wchar_t... yes
+checking for wint_t... yes
+checking for intmax_t... yes
+checking where to find the exponent in a 'double'... word 1 bit 20
+checking whether snprintf returns a byte count as in C99... yes
+checking for snprintf... (cached) yes
+checking for strnlen... yes
+checking for wcslen... yes
+checking for wcsnlen... yes
+checking for mbrtowc... (cached) yes
+checking for wcrtomb... yes
+checking whether _snprintf is declared... no
+checking whether frexp() can be used without linking with libm... yes
+checking whether alarm is declared... yes
+checking whether stdin defaults to large file offsets... yes
+checking whether fseeko is declared... yes
+checking for fseeko... yes
+checking whether fflush works on input streams... no
+checking whether stat file-mode macros are broken... no
+checking for nlink_t... yes
+checking whether ftello is declared... yes
+checking for ftello... yes
+checking whether ftello works... yes
+checking whether getcwd (NULL, 0) allocates memory for result... yes
+checking for getcwd with POSIX signature... yes
+checking for getopt.h... (cached) yes
+checking for getopt_long_only... yes
+checking whether getopt is POSIX compatible... yes
+checking for working GNU getopt function... yes
+checking for working GNU getopt_long function... yes
+checking whether getenv is declared... yes
+checking for C/C++ restrict keyword... __restrict
+checking for struct timeval... yes
+checking for wide-enough struct timeval.tv_sec member... yes
+checking where to find the exponent in a 'float'... word 0 bit 23
+checking for nl_langinfo and CODESET... yes
+checking whether getc_unlocked is declared... yes
+checking whether we are using the GNU C Library >= 2.1 or uClibc... yes
+checking for ld used by clang... /usr/bin/ld
+checking if the linker (/usr/bin/ld) is GNU ld... yes
+checking for shared library run path origin... done
+checking whether imported symbols can be declared weak... yes
+checking pthread.h usability... yes
+checking pthread.h presence... yes
+checking for pthread.h... yes
+checking for pthread_kill in -lpthread... yes
+checking for multithread API to use... posix
+checking whether lstat correctly handles trailing slash... yes
+checking for mbstate_t... yes
+checking for a traditional japanese locale... none
+checking for a transitional chinese locale... none
+checking for a french Unicode locale... none
+checking for mmap... yes
+checking for MAP_ANONYMOUS... yes
+checking whether memchr works... yes
+checking whether memrchr is declared... yes
+checking whether strerror(0) succeeds... yes
+checking for strerror_r with POSIX signature... no
+checking whether __xpg_strerror_r works... yes
+checking whether strerror_r is declared... (cached) yes
+checking whether C symbols are prefixed with underscore at the linker level... no
+checking for stdbool.h that conforms to C99... yes
+checking for _Bool... yes
+checking whether stdint.h conforms to C99... yes
+checking whether strdup is declared... yes
+checking for struct timespec in <time.h>... yes
+checking whether the utimes function works... yes
+checking for struct utimbuf... yes
+checking whether <wchar.h> uses 'inline' correctly... yes
+checking for alloca as a compiler built-in... yes
+checking for GNU libc compatible calloc... no
+checking whether this system has an arbitrary file name length limit... yes
+checking for library containing clock_gettime... none required
+checking for clock_gettime... yes
+checking for clock_settime... yes
+checking for closedir... yes
+checking for dirfd... yes
+checking whether dirfd is declared... yes
+checking whether dirfd is a macro... no
+checking whether // is distinct from /... (cached) no
+checking whether dup2 works... yes
+checking for error_at_line... yes
+checking whether fflush works on input streams... (cached) no
+checking whether fcntl handles F_DUPFD correctly... yes
+checking whether fcntl understands F_DUPFD_CLOEXEC... needs runtime check
+checking whether fdopendir is declared... yes
+checking whether fdopendir works... yes
+checking whether fflush works on input streams... (cached) no
+checking whether conversion from 'int' to 'long double' works... yes
+checking whether __fpending is declared... yes
+checking whether fpurge is declared... no
+checking whether frexp works... yes
+checking whether frexpl is declared... yes
+checking whether frexpl() can be used without linking with libm... yes
+checking whether frexpl works... yes
+checking for fseeko... (cached) yes
+checking whether fflush works on input streams... (cached) no
+checking for _fseeki64... no
+checking for ftello... (cached) yes
+checking whether ftello works... (cached) yes
+checking whether gettimeofday clobbers localtime buffer... no
+checking for gettimeofday with POSIX signature... yes
+checking whether isnan(double) can be used without linking with libm... yes
+checking whether isnan(float) can be used without linking with libm... no
+checking where to find the exponent in a 'float'... (cached) word 0 bit 23
+checking whether isnan(long double) can be used without linking with libm... no
+checking where to find the exponent in a 'long double'... word 3 bit 16
+checking for C compiler flag to ignore unused libraries... -Wl,--as-needed
+checking for pthread_rwlock_t... yes
+checking whether lseek detects pipes... yes
+checking for stdlib.h... (cached) yes
+checking for GNU libc compatible malloc... yes
+checking whether NAN macro works... yes
+checking whether HUGE_VAL works... yes
+checking whether mbrtowc handles incomplete characters... guessing yes
+checking whether mbrtowc works as well as mbtowc... guessing yes
+checking whether mbrtowc handles a NULL pwc argument... guessing yes
+checking whether mbrtowc handles a NULL string argument... guessing yes
+checking whether mbrtowc has a correct return value... guessing yes
+checking whether mbrtowc returns 0 when parsing a NUL character... guessing yes
+checking whether mbrtowc handles incomplete characters... (cached) guessing yes
+checking whether mbrtowc works as well as mbtowc... (cached) guessing yes
+checking for mempcpy... (cached) yes
+checking for memrchr... yes
+checking whether open recognizes a trailing slash... yes
+checking for opendir... yes
+checking whether perror matches strerror... yes
+checking whether frexp works... (cached) yes
+checking whether ldexp can be used without linking with libm... yes
+checking whether frexpl() can be used without linking with libm... (cached) yes
+checking whether frexpl works... (cached) yes
+checking whether frexpl is declared... (cached) yes
+checking whether ldexpl() can be used without linking with libm... yes
+checking whether ldexpl works... yes
+checking whether ldexpl is declared... yes
+checking for readdir... yes
+checking for stdlib.h... (cached) yes
+checking for GNU libc compatible realloc... yes
+checking for signbit macro... yes
+checking for signbit compiler built-ins... yes
+checking for stdint.h... (cached) yes
+checking for SIZE_MAX... yes
+checking for ssize_t... yes
+checking whether stat handles trailing slashes on directories... yes
+checking whether stat handles trailing slashes on files... yes
+checking for struct stat.st_atim.tv_nsec... yes
+checking whether struct stat.st_atim is of type struct timespec... yes
+checking for struct stat.st_birthtimespec.tv_nsec... no
+checking for struct stat.st_birthtimensec... no
+checking for struct stat.st_birthtim.tv_nsec... no
+checking whether NULL can be used in arbitrary expressions... yes
+checking for working strerror function... yes
+checking for nlink_t... (cached) yes
+checking for ptrdiff_t... yes
+checking whether iswcntrl works... yes
+checking for towlower... yes
+checking for wctype_t... yes
+checking for wctrans_t... yes
+checking for stdint.h... (cached) yes
+checking for underline in external names... no
+checking for an assembler syntax supported by this package... no
+checking for library containing strerror... none required
+checking for an ANSI C-conforming const... yes
+checking for ANSI C header files... (cached) yes
+checking for dirent.h that defines DIR... yes
+checking for library containing opendir... none required
+checking return type of signal handlers... void
+checking for size_t... (cached) yes
+checking for off_t... yes
+checking that generated files are newer than configure... done
+configure: creating ./config.status
+config.status: creating Makefile
+config.status: creating doc/Makefile
+config.status: creating lib/Makefile
+config.status: creating tests/Makefile
+config.status: creating lib/config.h
+config.status: executing depfiles commands
+scan-build: Using '/usr/lib/llvm-18/bin/clang' for static analysis
+  GEN      version.c
+  GEN      version.h
+make  all-recursive
+make[1]: Entering directory '/tmp/build/gzip'
+Making all in lib
+make[2]: Entering directory '/tmp/build/gzip/lib'
+  GEN      alloca.h
+  GEN      configmake.h
+  GEN      c++defs.h
+  GEN      arg-nonnull.h
+  GEN      warn-on-use.h
+  GEN      dirent.h
+  GEN      fcntl.h
+  GEN      math.h
+  GEN      unused-parameter.h
+  GEN      stdio.h
+  GEN      stdlib.h
+  GEN      string.h
+  GEN      sys/stat.h
+  GEN      sys/time.h
+  GEN      sys/types.h
+  GEN      time.h
+  GEN      unistd.h
+  GEN      wchar.h
+  GEN      wctype.h
+make  all-am
+make[3]: Entering directory '/tmp/build/gzip/lib'
+  CC       c-ctype.o
+  CC       c-strcasecmp.o
+  CC       c-strncasecmp.o
+  CC       cloexec.o
+  CC       close-stream.o
+  CC       closein.o
+  CC       closeout.o
+  CC       opendir-safer.o
+  CC       dirname-lgpl.o
+  CC       basename-lgpl.o
+  CC       stripslash.o
+  CC       exitfail.o
+  CC       creat-safer.o
+  CC       open-safer.o
+  CC       fd-hook.o
+  CC       filenamecat-lgpl.o
+  CC       freading.o
+  CC       gettime.o
+  CC       localcharset.o
+  CC       glthread/lock.o
+  CC       math.o
+  CC       openat-die.o
+  CC       printf-frexp.o
+  CC       printf-frexpl.o
+  CC       quotearg.o
+  CC       save-cwd.o
+  CC       savedir.o
+  CC       stat-time.o
+  CC       glthread/threadlib.o
+  CC       timespec.o
+  CC       unistd.o
+  CC       dup-safer.o
+  CC       fd-safer.o
+  CC       pipe-safer.o
+  CC       utimens.o
+  CC       wctype-h.o
+  CC       xmalloc.o
+  CC       xalloc-die.o
+  CC       xsize.o
+  CC       yesno.o
+  CC       asnprintf.o
+  CC       calloc.o
+  CC       chdir-long.o
+  CC       fclose.o
+  CC       fcntl.o
+  CC       fflush.o
+  CC       fpurge.o
+  CC       freadahead.o
+  CC       fseek.o
+  CC       fseeko.o
+  CC       fseterr.o
+  CC       isnanf.o
+  CC       isnanl.o
+  CC       openat-proc.o
+  CC       printf-args.o
+  CC       printf-parse.o
+  CC       strerror_r.o
+  CC       vasnprintf.o
+vasnprintf.c:5203:31: warning: Use of memory after it is freed [unix.Malloc]
+ 5203 |                            : (dp->conversion == 'c' || dp->conversion == 's'
+      |                               ^~~~~~~~~~~~~~
+1 warning generated.
+  AR       libgzip.a
+ar: `u' modifier ignored since `D' is the default (see `U')
+  GEN      charset.alias
+  GEN      ref-add.sed
+  GEN      ref-del.sed
+make[3]: Leaving directory '/tmp/build/gzip/lib'
+make[2]: Leaving directory '/tmp/build/gzip/lib'
+Making all in doc
+make[2]: Entering directory '/tmp/build/gzip/doc'
+make[2]: Nothing to be done for 'all'.
+make[2]: Leaving directory '/tmp/build/gzip/doc'
+Making all in .
+make[2]: Entering directory '/tmp/build/gzip'
+  CC       version.o
+  AR       libver.a
+ar: `u' modifier ignored since `D' is the default (see `U')
+  CC       bits.o
+bits.c:106:6: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  106 | void bi_init (zipfile)
+      |      ^
+bits.c:128:6: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  128 | void send_bits(value, length)
+      |      ^
+bits.c:157:10: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  157 | unsigned bi_reverse(code, len)
+      |          ^
+bits.c:190:6: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  190 | void copy_block(buf, len, header)
+      |      ^
+4 warnings generated.
+  CC       deflate.o
+deflate.c:300:6: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  300 | void lm_init (pack_level, flags)
+      |      ^
+1 warning generated.
+  CC       gzip.o
+gzip.c:705:12: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  705 | local void treat_file(iname)
+      |            ^
+gzip.c:982:13: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  982 | local char *get_suffix(name)
+      |             ^
+gzip.c:1072:1: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+ 1072 | open_input_file (iname, sbuf)
+      | ^
+gzip.c:1254:1: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+ 1254 | discard_input_bytes (nbytes, flags)
+      | ^
+gzip.c:1281:11: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+ 1281 | local int get_method(in)
+      |           ^
+gzip.c:1504:12: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+ 1504 | local void do_list(ifd, method)
+      |            ^
+gzip.c:1582:20: warning: adding 'int' to a string does not append to the string [-Wstring-plus-int]
+ 1580 |           printf ("%s%3d %02d:%02d ",
+      |           ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ 1581 |                   ("Jan\0Feb\0Mar\0Apr\0May\0Jun\0Jul\0Aug\0Sep\0Oct\0Nov\0Dec"
+      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ 1582 |                    + 4 * tm->tm_mon),
+      |                    ^~~~~~~~~~~~~~~~~~
+ 1583 |                   tm->tm_mday, tm->tm_hour, tm->tm_min);
+      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/usr/include/aarch64-linux-gnu/bits/stdio2.h:90:42: note: expanded from macro 'printf'
+   90 |   __printf_chk (__USE_FORTIFY_LEVEL - 1, __VA_ARGS__)
+      |                                          ^~~~~~~~~~~
+gzip.c:1582:20: note: use array indexing to silence this warning
+ 1581 |                   ("Jan\0Feb\0Mar\0Apr\0May\0Jun\0Jul\0Aug\0Sep\0Oct\0Nov\0Dec"
+      |                    
+      |                    &
+ 1582 |                    + 4 * tm->tm_mon),
+      |                    ^
+      |                    [
+/usr/include/aarch64-linux-gnu/bits/stdio2.h:90:42: note: expanded from macro 'printf'
+   90 |   __printf_chk (__USE_FORTIFY_LEVEL - 1, __VA_ARGS__)
+      |                                          ^
+gzip.c:1520:14: warning: shifting a negative signed value is undefined [-Wshift-negative-value]
+ 1520 |     for (o = OFF_T_MAX;  9 < o;  o /= 10) {
+      |              ^~~~~~~~~
+gzip.c:122:34: note: expanded from macro 'OFF_T_MAX'
+  122 | #define OFF_T_MAX (~ (off_t) 0 - OFF_T_MIN)
+      |                                  ^~~~~~~~~
+gzip.c:118:32: note: expanded from macro 'OFF_T_MIN'
+  118 | #define OFF_T_MIN (~ (off_t) 0 << (sizeof (off_t) * CHAR_BIT - 1))
+      |                    ~~~~~~~~~~~ ^
+gzip.c:1616:12: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+ 1616 | local void shorten_name(name)
+      |            ^
+gzip.c:1704:12: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+ 1704 | local void copy_stat(ifstat)
+      |            ^
+gzip.c:1767:12: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+ 1767 | local void treat_dir (fd, dir)
+      |            ^
+gzip.c:1867:12: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+ 1867 | local void do_exit(exitcode)
+      |            ^
+gzip.c:1925:1: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+ 1925 | abort_gzip_signal (sig)
+      | ^
+13 warnings generated.
+  CC       inflate.o
+  CC       lzw.o
+lzw.c:13:5: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+   13 | int lzw(in, out)
+      |     ^
+1 warning generated.
+  CC       trees.o
+trees.c:341:6: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  341 | void ct_init(attr, methodp)
+      |      ^
+trees.c:460:12: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  460 | local void pqdownheap(tree, k)
+      |            ^
+trees.c:492:12: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  492 | local void gen_bitlen(desc)
+      |            ^
+trees.c:577:12: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  577 | local void gen_codes (tree, max_code)
+      |            ^
+trees.c:618:12: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  618 | local void build_tree(desc)
+      |            ^
+trees.c:705:12: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  705 | local void scan_tree (tree, max_code)
+      |            ^
+trees.c:749:12: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  749 | local void send_tree (tree, max_code)
+      |            ^
+trees.c:832:12: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  832 | local void send_all_trees(lcodes, dcodes, blcodes)
+      |            ^
+trees.c:859:7: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  859 | off_t flush_block(buf, stored_len, eof)
+      |       ^
+trees.c:963:5: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  963 | int ct_tally (dist, lc)
+      |     ^
+trees.c:1016:12: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+ 1016 | local void compress_block(ltree, dtree)
+      |            ^
+11 warnings generated.
+  CC       unlzh.o
+unlzh.c:102:12: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  102 | local void fillbuf(n)  /* Shift bitbuf n bits left, read n bits */
+      |            ^
+unlzh.c:115:16: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  115 | local unsigned getbits(n)
+      |                ^
+unlzh.c:134:12: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  134 | local void make_table(nchar, bitlen, tablebits, table)
+      |            ^
+unlzh.c:200:12: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  200 | local void read_pt_len(nn, nbit, i_special)
+      |            ^
+unlzh.c:336:16: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  336 | local unsigned decode(count, buffer)
+      |                ^
+unlzh.c:382:5: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  382 | int unlzh(in, out)
+      |     ^
+6 warnings generated.
+  CC       unlzw.o
+unlzw.c:99:5: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+   99 | int unlzw(in, out)
+      |     ^
+1 warning generated.
+  CC       unpack.o
+unpack.c:210:5: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  210 | int unpack(in, out)
+      |     ^
+1 warning generated.
+  CC       unzip.o
+unzip.c:62:5: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+   62 | int check_zipfile(in)
+      |     ^
+unzip.c:110:5: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  110 | int unzip(in, out)
+      |     ^
+2 warnings generated.
+  CC       util.o
+util.c:49:5: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+   49 | int copy(in, out)
+      |     ^
+util.c:73:5: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+   73 | ulg updcrc(s, n)
+      |     ^
+util.c:106:5: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  106 | int fill_inbuf(eof_ok)
+      |     ^
+util.c:137:1: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  137 | read_buffer (fd, buf, cnt)
+      | ^
+util.c:168:1: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  168 | write_buffer (fd, buf, cnt)
+      | ^
+util.c:211:6: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  211 | void write_buf(fd, buf, cnt)
+      |      ^
+util.c:230:7: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  230 | char *strlwr(s)
+      |       ^
+util.c:245:1: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  245 | gzip_base_name (fname)
+      | ^
+util.c:267:5: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  267 | int xunlink (filename)
+      |     ^
+util.c:297:6: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  297 | void make_simple_name(name)
+      |      ^
+util.c:416:6: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  416 | void display_ratio(num, den, file)
+      |      ^
+util.c:428:6: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  428 | void fprint_off(file, offset, width)
+      |      ^
+12 warnings generated.
+  CC       zip.o
+zip.c:37:5: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+   37 | int zip(in, out)
+      |     ^
+zip.c:110:5: warning: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]
+  110 | int file_read(buf, size)
+      |     ^
+2 warnings generated.
+  CCLD     gzip
+  GEN      gunzip
+  GEN      gzexe
+  GEN      zcat
+  GEN      zcmp
+  GEN      zdiff
+  GEN      zegrep
+  GEN      zfgrep
+  GEN      zforce
+  GEN      zgrep
+  GEN      zless
+  GEN      zmore
+  GEN      znew
+make[2]: Leaving directory '/tmp/build/gzip'
+Making all in tests
+make[2]: Entering directory '/tmp/build/gzip/tests'
+make[2]: Nothing to be done for 'all'.
+make[2]: Leaving directory '/tmp/build/gzip/tests'
+make[1]: Leaving directory '/tmp/build/gzip'
+scan-build: Analysis run complete.

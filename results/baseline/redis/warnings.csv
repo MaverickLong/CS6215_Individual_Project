@@ -1,0 +1,67 @@
+checker,message,file,line
+core.BitwiseShift,"The result of left shift is undefined because the right operand '32' is not smaller than 32, the capacity of 'UBits'",deps/lua/src/lua_bit.c,118
+core.BitwiseShift,"The result of left shift is undefined because the right operand '64' is not smaller than 64, the capacity of 'uint64_t'",src/bitops.c,309
+core.BitwiseShift,"The result of left shift is undefined because the right operand '64' is not smaller than 64, the capacity of 'uint64_t'",src/bitops.c,352
+core.BitwiseShift,The result of left shift is undefined because the right operand is negative,deps/lua/src/lua_struct.c,285
+core.BitwiseShift,"The result of right shift is undefined because the right operand '32' is not smaller than 32, the capacity of 'UBits'",deps/lua/src/lua_bit.c,117
+core.CallAndMessage,2nd function call argument is an uninitialized value,deps/lua/src/lua_cjson.c,1229
+core.CallAndMessage,2nd function call argument is an uninitialized value,deps/lua/src/lua_cjson.c,1232
+core.CallAndMessage,2nd function call argument is an uninitialized value,deps/lua/src/lua_cjson.c,1235
+core.CallAndMessage,2nd function call argument is an uninitialized value,deps/lua/src/lua_struct.c,322
+core.CallAndMessage,2nd function call argument is an uninitialized value,deps/lua/src/lua_struct.c,329
+core.CallAndMessage,Called function pointer is null (null dereference),src/quicklist.c,1149
+core.NonNullParamChecker,Null pointer passed to 1st parameter expecting 'nonnull',deps/lua/src/lua.c,245
+core.NonNullParamChecker,Null pointer passed to 3rd parameter expecting 'nonnull',deps/lua/src/liolib.c,300
+core.NullDereference,Access to field 'buf' results in a dereference of a null pointer (loaded from variable 's'),deps/lua/src/strbuf.c,53
+core.NullDereference,Access to field 'fd' results in a dereference of a null pointer (loaded from variable 'context'),src/redis-cli.c,1688
+core.NullDereference,Access to field 'nactvar' results in a dereference of a null pointer (loaded from variable 'bl'),deps/lua/src/lparser.c,986
+core.NullDereference,Access to field 'next' results in a dereference of a null pointer (loaded from variable 'he'),src/dict.c,663
+core.NullDereference,Access to field 'type' results in a dereference of a null pointer (loaded from variable 'o'),src/db.c,580
+core.NullDereference,Access to field 'zl' results in a dereference of a null pointer (loaded from field 'tail'),src/quicklist.c,508
+core.NullDereference,Access to field 'zl' results in a dereference of a null pointer (loaded from variable 'keep'),src/quicklist.c,712
+core.NullDereference,Array access (from variable 'ch2token') results in a null pointer dereference,deps/lua/src/lua_cjson.c,1022
+core.NullDereference,Array access (from variable 's') results in a null pointer dereference,deps/hiredis/sds.h,87
+core.NullDereference,Array access (via field 'buf') results in a null pointer dereference,deps/lua/src/strbuf.h,142
+core.NullDereference,Array access (via field 'lines') results in a null pointer dereference,src/config.c,1420
+core.NullDereference,Dereference of null pointer,src/zmalloc.c,132
+core.NullDereference,Dereference of null pointer,src/zmalloc.c,146
+core.NullDereference,Dereference of null pointer,src/zmalloc.c,174
+core.NullDereference,Dereference of null pointer (loaded from variable 's'),deps/lua/src/lstrlib.c,322
+core.NullDereference,Dereference of undefined pointer value,src/t_zset.c,144
+core.UndefinedBinaryOperatorResult,The left operand of '==' is a garbage value,deps/lua/src/lparser.c,1229
+core.UndefinedBinaryOperatorResult,The left operand of '==' is a garbage value,src/anet.c,581
+core.UndefinedBinaryOperatorResult,The left operand of '==' is a garbage value,src/anet.c,637
+core.UndefinedBinaryOperatorResult,The left operand of '==' is a garbage value,src/t_zset.c,157
+core.uninitialized.Assign,Assigned value is garbage or undefined,src/bitops.c,1022
+core.uninitialized.Assign,Assigned value is garbage or undefined,src/bitops.c,1028
+core.uninitialized.Assign,Assigned value is garbage or undefined,src/bitops.c,1052
+core.uninitialized.Assign,Assigned value is garbage or undefined,src/bitops.c,1058
+deadcode.DeadStores,"Although the value stored to 'b' is used in the enclosing expression, the value is never actually read from 'b'",src/sha1.c,108
+deadcode.DeadStores,"Although the value stored to 'c' is used in the enclosing expression, the value is never actually read from 'c'",src/sha1.c,108
+deadcode.DeadStores,"Although the value stored to 'd' is used in the enclosing expression, the value is never actually read from 'd'",src/sha1.c,108
+deadcode.DeadStores,"Although the value stored to 'db_size' is used in the enclosing expression, the value is never actually read from 'db_size'",src/redis-check-rdb.c,246
+deadcode.DeadStores,"Although the value stored to 'e' is used in the enclosing expression, the value is never actually read from 'e'",src/sha1.c,108
+deadcode.DeadStores,"Although the value stored to 'expires_size' is used in the enclosing expression, the value is never actually read from 'expires_size'",src/redis-check-rdb.c,248
+deadcode.DeadStores,"Although the value stored to 'rv' is used in the enclosing expression, the value is never actually read from 'rv'",deps/hiredis/net.c,274
+deadcode.DeadStores,"Although the value stored to 'slave' is used in the enclosing expression, the value is never actually read from 'slave'",src/sentinel.c,1659
+deadcode.DeadStores,"Although the value stored to 'sptr' is used in the enclosing expression, the value is never actually read from 'sptr'",src/t_zset.c,1052
+deadcode.DeadStores,"Although the value stored to 'start' is used in the enclosing expression, the value is never actually read from 'start'",deps/hiredis/sds.c,687
+deadcode.DeadStores,"Although the value stored to 'start' is used in the enclosing expression, the value is never actually read from 'start'",src/sds.c,687
+deadcode.DeadStores,Value stored to 'a' is never read,src/sha1.c,108
+deadcode.DeadStores,Value stored to 'c' during its initialization is never read,deps/lua/src/ldo.c,496
+deadcode.DeadStores,Value stored to 'l' is never read,src/util.c,517
+deadcode.DeadStores,Value stored to 'nextra' is never read,src/debug.c,399
+deadcode.DeadStores,Value stored to 'nwritten' is never read,src/networking.c,959
+deadcode.DeadStores,Value stored to 'remaining' is never read,src/debug.c,400
+deadcode.DeadStores,Value stored to 'vectorlen' is never read,src/sort.c,313
+deadcode.DeadStores,Value stored to 'x' is never read,src/util.c,518
+unix.Malloc,Argument to free() is offset by 12 bytes from the start of memory allocated by malloc(),deps/hiredis/sds.c,230
+unix.Malloc,Argument to free() is offset by 14 bytes from the start of memory allocated by malloc(),deps/hiredis/sds.c,230
+unix.Malloc,Argument to free() is offset by 16 bytes from the start of memory allocated by malloc(),deps/hiredis/sds.c,230
+unix.Malloc,Argument to free() is offset by 17 bytes from the start of memory allocated by malloc(),deps/hiredis/sds.c,230
+unix.Malloc,Argument to free() is offset by 8 bytes from the start of memory allocated by malloc(),deps/hiredis/sds.c,230
+unix.Malloc,Argument to realloc() is offset by 12 bytes from the start of memory allocated by malloc(),deps/hiredis/sds.c,221
+unix.Malloc,Argument to realloc() is offset by 14 bytes from the start of memory allocated by malloc(),deps/hiredis/sds.c,221
+unix.Malloc,Argument to realloc() is offset by 8 bytes from the start of memory allocated by malloc(),deps/hiredis/sds.c,221
+unix.Malloc,Potential memory leak,deps/hiredis/sds.c,1084
+unix.StdCLibraryFunctions,The 1st argument to 'fwrite' is NULL but should not be NULL,src/redis-cli.c,823
