@@ -11,3 +11,7 @@ subjects/build/
 
 # macOS metadata
 .DS_Store
+
+# build output of the pair frontend
+build/
+__pycache__/
