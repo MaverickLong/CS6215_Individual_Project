@@ -1,6 +1,7 @@
 # Environment
 
-All baseline numbers come from the Docker image defined in `docker/Dockerfile`.
+All numbers of the baseline and of the pair frontend come from the Docker image
+defined in `docker/Dockerfile`.
 Why Docker and not the host is explained in
 [baseline-exploration.md](baseline-exploration.md).
 
@@ -15,6 +16,8 @@ Why Docker and not the host is explained in
 | C library | glibc 2.39 (package 2.39-0ubuntu8.12) |
 | Analyzer | Clang Static Analyzer, clang 18.1.3 (package 1:18.1.3-1ubuntu1) |
 | Analyzer driver | `scan-build` from clang-tools-18 |
+| LLVM tools and headers | llvm-18 and llvm-18-dev (package 1:18.1.3-1ubuntu1) |
+| C++ standard library | libstdc++ 13 (package 13.3.0-6ubuntu2~24.04.1) |
 | Python | 3.12.3 |
 | GNU Make | 4.3 |
 | Autoconf, Automake | 2.71, 1.16.5 |
@@ -72,10 +75,23 @@ Only part of Juliet is kept: `testcases/CWE416_Use_After_Free`,
 out (`main.cpp`, `main_linux.cpp`, `testcases.h`). They are drivers for the
 whole suite, take 43 MB, and are not used here.
 
+## Pair frontend settings
+
+1. Each C file is compiled a second time with `-g -O0 -Xclang
+   -disable-O0-optnone -emit-llvm`. The original flags of the build are kept,
+   except the optimisation level.
+2. `opt` runs `mem2reg` and then the plugin built from
+   `frontend/UafFacts.cpp`. The plugin is built in the image with `clang++`
+   against the LLVM 18 headers.
+3. The analysis is plain Python 3 with no third-party package.
+4. The switches and their defaults are listed in [frontend.md](frontend.md).
+
 ## Build settings
 
 The scripts never change `subjects/src`. Each run copies a subject to a scratch
-directory and builds it there.
+directory and builds it there. The recipe is `subjects/build_subject.sh`. The
+baseline and the pair frontend both use it, so both see the same configuration
+of every subject.
 
 | Subject | Setting | Reason |
 |---|---|---|
