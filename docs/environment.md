@@ -4,8 +4,8 @@ All numbers of the baseline and of the pair frontend come from the Docker image
 defined in `docker/Dockerfile`.
 Why Docker and not the host is explained in
 [baseline-exploration.md](baseline-exploration.md).
-The agent is driven from the host and gives every agent a container of the
-same image as its sandbox.
+The agents are driven from the host. Every agent gets a container of the same
+image as its sandbox.
 
 ## Versions
 
@@ -118,6 +118,9 @@ of every subject.
    system, 1 GB of memory and one CPU. An idle sandbox uses about 1 MB.
 5. 12 agents run at the same time. The endpoint, not the host, is the limit:
    with more than about 12 open requests each one gets slower.
-6. The other limits are listed in [agent.md](agent.md).
+6. The first agent and the reviewer use the same model and settings.
+7. A failed model call is tried again up to 20 times, with waits that grow to
+   one minute. The endpoint was unreachable twice during the committed runs.
+8. The other limits are listed in [agent.md](agent.md).
 
 The baseline and the pair frontend do not use the endpoint.
