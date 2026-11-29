@@ -27,6 +27,7 @@ these pairs is not in the repository yet.
 | `subjects/build_subject.sh` | Build recipe shared by the baseline and the frontend |
 | `subjects/juliet_stripped/` | Juliet test cases with the ground-truth labels removed |
 | `subjects/juliet_labels.csv` | Mapping from the stripped units back to Juliet |
+| `subjects/juliet_flaws.csv` | The flawed free and the flawed use of every flawed unit |
 | `subjects/strip_juliet_labels.py` | Script that produces the stripped units |
 | `subjects/reference_points.csv` | Known bugs and baseline warnings used as reference points |
 | `results/baseline/` | Baseline output |
@@ -116,7 +117,7 @@ docker run --rm -v "$PWD":/work cs6215-uaf baseline/csa_project.sh sed subjects/
 Regenerate the stripped Juliet units:
 
 ```sh
-docker run --rm -v "$PWD":/work cs6215-uaf python3 -I subjects/strip_juliet_labels.py subjects/src/juliet/C subjects/juliet_stripped subjects/juliet_labels.csv
+docker run --rm -v "$PWD":/work cs6215-uaf python3 -I subjects/strip_juliet_labels.py subjects/src/juliet/C subjects/juliet_stripped subjects/juliet_labels.csv subjects/juliet_flaws.csv
 ```
 
 List the switches of the pair frontend:

@@ -12,7 +12,12 @@ and file name that reveals the label is replaced by a neutral one. Units get
 shuffled opaque ids; the mapping back to Juliet is written to a separate
 labels file that must be kept away from the analyser.
 
+Juliet also marks the flawed free and the flawed use with comments. Their
+positions in the stripped files are written to a flaws file, one free and one
+use per flawed unit. It is ground truth as well and is kept away likewise.
+
 Usage: strip_juliet_labels.py <juliet C dir> <output dir> <labels csv>
+                              <flaws csv>
 """
 
 import argparse
@@ -31,6 +36,15 @@ TOKEN_RE = re.compile(
 IDENT_RE = re.compile(r"\b[A-Za-z_]\w*\b")
 LABEL_RE = re.compile(r"bad|good|G2B|B2G|CWE", re.I)
 HELPER_RE = re.compile(r"^static .*\b(helperBad|helperGood)\(")
+# The comments that mark a flaw, and what they mark: the role and how many
+# code lines after the comment the marked statement stands. One family has no
+# comment on the use: it is the statement after the call of the bad helper.
+FLAW_RE = re.compile(
+    r"/\*\s*(?:POTENTIAL )?FLAW: (?P<free>Free|Freeing)\b.*?\*/"
+    r"|/\*\s*POTENTIAL FLAW: (?P<use>Use)\b.*?\*/"
+    r"|/\*\s*(?P<call>Call the bad helper function)\s*\*/", re.S)
+FLAW_ROLES = {"free": ("free", 1), "use": ("use", 1), "call": ("use", 2)}
+MARK_RE = re.compile(r"^@FLAW(\d+)@$")
 SEED = 6215
 
 
@@ -102,11 +116,55 @@ def rename_identifiers(text, names):
     return IDENT_RE.sub(replace, text)
 
 
+def flaw_points(text, stripped):
+    """Find the flawed statements of a unit file.
+
+    `text` is the selected source with its comments and `stripped` is the
+    final label-free text. Stripping only removes and merges blank lines, so
+    the n-th code line of one is the n-th code line of the other. Returns
+    (role, line) pairs with lines numbered as in `stripped`.
+    """
+    roles = []
+
+    def mark(match):
+        roles.append(FLAW_ROLES[match.lastgroup])
+        return "\n@FLAW%d@\n" % (len(roles) - 1)
+
+    marked = strip_comments_and_strings(FLAW_RE.sub(mark, text))
+    code_lines = [number for number, line
+                  in enumerate(stripped.splitlines(), start=1)
+                  if line.strip()]
+    points, pending, seen = [], [], 0
+    for line in marked.splitlines():
+        found = MARK_RE.match(line.strip())
+        if found:
+            role, distance = roles[int(found.group(1))]
+            pending.append([role, distance])
+        elif line.strip():
+            seen += 1
+            for entry in pending:
+                entry[1] -= 1
+                if entry[1] == 0:
+                    points.append((entry[0], code_lines[seen - 1]))
+            pending = [entry for entry in pending if entry[1] > 0]
+    return points
+
+
+def write_csv(path, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]),
+                                lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("juliet_c_dir", type=pathlib.Path)
     parser.add_argument("output_dir", type=pathlib.Path)
     parser.add_argument("labels_csv", type=pathlib.Path)
+    parser.add_argument("flaws_csv", type=pathlib.Path)
     opts = parser.parse_args()
 
     cases = collections.defaultdict(list)
@@ -121,28 +179,35 @@ def main():
 
     if opts.output_dir.exists():
         shutil.rmtree(opts.output_dir)
-    labels = []
+    labels, flaws = [], []
     for number, (case, variant) in enumerate(units, start=1):
         unit_id = "unit_%03d" % number
         unit_dir = opts.output_dir / unit_id
         unit_dir.mkdir(parents=True)
         names = {}
+        unit_flaws = []
         for part, path in cases[case]:
             lines = path.read_text(errors="replace").splitlines()
-            text = "\n".join(select_variant(lines, variant))
-            text = strip_comments_and_strings(text)
+            selected = "\n".join(select_variant(lines, variant))
+            text = strip_comments_and_strings(selected)
             text = rename_identifiers(text, names)
             text = re.sub(r"\n\s*\n+", "\n\n", text).strip() + "\n"
-            (unit_dir / ("part_%s.c" % (part or "a"))).write_text(text)
+            name = "part_%s.c" % (part or "a")
+            (unit_dir / name).write_text(text)
+            unit_flaws += [{"unit": unit_id, "role": role, "file": name,
+                            "line": line}
+                           for role, line in flaw_points(selected, text)]
         labels.append({"unit": unit_id, "juliet_case": case,
                        "variant": variant})
+        if variant == "flawed":  # a fixed unit has no flawed pair
+            roles = sorted(flaw["role"] for flaw in unit_flaws)
+            if roles != ["free", "use"]:
+                sys.exit("%s: expected one free and one use, got %s"
+                         % (unit_id, roles))
+            flaws += unit_flaws
 
-    opts.labels_csv.parent.mkdir(parents=True, exist_ok=True)
-    with opts.labels_csv.open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(labels[0]),
-                                lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(labels)
+    write_csv(opts.labels_csv, labels)
+    write_csv(opts.flaws_csv, flaws)
     print("wrote %d units (%d flawed, %d fixed) to %s"
           % (len(labels), len(cases), len(cases), opts.output_dir))
     return 0
