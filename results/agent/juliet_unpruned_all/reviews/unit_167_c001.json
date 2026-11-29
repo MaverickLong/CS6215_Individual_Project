@@ -1,0 +1,57 @@
+{
+ "id": "unit_167_c001",
+ "subject": "unit_167",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 16455,
+  "completion_tokens": 1479
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     28
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "GLOBAL_CONST_TRUE is defined as `const int GLOBAL_CONST_TRUE = 1;` (io.c:166), so both `if(GLOBAL_CONST_TRUE)` blocks at part_a.c:10 and part_a.c:25 are entered. The buffer is allocated at part_a.c:12; the null check at part_a.c:13 exits only when malloc failed (never returns), so on any continuing path data is a live heap block of 100 twoIntsStructs. It is freed by `free(data)` at part_a.c:23 and `data` is never reassigned or nulled afterwards (lines 24-30 contain no store to data). The second block therefore calls printStructLine(&data[0]) at part_a.c:28 with the dangling pointer, and printStructLine dereferences it at io.c:89 (`structTwoIntsStruct->intOne`, `->intTwo`), i.e. a load from the freed block. No step of the witness is contradicted by the code: control flows straight through, nothing returns or aborts on this path, and the free genuinely releases the malloc'd block. The claim stands.",
+   "evidence": null
+  }
+ ],
+ "seconds": 35.1
+}

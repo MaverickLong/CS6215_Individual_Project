@@ -1,0 +1,52 @@
+{
+ "id": "unit_171_c001",
+ "subject": "unit_171",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 6,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 22972,
+  "completion_tokens": 2591
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 40,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     40
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:10 uses globalReturnsTrueOrFalse(), defined as return (rand()%2) at io.c:158-161, so the true branch is feasible. In it, data is allocated at part_a.c:12 (line 13 only exits on allocation failure), filled, and freed at part_a.c:22, which releases the block. Between the free at line 22 and the use at line 40 there is no assignment to data (the function body part_a.c:5-48 contains only the two branches and the final if); the else-branch allocation at line 26 is on the other path. The condition at part_a.c:37 is again an independent rand()%2 call, so taking it as true is feasible, and part_a.c:40 printIntLine(data[0]) dereferences the pointer that still refers to the block freed at line 22. No intervening exit/return/abort, and std_testcase.h does not redefine free/malloc. Genuine use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 58.9
+}

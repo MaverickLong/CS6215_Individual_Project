@@ -1,0 +1,115 @@
+{
+ "id": "c094",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-benchmark.c",
+  "line": 820,
+  "function": "main"
+ },
+ "common_caller": {
+  "function": "main",
+  "file": "src/redis-benchmark.c"
+ },
+ "status": "submitted",
+ "turns": 16,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 671029,
+  "completion_tokens": 53841
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "Confirmed. With '-l -t ping,lrange_600', parseOptions consumes all arguments and main reaches the default suite with argc==0 (main:683-685,702). test_is_selected(\"lrange_600\") is true at main:817; the format at main:818 succeeds, so cmd points to a fresh buffer B, and main:820 frees B. Because -l sets config.loop, main:836 takes another iteration. In that iteration test_is_selected(\"ping\") is true at main:727. If the malloc at deps/hiredis/hiredis.c:878 fails, redisvFormatCommand returns -1 and assigns *target only on success at line 894, so main:728 leaves cmd still pointing at freed B and sets len=-1. main:729 then calls benchmark, which calls createClient at main:468 and sdscatlen(c->obuf,cmd,len) at main:369 with len converted to (size_t)-1. In deps/hiredis/sds.c:206-210 the unsigned newlen wraps to 1048575, so sdsMakeRoomFor can return a non-NULL buffer and sdscatlen reaches memcpy at deps/hiredis/sds.c:381, which reads the freed cmd pointer. The later crash in that memcpy does not undo the use. The hiredis sds copy is the one linked into redis-benchmark (redis-benchmark.c:43; src/Makefile.dep:99; src/Makefile:201).",
+   "evidence": null
+  },
+  {
+   "id": "U17",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     381
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Refuted: this names the wrong sdscatlen copy. redis-benchmark.c:43 includes <sds.h> with the comment 'Use hiredis sds', and the generated dependency src/Makefile.dep:99 records ../deps/hiredis/sds.h for redis-benchmark.o. The redis-benchmark link line src/Makefile:201 uses ../deps/hiredis/libhiredis.a, while REDIS_BENCHMARK_OBJ at src/Makefile:135 contains no src/sds.o. Thus the sdscatlen call at src/redis-benchmark.c:369 resolves to deps/hiredis/sds.c:376/381, not to src/sds.c:381. The src/sds.c copy is linked into redis-server (src/Makefile:130), so its line 381 is not part of the redis-benchmark program and is not reached by this path.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  }
+ ],
+ "seconds": 1573.0
+}

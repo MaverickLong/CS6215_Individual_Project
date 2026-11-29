@@ -1,0 +1,52 @@
+{
+ "id": "unit_184_c001",
+ "subject": "unit_184",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 6,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 25297,
+  "completion_tokens": 1898
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 27,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:10 and part_a.c:24 both test globalTrue, which is initialized to 1 at io.c:173 and is never written anywhere in the sources (only reads at part_a.c:10 and part_a.c:24), so both branches are taken on the same path. part_a.c:12 mallocs the block and part_a.c:13 exits on NULL, so data is non-null; the loop at part_a.c:16-19 fills it; part_a.c:22 free(data) actually releases that block. Between the free and the use the pointer is neither reassigned nor nulled (nothing between line 22 and line 27 writes data), so at part_a.c:27 data still refers to the released block, and printIntLine(data[0]) performs an integer load from it (printIntLine at io.c:27-30 takes an int by value, so the dereference happens at the call site). This is a genuine use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 46.4
+}

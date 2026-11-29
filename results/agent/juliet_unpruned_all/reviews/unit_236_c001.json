@@ -1,0 +1,52 @@
+{
+ "id": "unit_236_c001",
+ "subject": "unit_236",
+ "free": {
+  "file": "part_a.c",
+  "line": 24,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8323,
+  "completion_tokens": 1035
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 29,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     29
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:14 mallocs data and line 15 exits on NULL, so data points to a real block; it is never reassigned. Line 24 free(data) releases that block and does not null the pointer. The only intervening code is the condition at line 26, `if(staticFive==5)`, and staticFive is the file-static initialized to 5 at line 5 with no other write anywhere in the sources (grep shows only lines 5, 12, 26), so the branch is taken and line 29 printIntLine(data[0]) loads from the freed block. Free and use are in the same function on one straight-line path, so ordering is fine.",
+   "evidence": null
+  }
+ ],
+ "seconds": 14.7
+}

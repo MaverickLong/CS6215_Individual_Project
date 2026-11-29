@@ -1,0 +1,57 @@
+{
+ "id": "unit_143_c001",
+ "subject": "unit_143",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 17621,
+  "completion_tokens": 2010
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "GLOBAL_CONST_TRUE is defined as 1 (io.c:166), so both if-blocks in func_1 run. data is malloc'ed at part_a.c:12 (NULL would exit at part_a.c:13), freed at part_a.c:17, and never reassigned or nulled afterwards. The second if-block then calls printWLine(data) at part_a.c:22 with the still-dangling pointer. Inside printWLine the check line != NULL at io.c:21 succeeds (the pointer was not nulled) and wprintf at io.c:23 dereferences the freed block. Free happens before the use, the pointer is unchanged in between, and the use accesses the released block: genuine use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 30.7
+}

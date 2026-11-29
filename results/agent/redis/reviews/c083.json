@@ -1,0 +1,610 @@
+{
+ "id": "c083",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-benchmark.c",
+  "line": 748,
+  "function": "main"
+ },
+ "common_caller": {
+  "function": "main",
+  "file": "src/redis-benchmark.c"
+ },
+ "status": "submitted",
+ "turns": 11,
+ "rejections": 1,
+ "usage": {
+  "prompt_tokens": 400678,
+  "completion_tokens": 53265
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "Feasible: with -l (config.loop=1, redis-benchmark.c:529) iteration 1 runs the incr block, cmd is set at 746 and freed at 748. After the back edge at 836, the ping block at 727 runs redisFormatCommand(&cmd,\"PING\") at 728; on allocation failure redisvFormatCommand takes err: (hiredis.c:897-910) and returns -1 without writing *target (the only write is *target=cmd at 894), so len=-1 and cmd still holds the released block. benchmark(\"PING_BULK\",cmd,-1) at 729 calls createClient at 468, which at 369 calls sdscatlen(c->obuf,cmd,len) with len converted to size_t = SIZE_MAX. In deps/hiredis/sds.c sdsMakeRoomFor (206-210) computes 0+SIZE_MAX, then += SDS_MAX_PREALLOC wraps to 1048575, so the allocation succeeds and memcpy at line 381 is executed, reading the freed block. The dereference of the released block really happens.",
+   "evidence": null
+  },
+  {
+   "id": "U2",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 730,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "The witness skips line 729. After the failed redisFormatCommand at 728, cmd is dangling and len == -1, but main:729 calls benchmark(\"PING_BULK\",cmd,-1). That calls createClient (468), which at 369 executes sdscatlen(c->obuf,cmd,len) with len converted to size_t = SIZE_MAX. In deps/hiredis/sds.c this passes sdsMakeRoomFor and executes memcpy(s+curlen,t,len) at line 381 with that huge length, which faults; the free at 730 is never reached, so there is no second free of B.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U3",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 736,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Between the failed format at 734 and the claimed double free, main:735 calls benchmark(\"SET\",cmd,-1) with the dangling cmd. Inside it, createClient (468) reaches sdscatlen(c->obuf,cmd,len) at 369 with len converted to size_t = SIZE_MAX; the memcpy at deps/hiredis/sds.c:381 with that length faults, so control never returns to line 736 and the second free does not happen.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U4",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 742,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "main:741 calls benchmark(\"GET\",cmd,-1) with the dangling cmd before the claimed free at 742. createClient (468) then executes sdscatlen(c->obuf,cmd,len) at 369 with len == -1 converted to size_t = SIZE_MAX, and the memcpy at deps/hiredis/sds.c:381 with that length crashes. The free at 742 is unreachable.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U5",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 754,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     754
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "main:753 calls benchmark(\"LPUSH\",cmd,-1) with cmd still pointing at the freed block before the claimed free at 754. createClient (468 -> 369) calls sdscatlen(c->obuf,cmd,len) with len == -1 (size_t SIZE_MAX); sdsMakeRoomFor wraps the size and memcpy at deps/hiredis/sds.c:381 faults, so line 754 is not reached and there is no double free.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U6",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 760,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "main:759 calls benchmark(\"RPUSH\",cmd,-1) with the dangling cmd before the claimed free at 760. Through createClient:468 -> createClient:369 this executes sdscatlen(c->obuf,cmd,(size_t)-1) and the huge memcpy at deps/hiredis/sds.c:381 crashes, so the free at 760 is unreachable.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U7",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 766,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     766
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "main:765 calls benchmark(\"LPOP\",cmd,-1) with the dangling cmd before the claimed free at 766. createClient (468 -> 369) dereferences cmd in sdscatlen with len converted to size_t = SIZE_MAX, and the memcpy at deps/hiredis/sds.c:381 faults. The free at 766 is never executed.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U8",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 772,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "main:771 calls benchmark(\"RPOP\",cmd,-1) with the dangling cmd before the claimed free at 772. Inside benchmark/createClient (468 -> 369) the call sdscatlen(c->obuf,cmd,len) gets len == -1 as size_t SIZE_MAX; the memcpy at deps/hiredis/sds.c:381 crashes, so the free at 772 does not run.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U9",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 779,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "main:778 calls benchmark(\"SADD\",cmd,-1) with the dangling cmd before the claimed free at 779. createClient (468) at 369 calls sdscatlen(c->obuf,cmd,len) with len == -1 converted to size_t = SIZE_MAX, and the memcpy at deps/hiredis/sds.c:381 faults; line 779 is not reached.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U10",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 785,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     785
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "main:784 calls benchmark(\"SPOP\",cmd,-1) with the dangling cmd before the claimed free at 785. Through createClient:468 -> 369 the huge-length sdscatlen memcpy at deps/hiredis/sds.c:381 crashes, so the second free at 785 is unreachable.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U11",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 796,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     796
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "main:795 calls benchmark(\"LPUSH (needed to benchmark LRANGE)\",cmd,-1) with the dangling cmd before the claimed free at 796. createClient (468 -> 369) executes sdscatlen(c->obuf,cmd,len) with len == -1 converted to size_t = SIZE_MAX and the memcpy at deps/hiredis/sds.c:381 faults, so line 796 is never reached.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U12",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 802,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "To reach the claimed free at 802, the format call at 800 must fail with cmd dangling and len == -1, and then main:801 calls benchmark(...,cmd,-1). createClient (468 -> 369) dereferences it in sdscatlen with size_t SIZE_MAX; the memcpy at deps/hiredis/sds.c:381 crashes. (If the preceding lrange block at 794 failed instead, the same crash happens at line 795.) The free at 802 is unreachable.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U13",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 808,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "After a failure at 806 with len == -1 and cmd dangling, main:807 calls benchmark(...,cmd,-1) before the claimed free at 808. createClient:468 -> createClient:369 calls sdscatlen(c->obuf,cmd,len) with SIZE_MAX and the memcpy at deps/hiredis/sds.c:381 faults, so 808 is not reached.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U14",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 814,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "main:813 calls benchmark(...,cmd,-1) with the dangling cmd before the claimed free at 814. Through createClient:468 -> 369, sdscatlen(c->obuf,cmd,(size_t)-1) reaches the huge memcpy at deps/hiredis/sds.c:381 and crashes; the free at 814 is never executed.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U15",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 820,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "main:819 calls benchmark(...,cmd,-1) with the dangling cmd before the claimed free at 820. createClient (468 -> 369) calls sdscatlen(c->obuf,cmd,len) with len == -1 converted to size_t = SIZE_MAX, and the memcpy at deps/hiredis/sds.c:381 faults, so line 820 is unreachable.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U16",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 832,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "After the failed redisFormatCommandArgv at 830 (hiredis.c:953-955 returns -1 without writing *target) len == -1 and cmd is dangling, but main:831 calls benchmark(\"MSET (10 keys)\",cmd,-1) before the claimed free at 832. createClient (468 -> 369) executes sdscatlen(c->obuf,cmd,len) with size_t SIZE_MAX and the memcpy at deps/hiredis/sds.c:381 crashes, so the free at 832 is never reached. (Moreover, since the free at 748 requires the incr test to be selected, the incr block at 745-748 also runs before 830 in every iteration: either its format at 746 fails and line 747 crashes first, or it overwrites cmd with a new block.)",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U17",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     381
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "This names the wrong copy of sdscatlen. redis-benchmark is built from REDIS_BENCHMARK_OBJ (src/Makefile:135: ae.o anet.o redis-benchmark.o adlist.o zmalloc.o) and linked only with ../deps/hiredis/libhiredis.a (src/Makefile:201), whose sds.o is deps/hiredis/sds.c (deps/hiredis/Makefile:6). src/sds.o is only part of REDIS_SERVER_OBJ (src/Makefile:133), and redis-benchmark.c includes <sds.h> from ../deps/hiredis (src/Makefile:93). Thus the call at createClient:369 resolves to deps/hiredis/sds.c:381, not to src/sds.c:381; the src/sds.c sdscatlen is not linked into this program (the real use is covered by U1).",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  }
+ ],
+ "seconds": 1598.6
+}

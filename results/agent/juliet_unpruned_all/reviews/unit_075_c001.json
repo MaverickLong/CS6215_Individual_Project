@@ -1,0 +1,62 @@
+{
+ "id": "unit_075_c001",
+ "subject": "unit_075",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 14086,
+  "completion_tokens": 1486
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     24
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     9
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 mallocs the block and line 13 exits on failure, so data is a live non-null heap block. part_a.c:23 free(data) releases it. part_a.c:24 then calls func_1(&data) with data still holding the freed address; nothing between lines 23 and 24 writes data. func_1 only reads the pointer (part_b.c:7: 'twoIntsStruct * data = *dataPtr;') and does not overwrite *dataPtr, so the dangling value flows to part_b.c:9 printStructLine(&data[0]). printStructLine's printf at io.c:89 evaluates structTwoIntsStruct->intOne and ->intTwo, i.e. loads from the released block. The use therefore happens after the free on the same path with the same pointer, with no reassignment in between: a genuine use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 21.9
+}

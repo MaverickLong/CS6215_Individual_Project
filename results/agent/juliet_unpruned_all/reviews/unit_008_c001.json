@@ -1,0 +1,52 @@
+{
+ "id": "unit_008_c001",
+ "subject": "unit_008",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 11598,
+  "completion_tokens": 1145
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 28,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     28
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In part_a.c func_1, data = malloc(100*sizeof(long)) at line 12 is guaranteed non-null by the exit(-1) at line 13, so the free(data) at line 22 really releases the block. After the break at line 23 leaves the allocation loop, control enters the while(1) loop at line 25 and executes printLongLine(data[0]) at line 28; the argument is loaded by value (printLongLine in io.c:42 takes a long), so the dereference/load of the freed block happens at line 28. Between line 22 and line 28 there is no assignment to data and no allocation (lines 23-27 only close the loop, break out of the second loop body and enter the next loop), so the pointer still refers to the released block. Nothing on this path returns, exits or aborts before the use. Real use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 987.5
+}

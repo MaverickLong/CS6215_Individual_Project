@@ -1,0 +1,62 @@
+{
+ "id": "c003",
+ "subject": "sed",
+ "free": {
+  "file": "lib/regcomp.c",
+  "line": 3720,
+  "function": "free_charset"
+ },
+ "common_caller": {
+  "function": "parse_bracket_exp",
+  "file": "lib/regcomp.c"
+ },
+ "status": "submitted",
+ "turns": 12,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 245243,
+  "completion_tokens": 23104
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regcomp.c",
+    "line": 3720,
+    "function": "free_charset",
+    "kind": "free"
+   },
+   "pointer": "value6->struct.re_charset_t#3*",
+   "free_chain": [
+    [
+     "parse_bracket_exp",
+     "lib/regcomp.c",
+     3289
+    ],
+    [
+     "free_charset",
+     "lib/regcomp.c",
+     3720
+    ]
+   ],
+   "use_chain": [
+    [
+     "parse_bracket_exp",
+     "lib/regcomp.c",
+     3305
+    ],
+    [
+     "free_charset",
+     "lib/regcomp.c",
+     3720
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "The double free is real. mbcset is assigned only once (lib/regcomp.c:3051) and is never reset to NULL or reallocated in parse_bracket_exp. With a bracket that contains only a character class (e.g. \"[[:alpha:]]\") and dfa->mb_cur_max == 1 (init_dfa sets dfa->mb_cur_max = MB_CUR_MAX at lib/regcomp.c:890; C locale gives 1), build_charclass is called with mbcset (lib/regcomp.c:3213-3218) and allocates mbcset->char_classes, setting nchar_classes = 1 (lib/regcomp.c:3512-3525), while nmbchars/ncoll_syms/nequiv_classes/nranges stay 0. Therefore the test at lib/regcomp.c:3247-3249 is false (the mb_cur_max > 1 conjunct fails) and the else branch at 3285 is taken, where free_charset(mbcset) at lib/regcomp.c:3289 frees cset->char_classes at line 3720 and then cset itself at 3721. The following create_token_tree at lib/regcomp.c:3294 is the first node creation for such a pattern (init_dfa sets str_tree_storage_idx = BIN_TREE_STORAGE_SIZE at 870 and nothing earlier creates a node), so it enters the block at 3743-3748 and returns NULL if the re_malloc of bin_tree_storage_t fails. Control then goes to parse_bracket_exp_espace (3296/3300) and falls into parse_bracket_exp_free_return, which calls free_charset(mbcset) a second time at lib/regcomp.c:3305 with the same, already freed, re_charset_t: nothing between the two calls overwrites mbcset or the char_classes field (the failed malloc allocates nothing), so line 3720 loads the same pointer from the freed struct and frees the already-released char_classes array again. That is a double free / use after free of the block freed at 3720.",
+   "evidence": null
+  }
+ ],
+ "seconds": 1410.8
+}

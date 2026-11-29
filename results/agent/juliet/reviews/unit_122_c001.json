@@ -1,0 +1,57 @@
+{
+ "id": "unit_122_c001",
+ "subject": "unit_122",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5296,
+  "completion_tokens": 517
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_b.c",
+    "line": 12,
+    "function": "func_1",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     12
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In func_2, data = malloc(100*sizeof(int)) at part_a.c:12 and is non-null (else exit at part_a.c:13). It is freed at part_a.c:22 and then at part_a.c:23 func_1(&data) is called without data being overwritten or set to NULL; the location of the local data still holds the released pointer. In func_1 the pointer is reloaded from that location at part_b.c:10 (data = *dataPtr) and dereferenced at part_b.c:12 (data[0] passed to printIntLine). Nothing between the free and the dereference changes the pointer, so the block is still the freed one: real use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 14.2
+}

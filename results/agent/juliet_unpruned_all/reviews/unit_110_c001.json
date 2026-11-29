@@ -1,0 +1,57 @@
+{
+ "id": "unit_110_c001",
+ "subject": "unit_110",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 14081,
+  "completion_tokens": 1692
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 allocates the block, and the NULL check at part_a.c:13 guarantees data is non-NULL. part_a.c:17 frees it. GLOBAL_CONST_TRUE is defined as `const int GLOBAL_CONST_TRUE = 1;` at io.c:166 (declared extern at std_testcase.h:109) and no code in the sources ever writes it, so both branches at part_a.c:10 and part_a.c:19 are taken. `data` is a plain local that is not reassigned between the free (part_a.c:17) and the use, so part_a.c:22 passes the dangling pointer to printLine. In printLine the NULL test at io.c:13 passes (pointer non-NULL) and printf(\"%s\\n\", line) at io.c:15 dereferences the freed block. No intervening overwrite, no release-count keep-alive.",
+   "evidence": null
+  }
+ ],
+ "seconds": 24.8
+}

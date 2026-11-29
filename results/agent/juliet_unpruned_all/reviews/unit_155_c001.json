@@ -1,0 +1,57 @@
+{
+ "id": "unit_155_c001",
+ "subject": "unit_155",
+ "free": {
+  "file": "part_a.c",
+  "line": 18,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 19404,
+  "completion_tokens": 1034
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     29
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In func_1 the pointer comes from malloc at part_a.c:13 with a NULL check/exit at line 14, so the block exists and is freed for real at part_a.c:18 (case 6 of switch(6) is the only reachable case). Control then reaches switch(7), whose only possible case is case 7, calling printWLine(data) at part_a.c:29; data is never reassigned or set to NULL in between, so the freed pointer value is passed on. In printWLine the pointer is non-NULL, so the check at io.c:21 passes and wprintf(L\"%ls\\n\", line) at io.c:23 dereferences the released block. No step of the witness is contradicted by the code.",
+   "evidence": null
+  }
+ ],
+ "seconds": 29.2
+}

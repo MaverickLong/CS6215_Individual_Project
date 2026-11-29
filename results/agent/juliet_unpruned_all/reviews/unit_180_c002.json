@@ -1,0 +1,62 @@
+{
+ "id": "unit_180_c002",
+ "subject": "unit_180",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_3",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 13822,
+  "completion_tokens": 927
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value1",
+   "free_chain": [
+    [
+     "func_3",
+     "part_a.c",
+     58
+    ],
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_3",
+     "part_a.c",
+     59
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "Feasible path: globalReturnsTrueOrFalse() (io.c:158-161) returns rand()%2, so the true branch at part_a.c:54 can be taken. func_1 is called at part_a.c:58 with \"text\" (non-NULL), mallocs reversedString at part_a.c:11 and frees it at part_a.c:19; no reassignment follows, and the same dangling value is returned at part_a.c:20. func_3 stores it in reversedString at part_a.c:58 and passes it unchanged to printLine at part_a.c:59. In printLine the freed pointer is non-NULL so the check at io.c:13 passes, and printf(\"%s\\n\", line) at io.c:15 reads the released buffer. Nothing overwrites the pointer between the free and the use, so this is a real use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 22.9
+}

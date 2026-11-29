@@ -1,0 +1,62 @@
+{
+ "id": "unit_012_c001",
+ "subject": "unit_012",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5725,
+  "completion_tokens": 899
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     18
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     9
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 mallocs data and line 13 only exits when data==NULL, so a non-null block exists. part_a.c:17 frees it, and part_a.c:18 passes &data to func_1 without clearing or reassigning it. func_1 (part_b.c:7) reloads the same stale pointer from *dataPtr and passes it to printWLine at part_b.c:9. printWLine's check at io.c:21 (line != NULL) holds since the pointer was non-null and unchanged, so io.c:23 calls wprintf(L\"%ls\", line), which dereferences the released block. No intervening write to data or the free, and no returning call on the path, so this is a real use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 18.5
+}

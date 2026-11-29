@@ -1,0 +1,57 @@
+{
+ "id": "unit_166_c001",
+ "subject": "unit_166",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 13539,
+  "completion_tokens": 1302
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     28
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 allocates data with malloc and part_a.c:23 unconditionally frees it via free(data) (the enclosing 'if(1)' at line 10 is always taken, and the only exit is the NULL check at line 13 which is not triggered). data is a plain local that is neither reassigned nor nulled after the free. The 'if(1)' at part_a.c:25 is always entered, and part_a.c:28 calls printStructLine(&data[0]) with the still-dangling pointer. printStructLine (io.c:87) passes structTwoIntsStruct->intOne and structTwoIntsStruct->intTwo to printf at io.c:89, dereferencing the freed block. There is only one definition of func_1 (part_a.c:5) and of printStructLine (io.c:87), so no other copy is linked, and no macro redefines free/printStructLine in std_testcase.h/std_testcase_io.h.",
+   "evidence": null
+  }
+ ],
+ "seconds": 23.2
+}

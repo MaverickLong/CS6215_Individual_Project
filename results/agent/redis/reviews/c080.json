@@ -1,0 +1,562 @@
+{
+ "id": "c080",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-benchmark.c",
+  "line": 730,
+  "function": "main"
+ },
+ "common_caller": {
+  "function": "main",
+  "file": "src/redis-benchmark.c"
+ },
+ "status": "submitted",
+ "turns": 11,
+ "rejections": 1,
+ "usage": {
+  "prompt_tokens": 295130,
+  "completion_tokens": 32690
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "First iteration of the do/while at src/redis-benchmark.c:720/836: redisFormatCommand(&cmd,\"PING\") at 728 succeeds, so redisvFormatCommand executes *target = cmd (deps/hiredis/hiredis.c:894) and cmd holds block A; free(cmd) at src/redis-benchmark.c:730 releases A. With -l (config.loop = 1, src/redis-benchmark.c:529) the loop re-enters at 720; test_is_selected returns 1 because config.tests == NULL (src/redis-benchmark.c:640), so line 728 runs again and its sdsempty() can fail (deps/hiredis/hiredis.c:702-704). redisvFormatCommand then returns -1 without writing *target - the only write is at hiredis.c:894 and the error path is hiredis.c:897-910 - so cmd still equals A and len == -1. benchmark at 729 passes that value to createClient (src/redis-benchmark.c:468, parameter is size_t len), which reaches src/redis-benchmark.c:369 sdscatlen(c->obuf, cmd, SIZE_MAX). In sdscatlen, sdsMakeRoomFor wraps (deps/hiredis/sds.c:206-210: SIZE_MAX + SDS_MAX_PREALLOC wraps to a small/1MB value) and returns a new buffer, so the memcpy at deps/hiredis/sds.c:381 is executed with len == SIZE_MAX and t == cmd; the bytes it reads come from the block A released at 730. The free really released block A, the pointer was not overwritten in between, and the memcpy does read the released block, so this is a real use-after-free.",
+   "evidence": null
+  },
+  {
+   "id": "U2",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 736,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "For cmd to still point at the block A freed at src/redis-benchmark.c:730 when one of these later free(cmd) sites is executed, every in-between redisFormatCommand/redisFormatCommandArgv call must fail without writing *target, so len is -1 (deps/hiredis/hiredis.c:910, and hiredis.c:952-953 for the argv variant; *target is only written at hiredis.c:894/969). The witness therefore requires control to survive the statement that immediately follows in each block, e.g. src/redis-benchmark.c:735 benchmark(\"SET\",cmd,len) (likewise 741, 747, 753, 759, 765, 771, 778, 784, 795, 801, 807, 813, 819, 831), which is called with the dangling pointer and len == -1. benchmark (src/redis-benchmark.c:461) passes len (int -1) to createClient(char *cmd, size_t len, client from) at src/redis-benchmark.c:468, so len is SIZE_MAX, and src/redis-benchmark.c:369 calls sdscatlen(c->obuf, cmd, SIZE_MAX). sdsMakeRoomFor does not fail: deps/hiredis/sds.c:206-210 computes newlen = (curlen+SIZE_MAX) wrapped, plus SDS_MAX_PREALLOC, i.e. a small (or ~1MB) size, so the malloc/realloc at sds.c:221/227 succeeds and sdscatlen executes memcpy(s+curlen, t, SIZE_MAX) at deps/hiredis/sds.c:381, a 2^64-1 byte copy into a small buffer, which cannot complete and faults inside the memcpy. (If the connection is not up, createClient exits at src/redis-benchmark.c:331; if the room-for allocation did fail, c->obuf becomes NULL and the following createMissingClients/writeHandler dereferences it.) Hence control never returns from the benchmark() call at line 735 (and the analogous calls) to reach free(cmd) at 736/742/748/754/760/766/772/779/785/796/802/808/814/820/832, so these frees never free block A a second time on a feasible path; if an earlier format call succeeds, cmd is a fresh block and the claimed pair is gone as well. The double frees of the block released at 730 are therefore not reachable.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U3",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 742,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "For cmd to still point at the block A freed at src/redis-benchmark.c:730 when one of these later free(cmd) sites is executed, every in-between redisFormatCommand/redisFormatCommandArgv call must fail without writing *target, so len is -1 (deps/hiredis/hiredis.c:910, and hiredis.c:952-953 for the argv variant; *target is only written at hiredis.c:894/969). The witness therefore requires control to survive the statement that immediately follows in each block, e.g. src/redis-benchmark.c:735 benchmark(\"SET\",cmd,len) (likewise 741, 747, 753, 759, 765, 771, 778, 784, 795, 801, 807, 813, 819, 831), which is called with the dangling pointer and len == -1. benchmark (src/redis-benchmark.c:461) passes len (int -1) to createClient(char *cmd, size_t len, client from) at src/redis-benchmark.c:468, so len is SIZE_MAX, and src/redis-benchmark.c:369 calls sdscatlen(c->obuf, cmd, SIZE_MAX). sdsMakeRoomFor does not fail: deps/hiredis/sds.c:206-210 computes newlen = (curlen+SIZE_MAX) wrapped, plus SDS_MAX_PREALLOC, i.e. a small (or ~1MB) size, so the malloc/realloc at sds.c:221/227 succeeds and sdscatlen executes memcpy(s+curlen, t, SIZE_MAX) at deps/hiredis/sds.c:381, a 2^64-1 byte copy into a small buffer, which cannot complete and faults inside the memcpy. (If the connection is not up, createClient exits at src/redis-benchmark.c:331; if the room-for allocation did fail, c->obuf becomes NULL and the following createMissingClients/writeHandler dereferences it.) Hence control never returns from the benchmark() call at line 735 (and the analogous calls) to reach free(cmd) at 736/742/748/754/760/766/772/779/785/796/802/808/814/820/832, so these frees never free block A a second time on a feasible path; if an earlier format call succeeds, cmd is a fresh block and the claimed pair is gone as well. The double frees of the block released at 730 are therefore not reachable.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U4",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 748,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "For cmd to still point at the block A freed at src/redis-benchmark.c:730 when one of these later free(cmd) sites is executed, every in-between redisFormatCommand/redisFormatCommandArgv call must fail without writing *target, so len is -1 (deps/hiredis/hiredis.c:910, and hiredis.c:952-953 for the argv variant; *target is only written at hiredis.c:894/969). The witness therefore requires control to survive the statement that immediately follows in each block, e.g. src/redis-benchmark.c:735 benchmark(\"SET\",cmd,len) (likewise 741, 747, 753, 759, 765, 771, 778, 784, 795, 801, 807, 813, 819, 831), which is called with the dangling pointer and len == -1. benchmark (src/redis-benchmark.c:461) passes len (int -1) to createClient(char *cmd, size_t len, client from) at src/redis-benchmark.c:468, so len is SIZE_MAX, and src/redis-benchmark.c:369 calls sdscatlen(c->obuf, cmd, SIZE_MAX). sdsMakeRoomFor does not fail: deps/hiredis/sds.c:206-210 computes newlen = (curlen+SIZE_MAX) wrapped, plus SDS_MAX_PREALLOC, i.e. a small (or ~1MB) size, so the malloc/realloc at sds.c:221/227 succeeds and sdscatlen executes memcpy(s+curlen, t, SIZE_MAX) at deps/hiredis/sds.c:381, a 2^64-1 byte copy into a small buffer, which cannot complete and faults inside the memcpy. (If the connection is not up, createClient exits at src/redis-benchmark.c:331; if the room-for allocation did fail, c->obuf becomes NULL and the following createMissingClients/writeHandler dereferences it.) Hence control never returns from the benchmark() call at line 735 (and the analogous calls) to reach free(cmd) at 736/742/748/754/760/766/772/779/785/796/802/808/814/820/832, so these frees never free block A a second time on a feasible path; if an earlier format call succeeds, cmd is a fresh block and the claimed pair is gone as well. The double frees of the block released at 730 are therefore not reachable.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U5",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 754,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     754
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "For cmd to still point at the block A freed at src/redis-benchmark.c:730 when one of these later free(cmd) sites is executed, every in-between redisFormatCommand/redisFormatCommandArgv call must fail without writing *target, so len is -1 (deps/hiredis/hiredis.c:910, and hiredis.c:952-953 for the argv variant; *target is only written at hiredis.c:894/969). The witness therefore requires control to survive the statement that immediately follows in each block, e.g. src/redis-benchmark.c:735 benchmark(\"SET\",cmd,len) (likewise 741, 747, 753, 759, 765, 771, 778, 784, 795, 801, 807, 813, 819, 831), which is called with the dangling pointer and len == -1. benchmark (src/redis-benchmark.c:461) passes len (int -1) to createClient(char *cmd, size_t len, client from) at src/redis-benchmark.c:468, so len is SIZE_MAX, and src/redis-benchmark.c:369 calls sdscatlen(c->obuf, cmd, SIZE_MAX). sdsMakeRoomFor does not fail: deps/hiredis/sds.c:206-210 computes newlen = (curlen+SIZE_MAX) wrapped, plus SDS_MAX_PREALLOC, i.e. a small (or ~1MB) size, so the malloc/realloc at sds.c:221/227 succeeds and sdscatlen executes memcpy(s+curlen, t, SIZE_MAX) at deps/hiredis/sds.c:381, a 2^64-1 byte copy into a small buffer, which cannot complete and faults inside the memcpy. (If the connection is not up, createClient exits at src/redis-benchmark.c:331; if the room-for allocation did fail, c->obuf becomes NULL and the following createMissingClients/writeHandler dereferences it.) Hence control never returns from the benchmark() call at line 735 (and the analogous calls) to reach free(cmd) at 736/742/748/754/760/766/772/779/785/796/802/808/814/820/832, so these frees never free block A a second time on a feasible path; if an earlier format call succeeds, cmd is a fresh block and the claimed pair is gone as well. The double frees of the block released at 730 are therefore not reachable.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U6",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 760,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "For cmd to still point at the block A freed at src/redis-benchmark.c:730 when one of these later free(cmd) sites is executed, every in-between redisFormatCommand/redisFormatCommandArgv call must fail without writing *target, so len is -1 (deps/hiredis/hiredis.c:910, and hiredis.c:952-953 for the argv variant; *target is only written at hiredis.c:894/969). The witness therefore requires control to survive the statement that immediately follows in each block, e.g. src/redis-benchmark.c:735 benchmark(\"SET\",cmd,len) (likewise 741, 747, 753, 759, 765, 771, 778, 784, 795, 801, 807, 813, 819, 831), which is called with the dangling pointer and len == -1. benchmark (src/redis-benchmark.c:461) passes len (int -1) to createClient(char *cmd, size_t len, client from) at src/redis-benchmark.c:468, so len is SIZE_MAX, and src/redis-benchmark.c:369 calls sdscatlen(c->obuf, cmd, SIZE_MAX). sdsMakeRoomFor does not fail: deps/hiredis/sds.c:206-210 computes newlen = (curlen+SIZE_MAX) wrapped, plus SDS_MAX_PREALLOC, i.e. a small (or ~1MB) size, so the malloc/realloc at sds.c:221/227 succeeds and sdscatlen executes memcpy(s+curlen, t, SIZE_MAX) at deps/hiredis/sds.c:381, a 2^64-1 byte copy into a small buffer, which cannot complete and faults inside the memcpy. (If the connection is not up, createClient exits at src/redis-benchmark.c:331; if the room-for allocation did fail, c->obuf becomes NULL and the following createMissingClients/writeHandler dereferences it.) Hence control never returns from the benchmark() call at line 735 (and the analogous calls) to reach free(cmd) at 736/742/748/754/760/766/772/779/785/796/802/808/814/820/832, so these frees never free block A a second time on a feasible path; if an earlier format call succeeds, cmd is a fresh block and the claimed pair is gone as well. The double frees of the block released at 730 are therefore not reachable.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U7",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 766,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     766
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "For cmd to still point at the block A freed at src/redis-benchmark.c:730 when one of these later free(cmd) sites is executed, every in-between redisFormatCommand/redisFormatCommandArgv call must fail without writing *target, so len is -1 (deps/hiredis/hiredis.c:910, and hiredis.c:952-953 for the argv variant; *target is only written at hiredis.c:894/969). The witness therefore requires control to survive the statement that immediately follows in each block, e.g. src/redis-benchmark.c:735 benchmark(\"SET\",cmd,len) (likewise 741, 747, 753, 759, 765, 771, 778, 784, 795, 801, 807, 813, 819, 831), which is called with the dangling pointer and len == -1. benchmark (src/redis-benchmark.c:461) passes len (int -1) to createClient(char *cmd, size_t len, client from) at src/redis-benchmark.c:468, so len is SIZE_MAX, and src/redis-benchmark.c:369 calls sdscatlen(c->obuf, cmd, SIZE_MAX). sdsMakeRoomFor does not fail: deps/hiredis/sds.c:206-210 computes newlen = (curlen+SIZE_MAX) wrapped, plus SDS_MAX_PREALLOC, i.e. a small (or ~1MB) size, so the malloc/realloc at sds.c:221/227 succeeds and sdscatlen executes memcpy(s+curlen, t, SIZE_MAX) at deps/hiredis/sds.c:381, a 2^64-1 byte copy into a small buffer, which cannot complete and faults inside the memcpy. (If the connection is not up, createClient exits at src/redis-benchmark.c:331; if the room-for allocation did fail, c->obuf becomes NULL and the following createMissingClients/writeHandler dereferences it.) Hence control never returns from the benchmark() call at line 735 (and the analogous calls) to reach free(cmd) at 736/742/748/754/760/766/772/779/785/796/802/808/814/820/832, so these frees never free block A a second time on a feasible path; if an earlier format call succeeds, cmd is a fresh block and the claimed pair is gone as well. The double frees of the block released at 730 are therefore not reachable.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U8",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 772,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "For cmd to still point at the block A freed at src/redis-benchmark.c:730 when one of these later free(cmd) sites is executed, every in-between redisFormatCommand/redisFormatCommandArgv call must fail without writing *target, so len is -1 (deps/hiredis/hiredis.c:910, and hiredis.c:952-953 for the argv variant; *target is only written at hiredis.c:894/969). The witness therefore requires control to survive the statement that immediately follows in each block, e.g. src/redis-benchmark.c:735 benchmark(\"SET\",cmd,len) (likewise 741, 747, 753, 759, 765, 771, 778, 784, 795, 801, 807, 813, 819, 831), which is called with the dangling pointer and len == -1. benchmark (src/redis-benchmark.c:461) passes len (int -1) to createClient(char *cmd, size_t len, client from) at src/redis-benchmark.c:468, so len is SIZE_MAX, and src/redis-benchmark.c:369 calls sdscatlen(c->obuf, cmd, SIZE_MAX). sdsMakeRoomFor does not fail: deps/hiredis/sds.c:206-210 computes newlen = (curlen+SIZE_MAX) wrapped, plus SDS_MAX_PREALLOC, i.e. a small (or ~1MB) size, so the malloc/realloc at sds.c:221/227 succeeds and sdscatlen executes memcpy(s+curlen, t, SIZE_MAX) at deps/hiredis/sds.c:381, a 2^64-1 byte copy into a small buffer, which cannot complete and faults inside the memcpy. (If the connection is not up, createClient exits at src/redis-benchmark.c:331; if the room-for allocation did fail, c->obuf becomes NULL and the following createMissingClients/writeHandler dereferences it.) Hence control never returns from the benchmark() call at line 735 (and the analogous calls) to reach free(cmd) at 736/742/748/754/760/766/772/779/785/796/802/808/814/820/832, so these frees never free block A a second time on a feasible path; if an earlier format call succeeds, cmd is a fresh block and the claimed pair is gone as well. The double frees of the block released at 730 are therefore not reachable.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U9",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 779,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "For cmd to still point at the block A freed at src/redis-benchmark.c:730 when one of these later free(cmd) sites is executed, every in-between redisFormatCommand/redisFormatCommandArgv call must fail without writing *target, so len is -1 (deps/hiredis/hiredis.c:910, and hiredis.c:952-953 for the argv variant; *target is only written at hiredis.c:894/969). The witness therefore requires control to survive the statement that immediately follows in each block, e.g. src/redis-benchmark.c:735 benchmark(\"SET\",cmd,len) (likewise 741, 747, 753, 759, 765, 771, 778, 784, 795, 801, 807, 813, 819, 831), which is called with the dangling pointer and len == -1. benchmark (src/redis-benchmark.c:461) passes len (int -1) to createClient(char *cmd, size_t len, client from) at src/redis-benchmark.c:468, so len is SIZE_MAX, and src/redis-benchmark.c:369 calls sdscatlen(c->obuf, cmd, SIZE_MAX). sdsMakeRoomFor does not fail: deps/hiredis/sds.c:206-210 computes newlen = (curlen+SIZE_MAX) wrapped, plus SDS_MAX_PREALLOC, i.e. a small (or ~1MB) size, so the malloc/realloc at sds.c:221/227 succeeds and sdscatlen executes memcpy(s+curlen, t, SIZE_MAX) at deps/hiredis/sds.c:381, a 2^64-1 byte copy into a small buffer, which cannot complete and faults inside the memcpy. (If the connection is not up, createClient exits at src/redis-benchmark.c:331; if the room-for allocation did fail, c->obuf becomes NULL and the following createMissingClients/writeHandler dereferences it.) Hence control never returns from the benchmark() call at line 735 (and the analogous calls) to reach free(cmd) at 736/742/748/754/760/766/772/779/785/796/802/808/814/820/832, so these frees never free block A a second time on a feasible path; if an earlier format call succeeds, cmd is a fresh block and the claimed pair is gone as well. The double frees of the block released at 730 are therefore not reachable.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U10",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 785,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     785
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "For cmd to still point at the block A freed at src/redis-benchmark.c:730 when one of these later free(cmd) sites is executed, every in-between redisFormatCommand/redisFormatCommandArgv call must fail without writing *target, so len is -1 (deps/hiredis/hiredis.c:910, and hiredis.c:952-953 for the argv variant; *target is only written at hiredis.c:894/969). The witness therefore requires control to survive the statement that immediately follows in each block, e.g. src/redis-benchmark.c:735 benchmark(\"SET\",cmd,len) (likewise 741, 747, 753, 759, 765, 771, 778, 784, 795, 801, 807, 813, 819, 831), which is called with the dangling pointer and len == -1. benchmark (src/redis-benchmark.c:461) passes len (int -1) to createClient(char *cmd, size_t len, client from) at src/redis-benchmark.c:468, so len is SIZE_MAX, and src/redis-benchmark.c:369 calls sdscatlen(c->obuf, cmd, SIZE_MAX). sdsMakeRoomFor does not fail: deps/hiredis/sds.c:206-210 computes newlen = (curlen+SIZE_MAX) wrapped, plus SDS_MAX_PREALLOC, i.e. a small (or ~1MB) size, so the malloc/realloc at sds.c:221/227 succeeds and sdscatlen executes memcpy(s+curlen, t, SIZE_MAX) at deps/hiredis/sds.c:381, a 2^64-1 byte copy into a small buffer, which cannot complete and faults inside the memcpy. (If the connection is not up, createClient exits at src/redis-benchmark.c:331; if the room-for allocation did fail, c->obuf becomes NULL and the following createMissingClients/writeHandler dereferences it.) Hence control never returns from the benchmark() call at line 735 (and the analogous calls) to reach free(cmd) at 736/742/748/754/760/766/772/779/785/796/802/808/814/820/832, so these frees never free block A a second time on a feasible path; if an earlier format call succeeds, cmd is a fresh block and the claimed pair is gone as well. The double frees of the block released at 730 are therefore not reachable.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U11",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 796,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     796
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "For cmd to still point at the block A freed at src/redis-benchmark.c:730 when one of these later free(cmd) sites is executed, every in-between redisFormatCommand/redisFormatCommandArgv call must fail without writing *target, so len is -1 (deps/hiredis/hiredis.c:910, and hiredis.c:952-953 for the argv variant; *target is only written at hiredis.c:894/969). The witness therefore requires control to survive the statement that immediately follows in each block, e.g. src/redis-benchmark.c:735 benchmark(\"SET\",cmd,len) (likewise 741, 747, 753, 759, 765, 771, 778, 784, 795, 801, 807, 813, 819, 831), which is called with the dangling pointer and len == -1. benchmark (src/redis-benchmark.c:461) passes len (int -1) to createClient(char *cmd, size_t len, client from) at src/redis-benchmark.c:468, so len is SIZE_MAX, and src/redis-benchmark.c:369 calls sdscatlen(c->obuf, cmd, SIZE_MAX). sdsMakeRoomFor does not fail: deps/hiredis/sds.c:206-210 computes newlen = (curlen+SIZE_MAX) wrapped, plus SDS_MAX_PREALLOC, i.e. a small (or ~1MB) size, so the malloc/realloc at sds.c:221/227 succeeds and sdscatlen executes memcpy(s+curlen, t, SIZE_MAX) at deps/hiredis/sds.c:381, a 2^64-1 byte copy into a small buffer, which cannot complete and faults inside the memcpy. (If the connection is not up, createClient exits at src/redis-benchmark.c:331; if the room-for allocation did fail, c->obuf becomes NULL and the following createMissingClients/writeHandler dereferences it.) Hence control never returns from the benchmark() call at line 735 (and the analogous calls) to reach free(cmd) at 736/742/748/754/760/766/772/779/785/796/802/808/814/820/832, so these frees never free block A a second time on a feasible path; if an earlier format call succeeds, cmd is a fresh block and the claimed pair is gone as well. The double frees of the block released at 730 are therefore not reachable.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U12",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 802,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "For cmd to still point at the block A freed at src/redis-benchmark.c:730 when one of these later free(cmd) sites is executed, every in-between redisFormatCommand/redisFormatCommandArgv call must fail without writing *target, so len is -1 (deps/hiredis/hiredis.c:910, and hiredis.c:952-953 for the argv variant; *target is only written at hiredis.c:894/969). The witness therefore requires control to survive the statement that immediately follows in each block, e.g. src/redis-benchmark.c:735 benchmark(\"SET\",cmd,len) (likewise 741, 747, 753, 759, 765, 771, 778, 784, 795, 801, 807, 813, 819, 831), which is called with the dangling pointer and len == -1. benchmark (src/redis-benchmark.c:461) passes len (int -1) to createClient(char *cmd, size_t len, client from) at src/redis-benchmark.c:468, so len is SIZE_MAX, and src/redis-benchmark.c:369 calls sdscatlen(c->obuf, cmd, SIZE_MAX). sdsMakeRoomFor does not fail: deps/hiredis/sds.c:206-210 computes newlen = (curlen+SIZE_MAX) wrapped, plus SDS_MAX_PREALLOC, i.e. a small (or ~1MB) size, so the malloc/realloc at sds.c:221/227 succeeds and sdscatlen executes memcpy(s+curlen, t, SIZE_MAX) at deps/hiredis/sds.c:381, a 2^64-1 byte copy into a small buffer, which cannot complete and faults inside the memcpy. (If the connection is not up, createClient exits at src/redis-benchmark.c:331; if the room-for allocation did fail, c->obuf becomes NULL and the following createMissingClients/writeHandler dereferences it.) Hence control never returns from the benchmark() call at line 735 (and the analogous calls) to reach free(cmd) at 736/742/748/754/760/766/772/779/785/796/802/808/814/820/832, so these frees never free block A a second time on a feasible path; if an earlier format call succeeds, cmd is a fresh block and the claimed pair is gone as well. The double frees of the block released at 730 are therefore not reachable.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U13",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 808,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "For cmd to still point at the block A freed at src/redis-benchmark.c:730 when one of these later free(cmd) sites is executed, every in-between redisFormatCommand/redisFormatCommandArgv call must fail without writing *target, so len is -1 (deps/hiredis/hiredis.c:910, and hiredis.c:952-953 for the argv variant; *target is only written at hiredis.c:894/969). The witness therefore requires control to survive the statement that immediately follows in each block, e.g. src/redis-benchmark.c:735 benchmark(\"SET\",cmd,len) (likewise 741, 747, 753, 759, 765, 771, 778, 784, 795, 801, 807, 813, 819, 831), which is called with the dangling pointer and len == -1. benchmark (src/redis-benchmark.c:461) passes len (int -1) to createClient(char *cmd, size_t len, client from) at src/redis-benchmark.c:468, so len is SIZE_MAX, and src/redis-benchmark.c:369 calls sdscatlen(c->obuf, cmd, SIZE_MAX). sdsMakeRoomFor does not fail: deps/hiredis/sds.c:206-210 computes newlen = (curlen+SIZE_MAX) wrapped, plus SDS_MAX_PREALLOC, i.e. a small (or ~1MB) size, so the malloc/realloc at sds.c:221/227 succeeds and sdscatlen executes memcpy(s+curlen, t, SIZE_MAX) at deps/hiredis/sds.c:381, a 2^64-1 byte copy into a small buffer, which cannot complete and faults inside the memcpy. (If the connection is not up, createClient exits at src/redis-benchmark.c:331; if the room-for allocation did fail, c->obuf becomes NULL and the following createMissingClients/writeHandler dereferences it.) Hence control never returns from the benchmark() call at line 735 (and the analogous calls) to reach free(cmd) at 736/742/748/754/760/766/772/779/785/796/802/808/814/820/832, so these frees never free block A a second time on a feasible path; if an earlier format call succeeds, cmd is a fresh block and the claimed pair is gone as well. The double frees of the block released at 730 are therefore not reachable.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U14",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 814,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "For cmd to still point at the block A freed at src/redis-benchmark.c:730 when one of these later free(cmd) sites is executed, every in-between redisFormatCommand/redisFormatCommandArgv call must fail without writing *target, so len is -1 (deps/hiredis/hiredis.c:910, and hiredis.c:952-953 for the argv variant; *target is only written at hiredis.c:894/969). The witness therefore requires control to survive the statement that immediately follows in each block, e.g. src/redis-benchmark.c:735 benchmark(\"SET\",cmd,len) (likewise 741, 747, 753, 759, 765, 771, 778, 784, 795, 801, 807, 813, 819, 831), which is called with the dangling pointer and len == -1. benchmark (src/redis-benchmark.c:461) passes len (int -1) to createClient(char *cmd, size_t len, client from) at src/redis-benchmark.c:468, so len is SIZE_MAX, and src/redis-benchmark.c:369 calls sdscatlen(c->obuf, cmd, SIZE_MAX). sdsMakeRoomFor does not fail: deps/hiredis/sds.c:206-210 computes newlen = (curlen+SIZE_MAX) wrapped, plus SDS_MAX_PREALLOC, i.e. a small (or ~1MB) size, so the malloc/realloc at sds.c:221/227 succeeds and sdscatlen executes memcpy(s+curlen, t, SIZE_MAX) at deps/hiredis/sds.c:381, a 2^64-1 byte copy into a small buffer, which cannot complete and faults inside the memcpy. (If the connection is not up, createClient exits at src/redis-benchmark.c:331; if the room-for allocation did fail, c->obuf becomes NULL and the following createMissingClients/writeHandler dereferences it.) Hence control never returns from the benchmark() call at line 735 (and the analogous calls) to reach free(cmd) at 736/742/748/754/760/766/772/779/785/796/802/808/814/820/832, so these frees never free block A a second time on a feasible path; if an earlier format call succeeds, cmd is a fresh block and the claimed pair is gone as well. The double frees of the block released at 730 are therefore not reachable.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U15",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 820,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "For cmd to still point at the block A freed at src/redis-benchmark.c:730 when one of these later free(cmd) sites is executed, every in-between redisFormatCommand/redisFormatCommandArgv call must fail without writing *target, so len is -1 (deps/hiredis/hiredis.c:910, and hiredis.c:952-953 for the argv variant; *target is only written at hiredis.c:894/969). The witness therefore requires control to survive the statement that immediately follows in each block, e.g. src/redis-benchmark.c:735 benchmark(\"SET\",cmd,len) (likewise 741, 747, 753, 759, 765, 771, 778, 784, 795, 801, 807, 813, 819, 831), which is called with the dangling pointer and len == -1. benchmark (src/redis-benchmark.c:461) passes len (int -1) to createClient(char *cmd, size_t len, client from) at src/redis-benchmark.c:468, so len is SIZE_MAX, and src/redis-benchmark.c:369 calls sdscatlen(c->obuf, cmd, SIZE_MAX). sdsMakeRoomFor does not fail: deps/hiredis/sds.c:206-210 computes newlen = (curlen+SIZE_MAX) wrapped, plus SDS_MAX_PREALLOC, i.e. a small (or ~1MB) size, so the malloc/realloc at sds.c:221/227 succeeds and sdscatlen executes memcpy(s+curlen, t, SIZE_MAX) at deps/hiredis/sds.c:381, a 2^64-1 byte copy into a small buffer, which cannot complete and faults inside the memcpy. (If the connection is not up, createClient exits at src/redis-benchmark.c:331; if the room-for allocation did fail, c->obuf becomes NULL and the following createMissingClients/writeHandler dereferences it.) Hence control never returns from the benchmark() call at line 735 (and the analogous calls) to reach free(cmd) at 736/742/748/754/760/766/772/779/785/796/802/808/814/820/832, so these frees never free block A a second time on a feasible path; if an earlier format call succeeds, cmd is a fresh block and the claimed pair is gone as well. The double frees of the block released at 730 are therefore not reachable.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  },
+  {
+   "id": "U16",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 832,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "For cmd to still point at the block A freed at src/redis-benchmark.c:730 when one of these later free(cmd) sites is executed, every in-between redisFormatCommand/redisFormatCommandArgv call must fail without writing *target, so len is -1 (deps/hiredis/hiredis.c:910, and hiredis.c:952-953 for the argv variant; *target is only written at hiredis.c:894/969). The witness therefore requires control to survive the statement that immediately follows in each block, e.g. src/redis-benchmark.c:735 benchmark(\"SET\",cmd,len) (likewise 741, 747, 753, 759, 765, 771, 778, 784, 795, 801, 807, 813, 819, 831), which is called with the dangling pointer and len == -1. benchmark (src/redis-benchmark.c:461) passes len (int -1) to createClient(char *cmd, size_t len, client from) at src/redis-benchmark.c:468, so len is SIZE_MAX, and src/redis-benchmark.c:369 calls sdscatlen(c->obuf, cmd, SIZE_MAX). sdsMakeRoomFor does not fail: deps/hiredis/sds.c:206-210 computes newlen = (curlen+SIZE_MAX) wrapped, plus SDS_MAX_PREALLOC, i.e. a small (or ~1MB) size, so the malloc/realloc at sds.c:221/227 succeeds and sdscatlen executes memcpy(s+curlen, t, SIZE_MAX) at deps/hiredis/sds.c:381, a 2^64-1 byte copy into a small buffer, which cannot complete and faults inside the memcpy. (If the connection is not up, createClient exits at src/redis-benchmark.c:331; if the room-for allocation did fail, c->obuf becomes NULL and the following createMissingClients/writeHandler dereferences it.) Hence control never returns from the benchmark() call at line 735 (and the analogous calls) to reach free(cmd) at 736/742/748/754/760/766/772/779/785/796/802/808/814/820/832, so these frees never free block A a second time on a feasible path; if an earlier format call succeeds, cmd is a fresh block and the claimed pair is gone as well. The double frees of the block released at 730 are therefore not reachable.",
+   "evidence": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  }
+ ],
+ "seconds": 540.0
+}

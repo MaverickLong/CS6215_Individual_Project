@@ -1,0 +1,52 @@
+{
+ "id": "unit_081_c001",
+ "subject": "unit_081",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 6,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 19911,
+  "completion_tokens": 1736
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 27,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "globalTrue is defined once as 'int globalTrue = 1;' at io.c:173 and never assigned anywhere (grep over all sources finds only this definition, the extern at std_testcase.h:116 and the two reads at part_a.c:10 and part_a.c:24). Hence both if(globalTrue) branches are taken in one execution: data = malloc(100*sizeof(long)) at part_a.c:12 (the NULL check at line 13 exits only on allocation failure, so the analyst's non-failing path is feasible), the block is filled and then released by free(data) at part_a.c:22. Between the free and the use, lines 23-26 do not touch data, so the local still holds the released block when data[0] is loaded at part_a.c:27 and passed by value to printLongLine. The load in line 27 is a dereference of freed memory, so this is a genuine use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 33.1
+}

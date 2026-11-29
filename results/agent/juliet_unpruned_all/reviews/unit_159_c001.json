@@ -1,0 +1,52 @@
+{
+ "id": "unit_159_c001",
+ "subject": "unit_159",
+ "free": {
+  "file": "part_a.c",
+  "line": 25,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8041,
+  "completion_tokens": 998
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 30,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     25
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     30
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In part_a.c func_1, data = malloc(...) at line 15 (exit(-1) only on failure, so the non-NULL path is feasible), free(data) at line 25 releases the block, and data is neither nulled nor reassigned afterwards. The condition at line 27 is the same static constant STATIC_CONST_TRUE = 1 as at line 13 (part_a.c:5), so there is no contradiction and the block at line 30 is entered. At line 30 the expression data[0] loads a long from the freed block, so this is a genuine use after free of the same pointer value.",
+   "evidence": null
+  }
+ ],
+ "seconds": 18.7
+}

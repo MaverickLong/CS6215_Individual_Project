@@ -1,0 +1,57 @@
+{
+ "id": "unit_212_c001",
+ "subject": "unit_212",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 19337,
+  "completion_tokens": 1023
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:10 and part_a.c:19 both call globalReturnsTrue(), which unconditionally returns 1 (io.c:148-151), so both blocks execute. Inside the first block malloc at part_a.c:12 (a failing malloc would exit at line 13) gives a live 100-byte block that is freed at part_a.c:17; the local 'data' is never reassigned or nulled afterwards. The second block then calls printLine(data) at part_a.c:22 with that same dangling, non-NULL pointer. In printLine the check line != NULL at io.c:13 passes, and printf(\"%s\\n\", line) at io.c:15 dereferences the freed buffer. No macro or alternate definition of printLine/free exists (only io.c:11 defines printLine), so the witness holds: a genuine use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 26.3
+}

@@ -1,0 +1,62 @@
+{
+ "id": "unit_228_c002",
+ "subject": "unit_228",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 13718,
+  "completion_tokens": 1425
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value1",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     36
+    ],
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     37
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "func_1 allocates the buffer with malloc(i+1) at part_a.c:11 (failure would exit at part_a.c:12, and the literal \"text\" is non-null so the else branch returning NULL is not taken), fills it, releases it with free(reversedString) at part_a.c:19 and then returns the same dangling pointer at part_a.c:20. func_2 stores that value in reversedString at part_a.c:36 and passes it unchanged to printLine at part_a.c:37; no store to the pointer occurs in between. In printLine the guard line != NULL at io.c:13 passes since the returned pointer is the non-null malloc'ed block, so printf(\"%s\\n\", line) at io.c:15 dereferences the already freed block. Buffer, pointer and block are the same object throughout, so this is a real use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 27.5
+}

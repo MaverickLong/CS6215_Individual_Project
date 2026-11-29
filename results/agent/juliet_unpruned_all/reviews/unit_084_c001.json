@@ -1,0 +1,57 @@
+{
+ "id": "unit_084_c001",
+ "subject": "unit_084",
+ "free": {
+  "file": "part_a.c",
+  "line": 15,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8572,
+  "completion_tokens": 720
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In func_1, data is malloc'ed at part_a.c:10, checked non-null only before (part_a.c:11, exit on NULL), filled by the wmemset at part_a.c:12, and freed at part_a.c:15. Between the free at line 15 and the use no statement touches data; it is passed unchanged to printWLine at part_a.c:17, so the same non-null pointer to the released block arrives in printWLine. The guard 'if(line != NULL)' at io.c:21 is satisfied by that dangling non-null pointer, and io.c:23 executes wprintf(L\"%ls\\n\", line), which dereferences the freed block. printWLine is not a macro (only the prototype in std_testcase_io.h and the definition in io.c:19 exist), so the call really reaches io.c:23. Path is feasible (malloc succeeds), hence a genuine use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 17.1
+}

@@ -1,0 +1,62 @@
+{
+ "id": "unit_267_c002",
+ "subject": "unit_267",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12979,
+  "completion_tokens": 1166
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value1",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     35
+    ],
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     36
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "func_1 mallocs reversedString at part_a.c:11 (size strlen(\"text\")+1 = 5, non-zero), fills it, and frees it at part_a.c:19; it then returns that same dangling pointer at part_a.c:20. func_2 stores the return value at part_a.c:35 and passes it unchanged to printLine at part_a.c:36. The only definition of printLine is io.c:11; its parameter is the freed non-null pointer, so line != NULL holds at io.c:13 and printf(\"%s\\n\", line) at io.c:15 dereferences the released block. No assignment between free and use overwrites the pointer, and nothing on the path returns/exits before the use (malloc failure would exit(-1) at part_a.c:12, but a successful allocation is feasible). Real use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 19.1
+}

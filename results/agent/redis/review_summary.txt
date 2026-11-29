@@ -1,0 +1,8 @@
+cases_reviewed: 13
+pairs_reviewed: 113
+pairs_confirmed: 17
+pairs_refuted: 96
+pairs_unreviewed: 0
+turns: 176
+prompt_tokens: 6092598
+completion_tokens: 571772

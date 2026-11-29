@@ -1,0 +1,62 @@
+{
+ "id": "unit_266_c001",
+ "subject": "unit_266",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 19306,
+  "completion_tokens": 1803
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     24
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     12
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 allocates `data` with malloc and line 13 exits only when it is NULL; the loop at lines 16-20 just fills the block. part_a.c:23 `free(data)` releases that block. part_a.c:24 then passes `&data` to func_1 (part_b.c:5-14), which at part_b.c:10 reads the still-dangling pointer (`data = (*dataPtr)`), with no write to that location in between. part_b.c:12 calls printStructLine(&data[0]) and io.c:89 dereferences `structTwoIntsStruct->intOne` and `->intTwo`, i.e. the freed block. There is only one definition each of func_1 (part_b.c:5) and printStructLine (io.c:87), so no cross-program mismatch, and no code between the free and the use overwrites the pointer or terminates the path.",
+   "evidence": null
+  }
+ ],
+ "seconds": 164.4
+}

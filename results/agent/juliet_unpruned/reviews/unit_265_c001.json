@@ -1,0 +1,62 @@
+{
+ "id": "unit_265_c001",
+ "subject": "unit_265",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5865,
+  "completion_tokens": 747
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     18
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     12
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "func_2 mallocs data at part_a.c:12 (non-NULL, else exit at line 13) and frees it at part_a.c:17. The pointer variable data is not reassigned or nulled afterwards; free() does not clear its argument. At part_a.c:18 func_1(&data) passes the address of the dangling pointer. In func_1, part_b.c:10 loads *dataPtr, i.e. the still-dangling value, and part_b.c:12 passes it to printWLine. In printWLine the value is non-NULL (it is the freed malloc block), so io.c:21 is true and io.c:23 wprintf(L\"%ls\\n\", line) dereferences the released block. Nothing on this path overwrites the location between the free and the use, so this is a real use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 54.8
+}

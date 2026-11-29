@@ -1,0 +1,115 @@
+{
+ "id": "c087",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-benchmark.c",
+  "line": 772,
+  "function": "main"
+ },
+ "common_caller": {
+  "function": "main",
+  "file": "src/redis-benchmark.c"
+ },
+ "status": "submitted",
+ "turns": 15,
+ "rejections": 1,
+ "usage": {
+  "prompt_tokens": 387449,
+  "completion_tokens": 29438
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "The chain holds against deps/hiredis (the linked copy). (1) Free: with `-t rpop,lrange` (test_is_selected, redis-benchmark.c:636-646, over config.tests built at 541-544), the rpop block at 769-773 runs: redisFormatCommand at 770 (small \"RPOP mylist\" -> succeeds) sets cmd to a malloc'd buffer and free(cmd) at 772 releases it; cmd is not nulled. (2) No overwrite before the use: the sadd/spop blocks at 775 and 782 are not selected, so only 788 is true and execution goes to 794. (3) The stale value survives 794: redisvFormatCommand writes *target only on the success path (hiredis.c:894); every failure exit (703, 711, 718, 723/851, 863, 879) returns -1 without touching *target. A failure is feasible with the allowed cap config.datasize=1GB (redis-benchmark.c:513): data=zmalloc(1GB+1) at 719 succeeds, and then the second ~1GB allocation inside redisvFormatCommand (sdscatlen at hiredis.c:739 or malloc at 878) fails under memory pressure, leaving cmd dangling and len=-1. (4) Use: 795 benchmark(cmd,-1) -> benchmark:468 createClient(cmd,len,NULL) with size_t len = SIZE_MAX; createClient's earlier work (sdsempty at 339, auth/dbnum at 344-360) does not touch cmd, and from==NULL so 368-369 calls sdscatlen(c->obuf,cmd,SIZE_MAX) on the empty obuf. In sdsMakeRoomFor (deps/hiredis/sds.c:194-236) addlen=SIZE_MAX, newlen = SIZE_MAX + SDS_MAX_PREALLOC wraps to 1048575, so the ~1MB allocation succeeds and line 381 memcpy(s+0, cmd, SIZE_MAX) reads the block freed at 772 -> real use after free. (The witness reaches the identical use site (benchmark:468 -> createClient:369 -> sdscatlen:381) via main:795 instead of the frontend's main:729; both are the same createClient call, so this is the same dereference.)",
+   "evidence": null
+  },
+  {
+   "id": "U17",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     381
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "This copy of sdscatlen is not linked into redis-benchmark, so the line src/sds.c:381 never executes in the program at hand. src/Makefile:135 defines REDIS_BENCHMARK_OBJ=ae.o anet.o redis-benchmark.o adlist.o zmalloc.o (no sds.o), and src/Makefile:199-201 links redis-benchmark with ../deps/hiredis/libhiredis.a, which contains deps/hiredis/sds.o (deps/hiredis/Makefile:6). Consistently, src/redis-benchmark.c:46 includes <sds.h> with the comment \"Use hiredis sds\", and src/Makefile.dep:99-100 makes redis-benchmark.o depend on ../deps/hiredis/sds.h. So the only sdscatlen body present at run time is deps/hiredis/sds.c:376-385; the dereference at src/sds.c:381 belongs to redis-server and is unreachable here because the frontend joined the two same-named copies. The actual bug in the linked copy is covered by U1.",
+   "evidence": {
+    "file": "src/sds.c",
+    "line": 381,
+    "function": "sdscatlen"
+   }
+  }
+ ],
+ "seconds": 554.7
+}

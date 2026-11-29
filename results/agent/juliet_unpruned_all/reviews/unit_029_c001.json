@@ -1,0 +1,52 @@
+{
+ "id": "unit_029_c001",
+ "subject": "unit_029",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8157,
+  "completion_tokens": 832
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 27,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In part_a.c:func_1, data is malloc'd at line 12 (non-NULL enforced by exit(-1) at line 13). Both conditions are literal `if(5==5)` (lines 10 and 24), so the taken path is straight-line: fill at 18, free at 22, then line 27. No statement between line 22 and line 27 assigns to data or to any alias of it; the only code in between is the always-true test at line 24. The block freed at line 22 is therefore still the block referenced by data when line 27 evaluates data[0] (printLongLongLine takes the int64_t by value, so the dereference occurs at line 27). Same pointer value, same object, free released the block => real use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 19.8
+}

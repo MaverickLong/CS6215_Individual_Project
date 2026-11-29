@@ -1,0 +1,57 @@
+{
+ "id": "unit_227_c001",
+ "subject": "unit_227",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 18464,
+  "completion_tokens": 1768
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "io.c:173 defines `int globalTrue = 1;` and it is never assigned anywhere else, so both `if(globalTrue)` blocks in func_1 (part_a.c:10 and part_a.c:19) are entered. part_a.c:12 allocates the 100-byte buffer and part_a.c:13 exits (-1) if allocation failed, which never returns, so on the only continuation the pointer is non-null. part_a.c:17 `free(data)` releases that block; `data` is a plain local that is neither set to NULL nor reassigned before it is passed to printLine at part_a.c:22, so the same dangling value flows on. In printLine the test at io.c:13 `line != NULL` still holds because free does not null the caller's variable, and io.c:15 `printf(\"%s\\n\", line)` dereferences the freed buffer. No intervening call returns/exits, no overwrite of the pointer, so this is a genuine use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 44.2
+}

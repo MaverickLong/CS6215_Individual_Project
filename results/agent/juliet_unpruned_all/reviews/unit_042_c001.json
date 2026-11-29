@@ -1,0 +1,57 @@
+{
+ "id": "unit_042_c001",
+ "subject": "unit_042",
+ "free": {
+  "file": "part_a.c",
+  "line": 27,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 14869,
+  "completion_tokens": 1823
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     32
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:22 mallocs the block and part_a.c:27 frees it; data is neither nulled nor reassigned afterwards (line 19's NULL init and line 22's malloc are the only assignments). The NULL check at part_a.c:23 exits on allocation failure, so on the path that continues data is a live then freed non-null pointer. staticReturnsTrue() unconditionally returns 1 (part_a.c:5-8), so the branch at part_a.c:29 is taken and printWLine(data) at part_a.c:32 receives the dangling pointer. In io.c:21 the pointer is non-null, so io.c:23 wprintf(L\"%ls\\n\", line) dereferences and reads the freed block. All requirements of a use-after-free (free releases block, later use of the same, unchanged pointer, actual access to the freed memory) are satisfied; the witness holds step by step.",
+   "evidence": null
+  }
+ ],
+ "seconds": 23.8
+}

@@ -1,0 +1,52 @@
+{
+ "id": "unit_165_c001",
+ "subject": "unit_165",
+ "free": {
+  "file": "part_a.c",
+  "line": 25,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 4988,
+  "completion_tokens": 602
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 30,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     25
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     30
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 sets data = NULL, then line 13 (STATIC_CONST_TRUE == 1, defined at line 5) enters the branch and line 15 mallocs the block; the NULL check at line 16 only exits when malloc fails, so on the successful path the block exists. The block is released by free(data) at part_a.c:25 and the pointer is neither nulled nor reassigned afterwards. Line 27 tests the same constant STATIC_CONST_TRUE, so the second block is entered unconditionally after the free, and part_a.c:30 dereferences the dangling pointer with data[0]. Nothing between line 25 and line 30 overwrites data or leaves the function, so the load at line 30 accesses the released block: use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 11.7
+}

@@ -1,0 +1,52 @@
+{
+ "id": "unit_260_c001",
+ "subject": "unit_260",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5263,
+  "completion_tokens": 569
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 28,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value1",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     28
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In func_1, data is assigned only once, at part_a.c:13 (malloc), and the NULL check at line 14 only exits on allocation failure, which the witness avoids. The outer loop at line 11 runs one iteration (i<1), so free(data) at line 23 releases the block while the variable data is not cleared or reassigned afterwards. The second loop at line 25 also runs one iteration and line 28 loads data[0], a dereference of the already freed block. Hence a real use-after-free with the same pointer value flowing from the free to the use; nothing between lines 23 and 28 overwrites data or returns.",
+   "evidence": null
+  }
+ ],
+ "seconds": 6.3
+}

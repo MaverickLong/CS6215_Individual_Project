@@ -1,0 +1,57 @@
+{
+ "id": "unit_181_c001",
+ "subject": "unit_181",
+ "free": {
+  "file": "part_a.c",
+  "line": 26,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9375,
+  "completion_tokens": 745
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     26
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     31
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In func_1 (part_a.c) data is malloc'ed at line 15 and NULL-checked by exit(-1) at line 16, so it points at a real block. Line 26 free(data) releases that block; data is never reassigned or nulled afterwards in func_1 (lines 27-33 contain no assignment to data). STATIC_CONST_TRUE is 1 (part_a.c:5), so the guard at line 28 is true and line 31 executes, passing the same (freed) pointer value &data[0] to printStructLine. That function (io.c:87, the only definition, declared in std_testcase_io.h:40) dereferences the pointer at io.c:89 (structTwoIntsStruct->intOne, ->intTwo), i.e. loads from the released block. Nothing between the free and the use overwrites data, no call in between returns/exits, and there is no contradicting condition, so the use-after-free is real.",
+   "evidence": null
+  }
+ ],
+ "seconds": 12.2
+}

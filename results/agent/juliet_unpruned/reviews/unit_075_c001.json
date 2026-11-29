@@ -1,0 +1,62 @@
+{
+ "id": "unit_075_c001",
+ "subject": "unit_075",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9392,
+  "completion_tokens": 1356
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     24
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     9
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 mallocs the block, part_a.c:23 frees it, and part_a.c:24 immediately passes &data (still holding the freed pointer, never nulled) to func_1. part_b.c:7 reloads the stale pointer via *dataPtr and part_b.c:9 passes &data[0], i.e. the same freed block, to printStructLine. io.c:89 then dereferences it (structTwoIntsStruct->intOne and ->intTwo), which is a real read of the released block. No assignment to the pointer occurs between free and use; the only exit path (part_a.c:13) is not taken when malloc succeeds, which is feasible. printStructLine and func_1 each have exactly one definition (io.c:87, part_b.c:5), so there is no cross-file name-join ambiguity.",
+   "evidence": null
+  }
+ ],
+ "seconds": 35.3
+}

@@ -1,0 +1,57 @@
+{
+ "id": "unit_101_c001",
+ "subject": "unit_101",
+ "free": {
+  "file": "part_a.c",
+  "line": 26,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9855,
+  "completion_tokens": 1439
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     26
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     31
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "staticTrue is initialized to 1 at part_a.c:5 and never modified (only uses at part_a.c:13 and 28), so func_1 takes the first branch, mallocs data at part_a.c:15 (line 16 exits on allocation failure, so the continuing path has a valid block) and calls free(data) at part_a.c:26. data is neither nulled nor reassigned afterwards. The second if(staticTrue) at part_a.c:28 is therefore taken, and part_a.c:31 passes &data[0] (equal to the still-dangling data pointer) to printStructLine, which dereferences structTwoIntsStruct->intOne and ->intTwo at io.c:89, loading from the freed block. Nothing between the free and the use overwrites the pointer or the block.",
+   "evidence": null
+  }
+ ],
+ "seconds": 23.0
+}

@@ -1,0 +1,610 @@
+{
+ "id": "c088",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-benchmark.c",
+  "line": 779,
+  "function": "main"
+ },
+ "common_caller": {
+  "function": "main",
+  "file": "src/redis-benchmark.c"
+ },
+ "status": "submitted",
+ "turns": 10,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 312510,
+  "completion_tokens": 45132
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "Feasible. Choose -l -t sadd,ping_mbulk so that the only blocks that run are main:727-730 and main:775-779; the blocks at 783..831 are skipped, so nothing rewrites cmd between the free at 779 and the next iteration's 728. Iteration N: 776 formats cmd=P, 779 frees P. Iteration N+1: 728 redisFormatCommand fails (e.g. the sdsempty at hiredis.c:710 or the final malloc at hiredis.c:878 returns NULL); the only '*target = cmd' is hiredis.c:894, on success, so on failure cmd keeps the freed value P (and len=-1). Then 729 benchmark -> 468 createClient(P,(size_t)-1) -> 369 sdscatlen(c->obuf,P,SIZE_MAX); sdsMakeRoomFor wraps newlen to ~1MB and the memcpy at deps/hiredis/sds.c:381 reads from the released block P. This is the hiredis copy of sdscatlen, which is the one linked (redis-benchmark links ../deps/hiredis/libhiredis.a, src/Makefile:202).",
+   "evidence": null
+  },
+  {
+   "id": "U2",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 730,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Control cannot get from the free at 779 to any of these free sites with cmd still pointing at the 779 block. For cmd to remain that pointer at the free in block X, the redisFormatCommand/redisFormatCommandArgv call of block X itself (728, 734, 740, 746, 752, 758, 764, 770, 783, 794, 800, 806, 812, 818, 830) must have failed, because a success writes a fresh '*target' (hiredis.c:894, hiredis.c:969) and then the free would free that fresh block. On failure it returns -1 leaving *target untouched, so len==-1, and the benchmark call immediately before the free (729, 735, 741, 747, 753, 759, 765, 771, 784, 795, 801, 807, 813, 819, 831) is executed with (stale cmd, -1). benchmark (line 468) calls createClient(cmd, (size_t)-1), and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX): sdsMakeRoomFor wraps newlen to about 1MB and the memcpy at deps/hiredis/sds.c:381 tries to copy SIZE_MAX bytes, which can never complete - the process faults there, before returning to main. If that allocation fails instead, sdscatlen returns NULL, c->obuf becomes NULL, and sdslen(NULL) faults in createMissingClients (redis-benchmark.c:364/366), or, with -c<=1, in writeHandler (redis-benchmark.c:278); if the write event could not be registered, aeMain only has the showThroughput timer and never returns. So in every case the second free at 730/736/742/748/754/760/766/772/785/796/802/808/814/820/832 is unreachable, and the alleged double free does not happen.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U3",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 736,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Control cannot get from the free at 779 to any of these free sites with cmd still pointing at the 779 block. For cmd to remain that pointer at the free in block X, the redisFormatCommand/redisFormatCommandArgv call of block X itself (728, 734, 740, 746, 752, 758, 764, 770, 783, 794, 800, 806, 812, 818, 830) must have failed, because a success writes a fresh '*target' (hiredis.c:894, hiredis.c:969) and then the free would free that fresh block. On failure it returns -1 leaving *target untouched, so len==-1, and the benchmark call immediately before the free (729, 735, 741, 747, 753, 759, 765, 771, 784, 795, 801, 807, 813, 819, 831) is executed with (stale cmd, -1). benchmark (line 468) calls createClient(cmd, (size_t)-1), and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX): sdsMakeRoomFor wraps newlen to about 1MB and the memcpy at deps/hiredis/sds.c:381 tries to copy SIZE_MAX bytes, which can never complete - the process faults there, before returning to main. If that allocation fails instead, sdscatlen returns NULL, c->obuf becomes NULL, and sdslen(NULL) faults in createMissingClients (redis-benchmark.c:364/366), or, with -c<=1, in writeHandler (redis-benchmark.c:278); if the write event could not be registered, aeMain only has the showThroughput timer and never returns. So in every case the second free at 730/736/742/748/754/760/766/772/785/796/802/808/814/820/832 is unreachable, and the alleged double free does not happen.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U4",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 742,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Control cannot get from the free at 779 to any of these free sites with cmd still pointing at the 779 block. For cmd to remain that pointer at the free in block X, the redisFormatCommand/redisFormatCommandArgv call of block X itself (728, 734, 740, 746, 752, 758, 764, 770, 783, 794, 800, 806, 812, 818, 830) must have failed, because a success writes a fresh '*target' (hiredis.c:894, hiredis.c:969) and then the free would free that fresh block. On failure it returns -1 leaving *target untouched, so len==-1, and the benchmark call immediately before the free (729, 735, 741, 747, 753, 759, 765, 771, 784, 795, 801, 807, 813, 819, 831) is executed with (stale cmd, -1). benchmark (line 468) calls createClient(cmd, (size_t)-1), and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX): sdsMakeRoomFor wraps newlen to about 1MB and the memcpy at deps/hiredis/sds.c:381 tries to copy SIZE_MAX bytes, which can never complete - the process faults there, before returning to main. If that allocation fails instead, sdscatlen returns NULL, c->obuf becomes NULL, and sdslen(NULL) faults in createMissingClients (redis-benchmark.c:364/366), or, with -c<=1, in writeHandler (redis-benchmark.c:278); if the write event could not be registered, aeMain only has the showThroughput timer and never returns. So in every case the second free at 730/736/742/748/754/760/766/772/785/796/802/808/814/820/832 is unreachable, and the alleged double free does not happen.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U5",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 748,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Control cannot get from the free at 779 to any of these free sites with cmd still pointing at the 779 block. For cmd to remain that pointer at the free in block X, the redisFormatCommand/redisFormatCommandArgv call of block X itself (728, 734, 740, 746, 752, 758, 764, 770, 783, 794, 800, 806, 812, 818, 830) must have failed, because a success writes a fresh '*target' (hiredis.c:894, hiredis.c:969) and then the free would free that fresh block. On failure it returns -1 leaving *target untouched, so len==-1, and the benchmark call immediately before the free (729, 735, 741, 747, 753, 759, 765, 771, 784, 795, 801, 807, 813, 819, 831) is executed with (stale cmd, -1). benchmark (line 468) calls createClient(cmd, (size_t)-1), and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX): sdsMakeRoomFor wraps newlen to about 1MB and the memcpy at deps/hiredis/sds.c:381 tries to copy SIZE_MAX bytes, which can never complete - the process faults there, before returning to main. If that allocation fails instead, sdscatlen returns NULL, c->obuf becomes NULL, and sdslen(NULL) faults in createMissingClients (redis-benchmark.c:364/366), or, with -c<=1, in writeHandler (redis-benchmark.c:278); if the write event could not be registered, aeMain only has the showThroughput timer and never returns. So in every case the second free at 730/736/742/748/754/760/766/772/785/796/802/808/814/820/832 is unreachable, and the alleged double free does not happen.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U6",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 754,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     754
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Control cannot get from the free at 779 to any of these free sites with cmd still pointing at the 779 block. For cmd to remain that pointer at the free in block X, the redisFormatCommand/redisFormatCommandArgv call of block X itself (728, 734, 740, 746, 752, 758, 764, 770, 783, 794, 800, 806, 812, 818, 830) must have failed, because a success writes a fresh '*target' (hiredis.c:894, hiredis.c:969) and then the free would free that fresh block. On failure it returns -1 leaving *target untouched, so len==-1, and the benchmark call immediately before the free (729, 735, 741, 747, 753, 759, 765, 771, 784, 795, 801, 807, 813, 819, 831) is executed with (stale cmd, -1). benchmark (line 468) calls createClient(cmd, (size_t)-1), and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX): sdsMakeRoomFor wraps newlen to about 1MB and the memcpy at deps/hiredis/sds.c:381 tries to copy SIZE_MAX bytes, which can never complete - the process faults there, before returning to main. If that allocation fails instead, sdscatlen returns NULL, c->obuf becomes NULL, and sdslen(NULL) faults in createMissingClients (redis-benchmark.c:364/366), or, with -c<=1, in writeHandler (redis-benchmark.c:278); if the write event could not be registered, aeMain only has the showThroughput timer and never returns. So in every case the second free at 730/736/742/748/754/760/766/772/785/796/802/808/814/820/832 is unreachable, and the alleged double free does not happen.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U7",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 760,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Control cannot get from the free at 779 to any of these free sites with cmd still pointing at the 779 block. For cmd to remain that pointer at the free in block X, the redisFormatCommand/redisFormatCommandArgv call of block X itself (728, 734, 740, 746, 752, 758, 764, 770, 783, 794, 800, 806, 812, 818, 830) must have failed, because a success writes a fresh '*target' (hiredis.c:894, hiredis.c:969) and then the free would free that fresh block. On failure it returns -1 leaving *target untouched, so len==-1, and the benchmark call immediately before the free (729, 735, 741, 747, 753, 759, 765, 771, 784, 795, 801, 807, 813, 819, 831) is executed with (stale cmd, -1). benchmark (line 468) calls createClient(cmd, (size_t)-1), and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX): sdsMakeRoomFor wraps newlen to about 1MB and the memcpy at deps/hiredis/sds.c:381 tries to copy SIZE_MAX bytes, which can never complete - the process faults there, before returning to main. If that allocation fails instead, sdscatlen returns NULL, c->obuf becomes NULL, and sdslen(NULL) faults in createMissingClients (redis-benchmark.c:364/366), or, with -c<=1, in writeHandler (redis-benchmark.c:278); if the write event could not be registered, aeMain only has the showThroughput timer and never returns. So in every case the second free at 730/736/742/748/754/760/766/772/785/796/802/808/814/820/832 is unreachable, and the alleged double free does not happen.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U8",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 766,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     766
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Control cannot get from the free at 779 to any of these free sites with cmd still pointing at the 779 block. For cmd to remain that pointer at the free in block X, the redisFormatCommand/redisFormatCommandArgv call of block X itself (728, 734, 740, 746, 752, 758, 764, 770, 783, 794, 800, 806, 812, 818, 830) must have failed, because a success writes a fresh '*target' (hiredis.c:894, hiredis.c:969) and then the free would free that fresh block. On failure it returns -1 leaving *target untouched, so len==-1, and the benchmark call immediately before the free (729, 735, 741, 747, 753, 759, 765, 771, 784, 795, 801, 807, 813, 819, 831) is executed with (stale cmd, -1). benchmark (line 468) calls createClient(cmd, (size_t)-1), and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX): sdsMakeRoomFor wraps newlen to about 1MB and the memcpy at deps/hiredis/sds.c:381 tries to copy SIZE_MAX bytes, which can never complete - the process faults there, before returning to main. If that allocation fails instead, sdscatlen returns NULL, c->obuf becomes NULL, and sdslen(NULL) faults in createMissingClients (redis-benchmark.c:364/366), or, with -c<=1, in writeHandler (redis-benchmark.c:278); if the write event could not be registered, aeMain only has the showThroughput timer and never returns. So in every case the second free at 730/736/742/748/754/760/766/772/785/796/802/808/814/820/832 is unreachable, and the alleged double free does not happen.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U9",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 772,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Control cannot get from the free at 779 to any of these free sites with cmd still pointing at the 779 block. For cmd to remain that pointer at the free in block X, the redisFormatCommand/redisFormatCommandArgv call of block X itself (728, 734, 740, 746, 752, 758, 764, 770, 783, 794, 800, 806, 812, 818, 830) must have failed, because a success writes a fresh '*target' (hiredis.c:894, hiredis.c:969) and then the free would free that fresh block. On failure it returns -1 leaving *target untouched, so len==-1, and the benchmark call immediately before the free (729, 735, 741, 747, 753, 759, 765, 771, 784, 795, 801, 807, 813, 819, 831) is executed with (stale cmd, -1). benchmark (line 468) calls createClient(cmd, (size_t)-1), and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX): sdsMakeRoomFor wraps newlen to about 1MB and the memcpy at deps/hiredis/sds.c:381 tries to copy SIZE_MAX bytes, which can never complete - the process faults there, before returning to main. If that allocation fails instead, sdscatlen returns NULL, c->obuf becomes NULL, and sdslen(NULL) faults in createMissingClients (redis-benchmark.c:364/366), or, with -c<=1, in writeHandler (redis-benchmark.c:278); if the write event could not be registered, aeMain only has the showThroughput timer and never returns. So in every case the second free at 730/736/742/748/754/760/766/772/785/796/802/808/814/820/832 is unreachable, and the alleged double free does not happen.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U10",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 785,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     785
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Control cannot get from the free at 779 to any of these free sites with cmd still pointing at the 779 block. For cmd to remain that pointer at the free in block X, the redisFormatCommand/redisFormatCommandArgv call of block X itself (728, 734, 740, 746, 752, 758, 764, 770, 783, 794, 800, 806, 812, 818, 830) must have failed, because a success writes a fresh '*target' (hiredis.c:894, hiredis.c:969) and then the free would free that fresh block. On failure it returns -1 leaving *target untouched, so len==-1, and the benchmark call immediately before the free (729, 735, 741, 747, 753, 759, 765, 771, 784, 795, 801, 807, 813, 819, 831) is executed with (stale cmd, -1). benchmark (line 468) calls createClient(cmd, (size_t)-1), and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX): sdsMakeRoomFor wraps newlen to about 1MB and the memcpy at deps/hiredis/sds.c:381 tries to copy SIZE_MAX bytes, which can never complete - the process faults there, before returning to main. If that allocation fails instead, sdscatlen returns NULL, c->obuf becomes NULL, and sdslen(NULL) faults in createMissingClients (redis-benchmark.c:364/366), or, with -c<=1, in writeHandler (redis-benchmark.c:278); if the write event could not be registered, aeMain only has the showThroughput timer and never returns. So in every case the second free at 730/736/742/748/754/760/766/772/785/796/802/808/814/820/832 is unreachable, and the alleged double free does not happen.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U11",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 796,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     796
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Control cannot get from the free at 779 to any of these free sites with cmd still pointing at the 779 block. For cmd to remain that pointer at the free in block X, the redisFormatCommand/redisFormatCommandArgv call of block X itself (728, 734, 740, 746, 752, 758, 764, 770, 783, 794, 800, 806, 812, 818, 830) must have failed, because a success writes a fresh '*target' (hiredis.c:894, hiredis.c:969) and then the free would free that fresh block. On failure it returns -1 leaving *target untouched, so len==-1, and the benchmark call immediately before the free (729, 735, 741, 747, 753, 759, 765, 771, 784, 795, 801, 807, 813, 819, 831) is executed with (stale cmd, -1). benchmark (line 468) calls createClient(cmd, (size_t)-1), and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX): sdsMakeRoomFor wraps newlen to about 1MB and the memcpy at deps/hiredis/sds.c:381 tries to copy SIZE_MAX bytes, which can never complete - the process faults there, before returning to main. If that allocation fails instead, sdscatlen returns NULL, c->obuf becomes NULL, and sdslen(NULL) faults in createMissingClients (redis-benchmark.c:364/366), or, with -c<=1, in writeHandler (redis-benchmark.c:278); if the write event could not be registered, aeMain only has the showThroughput timer and never returns. So in every case the second free at 730/736/742/748/754/760/766/772/785/796/802/808/814/820/832 is unreachable, and the alleged double free does not happen.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U12",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 802,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Control cannot get from the free at 779 to any of these free sites with cmd still pointing at the 779 block. For cmd to remain that pointer at the free in block X, the redisFormatCommand/redisFormatCommandArgv call of block X itself (728, 734, 740, 746, 752, 758, 764, 770, 783, 794, 800, 806, 812, 818, 830) must have failed, because a success writes a fresh '*target' (hiredis.c:894, hiredis.c:969) and then the free would free that fresh block. On failure it returns -1 leaving *target untouched, so len==-1, and the benchmark call immediately before the free (729, 735, 741, 747, 753, 759, 765, 771, 784, 795, 801, 807, 813, 819, 831) is executed with (stale cmd, -1). benchmark (line 468) calls createClient(cmd, (size_t)-1), and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX): sdsMakeRoomFor wraps newlen to about 1MB and the memcpy at deps/hiredis/sds.c:381 tries to copy SIZE_MAX bytes, which can never complete - the process faults there, before returning to main. If that allocation fails instead, sdscatlen returns NULL, c->obuf becomes NULL, and sdslen(NULL) faults in createMissingClients (redis-benchmark.c:364/366), or, with -c<=1, in writeHandler (redis-benchmark.c:278); if the write event could not be registered, aeMain only has the showThroughput timer and never returns. So in every case the second free at 730/736/742/748/754/760/766/772/785/796/802/808/814/820/832 is unreachable, and the alleged double free does not happen.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U13",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 808,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Control cannot get from the free at 779 to any of these free sites with cmd still pointing at the 779 block. For cmd to remain that pointer at the free in block X, the redisFormatCommand/redisFormatCommandArgv call of block X itself (728, 734, 740, 746, 752, 758, 764, 770, 783, 794, 800, 806, 812, 818, 830) must have failed, because a success writes a fresh '*target' (hiredis.c:894, hiredis.c:969) and then the free would free that fresh block. On failure it returns -1 leaving *target untouched, so len==-1, and the benchmark call immediately before the free (729, 735, 741, 747, 753, 759, 765, 771, 784, 795, 801, 807, 813, 819, 831) is executed with (stale cmd, -1). benchmark (line 468) calls createClient(cmd, (size_t)-1), and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX): sdsMakeRoomFor wraps newlen to about 1MB and the memcpy at deps/hiredis/sds.c:381 tries to copy SIZE_MAX bytes, which can never complete - the process faults there, before returning to main. If that allocation fails instead, sdscatlen returns NULL, c->obuf becomes NULL, and sdslen(NULL) faults in createMissingClients (redis-benchmark.c:364/366), or, with -c<=1, in writeHandler (redis-benchmark.c:278); if the write event could not be registered, aeMain only has the showThroughput timer and never returns. So in every case the second free at 730/736/742/748/754/760/766/772/785/796/802/808/814/820/832 is unreachable, and the alleged double free does not happen.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U14",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 814,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Control cannot get from the free at 779 to any of these free sites with cmd still pointing at the 779 block. For cmd to remain that pointer at the free in block X, the redisFormatCommand/redisFormatCommandArgv call of block X itself (728, 734, 740, 746, 752, 758, 764, 770, 783, 794, 800, 806, 812, 818, 830) must have failed, because a success writes a fresh '*target' (hiredis.c:894, hiredis.c:969) and then the free would free that fresh block. On failure it returns -1 leaving *target untouched, so len==-1, and the benchmark call immediately before the free (729, 735, 741, 747, 753, 759, 765, 771, 784, 795, 801, 807, 813, 819, 831) is executed with (stale cmd, -1). benchmark (line 468) calls createClient(cmd, (size_t)-1), and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX): sdsMakeRoomFor wraps newlen to about 1MB and the memcpy at deps/hiredis/sds.c:381 tries to copy SIZE_MAX bytes, which can never complete - the process faults there, before returning to main. If that allocation fails instead, sdscatlen returns NULL, c->obuf becomes NULL, and sdslen(NULL) faults in createMissingClients (redis-benchmark.c:364/366), or, with -c<=1, in writeHandler (redis-benchmark.c:278); if the write event could not be registered, aeMain only has the showThroughput timer and never returns. So in every case the second free at 730/736/742/748/754/760/766/772/785/796/802/808/814/820/832 is unreachable, and the alleged double free does not happen.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U15",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 820,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Control cannot get from the free at 779 to any of these free sites with cmd still pointing at the 779 block. For cmd to remain that pointer at the free in block X, the redisFormatCommand/redisFormatCommandArgv call of block X itself (728, 734, 740, 746, 752, 758, 764, 770, 783, 794, 800, 806, 812, 818, 830) must have failed, because a success writes a fresh '*target' (hiredis.c:894, hiredis.c:969) and then the free would free that fresh block. On failure it returns -1 leaving *target untouched, so len==-1, and the benchmark call immediately before the free (729, 735, 741, 747, 753, 759, 765, 771, 784, 795, 801, 807, 813, 819, 831) is executed with (stale cmd, -1). benchmark (line 468) calls createClient(cmd, (size_t)-1), and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX): sdsMakeRoomFor wraps newlen to about 1MB and the memcpy at deps/hiredis/sds.c:381 tries to copy SIZE_MAX bytes, which can never complete - the process faults there, before returning to main. If that allocation fails instead, sdscatlen returns NULL, c->obuf becomes NULL, and sdslen(NULL) faults in createMissingClients (redis-benchmark.c:364/366), or, with -c<=1, in writeHandler (redis-benchmark.c:278); if the write event could not be registered, aeMain only has the showThroughput timer and never returns. So in every case the second free at 730/736/742/748/754/760/766/772/785/796/802/808/814/820/832 is unreachable, and the alleged double free does not happen.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U16",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 832,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Control cannot get from the free at 779 to any of these free sites with cmd still pointing at the 779 block. For cmd to remain that pointer at the free in block X, the redisFormatCommand/redisFormatCommandArgv call of block X itself (728, 734, 740, 746, 752, 758, 764, 770, 783, 794, 800, 806, 812, 818, 830) must have failed, because a success writes a fresh '*target' (hiredis.c:894, hiredis.c:969) and then the free would free that fresh block. On failure it returns -1 leaving *target untouched, so len==-1, and the benchmark call immediately before the free (729, 735, 741, 747, 753, 759, 765, 771, 784, 795, 801, 807, 813, 819, 831) is executed with (stale cmd, -1). benchmark (line 468) calls createClient(cmd, (size_t)-1), and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX): sdsMakeRoomFor wraps newlen to about 1MB and the memcpy at deps/hiredis/sds.c:381 tries to copy SIZE_MAX bytes, which can never complete - the process faults there, before returning to main. If that allocation fails instead, sdscatlen returns NULL, c->obuf becomes NULL, and sdslen(NULL) faults in createMissingClients (redis-benchmark.c:364/366), or, with -c<=1, in writeHandler (redis-benchmark.c:278); if the write event could not be registered, aeMain only has the showThroughput timer and never returns. So in every case the second free at 730/736/742/748/754/760/766/772/785/796/802/808/814/820/832 is unreachable, and the alleged double free does not happen.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U17",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     381
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "This use names the wrong copy of sdscatlen. main lives in redis-benchmark, and redis-benchmark.c includes <sds.h> (line 43), which resolves through -I../deps/hiredis (src/Makefile:93) to deps/hiredis/sds.h; the binary is linked with ../deps/hiredis/libhiredis.a (src/Makefile:202), whose object list contains sds.o (deps/hiredis/Makefile:6). REDIS_BENCHMARK_OBJ (src/Makefile:135) contains no sds.o and the server-side src/sds.c is only part of redis-server (src/Makefile:130). Hence the sdscatlen reached from createClient:369 is deps/hiredis/sds.c:376, not src/sds.c:381, and the latter is never executed in this program; the use as reported (src/sds.c:381) cannot access the freed block.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  }
+ ],
+ "seconds": 651.5
+}

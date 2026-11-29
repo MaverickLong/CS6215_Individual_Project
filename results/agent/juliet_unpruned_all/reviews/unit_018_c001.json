@@ -1,0 +1,52 @@
+{
+ "id": "unit_018_c001",
+ "subject": "unit_018",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 4941,
+  "completion_tokens": 418
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 27,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In func_1 (part_a.c) data is allocated at line 12 and non-null checked at line 13, then freed at line 22 inside if(1). Nothing between line 22 and line 27 reassigns data or sets it to NULL, and the if(1) at line 24 always falls through to line 27. So the load of data[0] at line 27 dereferences the released 100*sizeof(int64_t) block: a real use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 11.4
+}

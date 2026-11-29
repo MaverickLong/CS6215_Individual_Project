@@ -1,0 +1,52 @@
+{
+ "id": "unit_175_c001",
+ "subject": "unit_175",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 7740,
+  "completion_tokens": 475
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 27,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 allocates the block (exit(-1) at line 13 only on allocation failure), lines 16-19 fill it, line 22 frees it unconditionally inside if(5==5). The local data is never reassigned or set to NULL afterwards, and the second if(5==5) at line 24 is always true, so line 27 evaluates data[0], loading from the freed block (printIntLine declared at std_testcase_io.h:18). Real use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 16.2
+}

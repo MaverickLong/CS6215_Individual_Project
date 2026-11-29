@@ -1,0 +1,52 @@
+{
+ "id": "unit_045_c001",
+ "subject": "unit_045",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12765,
+  "completion_tokens": 1464
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 27,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In func_1, data is set to NULL at part_a.c:9 and only assigned by malloc at part_a.c:12 (a NULL result exits at part_a.c:13). globalFive is a global initialized to 5 at io.c:175 and never written (only an extern declaration in std_testcase.h:118), so both conditions at part_a.c:10 and part_a.c:24 hold on the same call. free(data) at part_a.c:22 releases the block and data is not reset or reassigned before the second if-block, where printLongLongLine(data[0]) at part_a.c:27 loads data[0] from the freed block. Hence a real use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 18.4
+}

@@ -1,0 +1,57 @@
+{
+ "id": "unit_061_c001",
+ "subject": "unit_061",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 18480,
+  "completion_tokens": 1522
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_b.c",
+    "line": 12,
+    "function": "func_1",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     12
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In func_2, data = malloc(100*sizeof(long)) at part_a.c:12 and is non-null (exit(-1) at line 13 never returns), so free(data) at part_a.c:22 really releases the heap block. data is not reassigned or nulled afterwards; part_a.c:23 calls func_1(&data), so the address of the still-dangling pointer is passed. In func_1, part_b.c:10 loads the freed pointer from *dataPtr (same value, never overwritten), and part_b.c:12 evaluates data[0], a load from the released block. printLongLine (io.c:42) merely prints the value and does not free or restore the pointer. Hence a feasible execution reaches a genuine use-after-free read of the freed block.",
+   "evidence": null
+  }
+ ],
+ "seconds": 70.3
+}

@@ -1,0 +1,57 @@
+{
+ "id": "unit_129_c001",
+ "subject": "unit_129",
+ "free": {
+  "file": "part_a.c",
+  "line": 18,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 18205,
+  "completion_tokens": 1420
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "pointer": "value1",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In part_a.c, func_1 mallocs data at line 13 and exits if it is null (line 14), so the pointer is non-null; the i<1 loop runs once and frees the block at line 18. data is never reassigned after the free, so it still holds the freed block. The j<1 loop at line 20 runs once and calls printWLine(data) at line 23 with the dangling non-null pointer. In io.c, printWLine passes the null test at line 21 (data non-null) and executes wprintf(L\"%ls\\n\", line) at line 23, which dereferences the freed wide-string buffer. No exit/abort intervenes, nothing overwrites the pointer or its location, and the conditions i<1 and j<1 are both satisfiable, so this is a real use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 22.9
+}

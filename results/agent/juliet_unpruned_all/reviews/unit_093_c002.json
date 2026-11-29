@@ -1,0 +1,62 @@
+{
+ "id": "unit_093_c002",
+ "subject": "unit_093",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 18224,
+  "completion_tokens": 1494
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value1",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     37
+    ],
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     38
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:11 mallocs the buffer (exit on NULL at line 12), it is filled, freed at part_a.c:19, and the freed pointer is returned at line 20 without modification. func_2 takes the always-true branch at part_a.c:33, stores the returned value at line 37 and passes it unchanged to printLine at line 38. In printLine the pointer is non-null, so io.c:13 guard passes and io.c:15 printf(\"%s\\n\", line) reads the released block. No intervening store overwrites the pointer (local reversedString is set once), and there is a single func_1/printLine definition, so the same-value use-after-free is real.",
+   "evidence": null
+  }
+ ],
+ "seconds": 27.6
+}

@@ -1,0 +1,57 @@
+{
+ "id": "unit_061_c001",
+ "subject": "unit_061",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5164,
+  "completion_tokens": 525
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_b.c",
+    "line": 12,
+    "function": "func_1",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     12
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 allocates the block and line 13 exits only on failure, so the block is live. part_a.c:22 calls free(data), really releasing it, and data is neither overwritten nor set to NULL afterwards. part_a.c:23 then calls func_1(&data), so func_1 receives the address of the still-stale pointer. part_b.c:10 loads that stale value into local `data` and does not reassign it; part_b.c:12 dereferences it as data[0], i.e. reads the freed block. No exit, abort or reassignment intervenes, so this is a real use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 37.7
+}

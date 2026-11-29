@@ -1,0 +1,57 @@
+{
+ "id": "unit_162_c001",
+ "subject": "unit_162",
+ "free": {
+  "file": "part_a.c",
+  "line": 25,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5762,
+  "completion_tokens": 977
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     25
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     30
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 and part_a.c:27 test STATIC_CONST_FIVE==5, which is always true because line 5 declares it as static const int = 5, so both blocks run. At part_a.c:14 data = malloc(...) succeeds on the feasible path (failure only exits at line 15), and at part_a.c:25 free(data) releases the block. Between line 25 and line 30 nothing writes to data: there is no reassignment, no NULL store and no realloc, so &data[0] passed at part_a.c:30 is still the freed address. printStructLine then dereferences it at io.c:89 (structTwoIntsStruct->intOne and ->intTwo), a genuine use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 17.4
+}

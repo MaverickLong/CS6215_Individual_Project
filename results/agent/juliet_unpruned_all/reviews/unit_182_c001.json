@@ -1,0 +1,57 @@
+{
+ "id": "unit_182_c001",
+ "subject": "unit_182",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8757,
+  "completion_tokens": 568
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12-15 allocate and fill the buffer, and part_a.c:17 frees it unconditionally (the surrounding if(5==5) at line 10 is always taken); data is never reassigned or nulled after the free. The check at line 19 is also always true, so part_a.c:22 passes the dangling pointer to printLine. io.c:13 only tests it for NULL (a freed pointer is non-null), and io.c:15 printf(\"%s\\n\", line) dereferences/reads the released block. So the free runs before the use and the pointer is unchanged: a real use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 20.2
+}

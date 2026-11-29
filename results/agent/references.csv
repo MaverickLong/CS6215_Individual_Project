@@ -1,12 +1,12 @@
 subject,source,free_file,free_line,use_file,use_line,hand_verdict,note,frontend,final
-sed,paper figure 12a,regexec.c,4282,regexec.c,4292,real,freed on a failed realloc and used on the next call,tier 2,"reported, kept by the agent"
-sed,paper figure 12a,regexec.c,4282,regexec.c,4294,real,same free,tier 2,"reported, kept by the agent"
-sed,paper figure 12a,regexec.c,4282,regexec.c,4295,real,same free,tier 2,"reported, kept by the agent"
+sed,paper figure 12a,regexec.c,4282,regexec.c,4292,real,freed on a failed realloc and used on the next call,tier 2,"kept by the agent, reviewer: confirmed"
+sed,paper figure 12a,regexec.c,4282,regexec.c,4294,real,same free,tier 2,"kept by the agent, reviewer: confirmed"
+sed,paper figure 12a,regexec.c,4282,regexec.c,4295,real,same free,tier 2,"kept by the agent, reviewer: confirmed"
 redis,paper figure 12b,strbuf.c,113,strbuf.h,119,unreachable,the free is followed by luaL_error which does not return,no,pruned by the frontend. In the probe the agent says: rejected
 sed,baseline warning,execute.c,780,execute.c,775,false,out_file_name is assigned again before the next closedown uses it,tier 2,rejected by the agent
 sed,baseline warning,execute.c,780,execute.c,779,false,out_file_name is assigned again before the next closedown uses it,tier 2,rejected by the agent
 sed,baseline warning,utils.c,501,utils.c,112,real,ck_fclose frees a list node while open_files still points to it and panic walks the list,no,not a candidate
 sed,baseline warning,utils.c,470,utils.c,366,real,buf still points into a buffer that realloc has moved,no,not a candidate
 sed,baseline warning,utils.c,470,utils.c,391,real,buf still points into a buffer that realloc has moved,no,not a candidate
-gzip,baseline warning,vasnprintf.c,5199,vasnprintf.c,5203,real,reads a directive after freeing the directive array,tier 2,"reported, kept by the agent"
+gzip,baseline warning,vasnprintf.c,5199,vasnprintf.c,5203,real,reads a directive after freeing the directive array,tier 2,"kept by the agent, reviewer: confirmed"
 phptrace,baseline warning,trace_count.c,208,trace_count.c,207,false,the uthash iterator saves the next node before the body frees the current one,no,not a candidate

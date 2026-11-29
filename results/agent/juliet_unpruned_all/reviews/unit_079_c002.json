@@ -1,0 +1,62 @@
+{
+ "id": "unit_079_c002",
+ "subject": "unit_079",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 19126,
+  "completion_tokens": 1972
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value1",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     34
+    ],
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     35
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "func_2 (part_a.c:30) takes the branch because globalReturnsTrue() returns 1 (io.c:148-150). It calls func_1(\"text\") at part_a.c:34 with a non-NULL argument, so func_1 mallocs a fresh block at line 11 (exit(-1) on failure is avoided on this feasible path), fills it, and frees it at part_a.c:19; line 20 then returns that same, still non-NULL pointer value without clearing it. func_2 stores the returned dangling pointer in its local at part_a.c:34 and passes it to printLine at part_a.c:35 with no intervening assignment. In printLine the pointer is non-NULL so the check at io.c:13 passes and printf(\"%s\\n\", line) at io.c:15 reads the released block. free at line 19 really releases the malloc'd block, nothing overwrites the pointer between free and use, and the order (free during the call at line 34, use at line 35) is consistent.",
+   "evidence": null
+  }
+ ],
+ "seconds": 28.0
+}

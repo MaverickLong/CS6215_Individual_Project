@@ -1,0 +1,52 @@
+{
+ "id": "unit_196_c001",
+ "subject": "unit_196",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8500,
+  "completion_tokens": 713
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 27,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In part_a.c func_1, data is assigned malloc(100*sizeof(long)) at line 12 and only null-checked (exit(-1)) at line 13, so on the continuing path it points to a real block. GLOBAL_CONST_TRUE is defined as const int = 1 in io.c:166, so both if-blocks at lines 10 and 24 execute. After free(data) at line 22, the pointer is neither re-assigned nor nulled, and line 27 evaluates data[0] (printLongLine at io.c:42 takes a long by value, so the dereference happens at line 27), loading from the already released block. The use follows the free on the same path with the same pointer value, so this is a genuine use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 20.8
+}

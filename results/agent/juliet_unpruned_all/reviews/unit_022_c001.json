@@ -1,0 +1,52 @@
+{
+ "id": "unit_022_c001",
+ "subject": "unit_022",
+ "free": {
+  "file": "part_a.c",
+  "line": 25,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 7998,
+  "completion_tokens": 778
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 30,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     25
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     30
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:5 initializes the global staticTrue = 1 and it is never modified (only read at part_a.c:13 and part_a.c:27). Thus both if-blocks execute on the same path: line 15 mallocs the block (line 16 exits if NULL), the block is initialized at line 21, and free(data) at part_a.c:25 releases it. Control then reaches the second block at line 27 and executes the load data[0] at part_a.c:30 (dereference happens when evaluating the argument to printIntLine). data is never reassigned or set to NULL between the free at line 25 and the use at line 30, so the pointer passed still refers to the freed block. This is a real use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 17.2
+}

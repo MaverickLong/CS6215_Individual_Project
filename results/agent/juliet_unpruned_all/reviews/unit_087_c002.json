@@ -1,0 +1,62 @@
+{
+ "id": "unit_087_c002",
+ "subject": "unit_087",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9138,
+  "completion_tokens": 953
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value1",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     34
+    ],
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     35
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:11 mallocs reversedString, part_a.c:17 terminates it, and part_a.c:19 frees it; part_a.c:20 then returns the same (non-null) dangling pointer without clearing it. In func_2 the returned value is stored in the local reversedString at part_a.c:34 and no assignment touches it before part_a.c:35 passes it to printLine. printLine (io.c:11) has a real body, and its NULL guard at io.c:13 passes because the block address is non-null (malloc failure would have exited at part_a.c:12, so on any path reaching the free the pointer is valid and non-null). At io.c:15 printf(\"%s\\n\", line) must read the freed bytes, so the same object is accessed after release. The free at part_a.c:19 executes before the return, hence before the use; no intervening overwrite exists.",
+   "evidence": null
+  }
+ ],
+ "seconds": 18.6
+}

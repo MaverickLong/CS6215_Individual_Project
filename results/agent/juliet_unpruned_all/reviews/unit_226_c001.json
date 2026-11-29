@@ -1,0 +1,52 @@
+{
+ "id": "unit_226_c001",
+ "subject": "unit_226",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 16674,
+  "completion_tokens": 1141
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 40,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     40
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In func_1 (part_a.c), if globalReturnsTrueOrFalse() at line 10 returns odd, data is malloc'ed at line 12, filled, and freed at line 22; the else branch at 24-36 is not taken, so no reassignment of data occurs. globalReturnsTrueOrFalse() (io.c:158-161) is rand()%2, which can again return odd at line 37, taking the branch at line 40, where data[0] is loaded from the block freed at line 22. Nothing nulls or overwrites data in between, so this is a genuine same-value use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 29.4
+}

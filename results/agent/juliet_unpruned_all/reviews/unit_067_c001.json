@@ -1,0 +1,57 @@
+{
+ "id": "unit_067_c001",
+ "subject": "unit_067",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 14315,
+  "completion_tokens": 1153
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "Confirmed. In func_1, part_a.c:12 allocates a 100-element wchar_t block and part_a.c:13 exits on allocation failure, so `data` is a non-null heap block. part_a.c:17 `free(data)` genuinely releases it, and no assignment to `data` occurs afterwards. The test `if(5==5)` at part_a.c:19 is always taken, so part_a.c:22 `printWLine(data)` runs with the still-dangling pointer, which is non-null (it was never nulled or overwritten). In printWLine the check at io.c:21 therefore passes and io.c:23 `wprintf(L\"%ls\\n\", line)` reads the freed wide-character buffer. Free-then-use order, same pointer value, same block: real use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 21.6
+}

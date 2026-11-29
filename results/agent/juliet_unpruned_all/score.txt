@@ -18,3 +18,12 @@ final_pairs: 138
 final_false_pairs: 0
 final_uafs_found: 138
 final_uafs_missed: 0
+review_confirmed_real: 138
+review_confirmed_false: 0
+review_refuted_real: 0
+review_refuted_false: 0
+review_unreviewed: 0
+reviewed_pairs: 138
+reviewed_false_pairs: 0
+reviewed_uafs_found: 138
+reviewed_uafs_missed: 0

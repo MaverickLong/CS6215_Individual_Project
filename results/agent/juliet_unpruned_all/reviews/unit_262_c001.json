@@ -1,0 +1,57 @@
+{
+ "id": "unit_262_c001",
+ "subject": "unit_262",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 19481,
+  "completion_tokens": 2038
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In func_1 (part_a.c) data = NULL at line 9, then the first block is entered because globalReturnsTrue() always returns 1 (io.c:148-151), so data = malloc(100*sizeof(wchar_t)) at line 12 (non-null path, else exit at line 13) and free(data) at line 17 releases the block; data is not set to NULL afterwards. The second block at line 19 also runs unconditionally for the same reason, and printWLine(data) at line 22 passes the still-dangling, non-NULL pointer. In io.c printWLine the guard at line 21 (line != NULL) passes since the freed pointer is non-NULL, so wprintf(L\"%ls\\n\", line) at io.c:23 dereferences the released block. No assignment to data occurs between the free and the use, and there is a single compiled copy of both func_1 and printWLine, so the pair is a genuine use-after-free and the witness holds.",
+   "evidence": null
+  }
+ ],
+ "seconds": 36.6
+}

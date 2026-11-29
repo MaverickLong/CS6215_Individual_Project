@@ -1,0 +1,62 @@
+{
+ "id": "unit_266_c001",
+ "subject": "unit_266",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 13131,
+  "completion_tokens": 1001
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     24
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     12
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 allocates a real heap block (exit(-1) on NULL at line 13) and part_a.c:23 frees it; `data` is a local variable that is neither nulled nor overwritten after the free. part_a.c:24 then passes `&data` to func_1, which at part_b.c:10 reloads the still-dangling pointer from *dataPtr without reassigning it, and at part_b.c:12 passes `&data[0]` to printStructLine. That function (io.c:87-90, unique definition) dereferences the freed block via structTwoIntsStruct->intOne and ->intTwo at io.c:89. There is no intervening return/exit and no write to `data` between free and use, so the freed block is read after release.",
+   "evidence": null
+  }
+ ],
+ "seconds": 25.9
+}

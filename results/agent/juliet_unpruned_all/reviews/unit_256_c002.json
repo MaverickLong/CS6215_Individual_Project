@@ -1,0 +1,62 @@
+{
+ "id": "unit_256_c002",
+ "subject": "unit_256",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5565,
+  "completion_tokens": 629
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value1",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     34
+    ],
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     35
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "func_1 allocates reversedString at part_a.c:11 (only NULL-checked at line 12), frees it at part_a.c:19 and immediately returns the same dangling pointer at part_a.c:20. func_2 stores that value at part_a.c:34 and passes it unchanged to printLine at part_a.c:35. In printLine the pointer is non-NULL, so io.c:13 passes, and printf(\"%s\\n\", line) at io.c:15 dereferences the released block. No write to the pointer occurs between free and use, and free genuinely releases the malloc'ed block, so this is a real use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 11.2
+}

@@ -1,0 +1,52 @@
+{
+ "id": "c005",
+ "subject": "gzip",
+ "free": {
+  "file": "lib/vasnprintf.c",
+  "line": 5199,
+  "function": "vasnprintf"
+ },
+ "common_caller": {
+  "function": "vasnprintf",
+  "file": "lib/vasnprintf.c"
+ },
+ "status": "submitted",
+ "turns": 8,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 103989,
+  "completion_tokens": 12337
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5203,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "pointer": "local4->struct.char_directives#1*",
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5199
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5203
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "Confirmed use-after-free. In vasnprintf, PRINTF_PARSE sets d.dir = d.direct_alloc_dir and switches to a malloc'ed array once there are more than N_DIRECT_ALLOC_DIRECTIVES = 7 directives (lib/printf-parse.c:93,582-600; lib/printf-parse.h:50), and this never shrinks back. The walk pointer is initialized once as dp = &d.dir[0] (lib/vasnprintf.c:1870) and is never reassigned. When the per-directive SNPRINTF returns a negative value, count < 0 holds at line 5189, and the cleanup at line 5199 executes CLEANUP(), i.e. `if (d.dir != d.direct_alloc_dir) free (d.dir);` (lines 1783-1785), releasing the array that dp points into. Nothing on the path reassigns d.dir or dp; the frees at 5195-5198 concern result and buf_malloced, not the directive array. Then the errno assignment at lines 5200-5205 evaluates `dp->conversion == 'c' || dp->conversion == 's'` when saved_errno == 0, loading from the freed block. That saved_errno can be 0 is feasible: errno is explicitly set to 0 immediately before the SNPRINTF call (line 4995), and between that call and line 5193 there is no code that forces errno non-zero (only comparisons, the possible `continue` retry that re-zeroes errno, and allocation success paths); the code itself is written for the case 'the errno that it has set, if any' (lines 5191-5192). The function then returns NULL (line 5206), so the load at 5203 is reached and does access the released block.",
+   "evidence": null
+  }
+ ],
+ "seconds": 158.0
+}

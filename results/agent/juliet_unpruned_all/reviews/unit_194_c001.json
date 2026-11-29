@@ -1,0 +1,57 @@
+{
+ "id": "unit_194_c001",
+ "subject": "unit_194",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 11385,
+  "completion_tokens": 887
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_b.c",
+    "line": 9,
+    "function": "func_1",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     9
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 allocates the block (null-checked at line 13). part_a.c:22 free(data) releases it and leaves data dangling; no nulling or reassignment follows. part_a.c:23 passes &data to func_1, and part_b.c:7 loads the still-dangling pointer from *dataPtr (the location rule). part_b.c:9 then evaluates data[0], a load from the released block that happens after the free on this path. No step between the free and the use overwrites data, so U2 is a real use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 21.4
+}

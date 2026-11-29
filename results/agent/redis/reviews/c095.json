@@ -1,0 +1,67 @@
+{
+ "id": "c095",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-benchmark.c",
+  "line": 832,
+  "function": "main"
+ },
+ "common_caller": {
+  "function": "main",
+  "file": "src/redis-benchmark.c"
+ },
+ "status": "submitted",
+ "turns": 16,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 520928,
+  "completion_tokens": 50541
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "The path is feasible. At src/redis-benchmark.c:830 redisFormatCommandArgv allocates the MSET buffer M and stores it in cmd (deps/hiredis/hiredis.c:953,969); line 832 free(cmd) releases M and cmd is not cleared. With -l (config.loop=1, line 529) the do/while at line 836 repeats, and in the next iteration line 728 calls redisFormatCommand(&cmd,\"PING\"). Its failure paths, including sdsempty failure at deps/hiredis/hiredis.c:702-704 and the err path at 897-910 after the malloc at 878, return -1 without writing *target (only line 894 writes it on success), so cmd remains the dangling M and len is -1. Line 729 then passes cmd and len to benchmark, which calls createClient(cmd,len,NULL) at line 468; the int -1 becomes size_t SIZE_MAX, and line 369 calls sdscatlen(c->obuf,cmd,len). Both ping and mset are selected by default because config.tests is NULL (lines 679,640), so the mset free and the next iteration's ping use can both execute; alternatively -t ping,mset works. In sdscatlen, sdsMakeRoomFor at deps/hiredis/sds.c:379 computes newlen=(len+addlen) at line 206, which wraps when addlen is SIZE_MAX, then adds SDS_MAX_PREALLOC at line 210 to a small value, so the allocation can succeed; line 381 then does memcpy(s+curlen,t,len) with t == cmd, reading the block freed at src/redis-benchmark.c:832. No assignment to cmd occurs between the free and the use on that path.",
+   "evidence": null
+  }
+ ],
+ "seconds": 1530.9
+}

@@ -1,0 +1,57 @@
+{
+ "id": "unit_170_c001",
+ "subject": "unit_170",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 14740,
+  "completion_tokens": 1815
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:5 defines file-static staticFive = 5 and it is never written (only read at part_a.c:12 and part_a.c:21), so both guarded blocks execute. On a feasible path malloc at part_a.c:14 succeeds, so the NULL check with exit(-1) at part_a.c:15 is skipped, and free(data) at part_a.c:19 releases the 100-byte block. data is only ever assigned at part_a.c:11 and part_a.c:14, so at part_a.c:24 it still holds the freed non-NULL pointer and is passed to printLine (sole definition io.c:11). io.c:13's line != NULL test passes, and printf(\"%s\\n\", line) at io.c:15 reads the released buffer: a genuine use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 34.4
+}

@@ -1,0 +1,52 @@
+{
+ "id": "unit_065_c001",
+ "subject": "unit_065",
+ "free": {
+  "file": "part_a.c",
+  "line": 24,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8633,
+  "completion_tokens": 940
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 29,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     29
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:5 defines `static int staticFive = 5;` and it is never written (only compared at lines 12 and 26), so both guards are true on the same execution. On the non-null malloc path (part_a.c:14-15), `data` points to a real heap block which is released by `free(data)` at part_a.c:24. `data` is a plain local, not reassigned between line 24 and line 29, and no call in between can return/exit early (the loop at 18-21 precedes the free; the second `if` at 26 just re-tests the constant static). At part_a.c:29 the expression `data[0]` loads the freed block and passes the value to printLongLongLine (io.c:49), hence a genuine use-after-free with the same pointer value flowing from the free to the use.",
+   "evidence": null
+  }
+ ],
+ "seconds": 17.9
+}

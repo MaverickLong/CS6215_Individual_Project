@@ -1,0 +1,52 @@
+{
+ "id": "unit_190_c001",
+ "subject": "unit_190",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8436,
+  "completion_tokens": 1536
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 28,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     28
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In func_1, data = malloc(100*sizeof(int64_t)) at part_a.c:12 (null checked and only exit(-1) on failure), filled at 16-19, then free(data) at part_a.c:22, followed immediately by break at 23. The second while(1) loop then executes printLongLongLine(data[0]) at part_a.c:28, which loads data[0] before the by-value call to printLongLongLine (io.c:47). data is a local variable and is never assigned between the free at line 22 and the use at line 28, and no return/exit intervenes on the allocation-success path, so the load dereferences the freed block. Genuine use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 29.6
+}

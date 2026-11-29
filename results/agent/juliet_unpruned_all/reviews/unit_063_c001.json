@@ -1,0 +1,52 @@
+{
+ "id": "unit_063_c001",
+ "subject": "unit_063",
+ "free": {
+  "file": "part_a.c",
+  "line": 32,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8427,
+  "completion_tokens": 819
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 37,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     32
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     37
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "staticReturnsTrue() at part_a.c:5-8 unconditionally returns 1, so both blocks in func_1 are entered. data = malloc(...) at part_a.c:22 (null check at :23 only exits on allocation failure, and a successful allocation gives a feasible path), is freed by free(data) at part_a.c:32, and then printIntLine(data[0]) at part_a.c:37 evaluates data[0], loading from the freed block. Between the free at :32 and the use at :37 the variable data is not reassigned or set to NULL (the only other statements are the condition at :34), so the same pointer value still refers to the released block. This is a real use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 13.5
+}

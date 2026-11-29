@@ -1,0 +1,62 @@
+{
+ "id": "unit_002_c002",
+ "subject": "unit_002",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 14084,
+  "completion_tokens": 1601
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value1",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     34
+    ],
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     35
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "func_1 mallocs reversedString (part_a.c:11) and only proceeds when it is non-null (part_a.c:12), then frees it at part_a.c:19 and returns that same, now dangling, pointer at part_a.c:20. The returned value is stored in reversedString in func_2 (part_a.c:34) and passed unchanged to printLine (part_a.c:35). globalTrue is defined as 1 at io.c:173 and is never assigned anywhere else, so the branch at part_a.c:30 is taken. printLine (io.c:11) passes the non-null pointer to printf at io.c:15, which reads the freed block. No allocation or assignment to the pointer or its location occurs between free and use, so the pointer still refers to the released block: a genuine use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 1007.0
+}

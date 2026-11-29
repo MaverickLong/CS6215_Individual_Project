@@ -1,0 +1,52 @@
+{
+ "id": "unit_066_c001",
+ "subject": "unit_066",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5141,
+  "completion_tokens": 644
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 34,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     34
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In func_1 (part_a.c), switch(6) at line 10 unconditionally selects case 6, so malloc at line 13 succeeds (line 14 only exits on NULL) and the block is filled. free(data) at line 23 releases the block; data is neither nulled nor reassigned. break at line 24 exits the first switch, and switch(7) at line 30 unconditionally selects case 7, so line 34 dereferences the same, still-freed pointer value (data[0] load). Nothing between line 23 and line 34 overwrites data, and no exit/abort intervenes, so this is a genuine use after free. The frontend's ordering warning does not apply: control flows 24 -> 30 -> 34, i.e. the free at 23 always runs before the use at 34.",
+   "evidence": null
+  }
+ ],
+ "seconds": 13.5
+}

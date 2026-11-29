@@ -1,0 +1,57 @@
+{
+ "id": "unit_019_c001",
+ "subject": "unit_019",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 23974,
+  "completion_tokens": 1718
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 allocates a 100-byte block and stores it in local `data`; the NULL check at part_a.c:13 only exits on allocation failure, so on the feasible path with a non-null result `data` points to a real block. part_a.c:17 free(data) releases that block. `data` is a plain local and is never reassigned or nulled between line 17 and line 22 (the only intervening code is the `if(GLOBAL_CONST_FIVE==5)` at line 19). GLOBAL_CONST_FIVE is `const int GLOBAL_CONST_FIVE = 5` (io.c:168), so line 19's condition is true and the block at line 22 executes, calling printLine(data) with the still-dangling pointer. In printLine, `line != NULL` holds (io.c:13), and io.c:15 printf(\"%s\\n\", line) dereferences the freed buffer. Thus the free really releases the block and the later use reads the same released block.",
+   "evidence": null
+  }
+ ],
+ "seconds": 38.9
+}

@@ -1,0 +1,57 @@
+{
+ "id": "unit_100_c001",
+ "subject": "unit_100",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12769,
+  "completion_tokens": 805
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     30
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "Feasible UAF. In part_a.c func_1, the first condition at line 10 can be true, so `data = malloc(100)` at line 12 (line 13 exits only on allocation failure) and `free(data)` at line 17 releases the block without clearing the pointer. The two conditions come from independent calls to globalReturnsTrueOrFalse() (io.c:158-161, rand()%2), so the second condition at part_a.c:27 can also be true, reaching `printLine(data)` at line 30 with the stale, still non-null pointer; nothing reassigns `data` between lines 17 and 30. In printLine, io.c:13 checks only for NULL, so io.c:15 `printf(\"%s\\n\", line)` dereferences the freed block.",
+   "evidence": null
+  }
+ ],
+ "seconds": 15.2
+}

@@ -1,0 +1,57 @@
+{
+ "id": "unit_088_c001",
+ "subject": "unit_088",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 18102,
+  "completion_tokens": 1816
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 allocates data = malloc(100*sizeof(twoIntsStruct)) and part_a.c:13 exits on NULL, so data is a live heap block. part_a.c:23 free(data) really releases that block. Control then falls through part_a.c:24 (goto sink) to part_a.c:27, where data is still the same, unreassigned pointer, so &data[0] points into the released block. That address is passed to printStructLine, whose body at io.c:89 dereferences structTwoIntsStruct->intOne and ->intTwo in the printf call. No write to data or to the block occurs between the free and the use, and there is only one definition of func_1 and of printStructLine, so the witness holds.",
+   "evidence": null
+  }
+ ],
+ "seconds": 29.8
+}

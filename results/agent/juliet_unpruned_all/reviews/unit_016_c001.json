@@ -1,0 +1,52 @@
+{
+ "id": "unit_016_c001",
+ "subject": "unit_016",
+ "free": {
+  "file": "part_a.c",
+  "line": 24,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 13647,
+  "completion_tokens": 1252
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 29,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     29
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:24 (func_1) calls free(data) on a block allocated at line 14 and proven non-NULL by the exit(-1) at line 15. staticFive is a file-static int initialised to 5 at line 5 and only read at lines 12 and 26, so the condition at line 26 is true on the same path and control reaches line 29. data is a plain local never re-assigned or nulled after the free (only write is line 11 data = NULL and line 14 malloc), so the load of data[0] at part_a.c:29 dereferences the released block. Nothing exits or aborts between the free and the use, and the argument is evaluated before printLongLine is called. This is a genuine same-value use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 27.1
+}

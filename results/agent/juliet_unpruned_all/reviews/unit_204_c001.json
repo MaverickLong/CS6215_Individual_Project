@@ -1,0 +1,57 @@
+{
+ "id": "unit_204_c001",
+ "subject": "unit_204",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8640,
+  "completion_tokens": 805
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     21
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 allocates data via malloc (exit(-1) if NULL, so a feasible path has a non-null block), and part_a.c:17 frees that exact block. Between the free and the use the only code is 'goto sink;' (18) and the empty label 'sink:' (19); data is neither overwritten nor set to NULL, so it still holds the freed pointer. At part_a.c:21 printLine(data) is called with that same value, and in io.c:13-15 (printLine is defined only in io.c:11) the non-null pointer is dereferenced by printf(\"%s\\n\", line), which reads the released 100-byte block. Thus the free executes, the use follows it, the pointer still refers to the freed block, and the use accesses it.",
+   "evidence": null
+  }
+ ],
+ "seconds": 12.8
+}

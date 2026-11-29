@@ -1,0 +1,57 @@
+{
+ "id": "unit_148_c001",
+ "subject": "unit_148",
+ "free": {
+  "file": "part_a.c",
+  "line": 33,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 14052,
+  "completion_tokens": 1038
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     33
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     38
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In func_1, data = malloc(100*sizeof(twoIntsStruct)) at part_a.c:22, with part_a.c:23 exiting only when the allocation failed, so on the buggy path data is a valid block. The block is released by free(data) at part_a.c:33. data is never reassigned or nulled afterwards. staticReturnsTrue (part_a.c:5-8) unconditionally returns 1, so the conditional at part_a.c:20 and the conditional at part_a.c:35 are both taken on one and the same execution and no conditions contradict. part_a.c:38 then calls printStructLine(&data[0]) with the still-dangling pointer, and io.c:89 dereferences it by reading structTwoIntsStruct->intOne and structTwoIntsStruct->intTwo from the freed block. There is only one definition of func_1 in the sources (part_a.c:15) and no macro redefines free or printStructLine, so the claimed pair is the linked one. Genuine use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 19.4
+}

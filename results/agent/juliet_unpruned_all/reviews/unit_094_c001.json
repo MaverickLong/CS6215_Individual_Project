@@ -1,0 +1,52 @@
+{
+ "id": "unit_094_c001",
+ "subject": "unit_094",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 4996,
+  "completion_tokens": 467
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 28,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     28
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "func_1 allocates data at part_a.c:12 (malloc, non-NULL enforced by exit(-1) at line 13), fills it at line 18, frees it at part_a.c:22, then breaks out of the first loop at line 23. Between the free and the load nothing reassigns data (there is no other assignment to data after line 12 in the function), so data still points to the released block when the second loop runs printIntLine(data[0]) at part_a.c:28. The load at line 28 is therefore a genuine use of freed memory.",
+   "evidence": null
+  }
+ ],
+ "seconds": 12.7
+}

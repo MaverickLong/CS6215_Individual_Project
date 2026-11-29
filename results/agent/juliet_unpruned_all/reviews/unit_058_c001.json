@@ -1,0 +1,57 @@
+{
+ "id": "unit_058_c001",
+ "subject": "unit_058",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9638,
+  "completion_tokens": 790
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     29
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In func_1 (part_a.c), data is allocated at line 12 (a NULL result exits at line 13, so no path continues with a null pointer), the array is filled in lines 16-20, and free(data) at line 23 releases the block. Line 24 only breaks out of the loop; data is never reassigned or set to NULL between the free and the use. The second loop then calls printStructLine(&data[0]) at line 29 with the still-dangling pointer, and printStructLine dereferences it at io.c:89 (printf of structTwoIntsStruct->intOne and ->intTwo). The path is unconditional on the single path through func_1, so this is a genuine use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 11.6
+}

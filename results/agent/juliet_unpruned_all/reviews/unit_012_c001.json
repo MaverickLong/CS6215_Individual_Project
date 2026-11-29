@@ -1,0 +1,62 @@
+{
+ "id": "unit_012_c001",
+ "subject": "unit_012",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 15364,
+  "completion_tokens": 1273
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     18
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     9
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 allocates the block and part_a.c:17 frees it; `data` is not set to NULL afterwards. part_a.c:18 passes &data to func_1, which at part_b.c:7 loads the still-dangling value into its local and passes it to printWLine at part_b.c:9. In io.c the NULL test at line 21 succeeds because the stale pointer is non-NULL, so wprintf at io.c:23 dereferences the freed wchar_t block. No code between the free and the use overwrites the pointer or reallocates the block, so this is a genuine use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 31.8
+}

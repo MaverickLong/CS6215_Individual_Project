@@ -1,0 +1,57 @@
+{
+ "id": "unit_179_c001",
+ "subject": "unit_179",
+ "free": {
+  "file": "part_a.c",
+  "line": 15,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12922,
+  "completion_tokens": 1074
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:10 allocates data = malloc(100); the NULL check at part_a.c:11 exits (exit never returns) so on the reaching path data is non-NULL. part_a.c:15 free(data) releases the block and does not null the local. data is never reassigned before part_a.c:17, where the same dangling pointer is passed to printLine. In printLine the check io.c:13 (line != NULL) is true because the pointer value is unchanged, and io.c:15 printf(\"%s\\n\", line) reads the freed 100-byte buffer. No macro/wrapper redefines free, malloc or printLine (only io.c:11 defines printLine), so the free really releases the used block and the use dereferences it -> genuine use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 22.3
+}

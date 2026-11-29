@@ -1,0 +1,57 @@
+{
+ "id": "unit_076_c001",
+ "subject": "unit_076",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9299,
+  "completion_tokens": 941
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:14 allocates `data` (line 15 exits if it is NULL, so the block exists), part_a.c:19 frees exactly that block, and `data` is never reassigned or set to NULL afterwards. staticFive is initialized to 5 at part_a.c:5 and only tested at part_a.c:12 and part_a.c:21, so the second branch is always entered and control reaches part_a.c:24, which passes the same still-dangling pointer to printWLine. In io.c:19-23 `line` equals the freed block (non-NULL), so wprintf at io.c:23 dereferences released memory. The free (line 19) precedes the use (line 24) in the same straight-line path, and no overwrite occurs in between.",
+   "evidence": null
+  }
+ ],
+ "seconds": 13.6
+}

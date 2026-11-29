@@ -1,0 +1,57 @@
+{
+ "id": "unit_221_c001",
+ "subject": "unit_221",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 21549,
+  "completion_tokens": 2004
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     28
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "globalTrue is defined as 1 at io.c:173 and is never assigned anywhere else in the program (no other write to it exists), so both `if(globalTrue)` branches of func_1 (part_a.c:10 and part_a.c:25) are taken. On a feasible execution malloc at part_a.c:12 returns non-null, the block is filled, and free(data) at part_a.c:23 releases it. Between the free and the use the only code is the test `if(globalTrue)` at line 25; `data` is not reassigned, so at part_a.c:28 `&data[0]` is the same, still-dangling pointer value. printStructLine then dereferences it at io.c:89 (`structTwoIntsStruct->intOne`, `->intTwo`), reading the freed block. No macro or alternate definition of free/printStructLine exists, and there is only one copy of part_a.c/io.c, so this is a genuine use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 38.7
+}

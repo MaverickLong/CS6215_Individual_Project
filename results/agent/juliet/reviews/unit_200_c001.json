@@ -1,0 +1,62 @@
+{
+ "id": "unit_200_c001",
+ "subject": "unit_200",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9583,
+  "completion_tokens": 1104
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     18
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     12
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 allocates data (NULL rejected by exit(-1) at line 13) and part_a.c:17 frees it. Line 18 then passes &data to func_1 without reassigning data. func_1 reloads the same freed pointer from func_2's local at part_b.c:10 (only reads it, no store through dataPtr) and passes it to printLine at part_b.c:12. In printLine the check at io.c:13 (line != NULL) holds because the dangling value is non-NULL, and printf(\"%s\\n\", line) at io.c:15 dereferences the released buffer. Nothing on the path overwrites the pointer or its location, so the released block is still referenced at the use; the free is a real release and no other block is involved.",
+   "evidence": null
+  }
+ ],
+ "seconds": 40.0
+}

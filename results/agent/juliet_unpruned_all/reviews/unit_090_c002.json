@@ -1,0 +1,62 @@
+{
+ "id": "unit_090_c002",
+ "subject": "unit_090",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12623,
+  "completion_tokens": 1166
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value1",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     34
+    ],
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     35
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In func_1, aString=\"text\" is non-NULL so line 11 mallocs 5 bytes; the NULL check at line 12 only leads to exit(-1) on a different path. Line 19 free(reversedString) really releases the block, and line 20 returns that same dangling pointer unchanged. func_2 stores it (part_a.c:34) and passes it to printLine (part_a.c:35); globalFive==5 is statically true (io.c:175, only initializer). printLine's check line != NULL (io.c:13) passes for the non-null dangling pointer, so printf(\"%s\\n\", line) at io.c:15 reads the freed block. Nothing overwrites the pointer between the free and the use.",
+   "evidence": null
+  }
+ ],
+ "seconds": 21.0
+}

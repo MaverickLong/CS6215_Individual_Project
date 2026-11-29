@@ -1,0 +1,57 @@
+{
+ "id": "unit_030_c001",
+ "subject": "unit_030",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 1,
+ "usage": {
+  "prompt_tokens": 8797,
+  "completion_tokens": 809
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 allocates data (fails only by exiting at :13), part_a.c:17 free(data) releases the block, and the break at part_a.c:18 leaves the loop without changing data, so the value passed at :23 is still the freed pointer. printLine receives it and, since it is non-null (io.c:13), dereferences it in printf(\"%s\\n\", line) at io.c:15, reading the released block. Nothing between the free and the use overwrites data or reallocates the block.",
+   "evidence": null
+  }
+ ],
+ "seconds": 15.0
+}

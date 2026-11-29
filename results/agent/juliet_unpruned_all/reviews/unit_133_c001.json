@@ -1,0 +1,52 @@
+{
+ "id": "unit_133_c001",
+ "subject": "unit_133",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8347,
+  "completion_tokens": 967
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 27,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "GLOBAL_CONST_FIVE is `const int GLOBAL_CONST_FIVE = 5;` (io.c:168), so both the guard at part_a.c:10 and the identical guard at part_a.c:24 are always true. On the feasible path where malloc at part_a.c:12 succeeds (a failed malloc would exit(-1) at line 13, so data is non-null), free(data) at part_a.c:22 releases the block, data is never reassigned or nulled in between (lines 23-26 only contain the second if test), and part_a.c:27 evaluates data[0] to pass it to printIntLine, loading from the released block. Nothing between the free and the use exits, jumps away, or overwrites the pointer, so this is a real use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 12.3
+}

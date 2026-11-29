@@ -1,0 +1,62 @@
+{
+ "id": "unit_113_c002",
+ "subject": "unit_113",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9643,
+  "completion_tokens": 950
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value1",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     34
+    ],
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     35
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "func_1 (part_a.c:3) with aString=\"text\" (non-NULL, line 8) allocates reversedString at part_a.c:11 (malloc failure exits at line 12, so on the reaching path the block exists), fills it, then calls free(reversedString) at part_a.c:19 and returns that same now-dangling pointer at part_a.c:20. In func_2 the branch at part_a.c:30 is taken since GLOBAL_CONST_FIVE is the const int 5 (io.c:168), the returned freed pointer is stored in the local `reversedString` at part_a.c:34 and nothing reassigns it, and at part_a.c:35 it is passed to printLine. printLine finds line != NULL (io.c:13; the value is a former malloc result, non-NULL) and dereferences it via printf(\"%s\\n\", line) at io.c:15, reading the released block. Hence free-then-use of the same pointer value: a real use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 17.1
+}

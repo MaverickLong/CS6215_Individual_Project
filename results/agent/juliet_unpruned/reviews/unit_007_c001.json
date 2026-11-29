@@ -1,0 +1,57 @@
+{
+ "id": "unit_007_c001",
+ "subject": "unit_007",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 17019,
+  "completion_tokens": 1471
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_b.c",
+    "line": 12,
+    "function": "func_1",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     12
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 mallocs the block; the loop writes it; part_a.c:22 free(data) releases it without clearing the pointer. part_a.c:23 then calls func_1(&data), passing the address of the dangling local. In func_1, part_b.c:10 re-loads the stale pointer from *dataPtr (nothing overwrites it in between) and part_b.c:12 dereferences it as data[0] to pass by value to printLongLongLine (io.c:47), so the load of the freed block happens at the use site. The only preceding exit path (part_a.c:13) never returns, so a null pointer cannot reach the use, and free() genuinely releases the malloc'd block. Genuine use-after-free read.",
+   "evidence": null
+  }
+ ],
+ "seconds": 63.5
+}

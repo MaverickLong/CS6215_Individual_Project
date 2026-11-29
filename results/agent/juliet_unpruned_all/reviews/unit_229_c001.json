@@ -1,0 +1,57 @@
+{
+ "id": "unit_229_c001",
+ "subject": "unit_229",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 16901,
+  "completion_tokens": 1544
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_b.c",
+    "line": 9,
+    "function": "func_1",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     9
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 allocates the block with malloc (non-NULL ensured by the exit(-1) at line 13), and part_a.c:22 free(data) releases it. Nothing between the free and the use writes data or &data again: part_a.c:23 immediately calls func_1(&data), which passes the address of the still-dangling local. In func_1, part_b.c:7 loads data = *dataPtr, i.e. the freed pointer value, and part_b.c:9 computes data[0], a load from the released block (the value is then passed to printLongLine). The path is straight-line with no return/exit in between, and the only definitions of func_2, func_1 and printLongLine are the ones in part_a.c, part_b.c and io.c, so no mismatched copy is involved. This is a genuine use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 29.8
+}

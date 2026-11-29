@@ -1,0 +1,57 @@
+{
+ "id": "unit_122_c001",
+ "subject": "unit_122",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 18844,
+  "completion_tokens": 1709
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_b.c",
+    "line": 12,
+    "function": "func_1",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     12
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In func_2 (part_a.c) data is malloc'd at line 12 and the NULL check at line 13 exits (exit never returns), so on the continuing path free(data) at line 22 releases the real block. After the free, data is not modified; line 23 passes &data to func_1. In func_1 (part_b.c) dataPtr = (int**)dataVoidPtr (line 8) and line 10 reloads data = *dataPtr, i.e. the unchanged freed pointer, and line 12 reads data[0] to pass to printIntLine, a genuine dereference of the freed block. Nothing between the free and the use overwrites the pointer or the location, so the pair is a real use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 127.0
+}

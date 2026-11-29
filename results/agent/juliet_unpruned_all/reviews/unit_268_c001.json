@@ -1,0 +1,57 @@
+{
+ "id": "unit_268_c001",
+ "subject": "unit_268",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 13596,
+  "completion_tokens": 950
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In part_a.c func_1, STATIC_CONST_FIVE is a const int equal to 5 (line 5), so both the branch at line 12 and the branch at line 21 are always taken. data is malloc'd at line 14 (with exit(-1) guarding NULL), freed at line 19, and never reassigned or nulled (lines 20-26 only test the constant and call printLine). Thus printLine(data) at line 24 passes the still-dangling pointer; inside printLine (io.c:11-17) the NULL check at line 13 passes and printf(\"%s\\n\", line) at line 15 dereferences the freed 100-byte block. The free does release the block (no refcounting), no write to `data` intervenes, and the use's callee does read the freed memory. No source in /src redefines printLine, malloc or free (std_testcase.h only includes standard headers), so the witness stands as written.",
+   "evidence": null
+  }
+ ],
+ "seconds": 17.2
+}

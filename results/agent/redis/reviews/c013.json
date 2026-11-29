@@ -1,0 +1,1304 @@
+{
+ "id": "c013",
+ "subject": "redis",
+ "free": {
+  "file": "deps/hiredis/sds.c",
+  "line": 157,
+  "function": "sdsfree"
+ },
+ "common_caller": {
+  "function": "clusterReadHandler",
+  "file": "src/cluster.c"
+ },
+ "status": "submitted",
+ "turns": 14,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 663415,
+  "completion_tokens": 56680
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 198,
+    "function": "sdsMakeRoomFor",
+    "kind": "callee"
+   },
+   "pointer": "arg2->struct.clusterLink#2*",
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     198
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "All eight use sites are in the deps/hiredis copy of sds (deps/hiredis/sds.c and deps/hiredis/sds.h). The program containing clusterReadHandler is the Redis server build: clusterSendMessage's call to sdscatlen at src/cluster.c:2088 resolves to the sds implementation linked from src/sds.c (src/Makefile:130 lists sds.o, and cluster.c includes src/sds.h), not to the hiredis copy. The hiredis sds.c/sds.h symbols are not reached from this caller, so these use lines do not execute on any path from the free. (Even in that copy, several of the claimed sdsavail switch cases could not execute, but the copy mismatch alone breaks every one of these uses.)",
+   "evidence": {
+    "file": "src/cluster.c",
+    "line": 2088,
+    "function": "clusterSendMessage"
+   }
+  },
+  {
+   "id": "U2",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 221,
+    "function": "sdsMakeRoomFor",
+    "kind": "callee"
+   },
+   "pointer": "arg2->struct.clusterLink#2*",
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     221
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "All eight use sites are in the deps/hiredis copy of sds (deps/hiredis/sds.c and deps/hiredis/sds.h). The program containing clusterReadHandler is the Redis server build: clusterSendMessage's call to sdscatlen at src/cluster.c:2088 resolves to the sds implementation linked from src/sds.c (src/Makefile:130 lists sds.o, and cluster.c includes src/sds.h), not to the hiredis copy. The hiredis sds.c/sds.h symbols are not reached from this caller, so these use lines do not execute on any path from the free. (Even in that copy, several of the claimed sdsavail switch cases could not execute, but the copy mismatch alone breaks every one of these uses.)",
+   "evidence": {
+    "file": "src/cluster.c",
+    "line": 2088,
+    "function": "clusterSendMessage"
+   }
+  },
+  {
+   "id": "U3",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 229,
+    "function": "sdsMakeRoomFor",
+    "kind": "callee"
+   },
+   "pointer": "arg2->struct.clusterLink#2*",
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     229
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "All eight use sites are in the deps/hiredis copy of sds (deps/hiredis/sds.c and deps/hiredis/sds.h). The program containing clusterReadHandler is the Redis server build: clusterSendMessage's call to sdscatlen at src/cluster.c:2088 resolves to the sds implementation linked from src/sds.c (src/Makefile:130 lists sds.o, and cluster.c includes src/sds.h), not to the hiredis copy. The hiredis sds.c/sds.h symbols are not reached from this caller, so these use lines do not execute on any path from the free. (Even in that copy, several of the claimed sdsavail switch cases could not execute, but the copy mismatch alone breaks every one of these uses.)",
+   "evidence": {
+    "file": "src/cluster.c",
+    "line": 2088,
+    "function": "clusterSendMessage"
+   }
+  },
+  {
+   "id": "U4",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 104,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "pointer": "arg2->struct.clusterLink#2*",
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "deps/hiredis/sds.h",
+     104
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "All eight use sites are in the deps/hiredis copy of sds (deps/hiredis/sds.c and deps/hiredis/sds.h). The program containing clusterReadHandler is the Redis server build: clusterSendMessage's call to sdscatlen at src/cluster.c:2088 resolves to the sds implementation linked from src/sds.c (src/Makefile:130 lists sds.o, and cluster.c includes src/sds.h), not to the hiredis copy. The hiredis sds.c/sds.h symbols are not reached from this caller, so these use lines do not execute on any path from the free. (Even in that copy, several of the claimed sdsavail switch cases could not execute, but the copy mismatch alone breaks every one of these uses.)",
+   "evidence": {
+    "file": "src/cluster.c",
+    "line": 2088,
+    "function": "clusterSendMessage"
+   }
+  },
+  {
+   "id": "U5",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 111,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "pointer": "arg2->struct.clusterLink#2*",
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "deps/hiredis/sds.h",
+     111
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "All eight use sites are in the deps/hiredis copy of sds (deps/hiredis/sds.c and deps/hiredis/sds.h). The program containing clusterReadHandler is the Redis server build: clusterSendMessage's call to sdscatlen at src/cluster.c:2088 resolves to the sds implementation linked from src/sds.c (src/Makefile:130 lists sds.o, and cluster.c includes src/sds.h), not to the hiredis copy. The hiredis sds.c/sds.h symbols are not reached from this caller, so these use lines do not execute on any path from the free. (Even in that copy, several of the claimed sdsavail switch cases could not execute, but the copy mismatch alone breaks every one of these uses.)",
+   "evidence": {
+    "file": "src/cluster.c",
+    "line": 2088,
+    "function": "clusterSendMessage"
+   }
+  },
+  {
+   "id": "U6",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 115,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "pointer": "arg2->struct.clusterLink#2*",
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "deps/hiredis/sds.h",
+     115
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "All eight use sites are in the deps/hiredis copy of sds (deps/hiredis/sds.c and deps/hiredis/sds.h). The program containing clusterReadHandler is the Redis server build: clusterSendMessage's call to sdscatlen at src/cluster.c:2088 resolves to the sds implementation linked from src/sds.c (src/Makefile:130 lists sds.o, and cluster.c includes src/sds.h), not to the hiredis copy. The hiredis sds.c/sds.h symbols are not reached from this caller, so these use lines do not execute on any path from the free. (Even in that copy, several of the claimed sdsavail switch cases could not execute, but the copy mismatch alone breaks every one of these uses.)",
+   "evidence": {
+    "file": "src/cluster.c",
+    "line": 2088,
+    "function": "clusterSendMessage"
+   }
+  },
+  {
+   "id": "U7",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 119,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "pointer": "arg2->struct.clusterLink#2*",
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "deps/hiredis/sds.h",
+     119
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "All eight use sites are in the deps/hiredis copy of sds (deps/hiredis/sds.c and deps/hiredis/sds.h). The program containing clusterReadHandler is the Redis server build: clusterSendMessage's call to sdscatlen at src/cluster.c:2088 resolves to the sds implementation linked from src/sds.c (src/Makefile:130 lists sds.o, and cluster.c includes src/sds.h), not to the hiredis copy. The hiredis sds.c/sds.h symbols are not reached from this caller, so these use lines do not execute on any path from the free. (Even in that copy, several of the claimed sdsavail switch cases could not execute, but the copy mismatch alone breaks every one of these uses.)",
+   "evidence": {
+    "file": "src/cluster.c",
+    "line": 2088,
+    "function": "clusterSendMessage"
+   }
+  },
+  {
+   "id": "U8",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 123,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "pointer": "arg2->struct.clusterLink#2*",
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "deps/hiredis/sds.h",
+     123
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "All eight use sites are in the deps/hiredis copy of sds (deps/hiredis/sds.c and deps/hiredis/sds.h). The program containing clusterReadHandler is the Redis server build: clusterSendMessage's call to sdscatlen at src/cluster.c:2088 resolves to the sds implementation linked from src/sds.c (src/Makefile:130 lists sds.o, and cluster.c includes src/sds.h), not to the hiredis copy. The hiredis sds.c/sds.h symbols are not reached from this caller, so these use lines do not execute on any path from the free. (Even in that copy, several of the claimed sdsavail switch cases could not execute, but the copy mismatch alone breaks every one of these uses.)",
+   "evidence": {
+    "file": "src/cluster.c",
+    "line": 2088,
+    "function": "clusterSendMessage"
+   }
+  },
+  {
+   "id": "U9",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 198,
+    "function": "sdsMakeRoomFor",
+    "kind": "callee"
+   },
+   "pointer": "arg2->struct.clusterLink#2*",
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     198
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "On the feasible gossip path, freeClusterLink(link) at src/cluster.c:1343 really frees the processed outgoing link's sndbuf at src/cluster.c:565->sdsfree:157, and freeClusterLink:570 frees the link. Control then returns to clusterProcessPacket:1681, which calls clusterSendPing(link), and clusterSendMessage:2088 calls sdscatlen on the still-stored link->sndbuf pointer. sdscatlen reaches src/sds.c:194 sdsMakeRoomFor, whose line 198 unconditionally reads s[-1] of the freed sds (before the avail>=addlen early return at 202). This is a read of the released block.",
+   "evidence": null
+  },
+  {
+   "id": "U10",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 229,
+    "function": "sdsMakeRoomFor",
+    "kind": "callee"
+   },
+   "pointer": "arg2->struct.clusterLink#2*",
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     229
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "The link's sndbuf is not a type-8 empty sds: when clusterCron creates the outgoing link it immediately calls clusterSendPing at src/cluster.c:3129, whose clusterSendMessage:2088 appends the ~2KB cluster message; sdsMakeRoomFor converts the empty type-8 sds to SDS_TYPE_16 and it stays type 16 after sdsrange. Thus at the claimed use oldtype==SDS_TYPE_16, and the new length (len+addlen, doubled, still < 65536) also gives SDS_TYPE_16. The condition at src/sds.c:220 (oldtype==type) is therefore true and the code takes the s_realloc branch at 221; the else-branch memcpy at line 229 is never executed. So the claimed use at 229 does not occur.",
+   "evidence": {
+    "file": "src/sds.c",
+    "line": 220,
+    "function": "sdsMakeRoomFor"
+   }
+  },
+  {
+   "id": "U11",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 104,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "pointer": "arg2->struct.clusterLink#2*",
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "src/sds.h",
+     104
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "clusterProcessGossipSection at src/cluster.c:1343 frees the processed outgoing link (node->link==link) via freeClusterLink:565, which sdsfree's link->sndbuf; then clusterProcessPacket:1681 calls clusterSendPing(link)->clusterSendMessage:2088->sdscatlen->sdsMakeRoomFor:196 on the freed sndbuf. sdsMakeRoomFor:196 calls sdsavail, and src/sds.h:104 unconditionally reads flags=s[-1] from the freed sds block. This is a use of the freed allocation.",
+   "evidence": null
+  },
+  {
+   "id": "U12",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 111,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "pointer": "arg2->struct.clusterLink#2*",
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "src/sds.h",
+     111
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "The freed sndbuf was grown to SDS_TYPE_16 by the initial clusterSendPing sent when the outgoing link was created (src/cluster.c:3129 -> clusterSendMessage:2088 -> sdsMakeRoomFor), and it remains type 16 after sdsrange emptyings. At the claimed sdsavail call the switch on flags&SDS_TYPE_MASK therefore selects case SDS_TYPE_16 (src/sds.h:113-115), not the SDS_TYPE_8 case whose return is line 111. Line 111 is never executed on this path.",
+   "evidence": {
+    "file": "src/sds.h",
+    "line": 113,
+    "function": "sdsavail"
+   }
+  },
+  {
+   "id": "U13",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 115,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "pointer": "arg2->struct.clusterLink#2*",
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "src/sds.h",
+     115
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "The gossip path frees the processed outgoing link's sndbuf at src/cluster.c:1343->565->sdsfree:157; the sndbuf was grown to SDS_TYPE_16 when the link's initial PING was queued at cluster.c:3129/2088. Later clusterSendPing:1681 -> clusterSendMessage:2088 -> sdscatlen -> sdsMakeRoomFor:196 calls sdsavail on that freed sds, and the flags type is SDS_TYPE_16, so src/sds.h:115 (sh->alloc - sh->len) is executed, reading the freed header.",
+   "evidence": null
+  },
+  {
+   "id": "U14",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 119,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "pointer": "arg2->struct.clusterLink#2*",
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "src/sds.h",
+     119
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "For the freed link->sndbuf the sds type is SDS_TYPE_16 (it was converted from the type-8 empty sds when the initial PING was appended at src/cluster.c:3129/2088). sdsavail's switch therefore enters only the SDS_TYPE_16 case at src/sds.h:113-115; the SDS_TYPE_32 case whose return is line 119 is not taken, so line 119 is not executed.",
+   "evidence": {
+    "file": "src/sds.h",
+    "line": 117,
+    "function": "sdsavail"
+   }
+  },
+  {
+   "id": "U15",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 123,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "pointer": "arg2->struct.clusterLink#2*",
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "src/sds.h",
+     123
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "The freed sndbuf is an SDS_TYPE_16 sds (grown by the initial PING append at src/cluster.c:3129/2088). sdsavail's switch takes the SDS_TYPE_16 case at src/sds.h:113-115, so the SDS_TYPE_64 case whose return is line 123 is never executed on this path.",
+   "evidence": {
+    "file": "src/sds.h",
+    "line": 121,
+    "function": "sdsavail"
+   }
+  },
+  {
+   "id": "U16",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/zmalloc.c",
+    "line": 170,
+    "function": "zrealloc",
+    "kind": "callee"
+   },
+   "pointer": "arg2->struct.clusterLink#2*",
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     221
+    ],
+    [
+     "zrealloc",
+     "src/zmalloc.c",
+     170
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "The gossip path frees the processed outgoing link and its sndbuf at src/cluster.c:1343->565->sdsfree:157, then clusterSendPing:1681->clusterSendMessage:2088->sdscatlen->sdsMakeRoomFor drives the freed sndbuf. The sndbuf is SDS_TYPE_16 and the append keeps the new length in the same type range, so src/sds.c:220 takes the s_realloc branch at 221 and calls zrealloc on the freed sds header base. In the compiled zmalloc variant with the size prefix, zrealloc:170 reads the size prefix of the freed allocation and zrealloc:171 calls realloc on that freed base pointer; both dereference/pass the released block.",
+   "evidence": null
+  },
+  {
+   "id": "U17",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/zmalloc.c",
+    "line": 171,
+    "function": "zrealloc",
+    "kind": "callee"
+   },
+   "pointer": "arg2->struct.clusterLink#2*",
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     221
+    ],
+    [
+     "zrealloc",
+     "src/zmalloc.c",
+     171
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "The gossip path frees the processed outgoing link and its sndbuf at src/cluster.c:1343->565->sdsfree:157, then clusterSendPing:1681->clusterSendMessage:2088->sdscatlen->sdsMakeRoomFor drives the freed sndbuf. The sndbuf is SDS_TYPE_16 and the append keeps the new length in the same type range, so src/sds.c:220 takes the s_realloc branch at 221 and calls zrealloc on the freed sds header base. In the compiled zmalloc variant with the size prefix, zrealloc:170 reads the size prefix of the freed allocation and zrealloc:171 calls realloc on that freed base pointer; both dereference/pass the released block.",
+   "evidence": null
+  }
+ ],
+ "seconds": 1693.9
+}

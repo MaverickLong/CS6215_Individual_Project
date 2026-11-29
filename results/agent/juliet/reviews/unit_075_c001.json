@@ -1,0 +1,62 @@
+{
+ "id": "unit_075_c001",
+ "subject": "unit_075",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 15291,
+  "completion_tokens": 1310
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     24
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     9
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 mallocs 100 twoIntsStruct elements and part_a.c:13 exits if data is NULL, so the block is live when part_a.c:23 free(data) runs; that free really releases it (no wrapper, no refcount) and the local data still holds the same non-null pointer value afterwards. part_a.c:24 func_1(&data) passes the address of that still-stale location; part_b.c:7 only loads it (data = *dataPtr, no reassignment or nulling in between), and part_b.c:9 passes &data[0], i.e. the freed block, to printStructLine, which dereferences it at io.c:89 (reads structTwoIntsStruct->intOne and ->intTwo). Nothing on the path returns, exits, aborts or overwrites the pointer between the free and the use, and there is only one definition of func_1 (part_b.c:5) and printStructLine (io.c:87) in the build, so the witness holds: this is a genuine use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 60.4
+}

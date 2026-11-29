@@ -1,0 +1,52 @@
+{
+ "id": "unit_168_c001",
+ "subject": "unit_168",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 13775,
+  "completion_tokens": 1807
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 27,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:9 sets data = NULL; globalReturnsTrue() has a single definition at io.c:148-151 that unconditionally returns 1, so the branch at part_a.c:10 is always taken and data is assigned malloc(100*sizeof(int64_t)) at part_a.c:12 with a non-null guard (exit(-1) at :13). free(data) at part_a.c:22 therefore really releases that block and does not null the pointer. The second condition at part_a.c:24 also always holds, so control falls straight to part_a.c:27, where data[0] is loaded and passed to printLongLongLine (io.c:47-50). No statement between :22 and :27 reassigns data, and no intervening call can exit or abort (globalReturnsTrue only returns 1), so the use at :27 dereferences the block released at :22 with the identical pointer value. The ordering is also correct: the use is after the free in straight-line code inside the same branch structure.",
+   "evidence": null
+  }
+ ],
+ "seconds": 31.2
+}

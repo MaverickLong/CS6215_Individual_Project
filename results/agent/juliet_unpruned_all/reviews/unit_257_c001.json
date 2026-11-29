@@ -1,0 +1,57 @@
+{
+ "id": "unit_257_c001",
+ "subject": "unit_257",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 19972,
+  "completion_tokens": 2206
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 mallocs data (success path is feasible; only the NULL case exits at line 13). part_a.c:17 frees the block. GLOBAL_CONST_FIVE is a const defined as 5 at io.c:168 (declared extern at std_testcase.h:111), so the second if at part_a.c:19 is taken as well; nothing between the free and part_a.c:22 assigns to data, so the pointer is unchanged and still refers to the released block. part_a.c:22 calls printWLine(data); io.c:21 tests the (non-NULL) dangling pointer and io.c:23 passes it to wprintf, which dereferences the freed wide string. Hence a free followed by a real use of the freed block.",
+   "evidence": null
+  }
+ ],
+ "seconds": 34.7
+}

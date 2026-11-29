@@ -1,0 +1,115 @@
+{
+ "id": "c082",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-benchmark.c",
+  "line": 742,
+  "function": "main"
+ },
+ "common_caller": {
+  "function": "main",
+  "file": "src/redis-benchmark.c"
+ },
+ "status": "submitted",
+ "turns": 15,
+ "rejections": 1,
+ "usage": {
+  "prompt_tokens": 442996,
+  "completion_tokens": 38728
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "Feasible UAF with the hiredis sds copy, which is the one linked into redis-benchmark (src/redis-benchmark.c:43 includes <sds.h> resolved to deps/hiredis/sds.h, see src/Makefile.dep:99; src/Makefile:201 links ../deps/hiredis/libhiredis.a, whose sds.o is built from deps/hiredis/sds.c per deps/hiredis/Makefile:6). Run with -t ping,get -l. In the first iteration line 740 formats the GET command into cmd; line 741 benchmarks it; line 742 free(cmd) really releases that block and cmd is not cleared. config.loop is set (528-529), and because only ping/get are selected none of the other redisFormatCommand(&cmd,...) blocks (745-833) overwrite cmd, so the loop at 836 returns to 720 with cmd still pointing at the freed block. On the next iteration line 728 calls redisFormatCommand(&cmd,\"PING\"): on an allocation failure (hiredis.c:702-704 or the malloc at 878) the err path hiredis.c:897-910 returns -1 without writing *target; the only store is *target = cmd at hiredis.c:894 on success, so main's cmd keeps the freed value. main:729 passes len == -1 to benchmark, benchmark:468 calls createClient(cmd,len,NULL) with size_t len, so -1 becomes SIZE_MAX, and createClient:369 (from == NULL, config.pipeline defaults to 1 at line 666) calls sdscatlen(c->obuf,cmd,(size_t)-1). c->obuf is a fresh empty sds (line 339), so sdsMakeRoomFor (deps/hiredis/sds.c:194-237) has no overflow check: newlen wraps to ~1MB and the malloc can succeed, so memcpy(s+curlen,t,len) at deps/hiredis/sds.c:381 reads the buffer freed at main:742.",
+   "evidence": null
+  },
+  {
+   "id": "U17",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     381
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Wrong copy of sdscatlen for this program. The free/use pair is inside redis-benchmark, which is built with the hiredis sds: src/redis-benchmark.c:43 includes <sds.h> (the dependency src/Makefile.dep:99 is ../deps/hiredis/sds.h) and src/Makefile:201 links ../deps/hiredis/libhiredis.a, whose sds.o comes from deps/hiredis/sds.c (deps/hiredis/Makefile:6). src/sds.o appears only in REDIS_SERVER_OBJ (src/Makefile:130) and is not part of REDIS_BENCHMARK_OBJ (src/Makefile:135), so the call at createClient src/redis-benchmark.c:369 statically binds to the hiredis implementation (deps/hiredis/sds.c:376-385, memcpy at 381), not to src/sds.c:381. Thus the use site named by this claim (src/sds.c:381) does not exist in the redis-benchmark program; it is redis-server's copy. The real reachable use is the one covered by U1 at deps/hiredis/sds.c:381.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  }
+ ],
+ "seconds": 707.6
+}

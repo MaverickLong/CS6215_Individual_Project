@@ -1,0 +1,52 @@
+{
+ "id": "unit_024_c001",
+ "subject": "unit_024",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 11673,
+  "completion_tokens": 1158
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 28,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value1",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     28
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In func_1 the pointer data is allocated at part_a.c:13 (malloc), null-checked at 14, and freed at part_a.c:23. After the free the pointer data is never reassigned or set to NULL, and it is a plain local variable, so the location is not overwritten on this path. The first loop runs exactly once (i=0<1), so line 23 executes once and the block is really released. The second loop at part_a.c:25 runs once (j=0<1) and line 28 evaluates data[0], a load from the freed block, passed as an int argument to printIntLine (defined at io.c:27 taking an int), so the load happens at part_a.c:28. Order is free (23) before use (28). No exit/abort intervenes (the only exit is the malloc failure check at line 14, which is passed). Hence a genuine use-after-free with the same pointer value.",
+   "evidence": null
+  }
+ ],
+ "seconds": 25.7
+}

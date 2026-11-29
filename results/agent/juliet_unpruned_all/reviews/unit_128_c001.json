@@ -1,0 +1,57 @@
+{
+ "id": "unit_128_c001",
+ "subject": "unit_128",
+ "free": {
+  "file": "part_a.c",
+  "line": 20,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 13497,
+  "completion_tokens": 1263
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     20
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     25
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:15 allocates data with malloc and part_a.c:16 exits only if it is NULL, so on the feasible successful-allocation path data is a live non-null block. part_a.c:20 executes free(data) (the block of the if at line 13 is always taken since STATIC_CONST_TRUE==1 at part_a.c:5), really releasing it. data is not reassigned or nulled after line 20, so the same dangling value reaches part_a.c:25 printWLine(data) inside the second always-true block (part_a.c:22, STATIC_CONST_TRUE==1). In printWLine the only check is line != NULL (io.c:21), which a freed non-null pointer passes, and io.c:23 wprintf(L\"%ls\\n\", line) dereferences the released wide-character buffer. There is one definition each of func_1 and printWLine and no macro redefinition of malloc/free/wprintf, so the witness is feasible and the use is a real use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 19.0
+}

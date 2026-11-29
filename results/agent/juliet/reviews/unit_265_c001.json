@@ -1,0 +1,62 @@
+{
+ "id": "unit_265_c001",
+ "subject": "unit_265",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 15483,
+  "completion_tokens": 3076
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     18
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     12
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In func_2 (part_a.c) the buffer is allocated at line 12, verified non-NULL at line 13, and freed at line 17. No write to `data` occurs afterwards: line 18 calls func_1(&data), so the address of the still-stale local is passed. func_1 (part_b.c:8) casts the argument to wchar_t** and reloads the freed pointer at part_b.c:10, then passes it unchanged to printWLine at part_b.c:12. In printWLine (io.c:21) the stale non-NULL pointer makes the 'line != NULL' test true, and wprintf at io.c:23 dereferences the freed wchar_t buffer. There is only one definition of func_1 (part_b.c:5) and one of printWLine (io.c:19), and std_testcase.h redefines neither free nor malloc, so the executed code is exactly this one. No return/exit, contradictory branch, or pointer overwrite lies between the free and the use: this is a genuine use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 52.9
+}

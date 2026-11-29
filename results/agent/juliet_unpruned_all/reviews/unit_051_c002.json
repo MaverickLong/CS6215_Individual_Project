@@ -1,0 +1,62 @@
+{
+ "id": "unit_051_c002",
+ "subject": "unit_051",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 20979,
+  "completion_tokens": 1873
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value1",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     32
+    ],
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     33
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "func_2 calls func_1(\"text\") (part_a.c:32) with a non-null literal, so func_1 mallocs i+1 bytes at part_a.c:11 (NULL would exit(-1), never returning), fills it, frees it at part_a.c:19, and returns the still-dangling pointer at part_a.c:20. func_2 stores that value and immediately passes it to printLine at part_a.c:33; the sole definition of printLine (io.c:11) finds line != NULL true at io.c:13 and dereferences the freed buffer via printf(\"%s\\n\", line) at io.c:15. The pointer is neither reassigned nor nulled between the free and the use, and no free/printLine wrapper or alternate definition exists in the program.",
+   "evidence": null
+  }
+ ],
+ "seconds": 24.6
+}

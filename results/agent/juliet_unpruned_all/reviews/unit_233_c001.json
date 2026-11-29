@@ -1,0 +1,57 @@
+{
+ "id": "unit_233_c001",
+ "subject": "unit_233",
+ "free": {
+  "file": "part_a.c",
+  "line": 24,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9347,
+  "completion_tokens": 849
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "pointer": "value1",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     29
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In func_1, data is malloc'd at part_a.c:13 (null-checked at line 14), then freed at part_a.c:24 inside the loop for(i=0;i<1;i++). Control then reaches the second loop at part_a.c:26-31, which runs with j<1, and calls printStructLine(&data[0]) at part_a.c:29. data is never reassigned or set to NULL after the free, and free is not macro-redefined, so &data[0] still points to the released block. printStructLine dereferences that pointer at io.c:89 (printf of structTwoIntsStruct->intOne/intTwo), which is the use-after-free. The free strictly precedes the use on this path.",
+   "evidence": null
+  }
+ ],
+ "seconds": 14.3
+}

@@ -1,0 +1,57 @@
+{
+ "id": "unit_121_c001",
+ "subject": "unit_121",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 6,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 27445,
+  "completion_tokens": 2271
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     42
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "The path is feasible. In func_1 (part_a.c), globalReturnsTrueOrFalse() is rand()%2 (io.c:158-161), so at line 10 the true branch can be taken: data = malloc(...) at part_a.c:12, null-checked with exit(-1) at line 13. data is freed at part_a.c:23; the else branch (lines 25-38) is skipped, so data is not reassigned afterwards. The second, independent call at part_a.c:39 can again return 1, so printStructLine(&data[0]) is called at part_a.c:42 with the pointer that still refers to the block freed at line 23. printStructLine dereferences it at io.c:89 (structTwoIntsStruct->intOne and ->intTwo), i.e. a read of the released block. No assignment to data, no nulling of the pointer and no reallocation intervenes between the free and the use.",
+   "evidence": null
+  }
+ ],
+ "seconds": 44.2
+}

@@ -1,0 +1,8 @@
+cases_reviewed: 0
+pairs_reviewed: 0
+pairs_confirmed: 0
+pairs_refuted: 0
+pairs_unreviewed: 0
+turns: 0
+prompt_tokens: 0
+completion_tokens: 0

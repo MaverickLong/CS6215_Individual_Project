@@ -1,0 +1,62 @@
+{
+ "id": "unit_200_c001",
+ "subject": "unit_200",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 20417,
+  "completion_tokens": 1744
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     18
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     12
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "data is malloc'ed at part_a.c:12 and freed at part_a.c:17 without being cleared, and it is not overwritten afterwards. Line 18 passes &data to the only definition of func_1 (part_b.c:5), which reloads the same pointer at part_b.c:10 (a read, not a write to the caller's variable) and forwards it to printLine at part_b.c:12. The guard at io.c:13 only compares the pointer value, which is still non-null, so printf(\"%s\\n\", line) at io.c:15 dereferences the released block. The call at part_a.c:18 follows the free at line 17, so the ordering is valid, and there is no second definition of func_1 or printLine and no macro shadowing that could change this.",
+   "evidence": null
+  }
+ ],
+ "seconds": 26.0
+}

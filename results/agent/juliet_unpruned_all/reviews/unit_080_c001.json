@@ -1,0 +1,52 @@
+{
+ "id": "unit_080_c001",
+ "subject": "unit_080",
+ "free": {
+  "file": "part_a.c",
+  "line": 20,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 11106,
+  "completion_tokens": 1051
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     20
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In part_a.c func_1, data = malloc(100*sizeof(long)) at line 10; line 11 exits if data is NULL, so data is a live non-null block. The loop at lines 14-17 only writes data[i], it never reassigns the pointer. free(data) at line 20 releases the block and does not reset the pointer. Line 22 evaluates data[0], which loads from the freed block and passes the value by value to printLongLine (io.c:42, parameter is `long`, so the dereference happens at the call site itself). No assignment to data, no early return/abort, and no reallocation occurs between the free and the use, and the use occurs unconditionally after the free. This is a genuine read of freed memory.",
+   "evidence": null
+  }
+ ],
+ "seconds": 17.3
+}

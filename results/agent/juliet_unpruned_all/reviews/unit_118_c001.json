@@ -1,0 +1,52 @@
+{
+ "id": "unit_118_c001",
+ "subject": "unit_118",
+ "free": {
+  "file": "part_a.c",
+  "line": 24,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8134,
+  "completion_tokens": 931
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 29,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     29
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:14 allocates data with malloc(100*sizeof(int64_t)); line 15 exits if it is NULL, so on the continuing path the pointer is non-null. STATIC_CONST_FIVE is defined as 5 at part_a.c:5, so both the branch at line 12 (containing free(data) at line 24) and the branch at line 26 are taken. After free(data) at part_a.c:24 the pointer is neither reassigned nor set to NULL, so at part_a.c:29 data still refers to the released block, and the argument evaluation data[0] loads from it (printLongLongLine takes its argument by value, std_testcase_io.h:26 / io.c:47, so the dereference happens at the call site). This is a real use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 14.6
+}

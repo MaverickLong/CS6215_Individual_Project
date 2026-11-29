@@ -8,4 +8,10 @@ ok   line outside the function
 ok   unknown function
 ok   free at another line
 ok   no use step
-10 tests, 0 failures
+ok   confirm one and refute one with evidence
+ok   refutation without evidence
+ok   evidence outside its function
+ok   a use without a review
+ok   a use reviewed twice
+ok   no explanation
+16 tests, 0 failures

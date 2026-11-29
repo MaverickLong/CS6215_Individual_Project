@@ -1,0 +1,62 @@
+{
+ "id": "unit_248_c002",
+ "subject": "unit_248",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9543,
+  "completion_tokens": 987
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value1",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     34
+    ],
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     35
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "func_2 takes the branch at part_a.c:30 since GLOBAL_CONST_TRUE is 1 (io.c:166) and calls func_1(\"text\") at part_a.c:34. func_1 allocates reversedString with malloc at part_a.c:11 (exit on NULL at line 12, so a non-null block exists), fills it, frees it at part_a.c:19 and returns that same, now dangling pointer at part_a.c:20. func_2 immediately passes the returned pointer to printLine at part_a.c:35; nothing overwrites the pointer in between. In printLine the dangling pointer is non-null, so the check at io.c:13 passes and printf(\"%s\\n\", line) at io.c:15 dereferences the released block, which is a genuine use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 14.8
+}

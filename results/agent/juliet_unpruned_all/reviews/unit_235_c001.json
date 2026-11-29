@@ -1,0 +1,52 @@
+{
+ "id": "unit_235_c001",
+ "subject": "unit_235",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 4854,
+  "completion_tokens": 606
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 27,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In part_a.c func_1, data is assigned from malloc at line 12 (exit(-1) on NULL at line 13), so it is non-null. It is freed at line 22 inside a block whose guard is if(1) at line 10, and data is never reassigned or nulled afterwards. The second if(1) at line 24 is always taken, so control reaches line 27 where data[0] loads from the freed block through the same pointer value. All steps of the witness are feasible and the block really released at line 22 is the one read at line 27.",
+   "evidence": null
+  }
+ ],
+ "seconds": 8.7
+}

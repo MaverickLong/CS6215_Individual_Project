@@ -1,0 +1,57 @@
+{
+ "id": "unit_048_c001",
+ "subject": "unit_048",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 13465,
+  "completion_tokens": 1363
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "globalFive is defined as 5 at io.c:175 and is never assigned elsewhere, so both part_a.c:10 and part_a.c:19 take the true branch (no call in between could modify it). part_a.c:12 mallocs data, part_a.c:17 frees it, and data is not reset to NULL or reassigned afterwards. part_a.c:22 then calls printWLine(data) with the dangling non-NULL pointer. In printWLine the check line != NULL at io.c:21 passes, so wprintf(L\"%ls\\n\", line) at io.c:23 dereferences the freed heap block. This is a same-value use after free: the free really releases the malloc'd block and the pointer still refers to it at the use.",
+   "evidence": null
+  }
+ ],
+ "seconds": 18.3
+}

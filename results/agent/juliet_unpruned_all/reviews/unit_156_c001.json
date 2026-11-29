@@ -1,0 +1,57 @@
+{
+ "id": "unit_156_c001",
+ "subject": "unit_156",
+ "free": {
+  "file": "part_a.c",
+  "line": 27,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 14286,
+  "completion_tokens": 1727
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     32
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:20 enters the first block because staticReturnsTrue() returns 1 (part_a.c:7); part_a.c:22-23 allocates data = malloc(100) and only exits on NULL. part_a.c:27 frees data and data is never reassigned afterwards. part_a.c:29-32: staticReturnsTrue() returns 1 again, so printLine(data) is called with the still-dangling, non-null pointer. In io.c:11-17, line != NULL holds (io.c:13) and printf(\"%s\\n\", line) at io.c:15 dereferences the released block. There is only one printLine definition (io.c:11), so this is the callee reached; no overwrite, exit or contradiction on the path.",
+   "evidence": null
+  }
+ ],
+ "seconds": 34.7
+}

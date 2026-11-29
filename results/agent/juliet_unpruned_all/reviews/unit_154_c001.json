@@ -1,0 +1,52 @@
+{
+ "id": "unit_154_c001",
+ "subject": "unit_154",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 11514,
+  "completion_tokens": 901
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 40,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     40
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 allocates data, part_a.c:13 aborts on allocation failure (so the block is real at the free), and part_a.c:22 free(data) releases it. data is a local that is not reassigned or nulled between lines 22 and 40, so it still points to the released block. Both branch conditions are reachable independently: globalReturnsTrueOrFalse() is implemented in io.c:158-160 as rand()%2, so the call at part_a.c:10 can be nonzero and the call at part_a.c:37 can also be nonzero, taking control to part_a.c:40 where printLongLine(data[0]) loads data[0] out of the freed block. No intervening return, exit, or overwrite of data exists on this path.",
+   "evidence": null
+  }
+ ],
+ "seconds": 23.5
+}

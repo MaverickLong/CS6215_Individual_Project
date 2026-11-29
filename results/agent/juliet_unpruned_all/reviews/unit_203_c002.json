@@ -1,0 +1,62 @@
+{
+ "id": "unit_203_c002",
+ "subject": "unit_203",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 20184,
+  "completion_tokens": 1687
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value1",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     34
+    ],
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     35
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "func_1 allocates reversedString at part_a.c:11 for the non-null literal \"text\" (i=4), so the block exists and is filled; it is released at part_a.c:19 by free(reversedString), and the very same pointer value is returned at part_a.c:20. No assignment to reversedString occurs between the free and the return, and none exists between the return and the use: func_2 stores the value at part_a.c:34 and passes it unchanged to printLine at part_a.c:35. printLine's only check is line != NULL (io.c:13), which is true since the block was successfully allocated (line 12 would have exited only on failure), so printf(\"%s\\n\", line) at io.c:15 dereferences the freed block and reads its contents. The free therefore precedes the use on this feasible path, and the free really releases the block that is used.",
+   "evidence": null
+  }
+ ],
+ "seconds": 27.9
+}

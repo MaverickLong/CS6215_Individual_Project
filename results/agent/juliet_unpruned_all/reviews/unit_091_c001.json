@@ -1,0 +1,57 @@
+{
+ "id": "unit_091_c001",
+ "subject": "unit_091",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5499,
+  "completion_tokens": 616
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 mallocs data; only the NULL check at line 13 intervenes; free(data) at line 17 releases the block. The break at line 18 leaves the first loop and data is never reassigned or nulled (no write to data anywhere after line 9/12), so at part_a.c:23 printWLine(data) receives the freed pointer. In io.c printWLine the NULL check at line 21 passes (the pointer is still the non-NULL freed value) and wprintf(L\"%ls\\n\", line) at io.c:23 dereferences the released block. The use follows the free on the same path, so this is a real use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 8.4
+}

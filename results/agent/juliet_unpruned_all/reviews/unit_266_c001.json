@@ -1,0 +1,62 @@
+{
+ "id": "unit_266_c001",
+ "subject": "unit_266",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9844,
+  "completion_tokens": 1121
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     24
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     12
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 mallocs data (non-NULL enforced by exit(-1) at line 13), it is freed at part_a.c:23 in func_2, and nothing reassigns or nulls data afterwards: line 24 immediately calls func_1(&data). func_1 (part_b.c:10) reloads the still-dangling pointer from *dataPtr and passes &data[0] to printStructLine at part_b.c:12; printStructLine (io.c:89) dereferences structTwoIntsStruct->intOne and ->intTwo, accessing the freed block. The pointer value is unchanged between free and use, so this is a genuine use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 17.8
+}

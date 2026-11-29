@@ -1,0 +1,57 @@
+{
+ "id": "unit_194_c001",
+ "subject": "unit_194",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12485,
+  "completion_tokens": 1215
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_b.c",
+    "line": 9,
+    "function": "func_1",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     9
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12 allocates data; the NULL check at part_a.c:13 exits on failure, so data is a valid block on the continuing path. part_a.c:22 free(data) releases it and data is not cleared afterwards. part_a.c:23 calls func_1(&data), passing the address of the still-dangling pointer. In part_b.c:7 func_1 loads data = *dataPtr, which is the freed pointer (location rule), and part_b.c:9 evaluates data[0], a load from the released block, then passes it to printIntLine (io.c:27-29). No write to data occurs between the free and the use, so the pointer still refers to the freed block.",
+   "evidence": null
+  }
+ ],
+ "seconds": 48.2
+}

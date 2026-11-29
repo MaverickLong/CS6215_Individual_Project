@@ -1,0 +1,115 @@
+{
+ "id": "c090",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-benchmark.c",
+  "line": 796,
+  "function": "main"
+ },
+ "common_caller": {
+  "function": "main",
+  "file": "src/redis-benchmark.c"
+ },
+ "status": "submitted",
+ "turns": 10,
+ "rejections": 1,
+ "usage": {
+  "prompt_tokens": 280420,
+  "completion_tokens": 34793
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     796
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "The pair (free at src/redis-benchmark.c:796, deref at deps/hiredis/sds.c:381) is real, though the reported loop path is not the shortest one. hiredis only writes *target on success (deps/hiredis/hiredis.c:894 and :969); every failure path returns -1 leaving *target untouched (hiredis.c:897-910, :953-955), and redisvFormatCommand's only non-aborting allocation failures are the plain malloc/realloc at hiredis.c:878, :862, :710. main never checks len (src/redis-benchmark.c:728-729, 794-796, 800-801). So after free(cmd) at :796, the very next redisFormatCommand(&cmd,...) that executes (guaranteed: lrange is selected for :796, so :799 holds and :800 runs) can fail and leave cmd pointing at the block released at :796; benchmark(...,cmd,-1) at :801 then passes it on, and since benchmark's 'int len' (-1) is passed to createClient(char*, size_t len,...) (src/redis-benchmark.c:316,461,468), line 369 calls sdscatlen(c->obuf,cmd,SIZE_MAX), whose memcpy(s+curlen,t,len) at deps/hiredis/sds.c:381 reads the freed buffer (sdsMakeRoomFor with addlen=SIZE_MAX wraps to newlen=1048575 and allocates successfully). The analyst's detour via the loop (:836 -> :720 -> :728 -> :729) is not itself reachable (that same :800/:801 use happens first), but the free site and the use site of the claim still form a genuine use-after-free with the same pointer value from local cmd, so the claim's bug stands.",
+   "evidence": null
+  },
+  {
+   "id": "U17",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     796
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     381
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "The src/sds.c copy is not linked into redis-benchmark: REDIS_BENCHMARK_OBJ (src/Makefile:135) is 'ae.o anet.o redis-benchmark.o adlist.o zmalloc.o' with no sds.o, and the binary is linked with ../deps/hiredis/libhiredis.a (src/Makefile:199-200). Hence the sdscatlen call at src/redis-benchmark.c:369 in createClient always resolves to deps/hiredis/sds.c:381, the sds.o built in deps/hiredis (deps/hiredis/Makefile: OBJ=net.o hiredis.o sds.o async.o), not to the identically named function in src/sds.c, which belongs to redis-server (src/Makefile:130). The use at src/sds.c:381 exists only in that server-side copy, so the frontend's name-joined pair naming src/sds.c:381 names code that is not part of the analysed program.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  }
+ ],
+ "seconds": 516.9
+}

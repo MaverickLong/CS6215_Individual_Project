@@ -1,0 +1,57 @@
+{
+ "id": "unit_201_c001",
+ "subject": "unit_201",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 20244,
+  "completion_tokens": 2128
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     28
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "The two guards agree: globalFive is defined at io.c:175 as `int globalFive = 5;` and is never assigned elsewhere (only reads at part_a.c:10 and part_a.c:25), so when the first if is taken the second if at part_a.c:25 is also taken. data is malloc'd at part_a.c:12, non-null (part_a.c:13 exits on failure), freed by free(data) at part_a.c:23, and never reassigned or nulled in between. part_a.c:28 then passes &data[0] (the same heap pointer) to printStructLine, whose body reads structTwoIntsStruct->intOne and ->intTwo at io.c:89 from the released block. No overwrite, no intervening exit, no positive refcount, so the dangling pointer is dereferenced: real use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 36.0
+}

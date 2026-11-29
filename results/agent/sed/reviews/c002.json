@@ -1,0 +1,66 @@
+{
+ "id": "c002",
+ "subject": "sed",
+ "free": {
+  "file": "lib/regcomp.c",
+  "line": 3713,
+  "function": "free_charset"
+ },
+ "common_caller": {
+  "function": "parse_bracket_exp",
+  "file": "lib/regcomp.c"
+ },
+ "status": "submitted",
+ "turns": 6,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 72774,
+  "completion_tokens": 24297
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regcomp.c",
+    "line": 3713,
+    "function": "free_charset",
+    "kind": "free"
+   },
+   "pointer": "value6->struct.re_charset_t#0*",
+   "free_chain": [
+    [
+     "parse_bracket_exp",
+     "lib/regcomp.c",
+     3289
+    ],
+    [
+     "free_charset",
+     "lib/regcomp.c",
+     3713
+    ]
+   ],
+   "use_chain": [
+    [
+     "parse_bracket_exp",
+     "lib/regcomp.c",
+     3305
+    ],
+    [
+     "free_charset",
+     "lib/regcomp.c",
+     3713
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "The free site 3713 is `re_free (cset->mbchars)` in free_charset, i.e. it frees the mbchars array (field #0 of re_charset_t), not the re_charset_t struct itself (which is freed later, at 3721). The only free path, parse_bracket_exp 3289, is reached only from the else branch at 3285-3289, which requires the test at 3247-3249 to be false, i.e. `mbcset->nmbchars == 0` (both the nmbchars term and, when mb_cur_max == 1, the other terms). `mbcset->mbchars` is assigned only at regcomp.c:3190, and that assignment is always immediately followed at 3192 by `mbcset->mbchars[mbcset->nmbchars++] = ...`, so a non-NULL mbchars implies nmbchars > 0; together with the calloc at 3051 this means mbchars is NULL in this branch. Hence the freeing call at 3289 executes `re_free(NULL)` at 3713 (and 3720/3721 free the NULL option/char_class fields and the struct), so the mbchars pointer at the free site is null and no mbchars block is released. The second free_charset at 3305 again evaluates `re_free(cset->mbchars)` at 3713 with the same NULL value loaded from the (freed) struct: it frees nothing. So on this witness the freed mbchars block at 3713 does not exist and the use at 3713 does not free a released block (rule 3: pointer is null). The genuine double free is of the re_charset_t itself, at line 3721 in the first call and again at 3721 in the second call - a different free site and a different block than the pair (3713 -> 3713) under review.",
+   "evidence": {
+    "file": "lib/regcomp.c",
+    "line": 3247,
+    "function": "parse_bracket_exp"
+   }
+  }
+ ],
+ "seconds": 360.5
+}

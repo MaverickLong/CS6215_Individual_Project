@@ -1,0 +1,62 @@
+{
+ "id": "unit_200_c001",
+ "subject": "unit_200",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9276,
+  "completion_tokens": 1199
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     18
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     12
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12-13 give a non-null malloc'd buffer (exit(-1) on failure), so data is a live block. part_a.c:17 free(data) releases it without nulling the local variable, and line 18 immediately passes &data to func_1 (the only path to line 18 goes through the free). part_b.c:10 loads the same stale pointer value from *dataPtr, part_b.c:12 forwards it unchanged to printLine, so no intervening overwrite exists. At io.c:13 the pointer is still non-null, hence the check passes, and io.c:15 printf(\"%s\\n\", line) dereferences the freed block. Nothing returns, exits or rebranches between the free and this use, so a feasible execution reads freed memory.",
+   "evidence": null
+  }
+ ],
+ "seconds": 87.3
+}

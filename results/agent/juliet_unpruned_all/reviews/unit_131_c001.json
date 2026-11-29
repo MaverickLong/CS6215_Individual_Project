@@ -1,0 +1,62 @@
+{
+ "id": "unit_131_c001",
+ "subject": "unit_131",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9194,
+  "completion_tokens": 924
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     18
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     9
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:12-13 allocates 100 bytes and exits if NULL, so the block exists. part_a.c:17 free(data) releases it and the local 'data' is never set to NULL or overwritten afterwards. part_a.c:18 passes &data to func_1, which at part_b.c:7 loads the same dangling pointer into its local (the pointee *dataPtr is not modified), and at part_b.c:9 passes it to printLine. In printLine the check line != NULL (io.c:13) is true since the freed pointer is non-null, so printf(\"%s\\n\", line) at io.c:15 dereferences the released block. Same block, same pointer value, no intervening overwrite: a real use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 12.2
+}

@@ -1,0 +1,57 @@
+{
+ "id": "unit_194_c001",
+ "subject": "unit_194",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5186,
+  "completion_tokens": 943
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_b.c",
+    "line": 9,
+    "function": "func_1",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     9
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In func_2 (part_a.c), data is malloc'd at line 12 (with a non-null check at line 13) and filled in the loop at 16-19. At part_a.c:22 the block is freed, and data is not set to NULL afterwards. Line 23 then calls func_1(&data), passing the address of the still-dangling variable. In func_1, part_b.c:7 loads the pointer from *dataPtr - the very location holding the freed address, which nothing overwrote in between - and part_b.c:9 evaluates data[0], dereferencing the released block (the value is read to compute the argument of printIntLine). Hence the free releases the block, the use executes afterwards, the pointer is unchanged and the use reads freed memory: a real use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 56.8
+}

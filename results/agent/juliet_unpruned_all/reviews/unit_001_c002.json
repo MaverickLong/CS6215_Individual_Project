@@ -1,0 +1,62 @@
+{
+ "id": "unit_001_c002",
+ "subject": "unit_001",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 13924,
+  "completion_tokens": 1044
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value1",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     35
+    ],
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     36
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "func_1 is called with the non-NULL literal \"text\" (part_a.c:35), so the branch at part_a.c:8 is taken; malloc at part_a.c:11 returns a fresh block (NULL is handled by exit at part_a.c:12). The block is filled and then freed at part_a.c:19, and the now-dangling pointer is returned at part_a.c:20. func_2 stores it in reversedString (part_a.c:35) and passes the same value, with no reassignment in between, to printLine at part_a.c:36. In printLine the pointer is still non-NULL (io.c:13), so printf(\"%s\\n\", line) at io.c:15 dereferences the freed block. No macro redefines free/malloc/printLine, and io.c is the only definition of printLine, so the free really releases the block that is subsequently read.",
+   "evidence": null
+  }
+ ],
+ "seconds": 992.1
+}

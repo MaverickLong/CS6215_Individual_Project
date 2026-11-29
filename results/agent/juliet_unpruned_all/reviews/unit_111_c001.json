@@ -1,0 +1,52 @@
+{
+ "id": "unit_111_c001",
+ "subject": "unit_111",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 6,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 26154,
+  "completion_tokens": 2240
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 27,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In part_a.c:9 data is set to NULL; at line 10 the first if is entered since GLOBAL_CONST_TRUE is a const int initialized to 1 (io.c:166), and at line 12 data = malloc(100*sizeof(int64_t)), with a non-NULL return being feasible (NULL would exit(-1) at line 13, not on this path). The block is filled at lines 16-19 and then released by free(data) at line 22. The second if at line 24 is likewise taken (GLOBAL_CONST_TRUE == 1), and at line 27 the argument data[0] is loaded, dereferencing the pointer that still holds the address of the freed block: the local data is never reassigned or nulled between line 22 and line 27. There is a single definition of func_1 (part_a.c:5) and of GLOBAL_CONST_TRUE (io.c:166), and free/malloc are not redefined in std_testcase.h, so no name-joining or macro trick repairs the bug. This is a genuine use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 38.5
+}

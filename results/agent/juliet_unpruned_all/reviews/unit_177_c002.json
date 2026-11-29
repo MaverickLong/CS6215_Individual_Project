@@ -1,0 +1,62 @@
+{
+ "id": "unit_177_c002",
+ "subject": "unit_177",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 14050,
+  "completion_tokens": 975
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value1",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     44
+    ],
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     45
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "func_1 frees reversedString at part_a.c:19 and returns it unchanged at part_a.c:20 (no nulling/reassignment). func_2 assigns that return value to its local at part_a.c:44 and passes it to printLine at part_a.c:45; nothing overwrites it in between. printLine's `line != NULL` check at io.c:13 passes (the dangling pointer is non-NULL), and printf(\"%s\\n\", line) at io.c:15 dereferences the released block. Allocation at part_a.c:11 succeeds (failure path calls exit(-1) and does not return), and the string literal \"text\" is non-NULL so the free branch at part_a.c:8 is taken. Real use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 27.0
+}

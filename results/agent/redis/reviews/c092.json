@@ -1,0 +1,562 @@
+{
+ "id": "c092",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-benchmark.c",
+  "line": 808,
+  "function": "main"
+ },
+ "common_caller": {
+  "function": "main",
+  "file": "src/redis-benchmark.c"
+ },
+ "status": "submitted",
+ "turns": 9,
+ "rejections": 1,
+ "usage": {
+  "prompt_tokens": 282957,
+  "completion_tokens": 41776
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "main:806 assigns cmd a fresh block and main:808 frees it. redisvFormatCommand only writes *target at hiredis.c:894; all failure returns (hiredis.c:703-704, 897-910) leave cmd unchanged. With -l the do-while at main:836 repeats; at main:727-728 the redisFormatCommand call may fail and leave cmd pointing at the block freed at 808 with len == -1. main:729 then calls benchmark, which at line 468 calls createClient(cmd,len,NULL); len is converted to size_t SIZE_MAX, and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX). sdsMakeRoomFor(s,SIZE_MAX) wraps newlen to SIZE_MAX+1MB = 1048575, and when that allocation succeeds sdscatlen reaches memcpy(s+curlen,t,len) at deps/hiredis/sds.c:381, reading the freed block t == cmd. A feasible allocation failure at the main:728 format call leaves this path reachable, so the use-of-freed read at sds.c:381 is real.",
+   "evidence": null
+  },
+  {
+   "id": "U2",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 730,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "For cmd to still point at the block freed at main:808 when line 730 runs, the redisFormatCommand at main:728 must fail without writing *target, so len is -1. But then main:729 calls benchmark(title,cmd,-1); benchmark:468 calls createClient(cmd,len,NULL), whose len parameter is size_t (src/redis-benchmark.c:316), so -1 becomes SIZE_MAX. createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX); in sds.c:379 sdsMakeRoomFor wraps the request to ~1MB (SIZE_MAX+1MB = 1048575). Either that s_malloc fails, sdscatlen returns NULL, c->obuf becomes NULL and benchmark crashes or exits (main:278 sdslen(c->obuf), or showThroughput main:619), or the allocation succeeds and the SIZE_MAX memcpy at sds.c:381 faults. benchmark never returns, so the free at main:730 is unreachable.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 729,
+    "function": "main"
+   }
+  },
+  {
+   "id": "U3",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 736,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "To have cmd still point at the block freed at main:808 at line 736, the redisFormatCommand at main:734 must fail without writing *target, so len is -1. Between it and free(cmd) at main:736, main:735 calls benchmark(title,cmd,-1). benchmark:468 passes len to createClient's size_t parameter (src/redis-benchmark.c:316), i.e. SIZE_MAX, and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX). sdsMakeRoomFor wraps the request to ~1MB; if the allocation fails sdscatlen returns NULL, c->obuf becomes NULL and benchmark crashes/exits (main:278/main:619), and if it succeeds the SIZE_MAX memcpy at sds.c:381 faults. Hence benchmark cannot return and main:736 is never reached.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 735,
+    "function": "main"
+   }
+  },
+  {
+   "id": "U4",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 742,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "The double free at main:742 requires the redisFormatCommand at main:740 to fail without setting *target, so len is -1, and then main:741 calls benchmark. benchmark:468 passes len to createClient's size_t parameter (src/redis-benchmark.c:316), i.e. SIZE_MAX, and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX). In sds.c:379 sdsMakeRoomFor wraps to a ~1MB request; failure makes sdscatlen return NULL so c->obuf is NULL and benchmark later crashes or exits (main:278 sdslen(c->obuf), main:619), while success reaches the SIZE_MAX memcpy at sds.c:381 and faults. benchmark never returns, so free(cmd) at main:742 is unreachable.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 741,
+    "function": "main"
+   }
+  },
+  {
+   "id": "U5",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 748,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "The claimed second free at main:748 needs main:746 to fail leaving cmd == the block freed at main:808, so len is -1. main:747 then calls benchmark with that len; benchmark:468 converts it to size_t SIZE_MAX at createClient (src/redis-benchmark.c:316) and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX). sdsMakeRoomFor wraps the size to ~1MB: if allocation fails sdscatlen returns NULL, c->obuf is NULL and benchmark crashes or exits (main:278/main:619); if it succeeds the SIZE_MAX memcpy at sds.c:381 faults. Thus control cannot reach main:748.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 747,
+    "function": "main"
+   }
+  },
+  {
+   "id": "U6",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 754,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     754
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "To free the block from main:808 again at main:754, main:752 must fail without writing *target, making len -1. The intervening main:753 benchmark passes this to createClient, whose len is size_t (src/redis-benchmark.c:316), so createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX). sdsMakeRoomFor wraps to ~1MB; on allocation failure sdscatlen returns NULL, c->obuf becomes NULL and benchmark crashes/exits (main:278 or main:619), on success the SIZE_MAX memcpy at sds.c:381 faults. benchmark never returns, so main:754 is unreachable.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 753,
+    "function": "main"
+   }
+  },
+  {
+   "id": "U7",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 760,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "main:760 can only free the block from main:808 if main:758 failed without writing *target, hence len == -1. main:759 calls benchmark with it; benchmark:468 passes it to createClient's size_t len (src/redis-benchmark.c:316) as SIZE_MAX, and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX). sdsMakeRoomFor wraps to a ~1MB allocation: failure gives sdscatlen NULL, c->obuf NULL and a crash/exit in benchmark (main:278/main:619); success reaches the SIZE_MAX memcpy at sds.c:381 and faults. So benchmark cannot return and main:760 is never executed.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 759,
+    "function": "main"
+   }
+  },
+  {
+   "id": "U8",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 766,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     766
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "For the free at main:766 to repeat the main:808 free, main:764 must fail without setting *target, so len is -1. The mandatory main:765 benchmark call is then made with cmd stale and len -1; benchmark:468 calls createClient whose len is size_t (src/redis-benchmark.c:316), i.e. SIZE_MAX, and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX). sdsMakeRoomFor wraps to ~1MB; if allocation fails sdscatlen returns NULL and c->obuf NULL leads to a crash or exit inside benchmark (main:278/main:619), if it succeeds the SIZE_MAX memcpy at sds.c:381 faults. benchmark never returns, so main:766 is unreachable.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 765,
+    "function": "main"
+   }
+  },
+  {
+   "id": "U9",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 772,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "A second free of the main:808 block at main:772 requires main:770 to fail without writing *target, making len -1. main:771 calls benchmark with that stale cmd; benchmark:468 passes len to createClient's size_t parameter (src/redis-benchmark.c:316) as SIZE_MAX, and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX). sdsMakeRoomFor wraps to a ~1MB request: if allocation fails, sdscatlen returns NULL, c->obuf is NULL and benchmark crashes/exits (main:278/main:619); if it succeeds, the SIZE_MAX memcpy at sds.c:381 faults. In both cases benchmark cannot return, so main:772 is unreachable.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 771,
+    "function": "main"
+   }
+  },
+  {
+   "id": "U10",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 779,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "The claimed repeat free at main:779 needs the main:776-777 redisFormatCommand to fail leaving cmd stale, so len is -1. main:778 calls benchmark with it; benchmark:468 passes it to createClient's size_t len (src/redis-benchmark.c:316), i.e. SIZE_MAX, and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX). sdsMakeRoomFor wraps the length to ~1MB; allocation failure yields sdscatlen NULL, c->obuf NULL and a crash/exit in benchmark (main:278/main:619), while success reaches the SIZE_MAX memcpy at sds.c:381 and faults. benchmark never returns, so free(cmd) at main:779 is unreachable.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 778,
+    "function": "main"
+   }
+  },
+  {
+   "id": "U11",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 785,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     785
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "To free the main:808 block again at main:785, the redisFormatCommand at main:783 must fail without writing *target, so len is -1. The intervening main:784 benchmark call passes len to createClient's size_t parameter (src/redis-benchmark.c:316), i.e. SIZE_MAX, and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX). sdsMakeRoomFor wraps to ~1MB: on failure sdscatlen returns NULL and c->obuf NULL makes benchmark crash or exit (main:278/main:619), on success the SIZE_MAX memcpy at sds.c:381 faults. benchmark cannot return, so main:785 is unreachable.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 784,
+    "function": "main"
+   }
+  },
+  {
+   "id": "U12",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 796,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     796
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "The second free at main:796 requires main:794 to fail without setting *target, so len is -1. main:795 then calls benchmark with the stale cmd; benchmark:468 gives len to createClient's size_t parameter (src/redis-benchmark.c:316) as SIZE_MAX, and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX). sdsMakeRoomFor wraps to a ~1MB allocation; failure makes sdscatlen return NULL, c->obuf becomes NULL and benchmark crashes/exits (main:278/main:619), success reaches the SIZE_MAX memcpy at sds.c:381 and faults. benchmark never returns, so main:796 is unreachable.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 795,
+    "function": "main"
+   }
+  },
+  {
+   "id": "U13",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 802,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "For main:802 to free the block released at main:808 again, main:800 must fail without writing *target, making len -1. main:801 calls benchmark with it; benchmark:468 converts len to size_t SIZE_MAX at createClient (src/redis-benchmark.c:316), and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX). sdsMakeRoomFor wraps to ~1MB: either sdscatlen returns NULL and c->obuf NULL makes benchmark crash or exit (main:278/main:619), or the SIZE_MAX memcpy at sds.c:381 faults. Thus benchmark cannot return and main:802 is never reached.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 801,
+    "function": "main"
+   }
+  },
+  {
+   "id": "U14",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 814,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "After the free at main:808, the free at main:814 can only release the same block if main:812 fails without writing *target, so len is -1. main:813 then calls benchmark(title,cmd,len); benchmark:468 passes len to createClient's size_t parameter (src/redis-benchmark.c:316), i.e. SIZE_MAX, and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX). sdsMakeRoomFor wraps to a ~1MB request: if the allocation fails sdscatlen returns NULL, c->obuf is NULL and benchmark crashes/exits (main:278/main:619); if it succeeds the SIZE_MAX memcpy at sds.c:381 faults. benchmark never returns, so free(cmd) at main:814 is unreachable.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 813,
+    "function": "main"
+   }
+  },
+  {
+   "id": "U15",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 820,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "For the free at main:820 to repeat the main:808 free, main:818 must fail without setting *target, so len is -1. main:819 calls benchmark with that stale cmd; benchmark:468 passes len to createClient's size_t parameter (src/redis-benchmark.c:316) as SIZE_MAX, and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX). sdsMakeRoomFor wraps to ~1MB: allocation failure gives sdscatlen NULL, c->obuf NULL and a crash/exit in benchmark (main:278/main:619), success reaches the SIZE_MAX memcpy at sds.c:381 and faults. Hence benchmark cannot return and main:820 is unreachable.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 819,
+    "function": "main"
+   }
+  },
+  {
+   "id": "U16",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 832,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "The second free at main:832 requires redisFormatCommandArgv at main:830 to fail at hiredis.c:954-955 without writing *target, so len is -1. main:831 then calls benchmark with the stale cmd; benchmark:468 passes len to createClient's size_t parameter (src/redis-benchmark.c:316), i.e. SIZE_MAX, and createClient:369 calls sdscatlen(c->obuf,cmd,SIZE_MAX). sdsMakeRoomFor wraps the request to ~1MB: on allocation failure sdscatlen returns NULL, c->obuf NULL makes benchmark crash or exit (main:278/main:619); on success the SIZE_MAX memcpy at sds.c:381 faults. benchmark cannot return, so free(cmd) at main:832 is unreachable.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 831,
+    "function": "main"
+   }
+  }
+ ],
+ "seconds": 1422.4
+}

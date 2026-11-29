@@ -1,0 +1,57 @@
+{
+ "id": "unit_229_c001",
+ "subject": "unit_229",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 24508,
+  "completion_tokens": 3422
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_b.c",
+    "line": 9,
+    "function": "func_1",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     9
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In func_2 the block is allocated at part_a.c:12 and checked non-null at part_a.c:13, then freed unconditionally at part_a.c:22 (free(data)), so the block is really released while the local `data` still holds the dangling value. Directly afterwards part_a.c:23 calls func_1(&data), passing the address of that variable; nothing between the free and the call reassigns `data` to NULL or to a fresh allocation. In func_1, part_b.c:7 reloads `data = *dataPtr`, i.e. the same freed pointer value (location rule), and part_b.c:9 evaluates `data[0]`, a load from the freed block, before passing the value to printLongLine (io.c:42). The free is unconditional and there is no return/exit on the path, so the witness is feasible and the pointer still refers to the released block at the use.",
+   "evidence": null
+  }
+ ],
+ "seconds": 63.8
+}

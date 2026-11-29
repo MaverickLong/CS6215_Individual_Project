@@ -1,0 +1,52 @@
+{
+ "id": "unit_232_c001",
+ "subject": "unit_232",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 7958,
+  "completion_tokens": 815
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 26,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     26
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In part_a.c func_1: data is allocated at line 12 (the only failing path is data == NULL, which exits at line 13), filled at lines 16-19, and freed at line 22 by free(data). The goto at line 23 jumps to sink: at line 24 and then line 26 executes printIntLine(data[0]); printIntLine is a real function (std_testcase_io.h:18, io.c:27) taking int by value, so data[0] is loaded at line 26 from the block released at line 22. data is not reassigned or set to NULL anywhere between lines 22 and 26, so the freed pointer still refers to the released block at the load. Genuine use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 18.3
+}

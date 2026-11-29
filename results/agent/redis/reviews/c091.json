@@ -1,0 +1,610 @@
+{
+ "id": "c091",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-benchmark.c",
+  "line": 802,
+  "function": "main"
+ },
+ "common_caller": {
+  "function": "main",
+  "file": "src/redis-benchmark.c"
+ },
+ "status": "submitted",
+ "turns": 13,
+ "rejections": 1,
+ "usage": {
+  "prompt_tokens": 508259,
+  "completion_tokens": 44259
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "redisFormatCommand leaves *target untouched on its error path (deps/hiredis/hiredis.c:897-910; the only store *target=cmd is line 894), so after free(cmd) at redis-benchmark.c:802 cmd still holds the released block B. With config.tests==NULL every test_is_selected() returns 1 (redis-benchmark.c:640), so the next block at 805 is entered; if redisFormatCommand at 806 fails, cmd is still the freed B and benchmark(\"LRANGE_300...\",cmd,-1) at 807 calls createClient (468) which does sdscatlen(c->obuf,cmd,len) at 369 with len=(size_t)-1. sdscatlen's memcpy at deps/hiredis/sds.c:381 (the copy actually linked into redis-benchmark, see redis-benchmark.c:46 'Use hiredis sds' and src/Makefile:135,201) then reads the freed block B. The analyst's loop-based witness is infeasible, but the same free/use pair is reachable in the same iteration, so the read of freed memory is real.",
+   "evidence": null
+  },
+  {
+   "id": "U2",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 730,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Every one of these free(cmd) sites is preceded by a benchmark(title,cmd,len) call (729, 735, 741, 747, 753, 759, 765, 771, 778, 784, 795, 807, 813, 819, 831) and the claimed double free needs the preceding redisFormatCommand/redisFormatCommandArgv call to have failed, leaving cmd dangling and len=-1 (hiredis.c:910 / 955 return -1 without writing *target). benchmark then calls createClient(cmd,(size_t)len,NULL) (redis-benchmark.c:468) which unconditionally executes c->obuf = sdscatlen(c->obuf,cmd,len) at redis-benchmark.c:369 with len=(size_t)-1. In sdsMakeRoomFor (deps/hiredis/sds.c:206-210) newlen = SIZE_MAX wraps via '+SDS_MAX_PREALLOC' to ~1MB, so zmalloc usually succeeds, and then memcpy(s+0, cmd, SIZE_MAX) at deps/hiredis/sds.c:381 reads past the freed block and faults (if the allocation fails, zmalloc aborts via zmalloc_default_oom, src/zmalloc.c:115-122). In both cases control never returns from benchmark, so the free(cmd) after it is never executed: no second free happens. For U13-U16 the same holds for the same-iteration intermediate benchmark call at 807/813/819/831, which is reached as soon as the preceding formatting call fails; and if the intermediate formatting calls succeed, cmd is overwritten with a fresh block instead of the one freed at 802. Either the pointer is overwritten or the program crashes before the free.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U3",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 736,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Every one of these free(cmd) sites is preceded by a benchmark(title,cmd,len) call (729, 735, 741, 747, 753, 759, 765, 771, 778, 784, 795, 807, 813, 819, 831) and the claimed double free needs the preceding redisFormatCommand/redisFormatCommandArgv call to have failed, leaving cmd dangling and len=-1 (hiredis.c:910 / 955 return -1 without writing *target). benchmark then calls createClient(cmd,(size_t)len,NULL) (redis-benchmark.c:468) which unconditionally executes c->obuf = sdscatlen(c->obuf,cmd,len) at redis-benchmark.c:369 with len=(size_t)-1. In sdsMakeRoomFor (deps/hiredis/sds.c:206-210) newlen = SIZE_MAX wraps via '+SDS_MAX_PREALLOC' to ~1MB, so zmalloc usually succeeds, and then memcpy(s+0, cmd, SIZE_MAX) at deps/hiredis/sds.c:381 reads past the freed block and faults (if the allocation fails, zmalloc aborts via zmalloc_default_oom, src/zmalloc.c:115-122). In both cases control never returns from benchmark, so the free(cmd) after it is never executed: no second free happens. For U13-U16 the same holds for the same-iteration intermediate benchmark call at 807/813/819/831, which is reached as soon as the preceding formatting call fails; and if the intermediate formatting calls succeed, cmd is overwritten with a fresh block instead of the one freed at 802. Either the pointer is overwritten or the program crashes before the free.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U4",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 742,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Every one of these free(cmd) sites is preceded by a benchmark(title,cmd,len) call (729, 735, 741, 747, 753, 759, 765, 771, 778, 784, 795, 807, 813, 819, 831) and the claimed double free needs the preceding redisFormatCommand/redisFormatCommandArgv call to have failed, leaving cmd dangling and len=-1 (hiredis.c:910 / 955 return -1 without writing *target). benchmark then calls createClient(cmd,(size_t)len,NULL) (redis-benchmark.c:468) which unconditionally executes c->obuf = sdscatlen(c->obuf,cmd,len) at redis-benchmark.c:369 with len=(size_t)-1. In sdsMakeRoomFor (deps/hiredis/sds.c:206-210) newlen = SIZE_MAX wraps via '+SDS_MAX_PREALLOC' to ~1MB, so zmalloc usually succeeds, and then memcpy(s+0, cmd, SIZE_MAX) at deps/hiredis/sds.c:381 reads past the freed block and faults (if the allocation fails, zmalloc aborts via zmalloc_default_oom, src/zmalloc.c:115-122). In both cases control never returns from benchmark, so the free(cmd) after it is never executed: no second free happens. For U13-U16 the same holds for the same-iteration intermediate benchmark call at 807/813/819/831, which is reached as soon as the preceding formatting call fails; and if the intermediate formatting calls succeed, cmd is overwritten with a fresh block instead of the one freed at 802. Either the pointer is overwritten or the program crashes before the free.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U5",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 748,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Every one of these free(cmd) sites is preceded by a benchmark(title,cmd,len) call (729, 735, 741, 747, 753, 759, 765, 771, 778, 784, 795, 807, 813, 819, 831) and the claimed double free needs the preceding redisFormatCommand/redisFormatCommandArgv call to have failed, leaving cmd dangling and len=-1 (hiredis.c:910 / 955 return -1 without writing *target). benchmark then calls createClient(cmd,(size_t)len,NULL) (redis-benchmark.c:468) which unconditionally executes c->obuf = sdscatlen(c->obuf,cmd,len) at redis-benchmark.c:369 with len=(size_t)-1. In sdsMakeRoomFor (deps/hiredis/sds.c:206-210) newlen = SIZE_MAX wraps via '+SDS_MAX_PREALLOC' to ~1MB, so zmalloc usually succeeds, and then memcpy(s+0, cmd, SIZE_MAX) at deps/hiredis/sds.c:381 reads past the freed block and faults (if the allocation fails, zmalloc aborts via zmalloc_default_oom, src/zmalloc.c:115-122). In both cases control never returns from benchmark, so the free(cmd) after it is never executed: no second free happens. For U13-U16 the same holds for the same-iteration intermediate benchmark call at 807/813/819/831, which is reached as soon as the preceding formatting call fails; and if the intermediate formatting calls succeed, cmd is overwritten with a fresh block instead of the one freed at 802. Either the pointer is overwritten or the program crashes before the free.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U6",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 754,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     754
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Every one of these free(cmd) sites is preceded by a benchmark(title,cmd,len) call (729, 735, 741, 747, 753, 759, 765, 771, 778, 784, 795, 807, 813, 819, 831) and the claimed double free needs the preceding redisFormatCommand/redisFormatCommandArgv call to have failed, leaving cmd dangling and len=-1 (hiredis.c:910 / 955 return -1 without writing *target). benchmark then calls createClient(cmd,(size_t)len,NULL) (redis-benchmark.c:468) which unconditionally executes c->obuf = sdscatlen(c->obuf,cmd,len) at redis-benchmark.c:369 with len=(size_t)-1. In sdsMakeRoomFor (deps/hiredis/sds.c:206-210) newlen = SIZE_MAX wraps via '+SDS_MAX_PREALLOC' to ~1MB, so zmalloc usually succeeds, and then memcpy(s+0, cmd, SIZE_MAX) at deps/hiredis/sds.c:381 reads past the freed block and faults (if the allocation fails, zmalloc aborts via zmalloc_default_oom, src/zmalloc.c:115-122). In both cases control never returns from benchmark, so the free(cmd) after it is never executed: no second free happens. For U13-U16 the same holds for the same-iteration intermediate benchmark call at 807/813/819/831, which is reached as soon as the preceding formatting call fails; and if the intermediate formatting calls succeed, cmd is overwritten with a fresh block instead of the one freed at 802. Either the pointer is overwritten or the program crashes before the free.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U7",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 760,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Every one of these free(cmd) sites is preceded by a benchmark(title,cmd,len) call (729, 735, 741, 747, 753, 759, 765, 771, 778, 784, 795, 807, 813, 819, 831) and the claimed double free needs the preceding redisFormatCommand/redisFormatCommandArgv call to have failed, leaving cmd dangling and len=-1 (hiredis.c:910 / 955 return -1 without writing *target). benchmark then calls createClient(cmd,(size_t)len,NULL) (redis-benchmark.c:468) which unconditionally executes c->obuf = sdscatlen(c->obuf,cmd,len) at redis-benchmark.c:369 with len=(size_t)-1. In sdsMakeRoomFor (deps/hiredis/sds.c:206-210) newlen = SIZE_MAX wraps via '+SDS_MAX_PREALLOC' to ~1MB, so zmalloc usually succeeds, and then memcpy(s+0, cmd, SIZE_MAX) at deps/hiredis/sds.c:381 reads past the freed block and faults (if the allocation fails, zmalloc aborts via zmalloc_default_oom, src/zmalloc.c:115-122). In both cases control never returns from benchmark, so the free(cmd) after it is never executed: no second free happens. For U13-U16 the same holds for the same-iteration intermediate benchmark call at 807/813/819/831, which is reached as soon as the preceding formatting call fails; and if the intermediate formatting calls succeed, cmd is overwritten with a fresh block instead of the one freed at 802. Either the pointer is overwritten or the program crashes before the free.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U8",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 766,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     766
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Every one of these free(cmd) sites is preceded by a benchmark(title,cmd,len) call (729, 735, 741, 747, 753, 759, 765, 771, 778, 784, 795, 807, 813, 819, 831) and the claimed double free needs the preceding redisFormatCommand/redisFormatCommandArgv call to have failed, leaving cmd dangling and len=-1 (hiredis.c:910 / 955 return -1 without writing *target). benchmark then calls createClient(cmd,(size_t)len,NULL) (redis-benchmark.c:468) which unconditionally executes c->obuf = sdscatlen(c->obuf,cmd,len) at redis-benchmark.c:369 with len=(size_t)-1. In sdsMakeRoomFor (deps/hiredis/sds.c:206-210) newlen = SIZE_MAX wraps via '+SDS_MAX_PREALLOC' to ~1MB, so zmalloc usually succeeds, and then memcpy(s+0, cmd, SIZE_MAX) at deps/hiredis/sds.c:381 reads past the freed block and faults (if the allocation fails, zmalloc aborts via zmalloc_default_oom, src/zmalloc.c:115-122). In both cases control never returns from benchmark, so the free(cmd) after it is never executed: no second free happens. For U13-U16 the same holds for the same-iteration intermediate benchmark call at 807/813/819/831, which is reached as soon as the preceding formatting call fails; and if the intermediate formatting calls succeed, cmd is overwritten with a fresh block instead of the one freed at 802. Either the pointer is overwritten or the program crashes before the free.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U9",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 772,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Every one of these free(cmd) sites is preceded by a benchmark(title,cmd,len) call (729, 735, 741, 747, 753, 759, 765, 771, 778, 784, 795, 807, 813, 819, 831) and the claimed double free needs the preceding redisFormatCommand/redisFormatCommandArgv call to have failed, leaving cmd dangling and len=-1 (hiredis.c:910 / 955 return -1 without writing *target). benchmark then calls createClient(cmd,(size_t)len,NULL) (redis-benchmark.c:468) which unconditionally executes c->obuf = sdscatlen(c->obuf,cmd,len) at redis-benchmark.c:369 with len=(size_t)-1. In sdsMakeRoomFor (deps/hiredis/sds.c:206-210) newlen = SIZE_MAX wraps via '+SDS_MAX_PREALLOC' to ~1MB, so zmalloc usually succeeds, and then memcpy(s+0, cmd, SIZE_MAX) at deps/hiredis/sds.c:381 reads past the freed block and faults (if the allocation fails, zmalloc aborts via zmalloc_default_oom, src/zmalloc.c:115-122). In both cases control never returns from benchmark, so the free(cmd) after it is never executed: no second free happens. For U13-U16 the same holds for the same-iteration intermediate benchmark call at 807/813/819/831, which is reached as soon as the preceding formatting call fails; and if the intermediate formatting calls succeed, cmd is overwritten with a fresh block instead of the one freed at 802. Either the pointer is overwritten or the program crashes before the free.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U10",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 779,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Every one of these free(cmd) sites is preceded by a benchmark(title,cmd,len) call (729, 735, 741, 747, 753, 759, 765, 771, 778, 784, 795, 807, 813, 819, 831) and the claimed double free needs the preceding redisFormatCommand/redisFormatCommandArgv call to have failed, leaving cmd dangling and len=-1 (hiredis.c:910 / 955 return -1 without writing *target). benchmark then calls createClient(cmd,(size_t)len,NULL) (redis-benchmark.c:468) which unconditionally executes c->obuf = sdscatlen(c->obuf,cmd,len) at redis-benchmark.c:369 with len=(size_t)-1. In sdsMakeRoomFor (deps/hiredis/sds.c:206-210) newlen = SIZE_MAX wraps via '+SDS_MAX_PREALLOC' to ~1MB, so zmalloc usually succeeds, and then memcpy(s+0, cmd, SIZE_MAX) at deps/hiredis/sds.c:381 reads past the freed block and faults (if the allocation fails, zmalloc aborts via zmalloc_default_oom, src/zmalloc.c:115-122). In both cases control never returns from benchmark, so the free(cmd) after it is never executed: no second free happens. For U13-U16 the same holds for the same-iteration intermediate benchmark call at 807/813/819/831, which is reached as soon as the preceding formatting call fails; and if the intermediate formatting calls succeed, cmd is overwritten with a fresh block instead of the one freed at 802. Either the pointer is overwritten or the program crashes before the free.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U11",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 785,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     785
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Every one of these free(cmd) sites is preceded by a benchmark(title,cmd,len) call (729, 735, 741, 747, 753, 759, 765, 771, 778, 784, 795, 807, 813, 819, 831) and the claimed double free needs the preceding redisFormatCommand/redisFormatCommandArgv call to have failed, leaving cmd dangling and len=-1 (hiredis.c:910 / 955 return -1 without writing *target). benchmark then calls createClient(cmd,(size_t)len,NULL) (redis-benchmark.c:468) which unconditionally executes c->obuf = sdscatlen(c->obuf,cmd,len) at redis-benchmark.c:369 with len=(size_t)-1. In sdsMakeRoomFor (deps/hiredis/sds.c:206-210) newlen = SIZE_MAX wraps via '+SDS_MAX_PREALLOC' to ~1MB, so zmalloc usually succeeds, and then memcpy(s+0, cmd, SIZE_MAX) at deps/hiredis/sds.c:381 reads past the freed block and faults (if the allocation fails, zmalloc aborts via zmalloc_default_oom, src/zmalloc.c:115-122). In both cases control never returns from benchmark, so the free(cmd) after it is never executed: no second free happens. For U13-U16 the same holds for the same-iteration intermediate benchmark call at 807/813/819/831, which is reached as soon as the preceding formatting call fails; and if the intermediate formatting calls succeed, cmd is overwritten with a fresh block instead of the one freed at 802. Either the pointer is overwritten or the program crashes before the free.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U12",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 796,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     796
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Every one of these free(cmd) sites is preceded by a benchmark(title,cmd,len) call (729, 735, 741, 747, 753, 759, 765, 771, 778, 784, 795, 807, 813, 819, 831) and the claimed double free needs the preceding redisFormatCommand/redisFormatCommandArgv call to have failed, leaving cmd dangling and len=-1 (hiredis.c:910 / 955 return -1 without writing *target). benchmark then calls createClient(cmd,(size_t)len,NULL) (redis-benchmark.c:468) which unconditionally executes c->obuf = sdscatlen(c->obuf,cmd,len) at redis-benchmark.c:369 with len=(size_t)-1. In sdsMakeRoomFor (deps/hiredis/sds.c:206-210) newlen = SIZE_MAX wraps via '+SDS_MAX_PREALLOC' to ~1MB, so zmalloc usually succeeds, and then memcpy(s+0, cmd, SIZE_MAX) at deps/hiredis/sds.c:381 reads past the freed block and faults (if the allocation fails, zmalloc aborts via zmalloc_default_oom, src/zmalloc.c:115-122). In both cases control never returns from benchmark, so the free(cmd) after it is never executed: no second free happens. For U13-U16 the same holds for the same-iteration intermediate benchmark call at 807/813/819/831, which is reached as soon as the preceding formatting call fails; and if the intermediate formatting calls succeed, cmd is overwritten with a fresh block instead of the one freed at 802. Either the pointer is overwritten or the program crashes before the free.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U13",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 808,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Every one of these free(cmd) sites is preceded by a benchmark(title,cmd,len) call (729, 735, 741, 747, 753, 759, 765, 771, 778, 784, 795, 807, 813, 819, 831) and the claimed double free needs the preceding redisFormatCommand/redisFormatCommandArgv call to have failed, leaving cmd dangling and len=-1 (hiredis.c:910 / 955 return -1 without writing *target). benchmark then calls createClient(cmd,(size_t)len,NULL) (redis-benchmark.c:468) which unconditionally executes c->obuf = sdscatlen(c->obuf,cmd,len) at redis-benchmark.c:369 with len=(size_t)-1. In sdsMakeRoomFor (deps/hiredis/sds.c:206-210) newlen = SIZE_MAX wraps via '+SDS_MAX_PREALLOC' to ~1MB, so zmalloc usually succeeds, and then memcpy(s+0, cmd, SIZE_MAX) at deps/hiredis/sds.c:381 reads past the freed block and faults (if the allocation fails, zmalloc aborts via zmalloc_default_oom, src/zmalloc.c:115-122). In both cases control never returns from benchmark, so the free(cmd) after it is never executed: no second free happens. For U13-U16 the same holds for the same-iteration intermediate benchmark call at 807/813/819/831, which is reached as soon as the preceding formatting call fails; and if the intermediate formatting calls succeed, cmd is overwritten with a fresh block instead of the one freed at 802. Either the pointer is overwritten or the program crashes before the free.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U14",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 814,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Every one of these free(cmd) sites is preceded by a benchmark(title,cmd,len) call (729, 735, 741, 747, 753, 759, 765, 771, 778, 784, 795, 807, 813, 819, 831) and the claimed double free needs the preceding redisFormatCommand/redisFormatCommandArgv call to have failed, leaving cmd dangling and len=-1 (hiredis.c:910 / 955 return -1 without writing *target). benchmark then calls createClient(cmd,(size_t)len,NULL) (redis-benchmark.c:468) which unconditionally executes c->obuf = sdscatlen(c->obuf,cmd,len) at redis-benchmark.c:369 with len=(size_t)-1. In sdsMakeRoomFor (deps/hiredis/sds.c:206-210) newlen = SIZE_MAX wraps via '+SDS_MAX_PREALLOC' to ~1MB, so zmalloc usually succeeds, and then memcpy(s+0, cmd, SIZE_MAX) at deps/hiredis/sds.c:381 reads past the freed block and faults (if the allocation fails, zmalloc aborts via zmalloc_default_oom, src/zmalloc.c:115-122). In both cases control never returns from benchmark, so the free(cmd) after it is never executed: no second free happens. For U13-U16 the same holds for the same-iteration intermediate benchmark call at 807/813/819/831, which is reached as soon as the preceding formatting call fails; and if the intermediate formatting calls succeed, cmd is overwritten with a fresh block instead of the one freed at 802. Either the pointer is overwritten or the program crashes before the free.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U15",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 820,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Every one of these free(cmd) sites is preceded by a benchmark(title,cmd,len) call (729, 735, 741, 747, 753, 759, 765, 771, 778, 784, 795, 807, 813, 819, 831) and the claimed double free needs the preceding redisFormatCommand/redisFormatCommandArgv call to have failed, leaving cmd dangling and len=-1 (hiredis.c:910 / 955 return -1 without writing *target). benchmark then calls createClient(cmd,(size_t)len,NULL) (redis-benchmark.c:468) which unconditionally executes c->obuf = sdscatlen(c->obuf,cmd,len) at redis-benchmark.c:369 with len=(size_t)-1. In sdsMakeRoomFor (deps/hiredis/sds.c:206-210) newlen = SIZE_MAX wraps via '+SDS_MAX_PREALLOC' to ~1MB, so zmalloc usually succeeds, and then memcpy(s+0, cmd, SIZE_MAX) at deps/hiredis/sds.c:381 reads past the freed block and faults (if the allocation fails, zmalloc aborts via zmalloc_default_oom, src/zmalloc.c:115-122). In both cases control never returns from benchmark, so the free(cmd) after it is never executed: no second free happens. For U13-U16 the same holds for the same-iteration intermediate benchmark call at 807/813/819/831, which is reached as soon as the preceding formatting call fails; and if the intermediate formatting calls succeed, cmd is overwritten with a fresh block instead of the one freed at 802. Either the pointer is overwritten or the program crashes before the free.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U16",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 832,
+    "function": "main",
+    "kind": "free"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "Every one of these free(cmd) sites is preceded by a benchmark(title,cmd,len) call (729, 735, 741, 747, 753, 759, 765, 771, 778, 784, 795, 807, 813, 819, 831) and the claimed double free needs the preceding redisFormatCommand/redisFormatCommandArgv call to have failed, leaving cmd dangling and len=-1 (hiredis.c:910 / 955 return -1 without writing *target). benchmark then calls createClient(cmd,(size_t)len,NULL) (redis-benchmark.c:468) which unconditionally executes c->obuf = sdscatlen(c->obuf,cmd,len) at redis-benchmark.c:369 with len=(size_t)-1. In sdsMakeRoomFor (deps/hiredis/sds.c:206-210) newlen = SIZE_MAX wraps via '+SDS_MAX_PREALLOC' to ~1MB, so zmalloc usually succeeds, and then memcpy(s+0, cmd, SIZE_MAX) at deps/hiredis/sds.c:381 reads past the freed block and faults (if the allocation fails, zmalloc aborts via zmalloc_default_oom, src/zmalloc.c:115-122). In both cases control never returns from benchmark, so the free(cmd) after it is never executed: no second free happens. For U13-U16 the same holds for the same-iteration intermediate benchmark call at 807/813/819/831, which is reached as soon as the preceding formatting call fails; and if the intermediate formatting calls succeed, cmd is overwritten with a fresh block instead of the one freed at 802. Either the pointer is overwritten or the program crashes before the free.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  },
+  {
+   "id": "U17",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     381
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "redis-benchmark is built from REDIS_BENCHMARK_OBJ, which contains no sds.o (src/Makefile:135) and links ../deps/hiredis/libhiredis.a (src/Makefile:201), i.e. the hiredis copy of sds. redis-benchmark.c even includes <sds.h> with the comment 'Use hiredis sds' (src/redis-benchmark.c:46). The sdscatlen called at redis-benchmark.c:369 in createClient is therefore deps/hiredis/sds.c:381 (use U1); the identically named function in src/sds.c is only linked into the redis-server/redis-cli programs and is never executed here, so the claimed use at src/sds.c:381 cannot occur on any path of this program (the frontend joined the two copies by function name).",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  }
+ ],
+ "seconds": 1534.8
+}

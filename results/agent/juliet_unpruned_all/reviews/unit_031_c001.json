@@ -1,0 +1,52 @@
+{
+ "id": "unit_031_c001",
+ "subject": "unit_031",
+ "free": {
+  "file": "part_a.c",
+  "line": 32,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8133,
+  "completion_tokens": 797
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 37,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     32
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     37
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:5-8 staticReturnsTrue() returns constant 1, so the in-block at line 20 is entered and line 22 mallocs a heap block into data; the NULL case at line 23 exits, so data is non-null. part_a.c:32 free(data) really releases that block. data is never reassigned afterwards (the loop at 24-30 only writes data[i]). At line 34 staticReturnsTrue() is again 1, so line 37 executes and data[0] is evaluated, loading from the freed block; printLongLine (io.c:42) takes a long by value, so the dereference occurs at line 37. Same pointer value, no intervening write, real use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 14.8
+}

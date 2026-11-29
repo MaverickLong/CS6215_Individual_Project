@@ -1,0 +1,2979 @@
+{
+ "id": "c004",
+ "subject": "sed",
+ "free": {
+  "file": "lib/regexec.c",
+  "line": 4282,
+  "function": "match_ctx_add_entry"
+ },
+ "common_caller": {
+  "function": "re_search_internal",
+  "file": "lib/regexec.c"
+ },
+ "status": "submitted",
+ "turns": 13,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 698801,
+  "completion_tokens": 53557
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 1941,
+    "function": "check_dst_limits",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1671
+    ],
+    [
+     "build_sifted_states",
+     "lib/regexec.c",
+     1737
+    ],
+    [
+     "check_dst_limits",
+     "lib/regexec.c",
+     1941
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "lib/regexec.c:4278-4283: on realloc failure the code does re_free (mctx->bkref_ents) at 4282 and returns REG_ESPACE without clearing the field (4285 is only on success), so the array is released and mctx->bkref_ents dangles. get_subexp's call at 2853 only special-cases REG_NOMATCH (2855); the REG_ESPACE goes to the end of the loop body (2857) and get_subexp returns REG_NOERROR at 2859, so scanning continues. With dfa->nbackref set, re_search_internal calls prune_impossible_nodes at 883, whose sift reaches build_sifted_states:1737; sift_states_bkref:2216-2231 builds local_sctx.limits with re_node_set_insert of enabled_idx (a bkref_ents index) and recurses, so sctx->limits is non-empty at 1734 and check_dst_limits:1940-1941 derives subexp_idx from the freed entry, then 2050-2062 reads lim->subexp_from/subexp_to from mctx->bkref_ents + limit. The index is < nbkref_ents, which is unchanged after the failed realloc, so it still points into the released block (allocation failures may repeat, so the pointer is not overwritten).",
+   "evidence": null
+  },
+  {
+   "id": "U2",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 1987,
+    "function": "check_dst_limits_calc_pos_1",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1671
+    ],
+    [
+     "build_sifted_states",
+     "lib/regexec.c",
+     1737
+    ],
+    [
+     "check_dst_limits",
+     "lib/regexec.c",
+     1943
+    ],
+    [
+     "check_dst_limits_calc_pos",
+     "lib/regexec.c",
+     2067
+    ],
+    [
+     "check_dst_limits_calc_pos_1",
+     "lib/regexec.c",
+     1987
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "Same dangling array: re_free at lib/regexec.c:4282 leaves mctx->bkref_ents pointing at the released block, and the REG_ESPACE from the 2853 get_subexp_sub call is dropped at 2855, so get_subexp returns REG_NOERROR (2859) and prune_impossible_nodes (883) later sifts. In the recursive sift started at sift_states_bkref:2231, check_dst_limits:1943/1946 calls check_dst_limits_calc_pos, which at 2061-2062 (reading the freed lim->subexp_from/subexp_to) can yield non-zero boundaries and call check_dst_limits_calc_pos_1 at 2067. There bkref_idx comes from search_cur_bkref_entry (1934-1935) and 1981 sets ent = mctx->bkref_ents + bkref_idx; 1987/1991/2020/2022 then read/write the freed entry (the eps_reachable_subexps_map is -1 for entries with from == to, so the 1990-1992 test can pass).",
+   "evidence": null
+  },
+  {
+   "id": "U3",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 1991,
+    "function": "check_dst_limits_calc_pos_1",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1671
+    ],
+    [
+     "build_sifted_states",
+     "lib/regexec.c",
+     1737
+    ],
+    [
+     "check_dst_limits",
+     "lib/regexec.c",
+     1943
+    ],
+    [
+     "check_dst_limits_calc_pos",
+     "lib/regexec.c",
+     2067
+    ],
+    [
+     "check_dst_limits_calc_pos_1",
+     "lib/regexec.c",
+     1991
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "Same dangling array: re_free at lib/regexec.c:4282 leaves mctx->bkref_ents pointing at the released block, and the REG_ESPACE from the 2853 get_subexp_sub call is dropped at 2855, so get_subexp returns REG_NOERROR (2859) and prune_impossible_nodes (883) later sifts. In the recursive sift started at sift_states_bkref:2231, check_dst_limits:1943/1946 calls check_dst_limits_calc_pos, which at 2061-2062 (reading the freed lim->subexp_from/subexp_to) can yield non-zero boundaries and call check_dst_limits_calc_pos_1 at 2067. There bkref_idx comes from search_cur_bkref_entry (1934-1935) and 1981 sets ent = mctx->bkref_ents + bkref_idx; 1987/1991/2020/2022 then read/write the freed entry (the eps_reachable_subexps_map is -1 for entries with from == to, so the 1990-1992 test can pass).",
+   "evidence": null
+  },
+  {
+   "id": "U4",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2020,
+    "function": "check_dst_limits_calc_pos_1",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1671
+    ],
+    [
+     "build_sifted_states",
+     "lib/regexec.c",
+     1737
+    ],
+    [
+     "check_dst_limits",
+     "lib/regexec.c",
+     1943
+    ],
+    [
+     "check_dst_limits_calc_pos",
+     "lib/regexec.c",
+     2067
+    ],
+    [
+     "check_dst_limits_calc_pos_1",
+     "lib/regexec.c",
+     2020
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "Same dangling array: re_free at lib/regexec.c:4282 leaves mctx->bkref_ents pointing at the released block, and the REG_ESPACE from the 2853 get_subexp_sub call is dropped at 2855, so get_subexp returns REG_NOERROR (2859) and prune_impossible_nodes (883) later sifts. In the recursive sift started at sift_states_bkref:2231, check_dst_limits:1943/1946 calls check_dst_limits_calc_pos, which at 2061-2062 (reading the freed lim->subexp_from/subexp_to) can yield non-zero boundaries and call check_dst_limits_calc_pos_1 at 2067. There bkref_idx comes from search_cur_bkref_entry (1934-1935) and 1981 sets ent = mctx->bkref_ents + bkref_idx; 1987/1991/2020/2022 then read/write the freed entry (the eps_reachable_subexps_map is -1 for entries with from == to, so the 1990-1992 test can pass).",
+   "evidence": null
+  },
+  {
+   "id": "U5",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2022,
+    "function": "check_dst_limits_calc_pos_1",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1671
+    ],
+    [
+     "build_sifted_states",
+     "lib/regexec.c",
+     1737
+    ],
+    [
+     "check_dst_limits",
+     "lib/regexec.c",
+     1943
+    ],
+    [
+     "check_dst_limits_calc_pos",
+     "lib/regexec.c",
+     2067
+    ],
+    [
+     "check_dst_limits_calc_pos_1",
+     "lib/regexec.c",
+     2022
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "Same dangling array: re_free at lib/regexec.c:4282 leaves mctx->bkref_ents pointing at the released block, and the REG_ESPACE from the 2853 get_subexp_sub call is dropped at 2855, so get_subexp returns REG_NOERROR (2859) and prune_impossible_nodes (883) later sifts. In the recursive sift started at sift_states_bkref:2231, check_dst_limits:1943/1946 calls check_dst_limits_calc_pos, which at 2061-2062 (reading the freed lim->subexp_from/subexp_to) can yield non-zero boundaries and call check_dst_limits_calc_pos_1 at 2067. There bkref_idx comes from search_cur_bkref_entry (1934-1935) and 1981 sets ent = mctx->bkref_ents + bkref_idx; 1987/1991/2020/2022 then read/write the freed entry (the eps_reachable_subexps_map is -1 for entries with from == to, so the 1990-1992 test can pass).",
+   "evidence": null
+  },
+  {
+   "id": "U6",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2054,
+    "function": "check_dst_limits_calc_pos",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1671
+    ],
+    [
+     "build_sifted_states",
+     "lib/regexec.c",
+     1737
+    ],
+    [
+     "check_dst_limits",
+     "lib/regexec.c",
+     1943
+    ],
+    [
+     "check_dst_limits_calc_pos",
+     "lib/regexec.c",
+     2054
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "lib/regexec.c:4278-4283: on realloc failure the code does re_free (mctx->bkref_ents) at 4282 and returns REG_ESPACE without clearing the field (4285 is only on success), so the array is released and mctx->bkref_ents dangles. get_subexp's call at 2853 only special-cases REG_NOMATCH (2855); the REG_ESPACE goes to the end of the loop body (2857) and get_subexp returns REG_NOERROR at 2859, so scanning continues. With dfa->nbackref set, re_search_internal calls prune_impossible_nodes at 883, whose sift reaches build_sifted_states:1737; sift_states_bkref:2216-2231 builds local_sctx.limits with re_node_set_insert of enabled_idx (a bkref_ents index) and recurses, so sctx->limits is non-empty at 1734 and check_dst_limits:1940-1941 derives subexp_idx from the freed entry, then 2050-2062 reads lim->subexp_from/subexp_to from mctx->bkref_ents + limit. The index is < nbkref_ents, which is unchanged after the failed realloc, so it still points into the released block (allocation failures may repeat, so the pointer is not overwritten).",
+   "evidence": null
+  },
+  {
+   "id": "U7",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2057,
+    "function": "check_dst_limits_calc_pos",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1671
+    ],
+    [
+     "build_sifted_states",
+     "lib/regexec.c",
+     1737
+    ],
+    [
+     "check_dst_limits",
+     "lib/regexec.c",
+     1943
+    ],
+    [
+     "check_dst_limits_calc_pos",
+     "lib/regexec.c",
+     2057
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "lib/regexec.c:4278-4283: on realloc failure the code does re_free (mctx->bkref_ents) at 4282 and returns REG_ESPACE without clearing the field (4285 is only on success), so the array is released and mctx->bkref_ents dangles. get_subexp's call at 2853 only special-cases REG_NOMATCH (2855); the REG_ESPACE goes to the end of the loop body (2857) and get_subexp returns REG_NOERROR at 2859, so scanning continues. With dfa->nbackref set, re_search_internal calls prune_impossible_nodes at 883, whose sift reaches build_sifted_states:1737; sift_states_bkref:2216-2231 builds local_sctx.limits with re_node_set_insert of enabled_idx (a bkref_ents index) and recurses, so sctx->limits is non-empty at 1734 and check_dst_limits:1940-1941 derives subexp_idx from the freed entry, then 2050-2062 reads lim->subexp_from/subexp_to from mctx->bkref_ents + limit. The index is < nbkref_ents, which is unchanged after the failed realloc, so it still points into the released block (allocation failures may repeat, so the pointer is not overwritten).",
+   "evidence": null
+  },
+  {
+   "id": "U8",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2061,
+    "function": "check_dst_limits_calc_pos",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1671
+    ],
+    [
+     "build_sifted_states",
+     "lib/regexec.c",
+     1737
+    ],
+    [
+     "check_dst_limits",
+     "lib/regexec.c",
+     1943
+    ],
+    [
+     "check_dst_limits_calc_pos",
+     "lib/regexec.c",
+     2061
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "lib/regexec.c:4278-4283: on realloc failure the code does re_free (mctx->bkref_ents) at 4282 and returns REG_ESPACE without clearing the field (4285 is only on success), so the array is released and mctx->bkref_ents dangles. get_subexp's call at 2853 only special-cases REG_NOMATCH (2855); the REG_ESPACE goes to the end of the loop body (2857) and get_subexp returns REG_NOERROR at 2859, so scanning continues. With dfa->nbackref set, re_search_internal calls prune_impossible_nodes at 883, whose sift reaches build_sifted_states:1737; sift_states_bkref:2216-2231 builds local_sctx.limits with re_node_set_insert of enabled_idx (a bkref_ents index) and recurses, so sctx->limits is non-empty at 1734 and check_dst_limits:1940-1941 derives subexp_idx from the freed entry, then 2050-2062 reads lim->subexp_from/subexp_to from mctx->bkref_ents + limit. The index is < nbkref_ents, which is unchanged after the failed realloc, so it still points into the released block (allocation failures may repeat, so the pointer is not overwritten).",
+   "evidence": null
+  },
+  {
+   "id": "U9",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2062,
+    "function": "check_dst_limits_calc_pos",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1671
+    ],
+    [
+     "build_sifted_states",
+     "lib/regexec.c",
+     1737
+    ],
+    [
+     "check_dst_limits",
+     "lib/regexec.c",
+     1943
+    ],
+    [
+     "check_dst_limits_calc_pos",
+     "lib/regexec.c",
+     2062
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "lib/regexec.c:4278-4283: on realloc failure the code does re_free (mctx->bkref_ents) at 4282 and returns REG_ESPACE without clearing the field (4285 is only on success), so the array is released and mctx->bkref_ents dangles. get_subexp's call at 2853 only special-cases REG_NOMATCH (2855); the REG_ESPACE goes to the end of the loop body (2857) and get_subexp returns REG_NOERROR at 2859, so scanning continues. With dfa->nbackref set, re_search_internal calls prune_impossible_nodes at 883, whose sift reaches build_sifted_states:1737; sift_states_bkref:2216-2231 builds local_sctx.limits with re_node_set_insert of enabled_idx (a bkref_ents index) and recurses, so sctx->limits is non-empty at 1734 and check_dst_limits:1940-1941 derives subexp_idx from the freed entry, then 2050-2062 reads lim->subexp_from/subexp_to from mctx->bkref_ents + limit. The index is < nbkref_ents, which is unchanged after the failed realloc, so it still points into the released block (allocation failures may repeat, so the pointer is not overwritten).",
+   "evidence": null
+  },
+  {
+   "id": "U10",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2089,
+    "function": "check_subexp_limits",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1650
+    ],
+    [
+     "update_cur_sifted_state",
+     "lib/regexec.c",
+     1831
+    ],
+    [
+     "check_subexp_limits",
+     "lib/regexec.c",
+     2089
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "lib/regexec.c:4282 frees mctx->bkref_ents and never resets the field; the error returned through get_subexp_sub (2883-2884) is dropped at the 2853 call site (2855) so get_subexp returns REG_NOERROR. prune_impossible_nodes (883) then runs sift_states_backward, which calls update_cur_sifted_state at 1650/1680; when sctx->limits.nelem is non-zero (built by sift_states_bkref:2216-2224 with an entry index and recursion at 2231), 1831 calls check_subexp_limits with mctx->bkref_ents. There 2087 computes ent = bkref_ents + limits->elems[lim_idx] and 2089/2092/2093 dereference the freed entry (subexp_from, node, subexp_to). Indices stay below the unchanged nbkref_ents, so the pointer still designates the released block.",
+   "evidence": null
+  },
+  {
+   "id": "U11",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2092,
+    "function": "check_subexp_limits",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1650
+    ],
+    [
+     "update_cur_sifted_state",
+     "lib/regexec.c",
+     1831
+    ],
+    [
+     "check_subexp_limits",
+     "lib/regexec.c",
+     2092
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "lib/regexec.c:4282 frees mctx->bkref_ents and never resets the field; the error returned through get_subexp_sub (2883-2884) is dropped at the 2853 call site (2855) so get_subexp returns REG_NOERROR. prune_impossible_nodes (883) then runs sift_states_backward, which calls update_cur_sifted_state at 1650/1680; when sctx->limits.nelem is non-zero (built by sift_states_bkref:2216-2224 with an entry index and recursion at 2231), 1831 calls check_subexp_limits with mctx->bkref_ents. There 2087 computes ent = bkref_ents + limits->elems[lim_idx] and 2089/2092/2093 dereference the freed entry (subexp_from, node, subexp_to). Indices stay below the unchanged nbkref_ents, so the pointer still designates the released block.",
+   "evidence": null
+  },
+  {
+   "id": "U12",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2093,
+    "function": "check_subexp_limits",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1650
+    ],
+    [
+     "update_cur_sifted_state",
+     "lib/regexec.c",
+     1831
+    ],
+    [
+     "check_subexp_limits",
+     "lib/regexec.c",
+     2093
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "lib/regexec.c:4282 frees mctx->bkref_ents and never resets the field; the error returned through get_subexp_sub (2883-2884) is dropped at the 2853 call site (2855) so get_subexp returns REG_NOERROR. prune_impossible_nodes (883) then runs sift_states_backward, which calls update_cur_sifted_state at 1650/1680; when sctx->limits.nelem is non-zero (built by sift_states_bkref:2216-2224 with an entry index and recursion at 2231), 1831 calls check_subexp_limits with mctx->bkref_ents. There 2087 computes ent = bkref_ents + limits->elems[lim_idx] and 2089/2092/2093 dereference the freed entry (subexp_from, node, subexp_to). Indices stay below the unchanged nbkref_ents, so the pointer still designates the released block.",
+   "evidence": null
+  },
+  {
+   "id": "U13",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2201,
+    "function": "sift_states_bkref",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1650
+    ],
+    [
+     "update_cur_sifted_state",
+     "lib/regexec.c",
+     1845
+    ],
+    [
+     "sift_states_bkref",
+     "lib/regexec.c",
+     2201
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "After re_free at lib/regexec.c:4282 mctx->bkref_ents still points to the released array (4285 is skipped on failure) and nbkref_ents is unchanged. The REG_ESPACE is swallowed at the 2853/2855 call site, so get_subexp returns REG_NOERROR and check_matching produces a match; prune_impossible_nodes:883 -> sift_states_backward:1650 -> update_cur_sifted_state:1843-1845 calls sift_states_bkref because state_log[str_idx]->has_backref. sift_states_bkref:2171 calls search_cur_bkref_entry (which itself reads the freed array) and 2191 sets entry = mctx->bkref_ents + first_idx; 2201/2203 read entry->node and entry->subexp_to/subexp_from from the freed entry, and 2248 reads entry++->more. first_idx < nbkref_ents, so the access is inside the released block.",
+   "evidence": null
+  },
+  {
+   "id": "U14",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2203,
+    "function": "sift_states_bkref",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1650
+    ],
+    [
+     "update_cur_sifted_state",
+     "lib/regexec.c",
+     1845
+    ],
+    [
+     "sift_states_bkref",
+     "lib/regexec.c",
+     2203
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "After re_free at lib/regexec.c:4282 mctx->bkref_ents still points to the released array (4285 is skipped on failure) and nbkref_ents is unchanged. The REG_ESPACE is swallowed at the 2853/2855 call site, so get_subexp returns REG_NOERROR and check_matching produces a match; prune_impossible_nodes:883 -> sift_states_backward:1650 -> update_cur_sifted_state:1843-1845 calls sift_states_bkref because state_log[str_idx]->has_backref. sift_states_bkref:2171 calls search_cur_bkref_entry (which itself reads the freed array) and 2191 sets entry = mctx->bkref_ents + first_idx; 2201/2203 read entry->node and entry->subexp_to/subexp_from from the freed entry, and 2248 reads entry++->more. first_idx < nbkref_ents, so the access is inside the released block.",
+   "evidence": null
+  },
+  {
+   "id": "U15",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2248,
+    "function": "sift_states_bkref",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1650
+    ],
+    [
+     "update_cur_sifted_state",
+     "lib/regexec.c",
+     1845
+    ],
+    [
+     "sift_states_bkref",
+     "lib/regexec.c",
+     2248
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "After re_free at lib/regexec.c:4282 mctx->bkref_ents still points to the released array (4285 is skipped on failure) and nbkref_ents is unchanged. The REG_ESPACE is swallowed at the 2853/2855 call site, so get_subexp returns REG_NOERROR and check_matching produces a match; prune_impossible_nodes:883 -> sift_states_backward:1650 -> update_cur_sifted_state:1843-1845 calls sift_states_bkref because state_log[str_idx]->has_backref. sift_states_bkref:2171 calls search_cur_bkref_entry (which itself reads the freed array) and 2191 sets entry = mctx->bkref_ents + first_idx; 2201/2203 read entry->node and entry->subexp_to/subexp_from from the freed entry, and 2248 reads entry++->more. first_idx < nbkref_ents, so the access is inside the released block.",
+   "evidence": null
+  },
+  {
+   "id": "U16",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2651,
+    "function": "transit_state_bkref",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2651
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "The free at lib/regexec.c:4282 occurs inside the get_subexp call of transit_state_bkref:2636, and the failure at that call site (2853) is ignored except for REG_NOMATCH (2855), so get_subexp returns REG_NOERROR (2859) and transit_state_bkref continues to the loop at 2645. When earlier match_ctx_add_entry calls of the same get_subexp invocation succeeded (nbkref_ents was raised above the bkc_idx recorded at 2635) and a later one hit the realloc failure at 4278-4282, the loop condition bkc_idx < mctx->nbkref_ents still holds, and 2650 computes bkref_ent = mctx->bkref_ents + bkc_idx from the freed array; 2651/2653/2657/2658 then read bkref_ent->node, subexp_to/subexp_from. Those entries were added with (bkref_node, bkref_str_idx) == (node_idx, cur_str_idx), so the 2651 test passes and the reads happen.",
+   "evidence": null
+  },
+  {
+   "id": "U17",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2653,
+    "function": "transit_state_bkref",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2653
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "The free at lib/regexec.c:4282 occurs inside the get_subexp call of transit_state_bkref:2636, and the failure at that call site (2853) is ignored except for REG_NOMATCH (2855), so get_subexp returns REG_NOERROR (2859) and transit_state_bkref continues to the loop at 2645. When earlier match_ctx_add_entry calls of the same get_subexp invocation succeeded (nbkref_ents was raised above the bkc_idx recorded at 2635) and a later one hit the realloc failure at 4278-4282, the loop condition bkc_idx < mctx->nbkref_ents still holds, and 2650 computes bkref_ent = mctx->bkref_ents + bkc_idx from the freed array; 2651/2653/2657/2658 then read bkref_ent->node, subexp_to/subexp_from. Those entries were added with (bkref_node, bkref_str_idx) == (node_idx, cur_str_idx), so the 2651 test passes and the reads happen.",
+   "evidence": null
+  },
+  {
+   "id": "U18",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2657,
+    "function": "transit_state_bkref",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2657
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "The free at lib/regexec.c:4282 occurs inside the get_subexp call of transit_state_bkref:2636, and the failure at that call site (2853) is ignored except for REG_NOMATCH (2855), so get_subexp returns REG_NOERROR (2859) and transit_state_bkref continues to the loop at 2645. When earlier match_ctx_add_entry calls of the same get_subexp invocation succeeded (nbkref_ents was raised above the bkc_idx recorded at 2635) and a later one hit the realloc failure at 4278-4282, the loop condition bkc_idx < mctx->nbkref_ents still holds, and 2650 computes bkref_ent = mctx->bkref_ents + bkc_idx from the freed array; 2651/2653/2657/2658 then read bkref_ent->node, subexp_to/subexp_from. Those entries were added with (bkref_node, bkref_str_idx) == (node_idx, cur_str_idx), so the 2651 test passes and the reads happen.",
+   "evidence": null
+  },
+  {
+   "id": "U19",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2658,
+    "function": "transit_state_bkref",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2658
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "The free at lib/regexec.c:4282 occurs inside the get_subexp call of transit_state_bkref:2636, and the failure at that call site (2853) is ignored except for REG_NOMATCH (2855), so get_subexp returns REG_NOERROR (2859) and transit_state_bkref continues to the loop at 2645. When earlier match_ctx_add_entry calls of the same get_subexp invocation succeeded (nbkref_ents was raised above the bkc_idx recorded at 2635) and a later one hit the realloc failure at 4278-4282, the loop condition bkc_idx < mctx->nbkref_ents still holds, and 2650 computes bkref_ent = mctx->bkref_ents + bkc_idx from the freed array; 2651/2653/2657/2658 then read bkref_ent->node, subexp_to/subexp_from. Those entries were added with (bkref_node, bkref_str_idx) == (node_idx, cur_str_idx), so the 2651 test passes and the reads happen.",
+   "evidence": null
+  },
+  {
+   "id": "U20",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2732,
+    "function": "get_subexp",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2732
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "After the free at lib/regexec.c:4282 the error is dropped at get_subexp:2855 and mctx->bkref_ents keeps pointing at the released array while nbkref_ents stays > 0. A later get_subexp invocation (another backref node at the same/next position in the 2636 loop, or after a new check_matching) calls search_cur_bkref_entry at 2726 on the freed array; since an entry with that str_idx exists, 2729-2730 sets entry = mctx->bkref_ents + cache_idx, and 2732 reads entry->node and 2734 reads entry++->more from the released block. No code between the free and this point can reset bkref_ents (match_ctx_clean only zeroes nbkref_ents, 4249-4250).",
+   "evidence": null
+  },
+  {
+   "id": "U21",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2734,
+    "function": "get_subexp",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2734
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "After the free at lib/regexec.c:4282 the error is dropped at get_subexp:2855 and mctx->bkref_ents keeps pointing at the released array while nbkref_ents stays > 0. A later get_subexp invocation (another backref node at the same/next position in the 2636 loop, or after a new check_matching) calls search_cur_bkref_entry at 2726 on the freed array; since an entry with that str_idx exists, 2729-2730 sets entry = mctx->bkref_ents + cache_idx, and 2732 reads entry->node and 2734 reads entry++->more from the released block. No code between the free and this point can reset bkref_ents (match_ctx_clean only zeroes nbkref_ents, 4249-4250).",
+   "evidence": null
+  },
+  {
+   "id": "U22",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 3280,
+    "function": "expand_bkref_cache",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2843
+    ],
+    [
+     "check_arrival",
+     "lib/regexec.c",
+     2989
+    ],
+    [
+     "expand_bkref_cache",
+     "lib/regexec.c",
+     3280
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "lib/regexec.c:4282 releases mctx->bkref_ents and leaves it dangling; the REG_ESPACE is dropped at get_subexp:2855 so scanning and later get_subexp/check_arrival calls continue. get_subexp:2843 -> check_arrival:2989 -> expand_bkref_cache:3267 calls search_cur_bkref_entry, which returns an index into the still-populated freed array; 3274 sets ent = mctx->bkref_ents + cache_idx_start and 3280/3283 read ent->node and ent->subexp_to/subexp_from from the freed entry, 3312 reads dfa->nexts[ent->node] with the freed ent->node, and 3342 reads ent++->more. All indices are below the unchanged nbkref_ents, so they designate the released block.",
+   "evidence": null
+  },
+  {
+   "id": "U23",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 3283,
+    "function": "expand_bkref_cache",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2843
+    ],
+    [
+     "check_arrival",
+     "lib/regexec.c",
+     2989
+    ],
+    [
+     "expand_bkref_cache",
+     "lib/regexec.c",
+     3283
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "lib/regexec.c:4282 releases mctx->bkref_ents and leaves it dangling; the REG_ESPACE is dropped at get_subexp:2855 so scanning and later get_subexp/check_arrival calls continue. get_subexp:2843 -> check_arrival:2989 -> expand_bkref_cache:3267 calls search_cur_bkref_entry, which returns an index into the still-populated freed array; 3274 sets ent = mctx->bkref_ents + cache_idx_start and 3280/3283 read ent->node and ent->subexp_to/subexp_from from the freed entry, 3312 reads dfa->nexts[ent->node] with the freed ent->node, and 3342 reads ent++->more. All indices are below the unchanged nbkref_ents, so they designate the released block.",
+   "evidence": null
+  },
+  {
+   "id": "U24",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 3292,
+    "function": "expand_bkref_cache",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2843
+    ],
+    [
+     "check_arrival",
+     "lib/regexec.c",
+     2989
+    ],
+    [
+     "expand_bkref_cache",
+     "lib/regexec.c",
+     3292
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "Same dangling array from the re_free at lib/regexec.c:4282 (error dropped at get_subexp:2855). In a later get_subexp:2843 -> check_arrival:2989 -> expand_bkref_cache, 3267/3274 obtain ent from the freed mctx->bkref_ents, 3280 reads ent->node and 3283 computes to_idx from the freed subexp_to/subexp_from; for an entry with subexp_from == subexp_to (empty backreference, e.g. 4096-escaped '\\(\\)\\1') the test to_idx == cur_str at 3286 holds and 3292 reads dfa->edests[ent->node] using the freed ent->node. The entry stays in place because nbkref_ents is unchanged and no successful realloc overwrites mctx->bkref_ents.",
+   "evidence": null
+  },
+  {
+   "id": "U25",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 3312,
+    "function": "expand_bkref_cache",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2843
+    ],
+    [
+     "check_arrival",
+     "lib/regexec.c",
+     2989
+    ],
+    [
+     "expand_bkref_cache",
+     "lib/regexec.c",
+     3312
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "lib/regexec.c:4282 releases mctx->bkref_ents and leaves it dangling; the REG_ESPACE is dropped at get_subexp:2855 so scanning and later get_subexp/check_arrival calls continue. get_subexp:2843 -> check_arrival:2989 -> expand_bkref_cache:3267 calls search_cur_bkref_entry, which returns an index into the still-populated freed array; 3274 sets ent = mctx->bkref_ents + cache_idx_start and 3280/3283 read ent->node and ent->subexp_to/subexp_from from the freed entry, 3312 reads dfa->nexts[ent->node] with the freed ent->node, and 3342 reads ent++->more. All indices are below the unchanged nbkref_ents, so they designate the released block.",
+   "evidence": null
+  },
+  {
+   "id": "U26",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 3342,
+    "function": "expand_bkref_cache",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2843
+    ],
+    [
+     "check_arrival",
+     "lib/regexec.c",
+     2989
+    ],
+    [
+     "expand_bkref_cache",
+     "lib/regexec.c",
+     3342
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "lib/regexec.c:4282 releases mctx->bkref_ents and leaves it dangling; the REG_ESPACE is dropped at get_subexp:2855 so scanning and later get_subexp/check_arrival calls continue. get_subexp:2843 -> check_arrival:2989 -> expand_bkref_cache:3267 calls search_cur_bkref_entry, which returns an index into the still-populated freed array; 3274 sets ent = mctx->bkref_ents + cache_idx_start and 3280/3283 read ent->node and ent->subexp_to/subexp_from from the freed entry, 3312 reads dfa->nexts[ent->node] with the freed ent->node, and 3342 reads ent++->more. All indices are below the unchanged nbkref_ents, so they designate the released block.",
+   "evidence": null
+  },
+  {
+   "id": "U27",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4262,
+    "function": "match_ctx_free",
+    "kind": "free"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     971
+    ],
+    [
+     "match_ctx_free",
+     "lib/regexec.c",
+     4262
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "match_ctx_add_entry:4282 does re_free (mctx->bkref_ents) on realloc failure, but 4275/4285 only assign the field on success, so the released pointer remains stored. match_ctx_clean (4249-4250) resets only nsub_tops and nbkref_ents, not bkref_ents, so when re_search_internal later reaches free_return (via 761, 793, 809, 839-841 or 866-869) it calls match_ctx_free at 971 because dfa->nbackref != 0; match_ctx_free calls match_ctx_clean (4260) and then re_free (mctx->bkref_ents) at 4262, i.e. a second free of the same block. Nothing in between clears or replaces the pointer.",
+   "evidence": null
+  },
+  {
+   "id": "U28",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4278,
+    "function": "match_ctx_add_entry",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4278
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "After the free at lib/regexec.c:4282, nbkref_ents still equals abkref_ents (the realloc branch was taken and abkref_ents is only doubled on success at 4288), so the next match_ctx_add_entry call takes the 4275 branch again and passes the dangling mctx->bkref_ents to re_realloc at 4278. realloc dereferences the freed chunk header, so the released block is accessed. Such a next call is reachable because the REG_ESPACE of the first failure is ignored at get_subexp:2855 and the loop at 2800 continues to further get_subexp_sub calls.",
+   "evidence": null
+  },
+  {
+   "id": "U29",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4282,
+    "function": "match_ctx_add_entry",
+    "kind": "free"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "The key of mctx->bkref_ents stays dangling after re_free at lib/regexec.c:4282 (4285 unreachable on failure) and nbkref_ents >= abkref_ents still holds, so a later match_ctx_add_entry again reaches 4278; keeping the same allocation pressure, re_realloc returns NULL and 4282 executes re_free on the already released block, which is a double free of the same block. That later call is reachable because the REG_ESPACE from the first failure is discarded at get_subexp:2855 (only REG_NOMATCH continues the loop) and the inner loop at 2800 calls get_subexp_sub again.",
+   "evidence": null
+  },
+  {
+   "id": "U30",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4291,
+    "function": "match_ctx_add_entry",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4291
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "match_ctx_clean (lib/regexec.c:4225-4251) frees the sub_tops but only sets nsub_tops = 0 and nbkref_ents = 0 at 4249-4250; mctx->bkref_ents keeps pointing at the block released at 4282. re_search_internal calls match_ctx_clean at 895 and loops again to check_matching at 862 with nbkref_ents = 0 < abkref_ents, so the 4275 realloc branch is skipped and entries are written into the freed array. When an earlier entry of the new attempt made nbkref_ents > 0, 4290-4291 reads bkref_ents[nbkref_ents-1].str_idx from the freed block and 4292 writes its .more field (the same str_idx values of the two adds make the equality hold).",
+   "evidence": null
+  },
+  {
+   "id": "U31",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4292,
+    "function": "match_ctx_add_entry",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4292
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "match_ctx_clean (lib/regexec.c:4225-4251) frees the sub_tops but only sets nsub_tops = 0 and nbkref_ents = 0 at 4249-4250; mctx->bkref_ents keeps pointing at the block released at 4282. re_search_internal calls match_ctx_clean at 895 and loops again to check_matching at 862 with nbkref_ents = 0 < abkref_ents, so the 4275 realloc branch is skipped and entries are written into the freed array. When an earlier entry of the new attempt made nbkref_ents > 0, 4290-4291 reads bkref_ents[nbkref_ents-1].str_idx from the freed block and 4292 writes its .more field (the same str_idx values of the two adds make the equality hold).",
+   "evidence": null
+  },
+  {
+   "id": "U32",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4294,
+    "function": "match_ctx_add_entry",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4294
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "After the failure at lib/regexec.c:4282, mctx->bkref_ents still points to the released array while match_ctx_clean at 4249-4250 sets only nbkref_ents = 0 (also done at 861 when the next attempt starts). The next check_matching therefore calls match_ctx_add_entry with nbkref_ents = 0 < abkref_ents, skips the 4275 branch, and executes 4294/4295/4296/4297, 4308 and 4310 on mctx->bkref_ents[nbkref_ents], i.e. writes node, str_idx, subexp_from, subexp_to, eps_reachable_subexps_map and more into the released block and increments nbkref_ents. The reachability of the second attempt from 895 -> 862 is unaffected by the dangling pointer.",
+   "evidence": null
+  },
+  {
+   "id": "U33",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4295,
+    "function": "match_ctx_add_entry",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4295
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "After the failure at lib/regexec.c:4282, mctx->bkref_ents still points to the released array while match_ctx_clean at 4249-4250 sets only nbkref_ents = 0 (also done at 861 when the next attempt starts). The next check_matching therefore calls match_ctx_add_entry with nbkref_ents = 0 < abkref_ents, skips the 4275 branch, and executes 4294/4295/4296/4297, 4308 and 4310 on mctx->bkref_ents[nbkref_ents], i.e. writes node, str_idx, subexp_from, subexp_to, eps_reachable_subexps_map and more into the released block and increments nbkref_ents. The reachability of the second attempt from 895 -> 862 is unaffected by the dangling pointer.",
+   "evidence": null
+  },
+  {
+   "id": "U34",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4296,
+    "function": "match_ctx_add_entry",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4296
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "After the failure at lib/regexec.c:4282, mctx->bkref_ents still points to the released array while match_ctx_clean at 4249-4250 sets only nbkref_ents = 0 (also done at 861 when the next attempt starts). The next check_matching therefore calls match_ctx_add_entry with nbkref_ents = 0 < abkref_ents, skips the 4275 branch, and executes 4294/4295/4296/4297, 4308 and 4310 on mctx->bkref_ents[nbkref_ents], i.e. writes node, str_idx, subexp_from, subexp_to, eps_reachable_subexps_map and more into the released block and increments nbkref_ents. The reachability of the second attempt from 895 -> 862 is unaffected by the dangling pointer.",
+   "evidence": null
+  },
+  {
+   "id": "U35",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4297,
+    "function": "match_ctx_add_entry",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4297
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "After the failure at lib/regexec.c:4282, mctx->bkref_ents still points to the released array while match_ctx_clean at 4249-4250 sets only nbkref_ents = 0 (also done at 861 when the next attempt starts). The next check_matching therefore calls match_ctx_add_entry with nbkref_ents = 0 < abkref_ents, skips the 4275 branch, and executes 4294/4295/4296/4297, 4308 and 4310 on mctx->bkref_ents[nbkref_ents], i.e. writes node, str_idx, subexp_from, subexp_to, eps_reachable_subexps_map and more into the released block and increments nbkref_ents. The reachability of the second attempt from 895 -> 862 is unaffected by the dangling pointer.",
+   "evidence": null
+  },
+  {
+   "id": "U36",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4308,
+    "function": "match_ctx_add_entry",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4308
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "After the failure at lib/regexec.c:4282, mctx->bkref_ents still points to the released array while match_ctx_clean at 4249-4250 sets only nbkref_ents = 0 (also done at 861 when the next attempt starts). The next check_matching therefore calls match_ctx_add_entry with nbkref_ents = 0 < abkref_ents, skips the 4275 branch, and executes 4294/4295/4296/4297, 4308 and 4310 on mctx->bkref_ents[nbkref_ents], i.e. writes node, str_idx, subexp_from, subexp_to, eps_reachable_subexps_map and more into the released block and increments nbkref_ents. The reachability of the second attempt from 895 -> 862 is unaffected by the dangling pointer.",
+   "evidence": null
+  },
+  {
+   "id": "U37",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4310,
+    "function": "match_ctx_add_entry",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4310
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "After the failure at lib/regexec.c:4282, mctx->bkref_ents still points to the released array while match_ctx_clean at 4249-4250 sets only nbkref_ents = 0 (also done at 861 when the next attempt starts). The next check_matching therefore calls match_ctx_add_entry with nbkref_ents = 0 < abkref_ents, skips the 4275 branch, and executes 4294/4295/4296/4297, 4308 and 4310 on mctx->bkref_ents[nbkref_ents], i.e. writes node, str_idx, subexp_from, subexp_to, eps_reachable_subexps_map and more into the released block and increments nbkref_ents. The reachability of the second attempt from 895 -> 862 is unaffected by the dangling pointer.",
+   "evidence": null
+  },
+  {
+   "id": "U38",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4328,
+    "function": "search_cur_bkref_entry",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2726
+    ],
+    [
+     "search_cur_bkref_entry",
+     "lib/regexec.c",
+     4328
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "The re_free at lib/regexec.c:4282 leaves mctx->bkref_ents dangling with nbkref_ents > 0 after the error is dropped at get_subexp:2855. get_subexp:2726 calls search_cur_bkref_entry, which sets right = last = mctx->nbkref_ents at 4324 and binary-searches the freed array: 4328 reads mctx->bkref_ents[mid].str_idx and 4333 reads mctx->bkref_ents[left].str_idx. With nbkref_ents >= 1 the loop body at 4327-4328 executes (mid < nbkref_ents), and 4333 executes for left < last, so both reads access the released block whose pointer was never cleared or replaced.",
+   "evidence": null
+  },
+  {
+   "id": "U39",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4333,
+    "function": "search_cur_bkref_entry",
+    "kind": "callee"
+   },
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2726
+    ],
+    [
+     "search_cur_bkref_entry",
+     "lib/regexec.c",
+     4333
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "The re_free at lib/regexec.c:4282 leaves mctx->bkref_ents dangling with nbkref_ents > 0 after the error is dropped at get_subexp:2855. get_subexp:2726 calls search_cur_bkref_entry, which sets right = last = mctx->nbkref_ents at 4324 and binary-searches the freed array: 4328 reads mctx->bkref_ents[mid].str_idx and 4333 reads mctx->bkref_ents[left].str_idx. With nbkref_ents >= 1 the loop body at 4327-4328 executes (mid < nbkref_ents), and 4333 executes for left < last, so both reads access the released block whose pointer was never cleared or replaced.",
+   "evidence": null
+  }
+ ],
+ "seconds": 1625.3
+}

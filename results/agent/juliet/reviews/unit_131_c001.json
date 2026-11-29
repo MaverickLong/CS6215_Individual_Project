@@ -1,0 +1,62 @@
+{
+ "id": "unit_131_c001",
+ "subject": "unit_131",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9728,
+  "completion_tokens": 1078
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     18
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     9
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In part_a.c func_2: data = malloc(100) (line 12), the NULL check at line 13 passes on a feasible path, free(data) at line 17 releases the block and data is not cleared or reassigned afterwards. Line 18 calls func_1(&data); part_b.c:7 reloads the very same stale pointer from that location and part_b.c:9 passes it to printLine. In io.c the NULL check at line 13 succeeds (the dangling pointer is non-NULL) and printf at line 15 dereferences the released block, reading freed memory. The only printLine definition in the sources is io.c:11, so the callee named in the use path is the one actually reached.",
+   "evidence": null
+  }
+ ],
+ "seconds": 32.1
+}

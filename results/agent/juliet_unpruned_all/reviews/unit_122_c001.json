@@ -1,0 +1,57 @@
+{
+ "id": "unit_122_c001",
+ "subject": "unit_122",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8341,
+  "completion_tokens": 886
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_b.c",
+    "line": 12,
+    "function": "func_1",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     12
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "func_2 allocates the block at part_a.c:12 (exiting on NULL at line 13), initializes it, releases it with free(data) at part_a.c:22, and then passes &data to func_1 at part_a.c:23 without reassigning data. In func_1, part_b.c:8 casts the argument and part_b.c:10 loads the pointer back from that location; the location still holds the freed pointer. The dereference data[0] at part_b.c:12 is then passed to printIntLine (defined at io.c:27), so the freed block is actually read. Nothing between the free and the use overwrites data or &data, and the freed block is the one used. Same block, freed then read: genuine use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 22.4
+}

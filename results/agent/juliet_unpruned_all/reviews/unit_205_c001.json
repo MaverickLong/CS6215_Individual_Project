@@ -1,0 +1,57 @@
+{
+ "id": "unit_205_c001",
+ "subject": "unit_205",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 7,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 37420,
+  "completion_tokens": 3372
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     28
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In part_a.c:10 globalReturnsTrue() (io.c:148-151) always returns 1, so the malloc at part_a.c:12 executes; a null result exits at line 13, so on the witness path the block is a real heap block. part_a.c:23 calls free(data) on it. data is a local that is not reassigned or nulled afterwards, and the second condition at part_a.c:25 also calls globalReturnsTrue(), which unconditionally returns 1, so part_a.c:28 executes and passes &data[0] to printStructLine. The only definition of printStructLine is io.c:87-90, and io.c:89 reads structTwoIntsStruct->intOne and structTwoIntsStruct->intTwo, i.e. loads from the freed block. No macro redefinitions of free/malloc/printf and no second copy of func_1, io.c or printStructLine exist in the sources, so the pointer still refers to the released block at the use. The claim stands as a genuine use-after-free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 57.2
+}

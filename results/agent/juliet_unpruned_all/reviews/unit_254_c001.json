@@ -1,0 +1,57 @@
+{
+ "id": "unit_254_c001",
+ "subject": "unit_254",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 17353,
+  "completion_tokens": 1720
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "globalFive is initialized to 5 at io.c:175 and is only read (part_a.c:10, 19), so both blocks in func_1 execute. data is malloc'ed at part_a.c:12 (exit(-1) at 13 if NULL), freed at part_a.c:17, and never set to NULL or reassigned afterwards, so the local still holds the freed address. At part_a.c:19 the same true condition re-enters the second block, and part_a.c:22 passes the dangling pointer to printLine. In printLine the check at io.c:13 is true (pointer non-NULL, unchanged), so printf(\"%s\\n\", line) at io.c:15 dereferences the released block. No overwrite or conflicting condition exists between free and use.",
+   "evidence": null
+  }
+ ],
+ "seconds": 25.2
+}

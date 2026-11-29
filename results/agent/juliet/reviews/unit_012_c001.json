@@ -1,0 +1,62 @@
+{
+ "id": "unit_012_c001",
+ "subject": "unit_012",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 16134,
+  "completion_tokens": 1714
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     18
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     9
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "func_2 mallocs at part_a.c:12 and exits if NULL (line 13), frees the block at part_a.c:17, then passes the address of the still-holding local (func_1(&data), part_a.c:18). func_1 loads the freed pointer unchanged at part_b.c:7 (`wchar_t * data = *dataPtr;`) and passes it to printWLine at part_b.c:9. printWLine's `line != NULL` check at io.c:21 succeeds because free does not null the pointer, and wprintf at io.c:23 dereferences the released block. No assignment overwrites the pointer location between the free and the use, and no call on the path exits or aborts, so the use-after-free is real.",
+   "evidence": null
+  }
+ ],
+ "seconds": 63.1
+}

@@ -1,0 +1,115 @@
+{
+ "id": "c079",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-benchmark.c",
+  "line": 712,
+  "function": "main"
+ },
+ "common_caller": {
+  "function": "main",
+  "file": "src/redis-benchmark.c"
+ },
+ "status": "submitted",
+ "turns": 19,
+ "rejections": 1,
+ "usage": {
+  "prompt_tokens": 653769,
+  "completion_tokens": 45368
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     712
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     711
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "The witness is feasible and reaches a genuine use of freed memory. parseOptions sets config.loop=1 for -l (src/redis-benchmark.c:528-529), and with a command in the remaining arguments argc>0 (src/redis-benchmark.c:702), so the do-while at src/redis-benchmark.c:709-713 repeats. In iteration 1, redisFormatCommandArgv at line 710 sets cmd to a fresh malloc'ed buffer A (deps/hiredis/hiredis.c:953,969); benchmark at line 711 uses it, and free(cmd) at line 712 releases A. On the next iteration, redisFormatCommandArgv at line 710 fails its malloc at deps/hiredis/hiredis.c:953-955 and returns -1 without writing *target; *target is only assigned at line 969 on success. Thus main's cmd is still the freed A and len is -1. Line 711 passes that to benchmark, whose line 468 calls createClient(cmd,len,NULL), and createClient line 369 (from == NULL) calls sdscatlen(c->obuf,cmd,len). With len=(size_t)-1, deps/hiredis/sds.c sdsMakeRoomFor is called with SIZE_MAX; for the empty obuf, len+addlen at lines 206-210 wraps to 0xFFFFF, the s_malloc at line 227 allocates a ~1MB buffer, and then sdscatlen line 381 executes memcpy(s+curlen,t,len) with t == A, reading the block freed at src/redis-benchmark.c:712. The intervening code never assigns a new value to main's cmd. Allocation failure/success is feasible per the stated model.",
+   "evidence": null
+  },
+  {
+   "id": "U2",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "pointer": "local50*",
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     712
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     711
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     381
+    ]
+   ],
+   "review": "refuted",
+   "review_explanation": "This claim names the wrong copy of sdscatlen. redis-benchmark includes the hiredis sds explicitly: src/redis-benchmark.c:43 is `#include <sds.h> /* Use hiredis sds. */`. The benchmark object list contains no sds.o (src/Makefile:135: ae.o anet.o redis-benchmark.o adlist.o zmalloc.o) and the benchmark link at src/Makefile:201 uses ../deps/hiredis/libhiredis.a, whose sds.o is built from deps/hiredis/sds.c (deps/hiredis/Makefile:6,63). The src/sds.c copy is compiled into redis-server via REDIS_SERVER_OBJ (src/Makefile:130), not into redis-benchmark. Therefore the call at src/redis-benchmark.c:369 in createClient resolves to deps/hiredis/sds.c sdscatlen, and the claimed use at src/sds.c:381 never executes in this program. The witness may describe the analogous hiredis use (U1), but not the src/sds.c use.",
+   "evidence": {
+    "file": "src/redis-benchmark.c",
+    "line": 369,
+    "function": "createClient"
+   }
+  }
+ ],
+ "seconds": 1748.1
+}

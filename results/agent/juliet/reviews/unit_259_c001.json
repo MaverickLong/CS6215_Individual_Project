@@ -1,0 +1,57 @@
+{
+ "id": "unit_259_c001",
+ "subject": "unit_259",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8644,
+  "completion_tokens": 927
+ },
+ "uses": [
+  {
+   "id": "U1",
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_b.c",
+    "line": 9,
+    "function": "func_1",
+    "kind": "callee"
+   },
+   "pointer": "local1*",
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     9
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "part_a.c:22 frees `data`; nothing reassigns `data` afterwards (the only later statement is part_a.c:23 `func_1(&data)`). func_1 loads the pointer again from the same location at part_b.c:7 (`int64_t * data = *dataPtr;`), so it still holds the dangling value, and part_b.c:9 `printLongLongLine(data[0])` dereferences the released block. The execution is feasible: malloc can succeed (part_a.c:12-13 only exits on NULL), the loop at part_a.c:16-19 just fills the block, and the free at part_a.c:22 releases it before the dereference. U1 at part_b.c:9 is therefore a genuine use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 37.1
+}

@@ -1,0 +1,57 @@
+{
+ "id": "unit_086_c001",
+ "subject": "unit_086",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 18572,
+  "completion_tokens": 1760
+ },
+ "uses": [
+  {
+   "id": "U3",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "globalTrue is defined as 1 in io.c:173 and is not modified between part_a.c:10 and part_a.c:19, so both if-blocks in func_1 run. data is assigned malloc(100*sizeof(wchar_t)) at part_a.c:12 (the NULL check at :13 only exits on allocation failure, so a successful allocation is feasible) and freed at part_a.c:17. Nothing between the free and the use writes to the local data: line 19 re-tests globalTrue and line 22 passes the still-dangling, non-NULL pointer to printWLine. printWLine checks line != NULL (io.c:21) and then dereferences the freed block in wprintf(L\"%ls\\n\", line) at io.c:23. Hence control flows sequentially from the free to the use, the block was really released, and the pointer still refers to that same released block at the use. No overwrite, no nulling, no contradicting conditions found.",
+   "evidence": null
+  }
+ ],
+ "seconds": 32.5
+}

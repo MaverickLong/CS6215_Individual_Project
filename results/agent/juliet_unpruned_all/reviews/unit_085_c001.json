@@ -1,0 +1,52 @@
+{
+ "id": "unit_085_c001",
+ "subject": "unit_085",
+ "free": {
+  "file": "part_a.c",
+  "line": 24,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8069,
+  "completion_tokens": 588
+ },
+ "uses": [
+  {
+   "id": "U2",
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 29,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "pointer": "value0",
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     29
+    ]
+   ],
+   "review": "confirmed",
+   "review_explanation": "In func_1 (part_a.c) data is allocated at line 14, non-null checked at 15, initialized at 18-21, and freed at line 24. STATIC_CONST_FIVE is the constant 5 (part_a.c:5), so the second if at line 26 is taken and line 29 evaluates data[0] (the argument to printLongLine, io.c:42), dereferencing the block freed at line 24. Nothing reassigns data between the free and the use, so the same pointer still refers to the released block: real use after free.",
+   "evidence": null
+  }
+ ],
+ "seconds": 14.4
+}
