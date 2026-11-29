@@ -9,12 +9,20 @@ task and the subjects follow the CRED paper (Yan, Sui, Chen and Xue, ICSE
 2018). CRED has no public release, so the symbolic baseline is the Clang Static
 Analyzer, one of the tools that paper compares against.
 
-## Status
+## The analyzer
 
-In place: the baseline, the evaluation subjects, and the pair frontend. The
-pair frontend is the mechanical first half of the neuro-symbolic analyzer. It
-proposes candidate pairs of a free and a later use. The agent that filters
-these pairs is not in the repository yet.
+The neuro-symbolic analyzer has two parts.
+
+1. The pair frontend is mechanical. It reads the LLVM IR and proposes
+   candidate pairs of a free and a later use, in two tiers. Tier 1 pairs are
+   strict and are reported as they are. Tier 2 pairs are loose.
+2. The agent is a language model with tools. It judges every tier 2 pair in
+   its own sandbox. A verdict of use after free needs a witness path, and the
+   witness is checked mechanically against the call graph and the control
+   flow graphs.
+
+The report of the analyzer is the tier 1 pairs plus the tier 2 pairs the agent
+keeps.
 
 ## Layout
 
@@ -22,6 +30,7 @@ these pairs is not in the repository yet.
 |---|---|
 | `baseline/` | Scripts that run the Clang Static Analyzer baseline |
 | `frontend/` | The pair frontend: fact extractor, analysis, tests, evaluation scripts |
+| `agent/` | The agent: sandbox, tools, witness check, runner, scoring scripts |
 | `docker/` | Dockerfile of the analysis environment |
 | `subjects/src/` | Sources of the evaluation subjects |
 | `subjects/build_subject.sh` | Build recipe shared by the baseline and the frontend |
@@ -30,8 +39,11 @@ these pairs is not in the repository yet.
 | `subjects/juliet_flaws.csv` | The flawed free and the flawed use of every flawed unit |
 | `subjects/strip_juliet_labels.py` | Script that produces the stripped units |
 | `subjects/reference_points.csv` | Known bugs and baseline warnings used as reference points |
+| `subjects/cred_reported.csv` | The numbers the CRED paper reports for the five subjects |
+| `subjects/hand_triage.csv` | Free sites checked by hand, with the verdict |
 | `results/baseline/` | Baseline output |
 | `results/frontend/` | Pair frontend output |
+| `results/agent/` | Agent output: verdicts, witnesses, scores |
 | `docs/` | Notes. Start at [docs/README.md](docs/README.md) |
 
 ## Subjects
@@ -47,8 +59,10 @@ these pairs is not in the repository yet.
 
 ## Reproducing the results
 
-The only requirement is Docker. Tested with Docker 28.5.1 on an arm64 host.
-Run the commands from the repository root.
+The baseline and the pair frontend only need Docker. The agent also needs
+Python 3 with the `openai` package on the host and a model endpoint. Tested
+with Docker 28.5.1 on an arm64 host. Run the commands from the repository
+root.
 
 1. Build the image.
 
@@ -69,8 +83,26 @@ Run the commands from the repository root.
    docker run --rm -v "$PWD":/work cs6215-uaf frontend/run_all.sh
    ```
 
-The result files are deterministic, so `git status` should show no changes
-after either run.
+4. Run the agent. This step runs on the host, because it starts one sandbox
+   container per agent. It needs the frontend facts of step 3 in
+   `build/frontend`. With 12 agents at a time it takes about four hours and
+   about 40 million tokens.
+
+   ```sh
+   export SOCLAAS_BASE_URL=<OpenAI compatible URL>
+   export SOCLAAS_API_KEY=<key>
+   export SOCLAAS_MODEL=x-test-2
+   AGENT_PYTHON="uv run --with openai==3.60.0 python" agent/run_all.sh
+   ```
+
+   Without `uv`, install `openai` into the host Python and run
+   `agent/run_all.sh`. `AGENT_JOBS` sets the number of agents that run at the
+   same time.
+
+The result files of steps 2 and 3 are deterministic, so `git status` should
+show no changes after either run. The agent is not deterministic. It keeps
+finished cases in `results/agent`, so step 4 does nothing new until that
+directory is removed, and a fresh run can give other verdicts.
 
 ## Expected baseline output
 
@@ -96,15 +128,36 @@ subject with `pairs.json` and `summary.txt`, `references.csv` and
 `ablation.csv`. The numbers are explained in
 [docs/frontend.md](docs/frontend.md).
 
-| Subject | Result |
-|---|---|
-| Tests | 31 runs, 0 failures |
-| Juliet CWE-416 | 138 of 138 found, 126 by tier 1, no pair in a fixed unit |
-| ed | 0 pairs |
-| sed | 50 pairs at 6 free sites |
-| gzip | 223 pairs at 5 free sites |
-| redis | 1715 pairs at 67 free sites |
-| phptrace | 0 pairs |
+The tests should report 33 runs and 0 failures.
+
+| Subject | Tier 1 pairs | Tier 2 pairs | False pairs | Missed bugs |
+|---|---|---|---|---|
+| Juliet CWE-416 | 126 | 12 | 0 | 0 of 138 |
+| ed | 0 | 0 | not labelled | not labelled |
+| sed | 1 | 49 | not labelled | not labelled |
+| gzip | 0 | 223 | not labelled | not labelled |
+| redis | 0 | 1715 | not labelled | not labelled |
+| phptrace | 0 | 0 | not labelled | not labelled |
+
+## Expected agent output
+
+`results/agent/` holds one directory per run and the files `projects.csv` and
+`references.csv`. The numbers are explained in
+[docs/agent.md](docs/agent.md). The agent is not deterministic, so a fresh
+run can differ from these.
+
+| Subject | Tier 1 pairs | Tier 2 pairs | Kept by the agent | Reported pairs | Reported free sites |
+|---|---|---|---|---|---|
+| Juliet CWE-416 | 126 | 12 | 12 | 138 | |
+| ed | 0 | 0 | 0 | 0 | 0 |
+| sed | 1 | 49 | 41 | 42 | 4 |
+| gzip | 0 | 223 | 1 | 1 | 1 |
+| redis | 0 | 1715 | 113 | 113 | 13 |
+| phptrace | 0 | 0 | 0 | 0 | 0 |
+
+On Juliet the analyzer finds 138 of 138 known bugs with no false pair. The
+baseline finds 36. The tests of the witness check should report 10 tests and
+0 failures.
 
 ## Other commands
 
@@ -118,6 +171,12 @@ Regenerate the stripped Juliet units:
 
 ```sh
 docker run --rm -v "$PWD":/work cs6215-uaf python3 -I subjects/strip_juliet_labels.py subjects/src/juliet/C subjects/juliet_stripped subjects/juliet_labels.csv subjects/juliet_flaws.csv
+```
+
+Run the agent on one subject, here sed with 5 agents at a time:
+
+```sh
+uv run --with openai==3.60.0 python agent/run_agents.py project sed results/frontend/sed/pairs.json build/frontend/facts/sed subjects/src/sed/sed-4.2 results/agent/sed --strip-prefix /tmp/build/sed/ --jobs 5
 ```
 
 List the switches of the pair frontend:
