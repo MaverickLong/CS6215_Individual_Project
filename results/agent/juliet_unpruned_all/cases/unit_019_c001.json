@@ -1,0 +1,180 @@
+{
+ "id": "unit_019_c001",
+ "subject": "unit_019",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9544,
+  "completion_tokens": 1359
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 14,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     14
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 is the memset at part_a.c:14, which runs on the freshly malloc'ed buffer (line 12) before the free at part_a.c:17. There is no loop in func_1, so line 14 can never execute after line 17; the memory is still valid at that point.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U2 is the store data[100-1]='\\0' at part_a.c:15, which is executed before the free at part_a.c:17 in straight-line code with no loop back, so it cannot follow the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "GLOBAL_CONST_FIVE is const int = 5 (io.c:168), so both if-blocks in func_1 execute. malloc at part_a.c:12 gives a 100-byte block stored in data; free(data) at part_a.c:17 releases it; the pointer is not reassigned or nulled in between; line 22 calls printLine(data) with the dangling pointer, and printLine dereferences it at io.c:15 with printf(\"%s\\n\", line) since line != NULL. That is a read of freed memory.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100); data != NULL (else exit at line 13)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 17,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block; data still holds the pointer"
+    },
+    {
+     "file": "part_a.c",
+     "line": 19,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "GLOBAL_CONST_FIVE == 5 is true (io.c:168), so the second block runs; data is not reassigned"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printLine",
+     "note": "printLine(data) passes the dangling pointer"
+    },
+    {
+     "file": "io.c",
+     "line": 15,
+     "function": "printLine",
+     "kind": "use",
+     "callee": "",
+     "note": "printf(\"%s\\n\", line) dereferences the freed buffer"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 103.5
+}

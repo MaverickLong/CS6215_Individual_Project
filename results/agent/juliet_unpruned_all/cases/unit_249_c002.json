@@ -1,0 +1,60 @@
+{
+ "id": "unit_249_c002",
+ "subject": "unit_249",
+ "free": {
+  "file": "part_a.c",
+  "line": 53,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5493,
+  "completion_tokens": 573
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 49,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     53
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     49
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2, `data` is malloc'd at part_a.c:43 and initialized in the loop at part_a.c:47-50, where the store `data[i] = 5L` (line 49) is the only use. `free(data)` happens afterwards at part_a.c:53, at the end of the same `if(globalTrue)` block. After the free, the only code is the empty `if(globalTrue) { ; }` at lines 55-59, which does not touch `data`, and the loop at 47-50 has already terminated before the free. Hence the store at line 49 can only execute before the free, never after it.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 34.2
+}

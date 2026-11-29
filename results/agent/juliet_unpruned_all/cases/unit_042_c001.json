@@ -1,0 +1,180 @@
+{
+ "id": "unit_042_c001",
+ "subject": "unit_042",
+ "free": {
+  "file": "part_a.c",
+  "line": 27,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5787,
+  "completion_tokens": 716
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 24,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 (wmemset at part_a.c:24) and U2 (store at part_a.c:25) are in a straight-line block that runs before the free at part_a.c:27; func_1 has no loop or goto, so those uses can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 25,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     25
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 (wmemset at part_a.c:24) and U2 (store at part_a.c:25) are in a straight-line block that runs before the free at part_a.c:27; func_1 has no loop or goto, so those uses can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     32
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "data is malloc'd at part_a.c:22 and freed at part_a.c:27; it is never reset to NULL or reassigned afterwards. staticReturnsTrue() returns 1 at line 5, so the second branch at line 29 is taken and printWLine(data) at line 32 dereferences the freed block inside wprintf at io.c:23.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(wchar_t)), fresh block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 27,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block; data is not nulled"
+    },
+    {
+     "file": "part_a.c",
+     "line": 29,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "staticReturnsTrue() returns 1 (line 7), so the branch is taken"
+    },
+    {
+     "file": "part_a.c",
+     "line": 32,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printWLine",
+     "note": "printWLine(data) called with the dangling pointer"
+    },
+    {
+     "file": "io.c",
+     "line": 23,
+     "function": "printWLine",
+     "kind": "use",
+     "callee": "",
+     "note": "wprintf(L\"%ls\\n\", line) dereferences the freed data"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 79.6
+}

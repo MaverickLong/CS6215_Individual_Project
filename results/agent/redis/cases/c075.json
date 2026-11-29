@@ -1,0 +1,1766 @@
+{
+ "id": "c075",
+ "subject": "redis",
+ "free": {
+  "file": "src/object.c",
+  "line": 312,
+  "function": "decrRefCount"
+ },
+ "common_caller": {
+  "function": "clusterReadHandler",
+  "file": "src/cluster.c"
+ },
+ "status": "submitted",
+ "turns": 22,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 933772,
+  "completion_tokens": 60433
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 1453,
+    "function": "catClientInfoString",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     115
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     257
+    ],
+    [
+     "asyncCloseClientOnOutputBufferLimitReached",
+     "src/networking.c",
+     1820
+    ],
+    [
+     "catClientInfoString",
+     "src/networking.c",
+     1453
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The use is catClientInfoString's load of client->name at networking.c:1453, reached only from asyncCloseClientOnOutputBufferLimitReached (1820) <- _addReplyObjectToList (257) <- addReply(341) <- pubsubUnsubscribeChannel (pubsub.c:115). But freeClient calls pubsubUnsubscribeAllChannels(c,0) (networking.c:825) with notify=0, so the addReply in pubsub.c:114-115 is never executed. Even if it were, this whole subtree runs before the free at networking.c:872/object.c:312 in the same freeClient call, and freeClient has already set server.master=NULL at line 860 (replication.c:1765) before decrypting the name at 872.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 238,
+    "function": "freeStringObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     238
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These are the loads in freeStringObject/freeListObject/freeSetObject/freeZsetObject/freeHashObject (object.c:238-289), called from the switch at object.c:305-309 of the very decrRefCount invocation that reaches zfree(o) at object.c:312. They therefore execute before the free, not after it. A later re-entry into freeClient with the same client is impossible: the only client freed here is server.master (replication.c:1730), and freeClient sets server.master=NULL at networking.c:860 (via replication.c:1765), unlinks the client at 837 and zfree's it at 876, so the location server.master->name cannot be re-read.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 239,
+    "function": "freeStringObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These are the loads in freeStringObject/freeListObject/freeSetObject/freeZsetObject/freeHashObject (object.c:238-289), called from the switch at object.c:305-309 of the very decrRefCount invocation that reaches zfree(o) at object.c:312. They therefore execute before the free, not after it. A later re-entry into freeClient with the same client is impossible: the only client freed here is server.master (replication.c:1730), and freeClient sets server.master=NULL at networking.c:860 (via replication.c:1765), unlinks the client at 837 and zfree's it at 876, so the location server.master->name cannot be re-read.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 244,
+    "function": "freeListObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     244
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These are the loads in freeStringObject/freeListObject/freeSetObject/freeZsetObject/freeHashObject (object.c:238-289), called from the switch at object.c:305-309 of the very decrRefCount invocation that reaches zfree(o) at object.c:312. They therefore execute before the free, not after it. A later re-entry into freeClient with the same client is impossible: the only client freed here is server.master (replication.c:1730), and freeClient sets server.master=NULL at networking.c:860 (via replication.c:1765), unlinks the client at 837 and zfree's it at 876, so the location server.master->name cannot be re-read.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 246,
+    "function": "freeListObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These are the loads in freeStringObject/freeListObject/freeSetObject/freeZsetObject/freeHashObject (object.c:238-289), called from the switch at object.c:305-309 of the very decrRefCount invocation that reaches zfree(o) at object.c:312. They therefore execute before the free, not after it. A later re-entry into freeClient with the same client is impossible: the only client freed here is server.master (replication.c:1730), and freeClient sets server.master=NULL at networking.c:860 (via replication.c:1765), unlinks the client at 837 and zfree's it at 876, so the location server.master->name cannot be re-read.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 254,
+    "function": "freeSetObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     254
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These are the loads in freeStringObject/freeListObject/freeSetObject/freeZsetObject/freeHashObject (object.c:238-289), called from the switch at object.c:305-309 of the very decrRefCount invocation that reaches zfree(o) at object.c:312. They therefore execute before the free, not after it. A later re-entry into freeClient with the same client is impossible: the only client freed here is server.master (replication.c:1730), and freeClient sets server.master=NULL at networking.c:860 (via replication.c:1765), unlinks the client at 837 and zfree's it at 876, so the location server.master->name cannot be re-read.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 256,
+    "function": "freeSetObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These are the loads in freeStringObject/freeListObject/freeSetObject/freeZsetObject/freeHashObject (object.c:238-289), called from the switch at object.c:305-309 of the very decrRefCount invocation that reaches zfree(o) at object.c:312. They therefore execute before the free, not after it. A later re-entry into freeClient with the same client is impossible: the only client freed here is server.master (replication.c:1730), and freeClient sets server.master=NULL at networking.c:860 (via replication.c:1765), unlinks the client at 837 and zfree's it at 876, so the location server.master->name cannot be re-read.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 259,
+    "function": "freeSetObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These are the loads in freeStringObject/freeListObject/freeSetObject/freeZsetObject/freeHashObject (object.c:238-289), called from the switch at object.c:305-309 of the very decrRefCount invocation that reaches zfree(o) at object.c:312. They therefore execute before the free, not after it. A later re-entry into freeClient with the same client is impossible: the only client freed here is server.master (replication.c:1730), and freeClient sets server.master=NULL at networking.c:860 (via replication.c:1765), unlinks the client at 837 and zfree's it at 876, so the location server.master->name cannot be re-read.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 268,
+    "function": "freeZsetObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     268
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These are the loads in freeStringObject/freeListObject/freeSetObject/freeZsetObject/freeHashObject (object.c:238-289), called from the switch at object.c:305-309 of the very decrRefCount invocation that reaches zfree(o) at object.c:312. They therefore execute before the free, not after it. A later re-entry into freeClient with the same client is impossible: the only client freed here is server.master (replication.c:1730), and freeClient sets server.master=NULL at networking.c:860 (via replication.c:1765), unlinks the client at 837 and zfree's it at 876, so the location server.master->name cannot be re-read.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 270,
+    "function": "freeZsetObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     270
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These are the loads in freeStringObject/freeListObject/freeSetObject/freeZsetObject/freeHashObject (object.c:238-289), called from the switch at object.c:305-309 of the very decrRefCount invocation that reaches zfree(o) at object.c:312. They therefore execute before the free, not after it. A later re-entry into freeClient with the same client is impossible: the only client freed here is server.master (replication.c:1730), and freeClient sets server.master=NULL at networking.c:860 (via replication.c:1765), unlinks the client at 837 and zfree's it at 876, so the location server.master->name cannot be re-read.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 276,
+    "function": "freeZsetObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These are the loads in freeStringObject/freeListObject/freeSetObject/freeZsetObject/freeHashObject (object.c:238-289), called from the switch at object.c:305-309 of the very decrRefCount invocation that reaches zfree(o) at object.c:312. They therefore execute before the free, not after it. A later re-entry into freeClient with the same client is impossible: the only client freed here is server.master (replication.c:1730), and freeClient sets server.master=NULL at networking.c:860 (via replication.c:1765), unlinks the client at 837 and zfree's it at 876, so the location server.master->name cannot be re-read.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 284,
+    "function": "freeHashObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     284
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These are the loads in freeStringObject/freeListObject/freeSetObject/freeZsetObject/freeHashObject (object.c:238-289), called from the switch at object.c:305-309 of the very decrRefCount invocation that reaches zfree(o) at object.c:312. They therefore execute before the free, not after it. A later re-entry into freeClient with the same client is impossible: the only client freed here is server.master (replication.c:1730), and freeClient sets server.master=NULL at networking.c:860 (via replication.c:1765), unlinks the client at 837 and zfree's it at 876, so the location server.master->name cannot be re-read.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 286,
+    "function": "freeHashObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These are the loads in freeStringObject/freeListObject/freeSetObject/freeZsetObject/freeHashObject (object.c:238-289), called from the switch at object.c:305-309 of the very decrRefCount invocation that reaches zfree(o) at object.c:312. They therefore execute before the free, not after it. A later re-entry into freeClient with the same client is impossible: the only client freed here is server.master (replication.c:1730), and freeClient sets server.master=NULL at networking.c:860 (via replication.c:1765), unlinks the client at 837 and zfree's it at 876, so the location server.master->name cannot be re-read.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 289,
+    "function": "freeHashObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These are the loads in freeStringObject/freeListObject/freeSetObject/freeZsetObject/freeHashObject (object.c:238-289), called from the switch at object.c:305-309 of the very decrRefCount invocation that reaches zfree(o) at object.c:312. They therefore execute before the free, not after it. A later re-entry into freeClient with the same client is impossible: the only client freed here is server.master (replication.c:1730), and freeClient sets server.master=NULL at networking.c:860 (via replication.c:1765), unlinks the client at 837 and zfree's it at 876, so the location server.master->name cannot be re-read.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 302,
+    "function": "decrRefCount",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     302
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "object.c:302-304 are the refcount/type loads at the start of the same decrRefCount(o) call whose zfree(o) is at object.c:312; they precede the free in program order within that single invocation. No second invocation on the same object exists: the object is the name of server.master, freeClient resets server.master to NULL at networking.c:860 before freeing the name at 872, and frees the client struct at 876, so the location cannot be loaded again to obtain the dangling pointer.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 303,
+    "function": "decrRefCount",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     303
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "object.c:302-304 are the refcount/type loads at the start of the same decrRefCount(o) call whose zfree(o) is at object.c:312; they precede the free in program order within that single invocation. No second invocation on the same object exists: the object is the name of server.master, freeClient resets server.master to NULL at networking.c:860 before freeing the name at 872, and frees the client struct at 876, so the location cannot be loaded again to obtain the dangling pointer.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 304,
+    "function": "decrRefCount",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     304
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "object.c:302-304 are the refcount/type loads at the start of the same decrRefCount(o) call whose zfree(o) is at object.c:312; they precede the free in program order within that single invocation. No second invocation on the same object exists: the object is the name of server.master, freeClient resets server.master to NULL at networking.c:860 before freeing the name at 872, and frees the client struct at 876, so the location cannot be loaded again to obtain the dangling pointer.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 312,
+    "function": "decrRefCount",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U18 is the zfree(o) at object.c:312 itself, i.e. an alleged second free. decrRefCount(c->name) at networking.c:872 is executed once per freeClient call, and freeClient runs only once for this client: it is unlinked from server.clients/server.clients_to_close (837, 864-868), server.master is set to NULL at line 860 before the free, and the client struct is zfree'd at 876. Nothing keeps a pointer to the same client to invoke freeClient again, so the block is not freed a second time.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 314,
+    "function": "decrRefCount",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     314
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "object.c:314 (o->refcount--) is the else branch of the test at object.c:303, while the free at object.c:312 requires refcount==1; the two cannot both run in one decrRefCount invocation. A later invocation on the same object is unreachable: the object is the name of server.master, which freeClient sets to NULL at networking.c:860 before freeing the name at 872, and the client struct itself is zfree'd at 876.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 2235.2
+}

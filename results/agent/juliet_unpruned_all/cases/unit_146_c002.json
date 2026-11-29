@@ -1,0 +1,60 @@
+{
+ "id": "unit_146_c002",
+ "subject": "unit_146",
+ "free": {
+  "file": "part_a.c",
+  "line": 53,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5460,
+  "completion_tokens": 367
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 49,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     53
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     49
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The write data[i] = 5 at part_a.c:49 lies in the loop at lines 46-50 that fills the freshly malloc'ed buffer; the free is at part_a.c:53. After the free, func_2 only executes the empty statement at line 58 and returns, so line 49 can never execute after the block is released.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 33.8
+}

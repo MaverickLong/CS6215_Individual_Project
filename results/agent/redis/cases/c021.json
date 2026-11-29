@@ -1,0 +1,666 @@
+{
+ "id": "c021",
+ "subject": "redis",
+ "free": {
+  "file": "src/cluster.c",
+  "line": 837,
+  "function": "freeClusterNode"
+ },
+ "common_caller": {
+  "function": "clusterReadHandler",
+  "file": "src/cluster.c"
+ },
+ "status": "submitted",
+ "turns": 11,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 311865,
+  "completion_tokens": 40784
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 561,
+    "function": "freeClusterLink",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*->struct.clusterNode#18*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     837
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     837
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     561
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:837 is the call freeClusterLink(n->link) in freeClusterNode; the block involved is the clusterLink (path privdata->node->link). The reported uses at 561/562/563/565/566/567/568/569 are exactly the field accesses on that link inside freeClusterLink itself, and they all execute BEFORE the block is released by zfree(link) at line 570 in the same invocation. So the release does not precede any of these dereferences. In addition, the link cannot be reached again afterwards: line 568 ('if (link->node) link->node->link = NULL', and link->node == n because n->link == link) clears n->link, the node n is removed from the dict (833) and zfree'd (840), freeClusterNode's caller clusterProcessPacket does 'clusterDelNode(link->node); return 0;' (1706-1707) and clusterReadHandler returns on the 0 result (2071-2072). Hence there is no execution in which these uses follow the release.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 562,
+    "function": "freeClusterLink",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*->struct.clusterNode#18*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     837
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     837
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     562
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:837 is the call freeClusterLink(n->link) in freeClusterNode; the block involved is the clusterLink (path privdata->node->link). The reported uses at 561/562/563/565/566/567/568/569 are exactly the field accesses on that link inside freeClusterLink itself, and they all execute BEFORE the block is released by zfree(link) at line 570 in the same invocation. So the release does not precede any of these dereferences. In addition, the link cannot be reached again afterwards: line 568 ('if (link->node) link->node->link = NULL', and link->node == n because n->link == link) clears n->link, the node n is removed from the dict (833) and zfree'd (840), freeClusterNode's caller clusterProcessPacket does 'clusterDelNode(link->node); return 0;' (1706-1707) and clusterReadHandler returns on the 0 result (2071-2072). Hence there is no execution in which these uses follow the release.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 563,
+    "function": "freeClusterLink",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*->struct.clusterNode#18*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     837
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     837
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     563
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:837 is the call freeClusterLink(n->link) in freeClusterNode; the block involved is the clusterLink (path privdata->node->link). The reported uses at 561/562/563/565/566/567/568/569 are exactly the field accesses on that link inside freeClusterLink itself, and they all execute BEFORE the block is released by zfree(link) at line 570 in the same invocation. So the release does not precede any of these dereferences. In addition, the link cannot be reached again afterwards: line 568 ('if (link->node) link->node->link = NULL', and link->node == n because n->link == link) clears n->link, the node n is removed from the dict (833) and zfree'd (840), freeClusterNode's caller clusterProcessPacket does 'clusterDelNode(link->node); return 0;' (1706-1707) and clusterReadHandler returns on the 0 result (2071-2072). Hence there is no execution in which these uses follow the release.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 565,
+    "function": "freeClusterLink",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*->struct.clusterNode#18*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     837
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     837
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:837 is the call freeClusterLink(n->link) in freeClusterNode; the block involved is the clusterLink (path privdata->node->link). The reported uses at 561/562/563/565/566/567/568/569 are exactly the field accesses on that link inside freeClusterLink itself, and they all execute BEFORE the block is released by zfree(link) at line 570 in the same invocation. So the release does not precede any of these dereferences. In addition, the link cannot be reached again afterwards: line 568 ('if (link->node) link->node->link = NULL', and link->node == n because n->link == link) clears n->link, the node n is removed from the dict (833) and zfree'd (840), freeClusterNode's caller clusterProcessPacket does 'clusterDelNode(link->node); return 0;' (1706-1707) and clusterReadHandler returns on the 0 result (2071-2072). Hence there is no execution in which these uses follow the release.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 566,
+    "function": "freeClusterLink",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*->struct.clusterNode#18*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     837
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     837
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     566
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:837 is the call freeClusterLink(n->link) in freeClusterNode; the block involved is the clusterLink (path privdata->node->link). The reported uses at 561/562/563/565/566/567/568/569 are exactly the field accesses on that link inside freeClusterLink itself, and they all execute BEFORE the block is released by zfree(link) at line 570 in the same invocation. So the release does not precede any of these dereferences. In addition, the link cannot be reached again afterwards: line 568 ('if (link->node) link->node->link = NULL', and link->node == n because n->link == link) clears n->link, the node n is removed from the dict (833) and zfree'd (840), freeClusterNode's caller clusterProcessPacket does 'clusterDelNode(link->node); return 0;' (1706-1707) and clusterReadHandler returns on the 0 result (2071-2072). Hence there is no execution in which these uses follow the release.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 567,
+    "function": "freeClusterLink",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*->struct.clusterNode#18*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     837
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     837
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     567
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:837 is the call freeClusterLink(n->link) in freeClusterNode; the block involved is the clusterLink (path privdata->node->link). The reported uses at 561/562/563/565/566/567/568/569 are exactly the field accesses on that link inside freeClusterLink itself, and they all execute BEFORE the block is released by zfree(link) at line 570 in the same invocation. So the release does not precede any of these dereferences. In addition, the link cannot be reached again afterwards: line 568 ('if (link->node) link->node->link = NULL', and link->node == n because n->link == link) clears n->link, the node n is removed from the dict (833) and zfree'd (840), freeClusterNode's caller clusterProcessPacket does 'clusterDelNode(link->node); return 0;' (1706-1707) and clusterReadHandler returns on the 0 result (2071-2072). Hence there is no execution in which these uses follow the release.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 568,
+    "function": "freeClusterLink",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*->struct.clusterNode#18*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     837
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     837
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     568
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:837 is the call freeClusterLink(n->link) in freeClusterNode; the block involved is the clusterLink (path privdata->node->link). The reported uses at 561/562/563/565/566/567/568/569 are exactly the field accesses on that link inside freeClusterLink itself, and they all execute BEFORE the block is released by zfree(link) at line 570 in the same invocation. So the release does not precede any of these dereferences. In addition, the link cannot be reached again afterwards: line 568 ('if (link->node) link->node->link = NULL', and link->node == n because n->link == link) clears n->link, the node n is removed from the dict (833) and zfree'd (840), freeClusterNode's caller clusterProcessPacket does 'clusterDelNode(link->node); return 0;' (1706-1707) and clusterReadHandler returns on the 0 result (2071-2072). Hence there is no execution in which these uses follow the release.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 569,
+    "function": "freeClusterLink",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*->struct.clusterNode#18*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     837
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     837
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     569
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:837 is the call freeClusterLink(n->link) in freeClusterNode; the block involved is the clusterLink (path privdata->node->link). The reported uses at 561/562/563/565/566/567/568/569 are exactly the field accesses on that link inside freeClusterLink itself, and they all execute BEFORE the block is released by zfree(link) at line 570 in the same invocation. So the release does not precede any of these dereferences. In addition, the link cannot be reached again afterwards: line 568 ('if (link->node) link->node->link = NULL', and link->node == n because n->link == link) clears n->link, the node n is removed from the dict (833) and zfree'd (840), freeClusterNode's caller clusterProcessPacket does 'clusterDelNode(link->node); return 0;' (1706-1707) and clusterReadHandler returns on the 0 result (2071-2072). Hence there is no execution in which these uses follow the release.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 837,
+    "function": "freeClusterNode",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*->struct.clusterNode#18*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     837
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     837
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "U9 is a second free of the same link by a repeated execution of cluster.c:837 ('if (n->link) freeClusterLink(n->link)'). The pointer is stored in the location link->node->link (== n->link, since the link's node is exactly n: it is created as createClusterLink(node) with node->link = link at 3111/3119). The first execution of the free path clears that location before releasing: freeClusterLink does 'if (link->node) link->node->link = NULL' at line 568 and only then zfree(link) at 570. Afterwards the owning node is removed from server.cluster->nodes (dictDelete at 833) and zfree'd at 840, and the path leaves the packet processing at 'clusterDelNode(link->node); return 0;' (1706-1707), with clusterReadHandler returning at 2071-2072. node->link is only ever set to a freshly created link (3119), so no location can still hold the freed link; the same block cannot be freed a second time at line 837.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 1038.2
+}

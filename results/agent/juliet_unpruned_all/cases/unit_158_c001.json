@@ -1,0 +1,60 @@
+{
+ "id": "unit_158_c001",
+ "subject": "unit_158",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8199,
+  "completion_tokens": 535
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store at part_a.c:18 is inside the loop `for(i = 0; i < 100; i++) data[i] = 5LL;` that runs strictly before `free(data)` at part_a.c:22, in the same if(globalTrue) block of func_1. The only exit from line 22 is the end of the function (the later if/else at lines 24-33 only prints or does nothing and never touches `data`), so control can never reach line 18 again after the block is freed.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 17.6
+}

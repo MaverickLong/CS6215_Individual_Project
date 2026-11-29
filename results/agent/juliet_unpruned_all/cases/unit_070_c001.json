@@ -1,0 +1,138 @@
+{
+ "id": "unit_070_c001",
+ "subject": "unit_070",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 15997,
+  "completion_tokens": 1776
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store data[i] = 5 at part_a.c:18 happens inside the loop 16-19 that runs before free(data) at part_a.c:22 in the same invocation; there is no control flow from line 22 back to line 18 (free is the last statement of the if block, and a new call re-executes data = NULL at line 9 followed by a fresh malloc at line 12). So the store never executes after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 27,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "globalFive is initialized to 5 (io.c:175) and never modified, so both if(globalFive==5) tests in func_1 (part_a.c:10 and part_a.c:24) always succeed. data is malloc'ed at part_a.c:12, freed at part_a.c:22, and never reassigned or set to NULL afterwards. Line 27 therefore loads data[0] from the freed block.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 10,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "globalFive==5 is true (io.c:175), so the block is entered"
+    },
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(int)); non-NULL (else exit at line 13)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block; data is not nulled"
+    },
+    {
+     "file": "part_a.c",
+     "line": 24,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "globalFive==5 is still true"
+    },
+    {
+     "file": "part_a.c",
+     "line": 27,
+     "function": "func_1",
+     "kind": "use",
+     "callee": "",
+     "note": "printIntLine(data[0]) loads the freed int array"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 285.0
+}

@@ -1,0 +1,95 @@
+{
+ "id": "c109",
+ "subject": "redis",
+ "free": {
+  "file": "src/sds.c",
+  "line": 230,
+  "function": "sdsMakeRoomFor"
+ },
+ "common_caller": {
+  "function": "redisvCommand",
+  "file": "deps/hiredis/hiredis.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 1,
+ "usage": {
+  "prompt_tokens": 54829,
+  "completion_tokens": 9861
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1179,
+    "function": "redisBufferWrite",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#4*",
+   "common_caller": {
+    "function": "redisvCommand",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisvCommand",
+     "deps/hiredis/hiredis.c",
+     1340
+    ],
+    [
+     "redisvAppendCommand",
+     "deps/hiredis/hiredis.c",
+     1279
+    ],
+    [
+     "__redisAppendCommand",
+     "deps/hiredis/hiredis.c",
+     1250
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisvCommand",
+     "deps/hiredis/hiredis.c",
+     1342
+    ],
+    [
+     "__redisBlockForReply",
+     "deps/hiredis/hiredis.c",
+     1332
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1222
+    ],
+    [
+     "redisBufferWrite",
+     "deps/hiredis/hiredis.c",
+     1179
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free src/sds.c:230 (s_free(sh)) runs only in the type-change branch of sdsMakeRoomFor (sds.c:224-231), after the replacement block newsh was successfully allocated at 227 and copied into at 229; the function then immediately rebases s onto the new block (sds.c:231) and returns it. sdscatlen propagates that new pointer (sds.c:379-384), and __redisAppendCommand stores it back into the very location the use reads: c->obuf = newbuf at deps/hiredis/hiredis.c:1256, unconditionally on the success path. If sdsMakeRoomFor had returned NULL (sds.c:222/228) no s_free at 230 would have executed at all, so the append either fails without freeing or succeeds with c->obuf pointing to a fresh block. redisvCommand only proceeds to __redisBlockForReply after redisvAppendCommand returns REDIS_OK (hiredis.c:1340-1342), so by the time redisBufferWrite reloads c->obuf at hiredis.c:1178-1179 the location holds the new buffer, not the block freed at sds.c:230 (the only writers of c->obuf are lines 998, 1190 and 1256, and sdsrange at 1192 does not free).",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 331.7
+}

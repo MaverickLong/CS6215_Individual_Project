@@ -1,0 +1,559 @@
+{
+ "id": "c107",
+ "subject": "redis",
+ "free": {
+  "file": "src/sds.c",
+  "line": 157,
+  "function": "sdsfree"
+ },
+ "common_caller": {
+  "function": "sinterGenericCommand",
+  "file": "src/t_set.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 34516,
+  "completion_tokens": 6702
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 344,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     344
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:860 (decrRefCount(eleobj)) is only reachable inside the branch `encoding == OBJ_ENCODING_INTSET && sets[j]->encoding == OBJ_ENCODING_HT` (t_set.c:848-857), while every use path goes through the call at src/t_set.c:876, which lies in the mutually exclusive `encoding == OBJ_ENCODING_HT` branch (t_set.c:865) of the same while loop. `encoding` is assigned only at the loop head, t_set.c:845, from setTypeNext, which returns the iterator's fixed field si->encoding (set once in setTypeInitIterator, t_set.c:121-132; returned unchanged by setTypeNext, t_set.c:156-170), so a single call of sinterGenericCommand can never execute both 860 and 876. Moreover, after the free at 860 the code breaks the inner for loop (t_set.c:861) and the next statement executed is t_set.c:845, which overwrites eleobj (setTypeNext sets it to NULL for an INTSET iterator, t_set.c:165) before any later use. In addition, the freed object is the temporary built at t_set.c:858 by createStringObjectFromLongLong, which (object.c:102-105) yields an OBJ_ENCODING_INT object whose freeStringObject (object.c:237-241) never calls sdsfree, and the object passed at t_set.c:876 is a live dictionary key of sets[j], i.e. a different object from the temporary.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 349,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     349
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:860 (decrRefCount(eleobj)) is only reachable inside the branch `encoding == OBJ_ENCODING_INTSET && sets[j]->encoding == OBJ_ENCODING_HT` (t_set.c:848-857), while every use path goes through the call at src/t_set.c:876, which lies in the mutually exclusive `encoding == OBJ_ENCODING_HT` branch (t_set.c:865) of the same while loop. `encoding` is assigned only at the loop head, t_set.c:845, from setTypeNext, which returns the iterator's fixed field si->encoding (set once in setTypeInitIterator, t_set.c:121-132; returned unchanged by setTypeNext, t_set.c:156-170), so a single call of sinterGenericCommand can never execute both 860 and 876. Moreover, after the free at 860 the code breaks the inner for loop (t_set.c:861) and the next statement executed is t_set.c:845, which overwrites eleobj (setTypeNext sets it to NULL for an INTSET iterator, t_set.c:165) before any later use. In addition, the freed object is the temporary built at t_set.c:858 by createStringObjectFromLongLong, which (object.c:102-105) yields an OBJ_ENCODING_INT object whose freeStringObject (object.c:237-241) never calls sdsfree, and the object passed at t_set.c:876 is a live dictionary key of sets[j], i.e. a different object from the temporary.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 359,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     359
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:860 (decrRefCount(eleobj)) is only reachable inside the branch `encoding == OBJ_ENCODING_INTSET && sets[j]->encoding == OBJ_ENCODING_HT` (t_set.c:848-857), while every use path goes through the call at src/t_set.c:876, which lies in the mutually exclusive `encoding == OBJ_ENCODING_HT` branch (t_set.c:865) of the same while loop. `encoding` is assigned only at the loop head, t_set.c:845, from setTypeNext, which returns the iterator's fixed field si->encoding (set once in setTypeInitIterator, t_set.c:121-132; returned unchanged by setTypeNext, t_set.c:156-170), so a single call of sinterGenericCommand can never execute both 860 and 876. Moreover, after the free at 860 the code breaks the inner for loop (t_set.c:861) and the next statement executed is t_set.c:845, which overwrites eleobj (setTypeNext sets it to NULL for an INTSET iterator, t_set.c:165) before any later use. In addition, the freed object is the temporary built at t_set.c:858 by createStringObjectFromLongLong, which (object.c:102-105) yields an OBJ_ENCODING_INT object whose freeStringObject (object.c:237-241) never calls sdsfree, and the object passed at t_set.c:876 is a live dictionary key of sets[j], i.e. a different object from the temporary.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 360,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     360
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:860 (decrRefCount(eleobj)) is only reachable inside the branch `encoding == OBJ_ENCODING_INTSET && sets[j]->encoding == OBJ_ENCODING_HT` (t_set.c:848-857), while every use path goes through the call at src/t_set.c:876, which lies in the mutually exclusive `encoding == OBJ_ENCODING_HT` branch (t_set.c:865) of the same while loop. `encoding` is assigned only at the loop head, t_set.c:845, from setTypeNext, which returns the iterator's fixed field si->encoding (set once in setTypeInitIterator, t_set.c:121-132; returned unchanged by setTypeNext, t_set.c:156-170), so a single call of sinterGenericCommand can never execute both 860 and 876. Moreover, after the free at 860 the code breaks the inner for loop (t_set.c:861) and the next statement executed is t_set.c:845, which overwrites eleobj (setTypeNext sets it to NULL for an INTSET iterator, t_set.c:165) before any later use. In addition, the freed object is the temporary built at t_set.c:858 by createStringObjectFromLongLong, which (object.c:102-105) yields an OBJ_ENCODING_INT object whose freeStringObject (object.c:237-241) never calls sdsfree, and the object passed at t_set.c:876 is a live dictionary key of sets[j], i.e. a different object from the temporary.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 362,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     362
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:860 (decrRefCount(eleobj)) is only reachable inside the branch `encoding == OBJ_ENCODING_INTSET && sets[j]->encoding == OBJ_ENCODING_HT` (t_set.c:848-857), while every use path goes through the call at src/t_set.c:876, which lies in the mutually exclusive `encoding == OBJ_ENCODING_HT` branch (t_set.c:865) of the same while loop. `encoding` is assigned only at the loop head, t_set.c:845, from setTypeNext, which returns the iterator's fixed field si->encoding (set once in setTypeInitIterator, t_set.c:121-132; returned unchanged by setTypeNext, t_set.c:156-170), so a single call of sinterGenericCommand can never execute both 860 and 876. Moreover, after the free at 860 the code breaks the inner for loop (t_set.c:861) and the next statement executed is t_set.c:845, which overwrites eleobj (setTypeNext sets it to NULL for an INTSET iterator, t_set.c:165) before any later use. In addition, the freed object is the temporary built at t_set.c:858 by createStringObjectFromLongLong, which (object.c:102-105) yields an OBJ_ENCODING_INT object whose freeStringObject (object.c:237-241) never calls sdsfree, and the object passed at t_set.c:876 is a live dictionary key of sets[j], i.e. a different object from the temporary.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 369,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     369
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:860 (decrRefCount(eleobj)) is only reachable inside the branch `encoding == OBJ_ENCODING_INTSET && sets[j]->encoding == OBJ_ENCODING_HT` (t_set.c:848-857), while every use path goes through the call at src/t_set.c:876, which lies in the mutually exclusive `encoding == OBJ_ENCODING_HT` branch (t_set.c:865) of the same while loop. `encoding` is assigned only at the loop head, t_set.c:845, from setTypeNext, which returns the iterator's fixed field si->encoding (set once in setTypeInitIterator, t_set.c:121-132; returned unchanged by setTypeNext, t_set.c:156-170), so a single call of sinterGenericCommand can never execute both 860 and 876. Moreover, after the free at 860 the code breaks the inner for loop (t_set.c:861) and the next statement executed is t_set.c:845, which overwrites eleobj (setTypeNext sets it to NULL for an INTSET iterator, t_set.c:165) before any later use. In addition, the freed object is the temporary built at t_set.c:858 by createStringObjectFromLongLong, which (object.c:102-105) yields an OBJ_ENCODING_INT object whose freeStringObject (object.c:237-241) never calls sdsfree, and the object passed at t_set.c:876 is a live dictionary key of sets[j], i.e. a different object from the temporary.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 374,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     374
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:860 (decrRefCount(eleobj)) is only reachable inside the branch `encoding == OBJ_ENCODING_INTSET && sets[j]->encoding == OBJ_ENCODING_HT` (t_set.c:848-857), while every use path goes through the call at src/t_set.c:876, which lies in the mutually exclusive `encoding == OBJ_ENCODING_HT` branch (t_set.c:865) of the same while loop. `encoding` is assigned only at the loop head, t_set.c:845, from setTypeNext, which returns the iterator's fixed field si->encoding (set once in setTypeInitIterator, t_set.c:121-132; returned unchanged by setTypeNext, t_set.c:156-170), so a single call of sinterGenericCommand can never execute both 860 and 876. Moreover, after the free at 860 the code breaks the inner for loop (t_set.c:861) and the next statement executed is t_set.c:845, which overwrites eleobj (setTypeNext sets it to NULL for an INTSET iterator, t_set.c:165) before any later use. In addition, the freed object is the temporary built at t_set.c:858 by createStringObjectFromLongLong, which (object.c:102-105) yields an OBJ_ENCODING_INT object whose freeStringObject (object.c:237-241) never calls sdsfree, and the object passed at t_set.c:876 is a live dictionary key of sets[j], i.e. a different object from the temporary.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 376,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     376
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:860 (decrRefCount(eleobj)) is only reachable inside the branch `encoding == OBJ_ENCODING_INTSET && sets[j]->encoding == OBJ_ENCODING_HT` (t_set.c:848-857), while every use path goes through the call at src/t_set.c:876, which lies in the mutually exclusive `encoding == OBJ_ENCODING_HT` branch (t_set.c:865) of the same while loop. `encoding` is assigned only at the loop head, t_set.c:845, from setTypeNext, which returns the iterator's fixed field si->encoding (set once in setTypeInitIterator, t_set.c:121-132; returned unchanged by setTypeNext, t_set.c:156-170), so a single call of sinterGenericCommand can never execute both 860 and 876. Moreover, after the free at 860 the code breaks the inner for loop (t_set.c:861) and the next statement executed is t_set.c:845, which overwrites eleobj (setTypeNext sets it to NULL for an INTSET iterator, t_set.c:165) before any later use. In addition, the freed object is the temporary built at t_set.c:858 by createStringObjectFromLongLong, which (object.c:102-105) yields an OBJ_ENCODING_INT object whose freeStringObject (object.c:237-241) never calls sdsfree, and the object passed at t_set.c:876 is a live dictionary key of sets[j], i.e. a different object from the temporary.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 220.6
+}

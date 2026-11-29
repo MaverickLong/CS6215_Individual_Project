@@ -1,0 +1,60 @@
+{
+ "id": "unit_083_c002",
+ "subject": "unit_083",
+ "free": {
+  "file": "part_a.c",
+  "line": 53,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9094,
+  "completion_tokens": 905
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 49,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     53
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     49
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2, data is set to NULL (line 40) and freshly malloc'd (line 43). The use at line 49 is the loop store data[i] = 5 (lines 46-50), which precedes the free(data) at line 53. The loop condition (line 47) never jumps back after line 53, and func_2 is not called in a loop (single call from func_5 at line 122; each call re-initializes data at line 40/43), so line 49 can never execute with the pointer freed at line 53.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 108.6
+}

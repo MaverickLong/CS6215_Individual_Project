@@ -1,0 +1,2185 @@
+{
+ "id": "c070",
+ "subject": "redis",
+ "free": {
+  "file": "src/object.c",
+  "line": 289,
+  "function": "freeHashObject"
+ },
+ "common_caller": {
+  "function": "luaRedisGenericCommand",
+  "file": "src/scripting.c"
+ },
+ "status": "submitted",
+ "turns": 17,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 779370,
+  "completion_tokens": 66039
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 157,
+    "function": "sdsfree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 161,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     161
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 162,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     162
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 163,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     163
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 164,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     164
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 462,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     462
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 465,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     465
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 467,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     467
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 470,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     470
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 471,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     471
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 473,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     473
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 478,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     478
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 246,
+    "function": "freeListObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 256,
+    "function": "freeSetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 259,
+    "function": "freeSetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 271,
+    "function": "freeZsetObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     271
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 272,
+    "function": "freeZsetObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     272
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 273,
+    "function": "freeZsetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 276,
+    "function": "freeZsetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 286,
+    "function": "freeHashObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 289,
+    "function": "freeHashObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 159,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     159
+    ]
+   ],
+   "id": "U22",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 160,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     160
+    ]
+   ],
+   "id": "U23",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 165,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     165
+    ]
+   ],
+   "id": "U24",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 169,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     169
+    ]
+   ],
+   "id": "U25",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 157,
+    "function": "sdsfree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "id": "U26",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 87,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     87
+    ]
+   ],
+   "id": "U27",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 92,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     92
+    ]
+   ],
+   "id": "U28",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 94,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     94
+    ]
+   ],
+   "id": "U29",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 96,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     96
+    ]
+   ],
+   "id": "U30",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 98,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     98
+    ]
+   ],
+   "id": "U31",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 180,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     180
+    ]
+   ],
+   "id": "U32",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 185,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     185
+    ]
+   ],
+   "id": "U33",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 187,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     187
+    ]
+   ],
+   "id": "U34",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 189,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     189
+    ]
+   ],
+   "id": "U35",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 191,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     191
+    ]
+   ],
+   "id": "U36",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount takes the OBJ_HASH arm (object.c:309), and inside freeHashObject only when o->encoding == OBJ_ENCODING_ZIPLIST (object.c:284-289). In luaRedisGenericCommand every object handed to decrRefCount comes from the fake client's argv, robj *o = c->argv[j] (scripting.c:596, also 608/612), and those are always OBJ_STRING: the vector is built only from createStringObject (scripting.c:416) or from reused cached string objects (scripting.c:407-414), and the only code that rewrites c->argv installs string objects again (networking.c:1643-1664; shared.del/shared.lpop/etc. strings, t_set.c:455 and 596, t_list.c:907-909, db.c:973, geo.c:419-449, cluster.c:4847 with key objects taken from c->argv). So the switch at object.c:304 always selects OBJ_STRING/freeStringObject (object.c:305) and line 289 never releases any block on any path through this common caller. In addition, the uses at scripting.c:605/610 are guarded by o->encoding == RAW/EMBSTR (scripting.c:603-604), which a hash-ziplist object never satisfies, and the uses inside freeListObject/freeSetObject/freeZsetObject/_dictClear/quicklistRelease/sdsfree are other, mutually exclusive arms of the same decrRefCount switch (object.c:305-310) or belong to other objects; the loop's robj is reloaded per iteration from c->argv[j], so a later iteration sees a different string object, not the block allegedly freed at 289. Hence no feasible execution frees the block at object.c:289 and afterwards uses it.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 1551.7
+}

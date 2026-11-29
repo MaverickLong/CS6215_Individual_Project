@@ -1,0 +1,60 @@
+{
+ "id": "unit_144_c001",
+ "subject": "unit_144",
+ "free": {
+  "file": "part_a.c",
+  "line": 24,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5191,
+  "completion_tokens": 485
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 20,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     20
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1, `data` is allocated at line 14 and the store `data[i] = 5` at line 20 happens inside the loop at lines 18-21, which completes before `free(data)` at line 24. The free is not inside any loop and there is no call back into func_1 or reallocation path, so the store can never run after the free; after line 24 the function only calls printLine (line 29) and returns. The use precedes the free in every feasible execution.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 15.5
+}

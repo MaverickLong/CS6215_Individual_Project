@@ -1,0 +1,519 @@
+{
+ "id": "c061",
+ "subject": "redis",
+ "free": {
+  "file": "src/object.c",
+  "line": 273,
+  "function": "freeZsetObject"
+ },
+ "common_caller": {
+  "function": "sinterGenericCommand",
+  "file": "src/t_set.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 51495,
+  "completion_tokens": 16337
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 344,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     344
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free path goes through decrRefCount(eleobj) at src/t_set.c:860, but eleobj was unconditionally overwritten just before at src/t_set.c:858 by createStringObjectFromLongLong(), which always returns an OBJ_STRING (src/object.c:96-110: shared integer, INT-encoded, or RAW sds string). decrRefCount therefore takes the OBJ_STRING case at src/object.c:305 and never reaches 'case OBJ_ZSET: freeZsetObject(o)' at src/object.c:308, so the zfree(zs) at src/object.c:273 is never executed from sinterGenericCommand. Moreover the value read at the use, t_set.c:876 setTypeIsMember(sets[j],eleobj), is the element returned by setTypeNext() at src/t_set.c:845, i.e. a live key of sets[0] (src/t_set.c:156-170, dictGetKey), a different object from the temporary string freed at line 860; after the break at 861 the freed temporary is dead and eleobj is reassigned by setTypeNext in the next loop iteration. Hence string2ll (src/util.c:344-376) only ever reads the intact sds of that live HT element, not a released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 349,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     349
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free path goes through decrRefCount(eleobj) at src/t_set.c:860, but eleobj was unconditionally overwritten just before at src/t_set.c:858 by createStringObjectFromLongLong(), which always returns an OBJ_STRING (src/object.c:96-110: shared integer, INT-encoded, or RAW sds string). decrRefCount therefore takes the OBJ_STRING case at src/object.c:305 and never reaches 'case OBJ_ZSET: freeZsetObject(o)' at src/object.c:308, so the zfree(zs) at src/object.c:273 is never executed from sinterGenericCommand. Moreover the value read at the use, t_set.c:876 setTypeIsMember(sets[j],eleobj), is the element returned by setTypeNext() at src/t_set.c:845, i.e. a live key of sets[0] (src/t_set.c:156-170, dictGetKey), a different object from the temporary string freed at line 860; after the break at 861 the freed temporary is dead and eleobj is reassigned by setTypeNext in the next loop iteration. Hence string2ll (src/util.c:344-376) only ever reads the intact sds of that live HT element, not a released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 359,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     359
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free path goes through decrRefCount(eleobj) at src/t_set.c:860, but eleobj was unconditionally overwritten just before at src/t_set.c:858 by createStringObjectFromLongLong(), which always returns an OBJ_STRING (src/object.c:96-110: shared integer, INT-encoded, or RAW sds string). decrRefCount therefore takes the OBJ_STRING case at src/object.c:305 and never reaches 'case OBJ_ZSET: freeZsetObject(o)' at src/object.c:308, so the zfree(zs) at src/object.c:273 is never executed from sinterGenericCommand. Moreover the value read at the use, t_set.c:876 setTypeIsMember(sets[j],eleobj), is the element returned by setTypeNext() at src/t_set.c:845, i.e. a live key of sets[0] (src/t_set.c:156-170, dictGetKey), a different object from the temporary string freed at line 860; after the break at 861 the freed temporary is dead and eleobj is reassigned by setTypeNext in the next loop iteration. Hence string2ll (src/util.c:344-376) only ever reads the intact sds of that live HT element, not a released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 360,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     360
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free path goes through decrRefCount(eleobj) at src/t_set.c:860, but eleobj was unconditionally overwritten just before at src/t_set.c:858 by createStringObjectFromLongLong(), which always returns an OBJ_STRING (src/object.c:96-110: shared integer, INT-encoded, or RAW sds string). decrRefCount therefore takes the OBJ_STRING case at src/object.c:305 and never reaches 'case OBJ_ZSET: freeZsetObject(o)' at src/object.c:308, so the zfree(zs) at src/object.c:273 is never executed from sinterGenericCommand. Moreover the value read at the use, t_set.c:876 setTypeIsMember(sets[j],eleobj), is the element returned by setTypeNext() at src/t_set.c:845, i.e. a live key of sets[0] (src/t_set.c:156-170, dictGetKey), a different object from the temporary string freed at line 860; after the break at 861 the freed temporary is dead and eleobj is reassigned by setTypeNext in the next loop iteration. Hence string2ll (src/util.c:344-376) only ever reads the intact sds of that live HT element, not a released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 362,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     362
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free path goes through decrRefCount(eleobj) at src/t_set.c:860, but eleobj was unconditionally overwritten just before at src/t_set.c:858 by createStringObjectFromLongLong(), which always returns an OBJ_STRING (src/object.c:96-110: shared integer, INT-encoded, or RAW sds string). decrRefCount therefore takes the OBJ_STRING case at src/object.c:305 and never reaches 'case OBJ_ZSET: freeZsetObject(o)' at src/object.c:308, so the zfree(zs) at src/object.c:273 is never executed from sinterGenericCommand. Moreover the value read at the use, t_set.c:876 setTypeIsMember(sets[j],eleobj), is the element returned by setTypeNext() at src/t_set.c:845, i.e. a live key of sets[0] (src/t_set.c:156-170, dictGetKey), a different object from the temporary string freed at line 860; after the break at 861 the freed temporary is dead and eleobj is reassigned by setTypeNext in the next loop iteration. Hence string2ll (src/util.c:344-376) only ever reads the intact sds of that live HT element, not a released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 369,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     369
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free path goes through decrRefCount(eleobj) at src/t_set.c:860, but eleobj was unconditionally overwritten just before at src/t_set.c:858 by createStringObjectFromLongLong(), which always returns an OBJ_STRING (src/object.c:96-110: shared integer, INT-encoded, or RAW sds string). decrRefCount therefore takes the OBJ_STRING case at src/object.c:305 and never reaches 'case OBJ_ZSET: freeZsetObject(o)' at src/object.c:308, so the zfree(zs) at src/object.c:273 is never executed from sinterGenericCommand. Moreover the value read at the use, t_set.c:876 setTypeIsMember(sets[j],eleobj), is the element returned by setTypeNext() at src/t_set.c:845, i.e. a live key of sets[0] (src/t_set.c:156-170, dictGetKey), a different object from the temporary string freed at line 860; after the break at 861 the freed temporary is dead and eleobj is reassigned by setTypeNext in the next loop iteration. Hence string2ll (src/util.c:344-376) only ever reads the intact sds of that live HT element, not a released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 374,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     374
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free path goes through decrRefCount(eleobj) at src/t_set.c:860, but eleobj was unconditionally overwritten just before at src/t_set.c:858 by createStringObjectFromLongLong(), which always returns an OBJ_STRING (src/object.c:96-110: shared integer, INT-encoded, or RAW sds string). decrRefCount therefore takes the OBJ_STRING case at src/object.c:305 and never reaches 'case OBJ_ZSET: freeZsetObject(o)' at src/object.c:308, so the zfree(zs) at src/object.c:273 is never executed from sinterGenericCommand. Moreover the value read at the use, t_set.c:876 setTypeIsMember(sets[j],eleobj), is the element returned by setTypeNext() at src/t_set.c:845, i.e. a live key of sets[0] (src/t_set.c:156-170, dictGetKey), a different object from the temporary string freed at line 860; after the break at 861 the freed temporary is dead and eleobj is reassigned by setTypeNext in the next loop iteration. Hence string2ll (src/util.c:344-376) only ever reads the intact sds of that live HT element, not a released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 376,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     376
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free path goes through decrRefCount(eleobj) at src/t_set.c:860, but eleobj was unconditionally overwritten just before at src/t_set.c:858 by createStringObjectFromLongLong(), which always returns an OBJ_STRING (src/object.c:96-110: shared integer, INT-encoded, or RAW sds string). decrRefCount therefore takes the OBJ_STRING case at src/object.c:305 and never reaches 'case OBJ_ZSET: freeZsetObject(o)' at src/object.c:308, so the zfree(zs) at src/object.c:273 is never executed from sinterGenericCommand. Moreover the value read at the use, t_set.c:876 setTypeIsMember(sets[j],eleobj), is the element returned by setTypeNext() at src/t_set.c:845, i.e. a live key of sets[0] (src/t_set.c:156-170, dictGetKey), a different object from the temporary string freed at line 860; after the break at 861 the freed temporary is dead and eleobj is reassigned by setTypeNext in the next loop iteration. Hence string2ll (src/util.c:344-376) only ever reads the intact sds of that live HT element, not a released block.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 399.5
+}

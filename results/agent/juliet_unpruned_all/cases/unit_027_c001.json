@@ -1,0 +1,60 @@
+{
+ "id": "unit_027_c001",
+ "subject": "unit_027",
+ "free": {
+  "file": "part_a.c",
+  "line": 32,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5269,
+  "completion_tokens": 525
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 28,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     32
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     28
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store at part_a.c:28 is inside the for-loop at lines 26-29, which is entirely before the free(data) at part_a.c:32. The loop exits and control never returns to line 28 after the free; data is a local pointer freshly assigned by malloc at line 22 on the only path and no loop or repeated call leads back to line 28 after line 32 executes. Thus the use cannot execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 80.3
+}

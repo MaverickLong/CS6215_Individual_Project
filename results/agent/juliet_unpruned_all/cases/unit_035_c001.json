@@ -1,0 +1,97 @@
+{
+ "id": "unit_035_c001",
+ "subject": "unit_035",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5298,
+  "completion_tokens": 431
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 14,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     14
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "func_1 is straight-line: data is malloc'ed at line 12 (with an exit on NULL at line 13), then used at line 14 (wmemset) and line 15 (data[100-1] store), and only afterwards freed at line 17. There is no loop, no goto, and no call that could re-enter func_1, so the uses always execute before the free; the memory used at lines 14 and 15 is still allocated. The later code (lines 19-28) never touches data.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "func_1 is straight-line: data is malloc'ed at line 12 (with an exit on NULL at line 13), then used at line 14 (wmemset) and line 15 (data[100-1] store), and only afterwards freed at line 17. There is no loop, no goto, and no call that could re-enter func_1, so the uses always execute before the free; the memory used at lines 14 and 15 is still allocated. The later code (lines 19-28) never touches data.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 57.3
+}

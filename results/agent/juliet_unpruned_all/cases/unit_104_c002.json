@@ -1,0 +1,97 @@
+{
+ "id": "unit_104_c002",
+ "subject": "unit_104",
+ "free": {
+  "file": "part_a.c",
+  "line": 45,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9266,
+  "completion_tokens": 822
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 42,
+    "function": "func_2",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     45
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     42
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Both uses are in the same straight-line block of func_2 and precede the free: the pointer is malloc'ed at part_a.c:40, checked at 41, and the uses at 42 (wmemset) and 43 (data[100-1] = L'\\0') run, and only then is data freed at part_a.c:45. There is no loop, goto or second call of func_2 (its only call site is part_a.c:104 in func_5), so no execution reaches line 42 or 43 after the free at line 45.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 43,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     45
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     43
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Both uses are in the same straight-line block of func_2 and precede the free: the pointer is malloc'ed at part_a.c:40, checked at 41, and the uses at 42 (wmemset) and 43 (data[100-1] = L'\\0') run, and only then is data freed at part_a.c:45. There is no loop, goto or second call of func_2 (its only call site is part_a.c:104 in func_5), so no execution reaches line 42 or 43 after the free at line 45.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 137.3
+}

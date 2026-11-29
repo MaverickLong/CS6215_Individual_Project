@@ -1,0 +1,97 @@
+{
+ "id": "unit_147_c001",
+ "subject": "unit_147",
+ "free": {
+  "file": "part_a.c",
+  "line": 33,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5378,
+  "completion_tokens": 317
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 28,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     33
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     28
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the malloc'd pointer is written through in the loop at part_a.c:28-29 and then freed once at part_a.c:33; after the free the function only calls staticReturnsFalse() (line 35) and does nothing with data. The stores at lines 28-29 execute strictly before the free in a single execution and can never run after it, so there is no use-after-free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 29,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     33
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     29
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the malloc'd pointer is written through in the loop at part_a.c:28-29 and then freed once at part_a.c:33; after the free the function only calls staticReturnsFalse() (line 35) and does nothing with data. The stores at lines 28-29 execute strictly before the free in a single execution and can never run after it, so there is no use-after-free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 28.4
+}

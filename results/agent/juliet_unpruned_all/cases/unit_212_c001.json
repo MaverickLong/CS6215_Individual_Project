@@ -1,0 +1,196 @@
+{
+ "id": "unit_212_c001",
+ "subject": "unit_212",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12924,
+  "completion_tokens": 1668
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 14,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     14
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 (memset at part_a.c:14) lies inside the first if-block, before the free at part_a.c:17. It is straight-line code in the same call: line 14 executes only before line 17, and there is no loop or jump back to line 14. So no execution reaches the free and then returns to line 14.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U2 (store data[100-1] at part_a.c:15) is also before the free at part_a.c:17 inside the same if-block; control only flows 15 -> 17, never back to 15. The use cannot execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "globalReturnsTrue() always returns 1 (io.c:148-151), so both blocks at part_a.c:10 and part_a.c:19 execute. malloc at line 12 succeeds (else exit at line 13), memset/terminate fill data, and free(data) at line 17 releases the block without clearing the pointer. Then at part_a.c:22 printLine(data) is called with the dangling non-null pointer; at io.c:13 the test line != NULL is true, so printf(\"%s\\n\", line) at io.c:15 dereferences the freed buffer: use after free.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 10,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "globalReturnsTrue() returns 1, first block taken"
+    },
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100) succeeds; line 13 would exit on NULL"
+    },
+    {
+     "file": "part_a.c",
+     "line": 17,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block; data not reset"
+    },
+    {
+     "file": "part_a.c",
+     "line": 19,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "globalReturnsTrue() returns 1, second block taken"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printLine",
+     "note": "printLine(data) with the dangling pointer"
+    },
+    {
+     "file": "io.c",
+     "line": 13,
+     "function": "printLine",
+     "kind": "condition",
+     "callee": "",
+     "note": "dangling pointer is non-NULL, branch taken"
+    },
+    {
+     "file": "io.c",
+     "line": 15,
+     "function": "printLine",
+     "kind": "use",
+     "callee": "",
+     "note": "printf(\"%s\\n\", line) reads the freed buffer"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 29.2
+}

@@ -1,0 +1,519 @@
+{
+ "id": "c065",
+ "subject": "redis",
+ "free": {
+  "file": "src/object.c",
+  "line": 276,
+  "function": "freeZsetObject"
+ },
+ "common_caller": {
+  "function": "sinterGenericCommand",
+  "file": "src/t_set.c"
+ },
+ "status": "submitted",
+ "turns": 6,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 105442,
+  "completion_tokens": 24717
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 344,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     344
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free on path F1 is the decrRefCount(eleobj) at t_set.c:860 (or its twin at 863), and eleobj there is always the temporary just built at t_set.c:858 by createStringObjectFromLongLong (object.c:96-110), a fresh OBJ_STRING owned only by this expression (INT-encoded, or a shared integer object; in the RAW case freeStringObject, object.c:237-241, releases its sds). Because that object is an OBJ_STRING, decrRefCount takes the OBJ_STRING case at object.c:305, so the reported free site freeZsetObject (object.c:308 -> 276, zfree(o->ptr)) is never entered on this path. The uses at util.c:344/349/359/360/362/369/374/376 are all reached from t_set.c:876 via setTypeIsMember -> isObjectRepresentableAsLongLong -> string2ll, and the object whose ->ptr string2ll reads there is not that temporary: it is the element returned by setTypeNext(si,&eleobj,&intobj) at t_set.c:845 for the HT iterator over sets[0] (t_set.c:156-170, *objele = dictGetKey(de)), i.e. a live member object owned by sets[0], which nothing in this function frees. Two further facts make the pair infeasible: (a) `encoding` is exactly the fixed encoding of sets[0] captured by setTypeInitIterator (t_set.c:124) and returned unchanged by setTypeNext (t_set.c:169), so the INTSET branch that contains the free at 858-863 and the `else if (encoding == OBJ_ENCODING_HT)` branch at 865-878 that leads to the uses can never both run in one invocation; (b) even across loop iterations the freed temporary is gone: eleobj is overwritten at the loop head by setTypeNext (line 845, which also writes NULL for the intset case, line 165) and again at line 858 before any use at 876. Also, an eleobj coming from line 858 is INT-encoded (intset holds int64, and shared integers are INT-encoded, server.c:1432-1433), so isObjectRepresentableAsLongLong takes the o->encoding == OBJ_ENCODING_INT shortcut at object.c:352-354 and does not call string2ll at all. So the freed and the used pointers are different objects on every feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 349,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     349
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free on path F1 is the decrRefCount(eleobj) at t_set.c:860 (or its twin at 863), and eleobj there is always the temporary just built at t_set.c:858 by createStringObjectFromLongLong (object.c:96-110), a fresh OBJ_STRING owned only by this expression (INT-encoded, or a shared integer object; in the RAW case freeStringObject, object.c:237-241, releases its sds). Because that object is an OBJ_STRING, decrRefCount takes the OBJ_STRING case at object.c:305, so the reported free site freeZsetObject (object.c:308 -> 276, zfree(o->ptr)) is never entered on this path. The uses at util.c:344/349/359/360/362/369/374/376 are all reached from t_set.c:876 via setTypeIsMember -> isObjectRepresentableAsLongLong -> string2ll, and the object whose ->ptr string2ll reads there is not that temporary: it is the element returned by setTypeNext(si,&eleobj,&intobj) at t_set.c:845 for the HT iterator over sets[0] (t_set.c:156-170, *objele = dictGetKey(de)), i.e. a live member object owned by sets[0], which nothing in this function frees. Two further facts make the pair infeasible: (a) `encoding` is exactly the fixed encoding of sets[0] captured by setTypeInitIterator (t_set.c:124) and returned unchanged by setTypeNext (t_set.c:169), so the INTSET branch that contains the free at 858-863 and the `else if (encoding == OBJ_ENCODING_HT)` branch at 865-878 that leads to the uses can never both run in one invocation; (b) even across loop iterations the freed temporary is gone: eleobj is overwritten at the loop head by setTypeNext (line 845, which also writes NULL for the intset case, line 165) and again at line 858 before any use at 876. Also, an eleobj coming from line 858 is INT-encoded (intset holds int64, and shared integers are INT-encoded, server.c:1432-1433), so isObjectRepresentableAsLongLong takes the o->encoding == OBJ_ENCODING_INT shortcut at object.c:352-354 and does not call string2ll at all. So the freed and the used pointers are different objects on every feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 359,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     359
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free on path F1 is the decrRefCount(eleobj) at t_set.c:860 (or its twin at 863), and eleobj there is always the temporary just built at t_set.c:858 by createStringObjectFromLongLong (object.c:96-110), a fresh OBJ_STRING owned only by this expression (INT-encoded, or a shared integer object; in the RAW case freeStringObject, object.c:237-241, releases its sds). Because that object is an OBJ_STRING, decrRefCount takes the OBJ_STRING case at object.c:305, so the reported free site freeZsetObject (object.c:308 -> 276, zfree(o->ptr)) is never entered on this path. The uses at util.c:344/349/359/360/362/369/374/376 are all reached from t_set.c:876 via setTypeIsMember -> isObjectRepresentableAsLongLong -> string2ll, and the object whose ->ptr string2ll reads there is not that temporary: it is the element returned by setTypeNext(si,&eleobj,&intobj) at t_set.c:845 for the HT iterator over sets[0] (t_set.c:156-170, *objele = dictGetKey(de)), i.e. a live member object owned by sets[0], which nothing in this function frees. Two further facts make the pair infeasible: (a) `encoding` is exactly the fixed encoding of sets[0] captured by setTypeInitIterator (t_set.c:124) and returned unchanged by setTypeNext (t_set.c:169), so the INTSET branch that contains the free at 858-863 and the `else if (encoding == OBJ_ENCODING_HT)` branch at 865-878 that leads to the uses can never both run in one invocation; (b) even across loop iterations the freed temporary is gone: eleobj is overwritten at the loop head by setTypeNext (line 845, which also writes NULL for the intset case, line 165) and again at line 858 before any use at 876. Also, an eleobj coming from line 858 is INT-encoded (intset holds int64, and shared integers are INT-encoded, server.c:1432-1433), so isObjectRepresentableAsLongLong takes the o->encoding == OBJ_ENCODING_INT shortcut at object.c:352-354 and does not call string2ll at all. So the freed and the used pointers are different objects on every feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 360,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     360
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free on path F1 is the decrRefCount(eleobj) at t_set.c:860 (or its twin at 863), and eleobj there is always the temporary just built at t_set.c:858 by createStringObjectFromLongLong (object.c:96-110), a fresh OBJ_STRING owned only by this expression (INT-encoded, or a shared integer object; in the RAW case freeStringObject, object.c:237-241, releases its sds). Because that object is an OBJ_STRING, decrRefCount takes the OBJ_STRING case at object.c:305, so the reported free site freeZsetObject (object.c:308 -> 276, zfree(o->ptr)) is never entered on this path. The uses at util.c:344/349/359/360/362/369/374/376 are all reached from t_set.c:876 via setTypeIsMember -> isObjectRepresentableAsLongLong -> string2ll, and the object whose ->ptr string2ll reads there is not that temporary: it is the element returned by setTypeNext(si,&eleobj,&intobj) at t_set.c:845 for the HT iterator over sets[0] (t_set.c:156-170, *objele = dictGetKey(de)), i.e. a live member object owned by sets[0], which nothing in this function frees. Two further facts make the pair infeasible: (a) `encoding` is exactly the fixed encoding of sets[0] captured by setTypeInitIterator (t_set.c:124) and returned unchanged by setTypeNext (t_set.c:169), so the INTSET branch that contains the free at 858-863 and the `else if (encoding == OBJ_ENCODING_HT)` branch at 865-878 that leads to the uses can never both run in one invocation; (b) even across loop iterations the freed temporary is gone: eleobj is overwritten at the loop head by setTypeNext (line 845, which also writes NULL for the intset case, line 165) and again at line 858 before any use at 876. Also, an eleobj coming from line 858 is INT-encoded (intset holds int64, and shared integers are INT-encoded, server.c:1432-1433), so isObjectRepresentableAsLongLong takes the o->encoding == OBJ_ENCODING_INT shortcut at object.c:352-354 and does not call string2ll at all. So the freed and the used pointers are different objects on every feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 362,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     362
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free on path F1 is the decrRefCount(eleobj) at t_set.c:860 (or its twin at 863), and eleobj there is always the temporary just built at t_set.c:858 by createStringObjectFromLongLong (object.c:96-110), a fresh OBJ_STRING owned only by this expression (INT-encoded, or a shared integer object; in the RAW case freeStringObject, object.c:237-241, releases its sds). Because that object is an OBJ_STRING, decrRefCount takes the OBJ_STRING case at object.c:305, so the reported free site freeZsetObject (object.c:308 -> 276, zfree(o->ptr)) is never entered on this path. The uses at util.c:344/349/359/360/362/369/374/376 are all reached from t_set.c:876 via setTypeIsMember -> isObjectRepresentableAsLongLong -> string2ll, and the object whose ->ptr string2ll reads there is not that temporary: it is the element returned by setTypeNext(si,&eleobj,&intobj) at t_set.c:845 for the HT iterator over sets[0] (t_set.c:156-170, *objele = dictGetKey(de)), i.e. a live member object owned by sets[0], which nothing in this function frees. Two further facts make the pair infeasible: (a) `encoding` is exactly the fixed encoding of sets[0] captured by setTypeInitIterator (t_set.c:124) and returned unchanged by setTypeNext (t_set.c:169), so the INTSET branch that contains the free at 858-863 and the `else if (encoding == OBJ_ENCODING_HT)` branch at 865-878 that leads to the uses can never both run in one invocation; (b) even across loop iterations the freed temporary is gone: eleobj is overwritten at the loop head by setTypeNext (line 845, which also writes NULL for the intset case, line 165) and again at line 858 before any use at 876. Also, an eleobj coming from line 858 is INT-encoded (intset holds int64, and shared integers are INT-encoded, server.c:1432-1433), so isObjectRepresentableAsLongLong takes the o->encoding == OBJ_ENCODING_INT shortcut at object.c:352-354 and does not call string2ll at all. So the freed and the used pointers are different objects on every feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 369,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     369
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free on path F1 is the decrRefCount(eleobj) at t_set.c:860 (or its twin at 863), and eleobj there is always the temporary just built at t_set.c:858 by createStringObjectFromLongLong (object.c:96-110), a fresh OBJ_STRING owned only by this expression (INT-encoded, or a shared integer object; in the RAW case freeStringObject, object.c:237-241, releases its sds). Because that object is an OBJ_STRING, decrRefCount takes the OBJ_STRING case at object.c:305, so the reported free site freeZsetObject (object.c:308 -> 276, zfree(o->ptr)) is never entered on this path. The uses at util.c:344/349/359/360/362/369/374/376 are all reached from t_set.c:876 via setTypeIsMember -> isObjectRepresentableAsLongLong -> string2ll, and the object whose ->ptr string2ll reads there is not that temporary: it is the element returned by setTypeNext(si,&eleobj,&intobj) at t_set.c:845 for the HT iterator over sets[0] (t_set.c:156-170, *objele = dictGetKey(de)), i.e. a live member object owned by sets[0], which nothing in this function frees. Two further facts make the pair infeasible: (a) `encoding` is exactly the fixed encoding of sets[0] captured by setTypeInitIterator (t_set.c:124) and returned unchanged by setTypeNext (t_set.c:169), so the INTSET branch that contains the free at 858-863 and the `else if (encoding == OBJ_ENCODING_HT)` branch at 865-878 that leads to the uses can never both run in one invocation; (b) even across loop iterations the freed temporary is gone: eleobj is overwritten at the loop head by setTypeNext (line 845, which also writes NULL for the intset case, line 165) and again at line 858 before any use at 876. Also, an eleobj coming from line 858 is INT-encoded (intset holds int64, and shared integers are INT-encoded, server.c:1432-1433), so isObjectRepresentableAsLongLong takes the o->encoding == OBJ_ENCODING_INT shortcut at object.c:352-354 and does not call string2ll at all. So the freed and the used pointers are different objects on every feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 374,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     374
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free on path F1 is the decrRefCount(eleobj) at t_set.c:860 (or its twin at 863), and eleobj there is always the temporary just built at t_set.c:858 by createStringObjectFromLongLong (object.c:96-110), a fresh OBJ_STRING owned only by this expression (INT-encoded, or a shared integer object; in the RAW case freeStringObject, object.c:237-241, releases its sds). Because that object is an OBJ_STRING, decrRefCount takes the OBJ_STRING case at object.c:305, so the reported free site freeZsetObject (object.c:308 -> 276, zfree(o->ptr)) is never entered on this path. The uses at util.c:344/349/359/360/362/369/374/376 are all reached from t_set.c:876 via setTypeIsMember -> isObjectRepresentableAsLongLong -> string2ll, and the object whose ->ptr string2ll reads there is not that temporary: it is the element returned by setTypeNext(si,&eleobj,&intobj) at t_set.c:845 for the HT iterator over sets[0] (t_set.c:156-170, *objele = dictGetKey(de)), i.e. a live member object owned by sets[0], which nothing in this function frees. Two further facts make the pair infeasible: (a) `encoding` is exactly the fixed encoding of sets[0] captured by setTypeInitIterator (t_set.c:124) and returned unchanged by setTypeNext (t_set.c:169), so the INTSET branch that contains the free at 858-863 and the `else if (encoding == OBJ_ENCODING_HT)` branch at 865-878 that leads to the uses can never both run in one invocation; (b) even across loop iterations the freed temporary is gone: eleobj is overwritten at the loop head by setTypeNext (line 845, which also writes NULL for the intset case, line 165) and again at line 858 before any use at 876. Also, an eleobj coming from line 858 is INT-encoded (intset holds int64, and shared integers are INT-encoded, server.c:1432-1433), so isObjectRepresentableAsLongLong takes the o->encoding == OBJ_ENCODING_INT shortcut at object.c:352-354 and does not call string2ll at all. So the freed and the used pointers are different objects on every feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 376,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     376
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free on path F1 is the decrRefCount(eleobj) at t_set.c:860 (or its twin at 863), and eleobj there is always the temporary just built at t_set.c:858 by createStringObjectFromLongLong (object.c:96-110), a fresh OBJ_STRING owned only by this expression (INT-encoded, or a shared integer object; in the RAW case freeStringObject, object.c:237-241, releases its sds). Because that object is an OBJ_STRING, decrRefCount takes the OBJ_STRING case at object.c:305, so the reported free site freeZsetObject (object.c:308 -> 276, zfree(o->ptr)) is never entered on this path. The uses at util.c:344/349/359/360/362/369/374/376 are all reached from t_set.c:876 via setTypeIsMember -> isObjectRepresentableAsLongLong -> string2ll, and the object whose ->ptr string2ll reads there is not that temporary: it is the element returned by setTypeNext(si,&eleobj,&intobj) at t_set.c:845 for the HT iterator over sets[0] (t_set.c:156-170, *objele = dictGetKey(de)), i.e. a live member object owned by sets[0], which nothing in this function frees. Two further facts make the pair infeasible: (a) `encoding` is exactly the fixed encoding of sets[0] captured by setTypeInitIterator (t_set.c:124) and returned unchanged by setTypeNext (t_set.c:169), so the INTSET branch that contains the free at 858-863 and the `else if (encoding == OBJ_ENCODING_HT)` branch at 865-878 that leads to the uses can never both run in one invocation; (b) even across loop iterations the freed temporary is gone: eleobj is overwritten at the loop head by setTypeNext (line 845, which also writes NULL for the intset case, line 165) and again at line 858 before any use at 876. Also, an eleobj coming from line 858 is INT-encoded (intset holds int64, and shared integers are INT-encoded, server.c:1432-1433), so isObjectRepresentableAsLongLong takes the o->encoding == OBJ_ENCODING_INT shortcut at object.c:352-354 and does not call string2ll at all. So the freed and the used pointers are different objects on every feasible path.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 560.6
+}

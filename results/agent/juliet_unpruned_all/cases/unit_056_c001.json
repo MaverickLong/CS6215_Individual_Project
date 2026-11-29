@@ -1,0 +1,130 @@
+{
+ "id": "unit_056_c001",
+ "subject": "unit_056",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5109,
+  "completion_tokens": 777
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store data[i] = 5LL at part_a.c:18 is inside the loop at lines 16-19, which runs immediately after the allocation at line 12 and strictly before free(data) at line 22. After the free, execution goes through goto sink (line 23) directly to line 26; there is no branch or loop that returns to line 18, so the store can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 26,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     26
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "data is malloc'ed at part_a.c:12, freed at part_a.c:22 with no reassignment or nulling in between, and then read via printLongLongLine(data[0]) at part_a.c:26. The block is released and the same pointer value is still used.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(int64_t)); non-null checked at line 13"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 23,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "goto sink, data not reassigned"
+    },
+    {
+     "file": "part_a.c",
+     "line": 26,
+     "function": "func_1",
+     "kind": "use",
+     "callee": "",
+     "note": "data[0] loaded from the freed block and passed to printLongLongLine"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 102.3
+}

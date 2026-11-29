@@ -1,0 +1,2080 @@
+{
+ "id": "c035",
+ "subject": "redis",
+ "free": {
+  "file": "src/networking.c",
+  "line": 831,
+  "function": "freeClient"
+ },
+ "common_caller": {
+  "function": "clusterReadHandler",
+  "file": "src/cluster.c"
+ },
+ "status": "submitted",
+ "turns": 23,
+ "rejections": 1,
+ "usage": {
+  "prompt_tokens": 1169463,
+  "completion_tokens": 61639
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 63,
+    "function": "listRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#14*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ],
+    [
+     "listRelease",
+     "src/adlist.c",
+     63
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free is the listRelease(c->reply) call at networking.c:831 (c == server.master via replication.c:1730). U1-U3 are the dereferences list->head/list->len/list->free inside that very listRelease call (adlist.c:63,64,67). They all execute before the block is actually released by zfree(list) at adlist.c:71, so they are not after the free. A second listRelease on the same list is not possible: reaching networking.c:831 also runs the CLIENT_MASTER branch at networking.c:860 -> replicationHandleMasterDisconnection() (replication.c:1765) which sets server.master = NULL, the client is unlinked (networking.c:837) and zfree'd (networking.c:876); moreover on the cluster path nodeUpdateAddressIfNeeded() returns 1 (cluster.c:1409) so clusterProcessPacket returns 0 (cluster.c:1707) and clusterReadHandler returns (cluster.c:2072), ending the packet loop.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 64,
+    "function": "listRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#14*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ],
+    [
+     "listRelease",
+     "src/adlist.c",
+     64
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free is the listRelease(c->reply) call at networking.c:831 (c == server.master via replication.c:1730). U1-U3 are the dereferences list->head/list->len/list->free inside that very listRelease call (adlist.c:63,64,67). They all execute before the block is actually released by zfree(list) at adlist.c:71, so they are not after the free. A second listRelease on the same list is not possible: reaching networking.c:831 also runs the CLIENT_MASTER branch at networking.c:860 -> replicationHandleMasterDisconnection() (replication.c:1765) which sets server.master = NULL, the client is unlinked (networking.c:837) and zfree'd (networking.c:876); moreover on the cluster path nodeUpdateAddressIfNeeded() returns 1 (cluster.c:1409) so clusterProcessPacket returns 0 (cluster.c:1707) and clusterReadHandler returns (cluster.c:2072), ending the packet loop.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 67,
+    "function": "listRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#14*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ],
+    [
+     "listRelease",
+     "src/adlist.c",
+     67
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free is the listRelease(c->reply) call at networking.c:831 (c == server.master via replication.c:1730). U1-U3 are the dereferences list->head/list->len/list->free inside that very listRelease call (adlist.c:63,64,67). They all execute before the block is actually released by zfree(list) at adlist.c:71, so they are not after the free. A second listRelease on the same list is not possible: reaching networking.c:831 also runs the CLIENT_MASTER branch at networking.c:860 -> replicationHandleMasterDisconnection() (replication.c:1765) which sets server.master = NULL, the client is unlinked (networking.c:837) and zfree'd (networking.c:876); moreover on the cluster path nodeUpdateAddressIfNeeded() returns 1 (cluster.c:1409) so clusterProcessPacket returns 0 (cluster.c:1707) and clusterReadHandler returns (cluster.c:2072), ending the packet loop.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 113,
+    "function": "listAddNodeTail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#14*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     115
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     237
+    ],
+    [
+     "listAddNodeTail",
+     "src/adlist.c",
+     113
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached through freeClient's call pubsubUnsubscribeAllChannels(c,0) at networking.c:825, i.e. inside the same freeClient invocation and before the free at networking.c:831. Furthermore notify is the literal 0, so pubsubUnsubscribeChannel/pubsubUnsubscribeAllChannels never reach the addReply/addReplyLongLong calls (pubsub.c:115,118,189-194), so U4-U18, U20, U21 are not reachable from freeClient at all. After the free at networking.c:831 freeClient does not touch c->reply again, it sets server.master = NULL (networking.c:860 -> replication.c:1765) and frees the client (networking.c:876), so no later freeClient call can operate on the same client's reply list. The cluster path also terminates right after the free: nodeUpdateAddressIfNeeded() returns 1 (cluster.c:1409), clusterProcessPacket returns 0 (cluster.c:1707) and clusterReadHandler returns (cluster.c:2072).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 114,
+    "function": "listAddNodeTail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#14*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     115
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     237
+    ],
+    [
+     "listAddNodeTail",
+     "src/adlist.c",
+     114
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached through freeClient's call pubsubUnsubscribeAllChannels(c,0) at networking.c:825, i.e. inside the same freeClient invocation and before the free at networking.c:831. Furthermore notify is the literal 0, so pubsubUnsubscribeChannel/pubsubUnsubscribeAllChannels never reach the addReply/addReplyLongLong calls (pubsub.c:115,118,189-194), so U4-U18, U20, U21 are not reachable from freeClient at all. After the free at networking.c:831 freeClient does not touch c->reply again, it sets server.master = NULL (networking.c:860 -> replication.c:1765) and frees the client (networking.c:876), so no later freeClient call can operate on the same client's reply list. The cluster path also terminates right after the free: nodeUpdateAddressIfNeeded() returns 1 (cluster.c:1409), clusterProcessPacket returns 0 (cluster.c:1707) and clusterReadHandler returns (cluster.c:2072).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 117,
+    "function": "listAddNodeTail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#14*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     115
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     237
+    ],
+    [
+     "listAddNodeTail",
+     "src/adlist.c",
+     117
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached through freeClient's call pubsubUnsubscribeAllChannels(c,0) at networking.c:825, i.e. inside the same freeClient invocation and before the free at networking.c:831. Furthermore notify is the literal 0, so pubsubUnsubscribeChannel/pubsubUnsubscribeAllChannels never reach the addReply/addReplyLongLong calls (pubsub.c:115,118,189-194), so U4-U18, U20, U21 are not reachable from freeClient at all. After the free at networking.c:831 freeClient does not touch c->reply again, it sets server.master = NULL (networking.c:860 -> replication.c:1765) and frees the client (networking.c:876), so no later freeClient call can operate on the same client's reply list. The cluster path also terminates right after the free: nodeUpdateAddressIfNeeded() returns 1 (cluster.c:1409), clusterProcessPacket returns 0 (cluster.c:1707) and clusterReadHandler returns (cluster.c:2072).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 119,
+    "function": "listAddNodeTail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#14*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     115
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     237
+    ],
+    [
+     "listAddNodeTail",
+     "src/adlist.c",
+     119
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached through freeClient's call pubsubUnsubscribeAllChannels(c,0) at networking.c:825, i.e. inside the same freeClient invocation and before the free at networking.c:831. Furthermore notify is the literal 0, so pubsubUnsubscribeChannel/pubsubUnsubscribeAllChannels never reach the addReply/addReplyLongLong calls (pubsub.c:115,118,189-194), so U4-U18, U20, U21 are not reachable from freeClient at all. After the free at networking.c:831 freeClient does not touch c->reply again, it sets server.master = NULL (networking.c:860 -> replication.c:1765) and frees the client (networking.c:876), so no later freeClient call can operate on the same client's reply list. The cluster path also terminates right after the free: nodeUpdateAddressIfNeeded() returns 1 (cluster.c:1409), clusterProcessPacket returns 0 (cluster.c:1707) and clusterReadHandler returns (cluster.c:2072).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 120,
+    "function": "listAddNodeTail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#14*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     115
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     237
+    ],
+    [
+     "listAddNodeTail",
+     "src/adlist.c",
+     120
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached through freeClient's call pubsubUnsubscribeAllChannels(c,0) at networking.c:825, i.e. inside the same freeClient invocation and before the free at networking.c:831. Furthermore notify is the literal 0, so pubsubUnsubscribeChannel/pubsubUnsubscribeAllChannels never reach the addReply/addReplyLongLong calls (pubsub.c:115,118,189-194), so U4-U18, U20, U21 are not reachable from freeClient at all. After the free at networking.c:831 freeClient does not touch c->reply again, it sets server.master = NULL (networking.c:860 -> replication.c:1765) and frees the client (networking.c:876), so no later freeClient call can operate on the same client's reply list. The cluster path also terminates right after the free: nodeUpdateAddressIfNeeded() returns 1 (cluster.c:1409), clusterProcessPacket returns 0 (cluster.c:1707) and clusterReadHandler returns (cluster.c:2072).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 122,
+    "function": "listAddNodeTail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#14*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     115
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     237
+    ],
+    [
+     "listAddNodeTail",
+     "src/adlist.c",
+     122
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached through freeClient's call pubsubUnsubscribeAllChannels(c,0) at networking.c:825, i.e. inside the same freeClient invocation and before the free at networking.c:831. Furthermore notify is the literal 0, so pubsubUnsubscribeChannel/pubsubUnsubscribeAllChannels never reach the addReply/addReplyLongLong calls (pubsub.c:115,118,189-194), so U4-U18, U20, U21 are not reachable from freeClient at all. After the free at networking.c:831 freeClient does not touch c->reply again, it sets server.master = NULL (networking.c:860 -> replication.c:1765) and frees the client (networking.c:876), so no later freeClient call can operate on the same client's reply list. The cluster path also terminates right after the free: nodeUpdateAddressIfNeeded() returns 1 (cluster.c:1409), clusterProcessPacket returns 0 (cluster.c:1707) and clusterReadHandler returns (cluster.c:2072).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 198,
+    "function": "dupLastObjectIfNeeded",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#14*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     115
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     248
+    ],
+    [
+     "dupLastObjectIfNeeded",
+     "src/networking.c",
+     198
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached through freeClient's call pubsubUnsubscribeAllChannels(c,0) at networking.c:825, i.e. inside the same freeClient invocation and before the free at networking.c:831. Furthermore notify is the literal 0, so pubsubUnsubscribeChannel/pubsubUnsubscribeAllChannels never reach the addReply/addReplyLongLong calls (pubsub.c:115,118,189-194), so U4-U18, U20, U21 are not reachable from freeClient at all. After the free at networking.c:831 freeClient does not touch c->reply again, it sets server.master = NULL (networking.c:860 -> replication.c:1765) and frees the client (networking.c:876), so no later freeClient call can operate on the same client's reply list. The cluster path also terminates right after the free: nodeUpdateAddressIfNeeded() returns 1 (cluster.c:1409), clusterProcessPacket returns 0 (cluster.c:1707) and clusterReadHandler returns (cluster.c:2072).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 199,
+    "function": "dupLastObjectIfNeeded",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#14*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     115
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     248
+    ],
+    [
+     "dupLastObjectIfNeeded",
+     "src/networking.c",
+     199
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached through freeClient's call pubsubUnsubscribeAllChannels(c,0) at networking.c:825, i.e. inside the same freeClient invocation and before the free at networking.c:831. Furthermore notify is the literal 0, so pubsubUnsubscribeChannel/pubsubUnsubscribeAllChannels never reach the addReply/addReplyLongLong calls (pubsub.c:115,118,189-194), so U4-U18, U20, U21 are not reachable from freeClient at all. After the free at networking.c:831 freeClient does not touch c->reply again, it sets server.master = NULL (networking.c:860 -> replication.c:1765) and frees the client (networking.c:876), so no later freeClient call can operate on the same client's reply list. The cluster path also terminates right after the free: nodeUpdateAddressIfNeeded() returns 1 (cluster.c:1409), clusterProcessPacket returns 0 (cluster.c:1707) and clusterReadHandler returns (cluster.c:2072).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 220,
+    "function": "_addReplyToBuffer",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#14*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     115
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     340
+    ],
+    [
+     "_addReplyToBuffer",
+     "src/networking.c",
+     220
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached through freeClient's call pubsubUnsubscribeAllChannels(c,0) at networking.c:825, i.e. inside the same freeClient invocation and before the free at networking.c:831. Furthermore notify is the literal 0, so pubsubUnsubscribeChannel/pubsubUnsubscribeAllChannels never reach the addReply/addReplyLongLong calls (pubsub.c:115,118,189-194), so U4-U18, U20, U21 are not reachable from freeClient at all. After the free at networking.c:831 freeClient does not touch c->reply again, it sets server.master = NULL (networking.c:860 -> replication.c:1765) and frees the client (networking.c:876), so no later freeClient call can operate on the same client's reply list. The cluster path also terminates right after the free: nodeUpdateAddressIfNeeded() returns 1 (cluster.c:1409), clusterProcessPacket returns 0 (cluster.c:1707) and clusterReadHandler returns (cluster.c:2072).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 235,
+    "function": "_addReplyObjectToList",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#14*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     115
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     235
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached through freeClient's call pubsubUnsubscribeAllChannels(c,0) at networking.c:825, i.e. inside the same freeClient invocation and before the free at networking.c:831. Furthermore notify is the literal 0, so pubsubUnsubscribeChannel/pubsubUnsubscribeAllChannels never reach the addReply/addReplyLongLong calls (pubsub.c:115,118,189-194), so U4-U18, U20, U21 are not reachable from freeClient at all. After the free at networking.c:831 freeClient does not touch c->reply again, it sets server.master = NULL (networking.c:860 -> replication.c:1765) and frees the client (networking.c:876), so no later freeClient call can operate on the same client's reply list. The cluster path also terminates right after the free: nodeUpdateAddressIfNeeded() returns 1 (cluster.c:1409), clusterProcessPacket returns 0 (cluster.c:1707) and clusterReadHandler returns (cluster.c:2072).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 240,
+    "function": "_addReplyObjectToList",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#14*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     115
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     240
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached through freeClient's call pubsubUnsubscribeAllChannels(c,0) at networking.c:825, i.e. inside the same freeClient invocation and before the free at networking.c:831. Furthermore notify is the literal 0, so pubsubUnsubscribeChannel/pubsubUnsubscribeAllChannels never reach the addReply/addReplyLongLong calls (pubsub.c:115,118,189-194), so U4-U18, U20, U21 are not reachable from freeClient at all. After the free at networking.c:831 freeClient does not touch c->reply again, it sets server.master = NULL (networking.c:860 -> replication.c:1765) and frees the client (networking.c:876), so no later freeClient call can operate on the same client's reply list. The cluster path also terminates right after the free: nodeUpdateAddressIfNeeded() returns 1 (cluster.c:1409), clusterProcessPacket returns 0 (cluster.c:1707) and clusterReadHandler returns (cluster.c:2072).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 298,
+    "function": "_addReplyStringToList",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#14*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     118
+    ],
+    [
+     "addReplyLongLong",
+     "src/networking.c",
+     522
+    ],
+    [
+     "addReplyLongLongWithPrefix",
+     "src/networking.c",
+     513
+    ],
+    [
+     "addReplyString",
+     "src/networking.c",
+     382
+    ],
+    [
+     "_addReplyStringToList",
+     "src/networking.c",
+     298
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached through freeClient's call pubsubUnsubscribeAllChannels(c,0) at networking.c:825, i.e. inside the same freeClient invocation and before the free at networking.c:831. Furthermore notify is the literal 0, so pubsubUnsubscribeChannel/pubsubUnsubscribeAllChannels never reach the addReply/addReplyLongLong calls (pubsub.c:115,118,189-194), so U4-U18, U20, U21 are not reachable from freeClient at all. After the free at networking.c:831 freeClient does not touch c->reply again, it sets server.master = NULL (networking.c:860 -> replication.c:1765) and frees the client (networking.c:876), so no later freeClient call can operate on the same client's reply list. The cluster path also terminates right after the free: nodeUpdateAddressIfNeeded() returns 1 (cluster.c:1409), clusterProcessPacket returns 0 (cluster.c:1707) and clusterReadHandler returns (cluster.c:2072).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 304,
+    "function": "_addReplyStringToList",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#14*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     118
+    ],
+    [
+     "addReplyLongLong",
+     "src/networking.c",
+     522
+    ],
+    [
+     "addReplyLongLongWithPrefix",
+     "src/networking.c",
+     513
+    ],
+    [
+     "addReplyString",
+     "src/networking.c",
+     382
+    ],
+    [
+     "_addReplyStringToList",
+     "src/networking.c",
+     304
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached through freeClient's call pubsubUnsubscribeAllChannels(c,0) at networking.c:825, i.e. inside the same freeClient invocation and before the free at networking.c:831. Furthermore notify is the literal 0, so pubsubUnsubscribeChannel/pubsubUnsubscribeAllChannels never reach the addReply/addReplyLongLong calls (pubsub.c:115,118,189-194), so U4-U18, U20, U21 are not reachable from freeClient at all. After the free at networking.c:831 freeClient does not touch c->reply again, it sets server.master = NULL (networking.c:860 -> replication.c:1765) and frees the client (networking.c:876), so no later freeClient call can operate on the same client's reply list. The cluster path also terminates right after the free: nodeUpdateAddressIfNeeded() returns 1 (cluster.c:1409), clusterProcessPacket returns 0 (cluster.c:1707) and clusterReadHandler returns (cluster.c:2072).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 346,
+    "function": "addReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#14*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     115
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     346
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached through freeClient's call pubsubUnsubscribeAllChannels(c,0) at networking.c:825, i.e. inside the same freeClient invocation and before the free at networking.c:831. Furthermore notify is the literal 0, so pubsubUnsubscribeChannel/pubsubUnsubscribeAllChannels never reach the addReply/addReplyLongLong calls (pubsub.c:115,118,189-194), so U4-U18, U20, U21 are not reachable from freeClient at all. After the free at networking.c:831 freeClient does not touch c->reply again, it sets server.master = NULL (networking.c:860 -> replication.c:1765) and frees the client (networking.c:876), so no later freeClient call can operate on the same client's reply list. The cluster path also terminates right after the free: nodeUpdateAddressIfNeeded() returns 1 (cluster.c:1409), clusterProcessPacket returns 0 (cluster.c:1707) and clusterReadHandler returns (cluster.c:2072).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 612,
+    "function": "clientHasPendingReplies",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#14*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     115
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     330
+    ],
+    [
+     "prepareClientToWrite",
+     "src/networking.c",
+     174
+    ],
+    [
+     "clientHasPendingReplies",
+     "src/networking.c",
+     612
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached through freeClient's call pubsubUnsubscribeAllChannels(c,0) at networking.c:825, i.e. inside the same freeClient invocation and before the free at networking.c:831. Furthermore notify is the literal 0, so pubsubUnsubscribeChannel/pubsubUnsubscribeAllChannels never reach the addReply/addReplyLongLong calls (pubsub.c:115,118,189-194), so U4-U18, U20, U21 are not reachable from freeClient at all. After the free at networking.c:831 freeClient does not touch c->reply again, it sets server.master = NULL (networking.c:860 -> replication.c:1765) and frees the client (networking.c:876), so no later freeClient call can operate on the same client's reply list. The cluster path also terminates right after the free: nodeUpdateAddressIfNeeded() returns 1 (cluster.c:1409), clusterProcessPacket returns 0 (cluster.c:1707) and clusterReadHandler returns (cluster.c:2072).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 831,
+    "function": "freeClient",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#14*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "U19 is a second free at networking.c:831, which would need freeClient(server.master) to run again with server.master still pointing at the already freed client. The location server.master is overwritten with NULL on every path that executes the free: networking.c:860 calls replicationHandleMasterDisconnection(), which sets server.master = NULL (replication.c:1765); on the caching path (networking.c:794-803) line 831 is not executed at all and replicationCacheMaster()/replicationHandleMasterDisconnection() also sets server.master = NULL. The client is also removed from server.clients and zfree'd (networking.c:837,876). Additionally, when the free happens via cluster.c:1699 the packet handler returns 0 (cluster.c:1707) and clusterReadHandler returns (cluster.c:2072), so no further cluster packet can call replicationSetMaster again in that handler invocation.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 1464,
+    "function": "catClientInfoString",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#14*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     115
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     257
+    ],
+    [
+     "asyncCloseClientOnOutputBufferLimitReached",
+     "src/networking.c",
+     1820
+    ],
+    [
+     "catClientInfoString",
+     "src/networking.c",
+     1464
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached through freeClient's call pubsubUnsubscribeAllChannels(c,0) at networking.c:825, i.e. inside the same freeClient invocation and before the free at networking.c:831. Furthermore notify is the literal 0, so pubsubUnsubscribeChannel/pubsubUnsubscribeAllChannels never reach the addReply/addReplyLongLong calls (pubsub.c:115,118,189-194), so U4-U18, U20, U21 are not reachable from freeClient at all. After the free at networking.c:831 freeClient does not touch c->reply again, it sets server.master = NULL (networking.c:860 -> replication.c:1765) and frees the client (networking.c:876), so no later freeClient call can operate on the same client's reply list. The cluster path also terminates right after the free: nodeUpdateAddressIfNeeded() returns 1 (cluster.c:1409), clusterProcessPacket returns 0 (cluster.c:1707) and clusterReadHandler returns (cluster.c:2072).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 1727,
+    "function": "getClientOutputBufferMemoryUsage",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#14*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     115
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     257
+    ],
+    [
+     "asyncCloseClientOnOutputBufferLimitReached",
+     "src/networking.c",
+     1819
+    ],
+    [
+     "checkClientOutputBufferLimits",
+     "src/networking.c",
+     1773
+    ],
+    [
+     "getClientOutputBufferMemoryUsage",
+     "src/networking.c",
+     1727
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached through freeClient's call pubsubUnsubscribeAllChannels(c,0) at networking.c:825, i.e. inside the same freeClient invocation and before the free at networking.c:831. Furthermore notify is the literal 0, so pubsubUnsubscribeChannel/pubsubUnsubscribeAllChannels never reach the addReply/addReplyLongLong calls (pubsub.c:115,118,189-194), so U4-U18, U20, U21 are not reachable from freeClient at all. After the free at networking.c:831 freeClient does not touch c->reply again, it sets server.master = NULL (networking.c:860 -> replication.c:1765) and frees the client (networking.c:876), so no later freeClient call can operate on the same client's reply list. The cluster path also terminates right after the free: nodeUpdateAddressIfNeeded() returns 1 (cluster.c:1409), clusterProcessPacket returns 0 (cluster.c:1707) and clusterReadHandler returns (cluster.c:2072).",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 1588.6
+}

@@ -1,0 +1,107 @@
+{
+ "id": "c009",
+ "subject": "redis",
+ "free": {
+  "file": "deps/hiredis/hiredis.c",
+  "line": 91,
+  "function": "freeReplyObject"
+ },
+ "common_caller": {
+  "function": "pipeMode",
+  "file": "src/redis-cli.c"
+ },
+ "status": "submitted",
+ "turns": 6,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 33350,
+  "completion_tokens": 4584
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-cli.c",
+    "line": 1824,
+    "function": "pipeMode",
+    "kind": "libc"
+   },
+   "unconditional_free": false,
+   "pointer": "local18*->struct.redisReply#3*",
+   "common_caller": {
+    "function": "pipeMode",
+    "file": "src/redis-cli.c"
+   },
+   "free_chain": [
+    [
+     "pipeMode",
+     "src/redis-cli.c",
+     1838
+    ],
+    [
+     "freeReplyObject",
+     "deps/hiredis/hiredis.c",
+     91
+    ]
+   ],
+   "use_chain": [
+    [
+     "pipeMode",
+     "src/redis-cli.c",
+     1824
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Both uses (src/redis-cli.c:1824 fprintf(\"%s\", reply->str) and 1831 memcmp(reply->str,magic,20)) load reply->str, i.e. the pointer stored in field 3 (str) of the reply object freed at hiredis.c:91 (free(r->str), and free(r) at :94) by freeReplyObject(reply) at src/redis-cli.c:1838. Inside one iteration of the do/while at 1817-1840 the uses precede the free, and the loop hole is the only place they could follow it. In every later iteration the reply variable is assigned before it is used: redisReaderGetReply(reader,(void**)&reply) at 1818 unconditionally writes *reply = NULL at hiredis.c:619-620 and afterwards only stores a freshly created object (r->reply at 661, then cleared at 662). If the reader is in an error state the same function returns REDIS_ERR and the program exits at 1820, so no use is reached. Hence at 1822/1824/1831 reply is either NULL or a new reply object, never the freed one; the pointer loaded from the freed location is overwritten with null or a fresh value on every path before any use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-cli.c",
+    "line": 1831,
+    "function": "pipeMode",
+    "kind": "libc"
+   },
+   "unconditional_free": false,
+   "pointer": "local18*->struct.redisReply#3*",
+   "common_caller": {
+    "function": "pipeMode",
+    "file": "src/redis-cli.c"
+   },
+   "free_chain": [
+    [
+     "pipeMode",
+     "src/redis-cli.c",
+     1838
+    ],
+    [
+     "freeReplyObject",
+     "deps/hiredis/hiredis.c",
+     91
+    ]
+   ],
+   "use_chain": [
+    [
+     "pipeMode",
+     "src/redis-cli.c",
+     1831
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Both uses (src/redis-cli.c:1824 fprintf(\"%s\", reply->str) and 1831 memcmp(reply->str,magic,20)) load reply->str, i.e. the pointer stored in field 3 (str) of the reply object freed at hiredis.c:91 (free(r->str), and free(r) at :94) by freeReplyObject(reply) at src/redis-cli.c:1838. Inside one iteration of the do/while at 1817-1840 the uses precede the free, and the loop hole is the only place they could follow it. In every later iteration the reply variable is assigned before it is used: redisReaderGetReply(reader,(void**)&reply) at 1818 unconditionally writes *reply = NULL at hiredis.c:619-620 and afterwards only stores a freshly created object (r->reply at 661, then cleared at 662). If the reader is in an error state the same function returns REDIS_ERR and the program exits at 1820, so no use is reached. Hence at 1822/1824/1831 reply is either NULL or a new reply object, never the freed one; the pointer loaded from the freed location is overwritten with null or a fresh value on every path before any use.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 129.6
+}

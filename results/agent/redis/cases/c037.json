@@ -1,0 +1,550 @@
+{
+ "id": "c037",
+ "subject": "redis",
+ "free": {
+  "file": "src/networking.c",
+  "line": 873,
+  "function": "freeClient"
+ },
+ "common_caller": {
+  "function": "clusterReadHandler",
+  "file": "src/cluster.c"
+ },
+ "status": "submitted",
+ "turns": 24,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 1204269,
+  "completion_tokens": 66552
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/debug.c",
+    "line": 582,
+    "function": "_serverAssertPrintClientInfo",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#8*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     873
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     821
+    ],
+    [
+     "unwatchAllKeys",
+     "src/multi.c",
+     247
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     625
+    ],
+    [
+     "_serverAssertPrintClientInfo",
+     "src/debug.c",
+     582
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at networking.c:873 (zfree(c->argv)) is reached only from replication.c:1730 freeClient(server.master), and only when the master client has a close flag (otherwise freeClient caches it and returns at networking.c:801-802). On the freeing path, networking.c:860 calls replicationHandleMasterDisconnection(), which sets server.master=NULL (replication.c:1764-1765) *before* line 873, and networking.c:837 unlinkClient() removes the client from server.clients and other lists; the client struct itself is freed at networking.c:876. The debug.c:582/583/586/590 dereferences of c->argv are reached via unwatchAllKeys at networking.c:821, which is earlier in the same freeClient invocation (and additionally require the invariant assertion at multi.c:247 to fail). No later freeClient invocation can be made on that client because server.master is NULL and no live list references it, so the freed argv block cannot be used afterwards.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/debug.c",
+    "line": 583,
+    "function": "_serverAssertPrintClientInfo",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#8*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     873
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     821
+    ],
+    [
+     "unwatchAllKeys",
+     "src/multi.c",
+     247
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     625
+    ],
+    [
+     "_serverAssertPrintClientInfo",
+     "src/debug.c",
+     583
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at networking.c:873 (zfree(c->argv)) is reached only from replication.c:1730 freeClient(server.master), and only when the master client has a close flag (otherwise freeClient caches it and returns at networking.c:801-802). On the freeing path, networking.c:860 calls replicationHandleMasterDisconnection(), which sets server.master=NULL (replication.c:1764-1765) *before* line 873, and networking.c:837 unlinkClient() removes the client from server.clients and other lists; the client struct itself is freed at networking.c:876. The debug.c:582/583/586/590 dereferences of c->argv are reached via unwatchAllKeys at networking.c:821, which is earlier in the same freeClient invocation (and additionally require the invariant assertion at multi.c:247 to fail). No later freeClient invocation can be made on that client because server.master is NULL and no live list references it, so the freed argv block cannot be used afterwards.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/debug.c",
+    "line": 586,
+    "function": "_serverAssertPrintClientInfo",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#8*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     873
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     821
+    ],
+    [
+     "unwatchAllKeys",
+     "src/multi.c",
+     247
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     625
+    ],
+    [
+     "_serverAssertPrintClientInfo",
+     "src/debug.c",
+     586
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at networking.c:873 (zfree(c->argv)) is reached only from replication.c:1730 freeClient(server.master), and only when the master client has a close flag (otherwise freeClient caches it and returns at networking.c:801-802). On the freeing path, networking.c:860 calls replicationHandleMasterDisconnection(), which sets server.master=NULL (replication.c:1764-1765) *before* line 873, and networking.c:837 unlinkClient() removes the client from server.clients and other lists; the client struct itself is freed at networking.c:876. The debug.c:582/583/586/590 dereferences of c->argv are reached via unwatchAllKeys at networking.c:821, which is earlier in the same freeClient invocation (and additionally require the invariant assertion at multi.c:247 to fail). No later freeClient invocation can be made on that client because server.master is NULL and no live list references it, so the freed argv block cannot be used afterwards.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/debug.c",
+    "line": 590,
+    "function": "_serverAssertPrintClientInfo",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#8*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     873
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     821
+    ],
+    [
+     "unwatchAllKeys",
+     "src/multi.c",
+     247
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     625
+    ],
+    [
+     "_serverAssertPrintClientInfo",
+     "src/debug.c",
+     590
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at networking.c:873 (zfree(c->argv)) is reached only from replication.c:1730 freeClient(server.master), and only when the master client has a close flag (otherwise freeClient caches it and returns at networking.c:801-802). On the freeing path, networking.c:860 calls replicationHandleMasterDisconnection(), which sets server.master=NULL (replication.c:1764-1765) *before* line 873, and networking.c:837 unlinkClient() removes the client from server.clients and other lists; the client struct itself is freed at networking.c:876. The debug.c:582/583/586/590 dereferences of c->argv are reached via unwatchAllKeys at networking.c:821, which is earlier in the same freeClient invocation (and additionally require the invariant assertion at multi.c:247 to fail). No later freeClient invocation can be made on that client because server.master is NULL and no live list references it, so the freed argv block cannot be used afterwards.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 728,
+    "function": "freeClientArgv",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#8*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     873
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     832
+    ],
+    [
+     "freeClientArgv",
+     "src/networking.c",
+     728
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "freeClientArgv is called at networking.c:832, before the zfree(c->argv) at networking.c:873 in the same freeClient call, and it sets c->argc=0 at networking.c:729. On the freeing path, server.master is already NULL (networking.c:860 -> replication.c:1765), the client is unlinked (networking.c:837) and later freed (networking.c:876), so there is no later call that could load the same freed argv block at networking.c:728.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 873,
+    "function": "freeClient",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#8*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     873
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     873
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "A double free at networking.c:873 requires a second freeClient call on the same client. The only free path here is replicationSetMaster's freeClient(server.master) at replication.c:1730, guarded by `if (server.master)`. On the freeing path, networking.c:860 calls replicationHandleMasterDisconnection() which sets server.master=NULL before line 873, and networking.c:837 removes the client from all server lists; networking.c:876 then frees the client struct. Hence no later call can pass the freed client/argv to zfree again.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 1597.5
+}

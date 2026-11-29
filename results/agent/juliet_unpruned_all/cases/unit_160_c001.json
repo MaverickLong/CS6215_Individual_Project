@@ -1,0 +1,60 @@
+{
+ "id": "unit_160_c001",
+ "subject": "unit_160",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5057,
+  "completion_tokens": 366
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only use of data is the store data[i] = 5LL at part_a.c:18 inside the loop lines 16-19. The free(data) at part_a.c:22 runs after that loop in the same straight-line block, and no statement after line 22 touches data. So the store can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 53.4
+}

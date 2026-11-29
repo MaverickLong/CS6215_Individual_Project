@@ -1,0 +1,60 @@
+{
+ "id": "unit_144_c002",
+ "subject": "unit_144",
+ "free": {
+  "file": "part_a.c",
+  "line": 55,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12225,
+  "completion_tokens": 733
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 51,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     55
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     51
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the write data[i] = 5 at part_a.c:51 is inside the for loop (lines 48-52) that runs before free(data) at line 55. After the free there is only the if(staticFive==5) at line 57 with an empty body, so control never returns to line 51 within the same invocation, and there is no loop around the free. In any later invocation of func_2 (called from func_5 at part_a.c:124) data is re-initialized to NULL at line 42 and freshly malloc'd at line 45, so line 51 would touch a new block, not the freed one.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 51.0
+}

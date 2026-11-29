@@ -1,0 +1,193 @@
+{
+ "id": "unit_075_c001",
+ "subject": "unit_075",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12718,
+  "completion_tokens": 1692
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The stores data[i].intOne / data[i].intTwo at part_a.c:18-19 are inside the fill loop (lines 16-20), which always finishes before free(data) at part_a.c:23. func_2 is entered with no arguments and assigns data = malloc(...) at line 12, so any later entry into func_2 first overwrites data with a fresh block (or exits at line 13 if the allocation fails). Thus the freed block is never stored into.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     19
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The stores data[i].intOne / data[i].intTwo at part_a.c:18-19 are inside the fill loop (lines 16-20), which always finishes before free(data) at part_a.c:23. func_2 is entered with no arguments and assigns data = malloc(...) at line 12, so any later entry into func_2 first overwrites data with a fresh block (or exits at line 13 if the allocation fails). Thus the freed block is never stored into.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     24
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     9
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "func_2 mallocs data (line 12, non-null guaranteed by exit at 13), frees it at line 23, then calls func_1(&data) at line 24 with the pointer still holding the freed address. func_1 loads that same pointer at part_b.c:7 and passes &data[0] to printStructLine at part_b.c:9, which dereferences it in printf at io.c:89. Nothing reassigns data in between, so the printf reads the released block.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_2",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(twoIntsStruct)), non-null"
+    },
+    {
+     "file": "part_a.c",
+     "line": 23,
+     "function": "func_2",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 24,
+     "function": "func_2",
+     "kind": "call",
+     "callee": "func_1",
+     "note": "func_1(&data) with data still dangling"
+    },
+    {
+     "file": "part_b.c",
+     "line": 7,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = *dataPtr, still the freed pointer"
+    },
+    {
+     "file": "part_b.c",
+     "line": 9,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printStructLine",
+     "note": "printStructLine(&data[0])"
+    },
+    {
+     "file": "io.c",
+     "line": 89,
+     "function": "printStructLine",
+     "kind": "use",
+     "callee": "",
+     "note": "printf dereferences structTwoIntsStruct->intOne / ->intTwo"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 146.4
+}

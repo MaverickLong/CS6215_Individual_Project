@@ -1,0 +1,60 @@
+{
+ "id": "unit_119_c002",
+ "subject": "unit_119",
+ "free": {
+  "file": "part_a.c",
+  "line": 61,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5489,
+  "completion_tokens": 408
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 57,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     61
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     57
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store `data[i] = 5LL` at part_a.c:57 is inside the for loop at lines 55-58; the loop completes before the free at part_a.c:61, and func_2 has no loop or back edge that would re-execute line 57 afterwards. So the use always executes before the free and can never follow it.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 62.1
+}

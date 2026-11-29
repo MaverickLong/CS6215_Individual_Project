@@ -1,0 +1,60 @@
+{
+ "id": "unit_149_c002",
+ "subject": "unit_149",
+ "free": {
+  "file": "part_a.c",
+  "line": 53,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8932,
+  "completion_tokens": 660
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 49,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     53
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     49
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the pointer data is malloc'ed at part_a.c:43, then the filling loop stores data[i] = 5L at part_a.c:49, and only afterwards is data freed at part_a.c:53. The store is in the straight-line initialization loop that always precedes the free; there is no back edge from after the free to line 49 and no second call of the loop after freeing. After the free, func_2 only reaches the empty statement at part_a.c:58 and returns, so the store at line 49 can never execute after the free at line 53.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 408.9
+}

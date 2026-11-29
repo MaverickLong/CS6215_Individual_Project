@@ -1,0 +1,60 @@
+{
+ "id": "unit_197_c001",
+ "subject": "unit_197",
+ "free": {
+  "file": "part_a.c",
+  "line": 42,
+  "function": "func_4"
+ },
+ "common_caller": {
+  "function": "func_4",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12288,
+  "completion_tokens": 1209
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 38,
+    "function": "func_4",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_4",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     42
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     38
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store `data[i] = 5;` at part_a.c:38 is inside the initialization loop at lines 36-39, which is unconditionally executed before `free(data)` at part_a.c:42. After the free, func_4 only calls func_3(&data) at line 43, which (part_b.c:16-24) is an empty body that neither dereferences nor re-enters line 38. So there is no execution path in which line 38 runs after line 42; the frontend matched the pointers without checking order.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 64.3
+}

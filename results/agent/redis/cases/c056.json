@@ -1,0 +1,105 @@
+{
+ "id": "c056",
+ "subject": "redis",
+ "free": {
+  "file": "src/object.c",
+  "line": 259,
+  "function": "freeSetObject"
+ },
+ "common_caller": {
+  "function": "zremrangeGenericCommand",
+  "file": "src/t_zset.c"
+ },
+ "status": "submitted",
+ "turns": 6,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 51447,
+  "completion_tokens": 5730
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 497,
+    "function": "compareStringObjectsWithFlags",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35->struct.zlexrangespec#0*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "zremrangeGenericCommand",
+    "file": "src/t_zset.c"
+   },
+   "free_chain": [
+    [
+     "zremrangeGenericCommand",
+     "src/t_zset.c",
+     1495
+    ],
+    [
+     "zslParseLexRange",
+     "src/t_zset.c",
+     524
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "zremrangeGenericCommand",
+     "src/t_zset.c",
+     1531
+    ],
+    [
+     "zzlDeleteRangeByLex",
+     "src/t_zset.c",
+     1047
+    ],
+    [
+     "zzlFirstInLexRange",
+     "src/t_zset.c",
+     868
+    ],
+    [
+     "zzlIsInLexRange",
+     "src/t_zset.c",
+     844
+    ],
+    [
+     "compareStringObjectsForLexRange",
+     "src/t_zset.c",
+     547
+    ],
+    [
+     "compareStringObjects",
+     "src/object.c",
+     505
+    ],
+    [
+     "compareStringObjectsWithFlags",
+     "src/object.c",
+     497
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at object.c:259 belongs to the OBJ_ENCODING_INTSET case of freeSetObject, reached from decrRefCount(spec->min/spec->max) at t_zset.c:524-525 only. Those objects come from zslParseLexRangeItem (t_zset.c:481-508), which yields only shared.minstring/shared.maxstring or createStringObject() results, i.e. OBJ_STRING objects (object.c:89-94), so decrRefCount dispatches to freeStringObject, not freeSetObject, and object.c:259 never executes. Moreover, even on that error branch zslParseLexRange returns C_ERR, and zremrangeGenericCommand immediately does addReplyError and returns at t_zset.c:1496-1497; the use path through zzlDeleteRangeByLex at t_zset.c:1531 (and compareStringObjectsWithFlags at object.c:497) is only on the success branch, so it can never follow the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 231.8
+}

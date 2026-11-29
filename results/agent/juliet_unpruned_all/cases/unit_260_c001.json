@@ -1,0 +1,154 @@
+{
+ "id": "unit_260_c001",
+ "subject": "unit_260",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8379,
+  "completion_tokens": 1564
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store at part_a.c:19 is inside the loop body guarded by the outer loop condition `i < 1` (line 11), which is satisfied exactly once (i starts at 0). The free at part_a.c:23 happens at the end of that same single iteration, after line 19. After the free, the loop condition at line 11 (i becomes 1) fails, so the body - and therefore line 19 - can never execute again. (The inner `size_t i` at line 16 is a separate, block-scoped variable.) So the store can never follow the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 28,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     28
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "At part_a.c:13 data is malloc'ed (NULL is handled by exit(-1) at line 14). The outer loop at line 11 runs exactly once, so execution reaches the free(data) at line 23 and then falls out of the loop. Between line 23 and the read at part_a.c:28 data is never overwritten (no assignment to data exists after line 13), and the second loop at line 25 runs once. Thus data[0] at line 28 dereferences the memory block already released at line 23 - a use after free.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 11,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "i = 0, i < 1 is true, loop body entered"
+    },
+    {
+     "file": "part_a.c",
+     "line": 13,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(int64_t)); line 14 only exits on NULL, so data points to a fresh block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 19,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "block is initialized (inner loop over 100 elements)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 23,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data); the location holding data is NOT cleared, data still holds the released address"
+    },
+    {
+     "file": "part_a.c",
+     "line": 24,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "i becomes 1, so the outer loop exits; data is not reassigned"
+    },
+    {
+     "file": "part_a.c",
+     "line": 25,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "j = 0, j < 1 is true, second loop body entered"
+    },
+    {
+     "file": "part_a.c",
+     "line": 28,
+     "function": "func_1",
+     "kind": "use",
+     "callee": "",
+     "note": "data[0] is loaded from the freed block to be passed to printLongLongLine"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 69.4
+}

@@ -1,0 +1,97 @@
+{
+ "id": "unit_134_c001",
+ "subject": "unit_134",
+ "free": {
+  "file": "part_a.c",
+  "line": 44,
+  "function": "func_4"
+ },
+ "common_caller": {
+  "function": "func_4",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12306,
+  "completion_tokens": 1206
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 39,
+    "function": "func_4",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_4",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     44
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     39
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_4 the pointer is allocated at part_a.c:33 (with NULL check/exit at 34) and the only writes through it, at part_a.c:39 and 40, are inside the initialisation loop at part_a.c:36-42, which finishes before free(data) at part_a.c:44. After the free, control goes to func_3(&data) (part_b.c:13-17), which merely copies *dataPtr into a local and returns; it never re-enters func_4. func_4 is static, takes no arguments, and is only called from func_5 (part_a.c:51); a second invocation would allocate a fresh block at line 33 before reaching lines 39/40, so the stores would not touch the freed block. Hence no execution reaches the stores at 39/40 after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 40,
+    "function": "func_4",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_4",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     44
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     40
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_4 the pointer is allocated at part_a.c:33 (with NULL check/exit at 34) and the only writes through it, at part_a.c:39 and 40, are inside the initialisation loop at part_a.c:36-42, which finishes before free(data) at part_a.c:44. After the free, control goes to func_3(&data) (part_b.c:13-17), which merely copies *dataPtr into a local and returns; it never re-enters func_4. func_4 is static, takes no arguments, and is only called from func_5 (part_a.c:51); a second invocation would allocate a fresh block at line 33 before reaching lines 39/40, so the stores would not touch the freed block. Hence no execution reaches the stores at 39/40 after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 135.8
+}

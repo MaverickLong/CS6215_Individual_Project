@@ -1,0 +1,2185 @@
+{
+ "id": "c058",
+ "subject": "redis",
+ "free": {
+  "file": "src/object.c",
+  "line": 273,
+  "function": "freeZsetObject"
+ },
+ "common_caller": {
+  "function": "luaRedisGenericCommand",
+  "file": "src/scripting.c"
+ },
+ "status": "submitted",
+ "turns": 21,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 999038,
+  "completion_tokens": 62153
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 157,
+    "function": "sdsfree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "Free site object.c:273 zfree(zs) frees the zset struct loaded from o->ptr of the robj at c->argv[j], which has type OBJ_ZSET (scripting.c:612 -> decrRefCount object.c:308). The uses at sds.c:157 (sdsfree via freeStringObject object.c:239) load o->ptr of a different robj (a RAW/EMBSTR string, object.c:238-239) and free an sds there. Every argv slot is built either by createStringObject (scripting.c:416) or taken out of its own cached_objects slot (scripting.c:407-414, slot set to NULL), so no two slots hold the same robj and a zset robj is never put into cached_objects (cache condition at scripting.c:601-605 needs refcount==1 and OBJ_ENCODING_RAW/EMBSTR). Hence the freed block is never sdsfree'd again.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 161,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     161
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "Uses in dict.c _dictReset/_dictClear are reached through freeSetObject (object.c:256 dictRelease((dict*)o->ptr)) from the decrRefCount at scripting.c:612 for an object whose type is OBJ_SET. The free site frees the zset struct of a type OBJ_ZSET robj (object.c:268-273). The dict destroyed at dict.c:480-478 belongs to a different robj's o->ptr, not to the freed zs; no robj of type OBJ_ZSET can be a second time passed to decrRefCount because argv entries are distinct objects (scripting.c:389-418 assigns exactly one object per index, cache slot is NULLed when reused).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 162,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     162
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "Uses in dict.c _dictReset/_dictClear are reached through freeSetObject (object.c:256 dictRelease((dict*)o->ptr)) from the decrRefCount at scripting.c:612 for an object whose type is OBJ_SET. The free site frees the zset struct of a type OBJ_ZSET robj (object.c:268-273). The dict destroyed at dict.c:480-478 belongs to a different robj's o->ptr, not to the freed zs; no robj of type OBJ_ZSET can be a second time passed to decrRefCount because argv entries are distinct objects (scripting.c:389-418 assigns exactly one object per index, cache slot is NULLed when reused).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 163,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     163
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "Uses in dict.c _dictReset/_dictClear are reached through freeSetObject (object.c:256 dictRelease((dict*)o->ptr)) from the decrRefCount at scripting.c:612 for an object whose type is OBJ_SET. The free site frees the zset struct of a type OBJ_ZSET robj (object.c:268-273). The dict destroyed at dict.c:480-478 belongs to a different robj's o->ptr, not to the freed zs; no robj of type OBJ_ZSET can be a second time passed to decrRefCount because argv entries are distinct objects (scripting.c:389-418 assigns exactly one object per index, cache slot is NULLed when reused).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 164,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     164
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "Uses in dict.c _dictReset/_dictClear are reached through freeSetObject (object.c:256 dictRelease((dict*)o->ptr)) from the decrRefCount at scripting.c:612 for an object whose type is OBJ_SET. The free site frees the zset struct of a type OBJ_ZSET robj (object.c:268-273). The dict destroyed at dict.c:480-478 belongs to a different robj's o->ptr, not to the freed zs; no robj of type OBJ_ZSET can be a second time passed to decrRefCount because argv entries are distinct objects (scripting.c:389-418 assigns exactly one object per index, cache slot is NULLed when reused).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 462,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     462
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "Uses in dict.c _dictReset/_dictClear are reached through freeSetObject (object.c:256 dictRelease((dict*)o->ptr)) from the decrRefCount at scripting.c:612 for an object whose type is OBJ_SET. The free site frees the zset struct of a type OBJ_ZSET robj (object.c:268-273). The dict destroyed at dict.c:480-478 belongs to a different robj's o->ptr, not to the freed zs; no robj of type OBJ_ZSET can be a second time passed to decrRefCount because argv entries are distinct objects (scripting.c:389-418 assigns exactly one object per index, cache slot is NULLed when reused).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 465,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     465
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "Uses in dict.c _dictReset/_dictClear are reached through freeSetObject (object.c:256 dictRelease((dict*)o->ptr)) from the decrRefCount at scripting.c:612 for an object whose type is OBJ_SET. The free site frees the zset struct of a type OBJ_ZSET robj (object.c:268-273). The dict destroyed at dict.c:480-478 belongs to a different robj's o->ptr, not to the freed zs; no robj of type OBJ_ZSET can be a second time passed to decrRefCount because argv entries are distinct objects (scripting.c:389-418 assigns exactly one object per index, cache slot is NULLed when reused).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 467,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     467
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "Uses in dict.c _dictReset/_dictClear are reached through freeSetObject (object.c:256 dictRelease((dict*)o->ptr)) from the decrRefCount at scripting.c:612 for an object whose type is OBJ_SET. The free site frees the zset struct of a type OBJ_ZSET robj (object.c:268-273). The dict destroyed at dict.c:480-478 belongs to a different robj's o->ptr, not to the freed zs; no robj of type OBJ_ZSET can be a second time passed to decrRefCount because argv entries are distinct objects (scripting.c:389-418 assigns exactly one object per index, cache slot is NULLed when reused).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 470,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     470
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "Uses in dict.c _dictReset/_dictClear are reached through freeSetObject (object.c:256 dictRelease((dict*)o->ptr)) from the decrRefCount at scripting.c:612 for an object whose type is OBJ_SET. The free site frees the zset struct of a type OBJ_ZSET robj (object.c:268-273). The dict destroyed at dict.c:480-478 belongs to a different robj's o->ptr, not to the freed zs; no robj of type OBJ_ZSET can be a second time passed to decrRefCount because argv entries are distinct objects (scripting.c:389-418 assigns exactly one object per index, cache slot is NULLed when reused).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 471,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     471
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "Uses in dict.c _dictReset/_dictClear are reached through freeSetObject (object.c:256 dictRelease((dict*)o->ptr)) from the decrRefCount at scripting.c:612 for an object whose type is OBJ_SET. The free site frees the zset struct of a type OBJ_ZSET robj (object.c:268-273). The dict destroyed at dict.c:480-478 belongs to a different robj's o->ptr, not to the freed zs; no robj of type OBJ_ZSET can be a second time passed to decrRefCount because argv entries are distinct objects (scripting.c:389-418 assigns exactly one object per index, cache slot is NULLed when reused).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 473,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     473
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "Uses in dict.c _dictReset/_dictClear are reached through freeSetObject (object.c:256 dictRelease((dict*)o->ptr)) from the decrRefCount at scripting.c:612 for an object whose type is OBJ_SET. The free site frees the zset struct of a type OBJ_ZSET robj (object.c:268-273). The dict destroyed at dict.c:480-478 belongs to a different robj's o->ptr, not to the freed zs; no robj of type OBJ_ZSET can be a second time passed to decrRefCount because argv entries are distinct objects (scripting.c:389-418 assigns exactly one object per index, cache slot is NULLed when reused).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 478,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     478
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "Uses in dict.c _dictReset/_dictClear are reached through freeSetObject (object.c:256 dictRelease((dict*)o->ptr)) from the decrRefCount at scripting.c:612 for an object whose type is OBJ_SET. The free site frees the zset struct of a type OBJ_ZSET robj (object.c:268-273). The dict destroyed at dict.c:480-478 belongs to a different robj's o->ptr, not to the freed zs; no robj of type OBJ_ZSET can be a second time passed to decrRefCount because argv entries are distinct objects (scripting.c:389-418 assigns exactly one object per index, cache slot is NULLed when reused).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 246,
+    "function": "freeListObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "quicklistRelease at object.c:246 / quicklist.c:159-169 operates on o->ptr of a robj with type OBJ_LIST and encoding QUICKLIST, reached via freeListObject from the same decrRefCount line (object.c:306). The block freed at object.c:273 is the zset struct of a different OBJ_ZSET robj; the lua cleanup loop never visits the same robj twice (scripting.c:595-614, each j once, argv entries distinct), and a zset object can never be stored in cached_objects because scripting.c:601-605 requires OBJ_ENCODING_RAW/EMBSTR.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 256,
+    "function": "freeSetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "These are the freeSetObject (object.c:256/259) and freeHashObject (object.c:286/289) branches for OBJ_SET/OBJ_HASH encodings, reached from scripting.c:612/307/309. They free o->ptr of a different robj with a different type/encoding than the OBJ_ZSET object freed at object.c:273, and the freed zset robj cannot be re-examined later (argv slots always hold distinct objects; the cache at scripting.c:601-610 only holds RAW/EMBSTR strings with refcount 1).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 259,
+    "function": "freeSetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "These are the freeSetObject (object.c:256/259) and freeHashObject (object.c:286/289) branches for OBJ_SET/OBJ_HASH encodings, reached from scripting.c:612/307/309. They free o->ptr of a different robj with a different type/encoding than the OBJ_ZSET object freed at object.c:273, and the freed zset robj cannot be re-examined later (argv slots always hold distinct objects; the cache at scripting.c:601-610 only holds RAW/EMBSTR strings with refcount 1).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 271,
+    "function": "freeZsetObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     271
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "U16/U17 (object.c:271-272) run before the free at 273 inside the very same call of freeZsetObject, and U18/U19 would need freeZsetObject to be entered a second time for the same robj (or its ZIPLIST branch, which the OBJ_ZSET/OBJ_ENCODING_SKIPLIST object never takes). decrRefCount(o) at scripting.c:612 is executed at most once for each distinct robj: every argv index is handled once by the loop at scripting.c:595 and argv entries are created per index (scripting.c:407-417); the freed zset object fails the caching test at scripting.c:601-605 (encoding is SKIPLIST, not RAW/EMBSTR), so it is never stored in cached_objects and never comes back through scripting.c:411 on a later call. Its type/encoding are also immutable, so a second freeZsetObject of the same robj is impossible.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 272,
+    "function": "freeZsetObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     272
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "U16/U17 (object.c:271-272) run before the free at 273 inside the very same call of freeZsetObject, and U18/U19 would need freeZsetObject to be entered a second time for the same robj (or its ZIPLIST branch, which the OBJ_ZSET/OBJ_ENCODING_SKIPLIST object never takes). decrRefCount(o) at scripting.c:612 is executed at most once for each distinct robj: every argv index is handled once by the loop at scripting.c:595 and argv entries are created per index (scripting.c:407-417); the freed zset object fails the caching test at scripting.c:601-605 (encoding is SKIPLIST, not RAW/EMBSTR), so it is never stored in cached_objects and never comes back through scripting.c:411 on a later call. Its type/encoding are also immutable, so a second freeZsetObject of the same robj is impossible.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 273,
+    "function": "freeZsetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "U16/U17 (object.c:271-272) run before the free at 273 inside the very same call of freeZsetObject, and U18/U19 would need freeZsetObject to be entered a second time for the same robj (or its ZIPLIST branch, which the OBJ_ZSET/OBJ_ENCODING_SKIPLIST object never takes). decrRefCount(o) at scripting.c:612 is executed at most once for each distinct robj: every argv index is handled once by the loop at scripting.c:595 and argv entries are created per index (scripting.c:407-417); the freed zset object fails the caching test at scripting.c:601-605 (encoding is SKIPLIST, not RAW/EMBSTR), so it is never stored in cached_objects and never comes back through scripting.c:411 on a later call. Its type/encoding are also immutable, so a second freeZsetObject of the same robj is impossible.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 276,
+    "function": "freeZsetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "U16/U17 (object.c:271-272) run before the free at 273 inside the very same call of freeZsetObject, and U18/U19 would need freeZsetObject to be entered a second time for the same robj (or its ZIPLIST branch, which the OBJ_ZSET/OBJ_ENCODING_SKIPLIST object never takes). decrRefCount(o) at scripting.c:612 is executed at most once for each distinct robj: every argv index is handled once by the loop at scripting.c:595 and argv entries are created per index (scripting.c:407-417); the freed zset object fails the caching test at scripting.c:601-605 (encoding is SKIPLIST, not RAW/EMBSTR), so it is never stored in cached_objects and never comes back through scripting.c:411 on a later call. Its type/encoding are also immutable, so a second freeZsetObject of the same robj is impossible.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 286,
+    "function": "freeHashObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "These are the freeSetObject (object.c:256/259) and freeHashObject (object.c:286/289) branches for OBJ_SET/OBJ_HASH encodings, reached from scripting.c:612/307/309. They free o->ptr of a different robj with a different type/encoding than the OBJ_ZSET object freed at object.c:273, and the freed zset robj cannot be re-examined later (argv slots always hold distinct objects; the cache at scripting.c:601-610 only holds RAW/EMBSTR strings with refcount 1).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 289,
+    "function": "freeHashObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "These are the freeSetObject (object.c:256/259) and freeHashObject (object.c:286/289) branches for OBJ_SET/OBJ_HASH encodings, reached from scripting.c:612/307/309. They free o->ptr of a different robj with a different type/encoding than the OBJ_ZSET object freed at object.c:273, and the freed zset robj cannot be re-examined later (argv slots always hold distinct objects; the cache at scripting.c:601-610 only holds RAW/EMBSTR strings with refcount 1).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 159,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     159
+    ]
+   ],
+   "id": "U22",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "quicklistRelease at object.c:246 / quicklist.c:159-169 operates on o->ptr of a robj with type OBJ_LIST and encoding QUICKLIST, reached via freeListObject from the same decrRefCount line (object.c:306). The block freed at object.c:273 is the zset struct of a different OBJ_ZSET robj; the lua cleanup loop never visits the same robj twice (scripting.c:595-614, each j once, argv entries distinct), and a zset object can never be stored in cached_objects because scripting.c:601-605 requires OBJ_ENCODING_RAW/EMBSTR.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 160,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     160
+    ]
+   ],
+   "id": "U23",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "quicklistRelease at object.c:246 / quicklist.c:159-169 operates on o->ptr of a robj with type OBJ_LIST and encoding QUICKLIST, reached via freeListObject from the same decrRefCount line (object.c:306). The block freed at object.c:273 is the zset struct of a different OBJ_ZSET robj; the lua cleanup loop never visits the same robj twice (scripting.c:595-614, each j once, argv entries distinct), and a zset object can never be stored in cached_objects because scripting.c:601-605 requires OBJ_ENCODING_RAW/EMBSTR.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 165,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     165
+    ]
+   ],
+   "id": "U24",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "quicklistRelease at object.c:246 / quicklist.c:159-169 operates on o->ptr of a robj with type OBJ_LIST and encoding QUICKLIST, reached via freeListObject from the same decrRefCount line (object.c:306). The block freed at object.c:273 is the zset struct of a different OBJ_ZSET robj; the lua cleanup loop never visits the same robj twice (scripting.c:595-614, each j once, argv entries distinct), and a zset object can never be stored in cached_objects because scripting.c:601-605 requires OBJ_ENCODING_RAW/EMBSTR.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 169,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     169
+    ]
+   ],
+   "id": "U25",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "quicklistRelease at object.c:246 / quicklist.c:159-169 operates on o->ptr of a robj with type OBJ_LIST and encoding QUICKLIST, reached via freeListObject from the same decrRefCount line (object.c:306). The block freed at object.c:273 is the zset struct of a different OBJ_ZSET robj; the lua cleanup loop never visits the same robj twice (scripting.c:595-614, each j once, argv entries distinct), and a zset object can never be stored in cached_objects because scripting.c:601-605 requires OBJ_ENCODING_RAW/EMBSTR.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 157,
+    "function": "sdsfree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "id": "U26",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "Free site object.c:273 zfree(zs) frees the zset struct loaded from o->ptr of the robj at c->argv[j], which has type OBJ_ZSET (scripting.c:612 -> decrRefCount object.c:308). The uses at sds.c:157 (sdsfree via freeStringObject object.c:239) load o->ptr of a different robj (a RAW/EMBSTR string, object.c:238-239) and free an sds there. Every argv slot is built either by createStringObject (scripting.c:416) or taken out of its own cached_objects slot (scripting.c:407-414, slot set to NULL), so no two slots hold the same robj and a zset robj is never put into cached_objects (cache condition at scripting.c:601-605 needs refcount==1 and OBJ_ENCODING_RAW/EMBSTR). Hence the freed block is never sdsfree'd again.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 87,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     87
+    ]
+   ],
+   "id": "U27",
+   "verdict": "not_uaf",
+   "reason": "not_a_use",
+   "confidence": "medium",
+   "explanation": "These sdslen uses are inside the caching branch at scripting.c:601-605, which is entered only when o->refcount == 1 and o->encoding is OBJ_ENCODING_RAW or OBJ_ENCODING_EMBSTR (checked at 603-604 before sdslen). The object freed at object.c:273 is an OBJ_ZSET robj (freeZsetObject is reached via decrRefCount object.c:308), whose encoding is SKIPLIST/ZIPLIST, so it never satisfies that condition and sdslen is never called on o->ptr of the freed object. The same object also cannot reappear at a later loop iteration or later call (distinct argv entries, and zsets are never cached at scripting.c:608-610).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 92,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     92
+    ]
+   ],
+   "id": "U28",
+   "verdict": "not_uaf",
+   "reason": "not_a_use",
+   "confidence": "medium",
+   "explanation": "These sdslen uses are inside the caching branch at scripting.c:601-605, which is entered only when o->refcount == 1 and o->encoding is OBJ_ENCODING_RAW or OBJ_ENCODING_EMBSTR (checked at 603-604 before sdslen). The object freed at object.c:273 is an OBJ_ZSET robj (freeZsetObject is reached via decrRefCount object.c:308), whose encoding is SKIPLIST/ZIPLIST, so it never satisfies that condition and sdslen is never called on o->ptr of the freed object. The same object also cannot reappear at a later loop iteration or later call (distinct argv entries, and zsets are never cached at scripting.c:608-610).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 94,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     94
+    ]
+   ],
+   "id": "U29",
+   "verdict": "not_uaf",
+   "reason": "not_a_use",
+   "confidence": "medium",
+   "explanation": "These sdslen uses are inside the caching branch at scripting.c:601-605, which is entered only when o->refcount == 1 and o->encoding is OBJ_ENCODING_RAW or OBJ_ENCODING_EMBSTR (checked at 603-604 before sdslen). The object freed at object.c:273 is an OBJ_ZSET robj (freeZsetObject is reached via decrRefCount object.c:308), whose encoding is SKIPLIST/ZIPLIST, so it never satisfies that condition and sdslen is never called on o->ptr of the freed object. The same object also cannot reappear at a later loop iteration or later call (distinct argv entries, and zsets are never cached at scripting.c:608-610).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 96,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     96
+    ]
+   ],
+   "id": "U30",
+   "verdict": "not_uaf",
+   "reason": "not_a_use",
+   "confidence": "medium",
+   "explanation": "These sdslen uses are inside the caching branch at scripting.c:601-605, which is entered only when o->refcount == 1 and o->encoding is OBJ_ENCODING_RAW or OBJ_ENCODING_EMBSTR (checked at 603-604 before sdslen). The object freed at object.c:273 is an OBJ_ZSET robj (freeZsetObject is reached via decrRefCount object.c:308), whose encoding is SKIPLIST/ZIPLIST, so it never satisfies that condition and sdslen is never called on o->ptr of the freed object. The same object also cannot reappear at a later loop iteration or later call (distinct argv entries, and zsets are never cached at scripting.c:608-610).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 98,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     98
+    ]
+   ],
+   "id": "U31",
+   "verdict": "not_uaf",
+   "reason": "not_a_use",
+   "confidence": "medium",
+   "explanation": "These sdslen uses are inside the caching branch at scripting.c:601-605, which is entered only when o->refcount == 1 and o->encoding is OBJ_ENCODING_RAW or OBJ_ENCODING_EMBSTR (checked at 603-604 before sdslen). The object freed at object.c:273 is an OBJ_ZSET robj (freeZsetObject is reached via decrRefCount object.c:308), whose encoding is SKIPLIST/ZIPLIST, so it never satisfies that condition and sdslen is never called on o->ptr of the freed object. The same object also cannot reappear at a later loop iteration or later call (distinct argv entries, and zsets are never cached at scripting.c:608-610).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 180,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     180
+    ]
+   ],
+   "id": "U32",
+   "verdict": "not_uaf",
+   "reason": "not_a_use",
+   "confidence": "medium",
+   "explanation": "sdsalloc at scripting.c:610 is executed only in the cache-store branch that requires o->refcount == 1 and OBJ_ENCODING_RAW/EMBSTR (scripting.c:601-606). The block freed at object.c:273 belongs to an OBJ_ZSET robj, which never enters this branch (its encoding is SKIPLIST or ZIPLIST), and it is never stored in cached_objects, so its o->ptr is never read by sdsalloc after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 185,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     185
+    ]
+   ],
+   "id": "U33",
+   "verdict": "not_uaf",
+   "reason": "not_a_use",
+   "confidence": "medium",
+   "explanation": "sdsalloc at scripting.c:610 is executed only in the cache-store branch that requires o->refcount == 1 and OBJ_ENCODING_RAW/EMBSTR (scripting.c:601-606). The block freed at object.c:273 belongs to an OBJ_ZSET robj, which never enters this branch (its encoding is SKIPLIST or ZIPLIST), and it is never stored in cached_objects, so its o->ptr is never read by sdsalloc after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 187,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     187
+    ]
+   ],
+   "id": "U34",
+   "verdict": "not_uaf",
+   "reason": "not_a_use",
+   "confidence": "medium",
+   "explanation": "sdsalloc at scripting.c:610 is executed only in the cache-store branch that requires o->refcount == 1 and OBJ_ENCODING_RAW/EMBSTR (scripting.c:601-606). The block freed at object.c:273 belongs to an OBJ_ZSET robj, which never enters this branch (its encoding is SKIPLIST or ZIPLIST), and it is never stored in cached_objects, so its o->ptr is never read by sdsalloc after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 189,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     189
+    ]
+   ],
+   "id": "U35",
+   "verdict": "not_uaf",
+   "reason": "not_a_use",
+   "confidence": "medium",
+   "explanation": "sdsalloc at scripting.c:610 is executed only in the cache-store branch that requires o->refcount == 1 and OBJ_ENCODING_RAW/EMBSTR (scripting.c:601-606). The block freed at object.c:273 belongs to an OBJ_ZSET robj, which never enters this branch (its encoding is SKIPLIST or ZIPLIST), and it is never stored in cached_objects, so its o->ptr is never read by sdsalloc after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 191,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     191
+    ]
+   ],
+   "id": "U36",
+   "verdict": "not_uaf",
+   "reason": "not_a_use",
+   "confidence": "medium",
+   "explanation": "sdsalloc at scripting.c:610 is executed only in the cache-store branch that requires o->refcount == 1 and OBJ_ENCODING_RAW/EMBSTR (scripting.c:601-606). The block freed at object.c:273 belongs to an OBJ_ZSET robj, which never enters this branch (its encoding is SKIPLIST or ZIPLIST), and it is never stored in cached_objects, so its o->ptr is never read by sdsalloc after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 1563.2
+}

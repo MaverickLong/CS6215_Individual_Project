@@ -1,0 +1,107 @@
+{
+ "id": "c028",
+ "subject": "redis",
+ "free": {
+  "file": "src/db.c",
+  "line": 660,
+  "function": "scanGenericCommand"
+ },
+ "common_caller": {
+  "function": "scanGenericCommand",
+  "file": "src/db.c"
+ },
+ "status": "submitted",
+ "turns": 6,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 57775,
+  "completion_tokens": 8613
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 66,
+    "function": "listRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value3->struct.list#0*",
+   "common_caller": {
+    "function": "scanGenericCommand",
+    "file": "src/db.c"
+   },
+   "free_chain": [
+    [
+     "scanGenericCommand",
+     "src/db.c",
+     660
+    ]
+   ],
+   "use_chain": [
+    [
+     "scanGenericCommand",
+     "src/db.c",
+     665
+    ],
+    [
+     "listRelease",
+     "src/adlist.c",
+     66
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at db.c:660 is listDelNode(keys, node) with node = listFirst(keys), i.e. exactly keys->head (db.c:656; listFirst is l->head, adlist.h). Inside listDelNode the head case is taken (node->prev == NULL), so adlist.c:164 sets list->head = node->next and only then does adlist.c:170 zfree(node). Thus the memory location the freed pointer was loaded from (struct list field #0, head) is overwritten with the following node before the block is released; head never keeps pointing at the freed node. Moreover the loop at db.c:656 runs until listFirst(keys) == NULL, so at the call listRelease(keys) (db.c:665) keys->head is NULL and keys->len is 0: in listRelease current = list->head (adlist.c:63) is NULL, len = list->len (adlist.c:64) is 0, hence the while(len--) body containing the reported uses next = current->next (adlist.c:66) and list->free(current->value) (adlist.c:67) never executes. The other paths into cleanup (db.c:515, 520, 535) reach it right after keys = listCreate() at db.c:493, so the list is empty there too. No path exists on which lines adlist.c:66/67 dereference the node freed at db.c:660.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 67,
+    "function": "listRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value3->struct.list#0*",
+   "common_caller": {
+    "function": "scanGenericCommand",
+    "file": "src/db.c"
+   },
+   "free_chain": [
+    [
+     "scanGenericCommand",
+     "src/db.c",
+     660
+    ]
+   ],
+   "use_chain": [
+    [
+     "scanGenericCommand",
+     "src/db.c",
+     665
+    ],
+    [
+     "listRelease",
+     "src/adlist.c",
+     67
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at db.c:660 is listDelNode(keys, node) with node = listFirst(keys), i.e. exactly keys->head (db.c:656; listFirst is l->head, adlist.h). Inside listDelNode the head case is taken (node->prev == NULL), so adlist.c:164 sets list->head = node->next and only then does adlist.c:170 zfree(node). Thus the memory location the freed pointer was loaded from (struct list field #0, head) is overwritten with the following node before the block is released; head never keeps pointing at the freed node. Moreover the loop at db.c:656 runs until listFirst(keys) == NULL, so at the call listRelease(keys) (db.c:665) keys->head is NULL and keys->len is 0: in listRelease current = list->head (adlist.c:63) is NULL, len = list->len (adlist.c:64) is 0, hence the while(len--) body containing the reported uses next = current->next (adlist.c:66) and list->free(current->value) (adlist.c:67) never executes. The other paths into cleanup (db.c:515, 520, 535) reach it right after keys = listCreate() at db.c:493, so the list is empty there too. No path exists on which lines adlist.c:66/67 dereference the node freed at db.c:660.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 350.5
+}

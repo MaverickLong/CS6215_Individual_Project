@@ -1,0 +1,122 @@
+{
+ "id": "unit_235_c001",
+ "subject": "unit_235",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 1,
+ "usage": {
+  "prompt_tokens": 11972,
+  "completion_tokens": 1890
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store at part_a.c:18 is inside the initialization loop (lines 16-19) that runs before free(data) at part_a.c:22 in the same straight-line block of func_1. There is no loop or call that returns to line 18 after the free, so the use cannot follow the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 27,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "data is malloc'd at part_a.c:12 (exits on NULL at line 13), freed at part_a.c:22, and never reassigned afterwards; it is then dereferenced at part_a.c:27 (data[0] passed to printIntLine). The if(1) block at lines 24-29 always runs, so the freed block is read after release.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = (int *)malloc(100*sizeof(int)) allocates the block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block; data is neither nulled nor reassigned"
+    },
+    {
+     "file": "part_a.c",
+     "line": 27,
+     "function": "func_1",
+     "kind": "use",
+     "callee": "",
+     "note": "printIntLine(data[0]) loads from the freed block through the same pointer value"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 374.1
+}

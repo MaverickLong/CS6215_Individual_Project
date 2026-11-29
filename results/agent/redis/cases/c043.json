@@ -1,0 +1,335 @@
+{
+ "id": "c043",
+ "subject": "redis",
+ "free": {
+  "file": "src/networking.c",
+  "line": 876,
+  "function": "freeClient"
+ },
+ "common_caller": {
+  "function": "clientsCron",
+  "file": "src/server.c"
+ },
+ "status": "submitted",
+ "turns": 7,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 59139,
+  "completion_tokens": 6856
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/server.c",
+    "line": 961,
+    "function": "clientsCronResizeQueryBuffer",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value10*",
+   "common_caller": {
+    "function": "clientsCron",
+    "file": "src/server.c"
+   },
+   "free_chain": [
+    [
+     "clientsCron",
+     "src/server.c",
+     1012
+    ],
+    [
+     "clientsCronHandleTimeout",
+     "src/server.c",
+     935
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clientsCron",
+     "src/server.c",
+     1013
+    ],
+    [
+     "clientsCronResizeQueryBuffer",
+     "src/server.c",
+     961
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "freeClient reaches zfree(c) (networking.c:876) only after unlinkClient(c) (networking.c:837), which deletes the client from server.clients while fd != -1 (networking.c:757-759/765). Every client in server.clients is inserted with a valid fd (networking.c:128, replication.c:1951-1958) and fd is set to -1 only in unlinkClient itself, so the freed client is always removed from the list. Also clientsCronHandleTimeout returns 1 right after freeClient (server.c:935-936) and clientsCron does 'continue' at server.c:1012, so clientsCronResizeQueryBuffer(c) at server.c:1013 is not reached with the freed client in that iteration; in any later iteration c is reloaded from the list head (server.c:1007-1008) and is a different, live client object. Thus the dereferences at server.c:961/962/968/972/973/978 never touch the released client.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/server.c",
+    "line": 962,
+    "function": "clientsCronResizeQueryBuffer",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value10*",
+   "common_caller": {
+    "function": "clientsCron",
+    "file": "src/server.c"
+   },
+   "free_chain": [
+    [
+     "clientsCron",
+     "src/server.c",
+     1012
+    ],
+    [
+     "clientsCronHandleTimeout",
+     "src/server.c",
+     935
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clientsCron",
+     "src/server.c",
+     1013
+    ],
+    [
+     "clientsCronResizeQueryBuffer",
+     "src/server.c",
+     962
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "freeClient reaches zfree(c) (networking.c:876) only after unlinkClient(c) (networking.c:837), which deletes the client from server.clients while fd != -1 (networking.c:757-759/765). Every client in server.clients is inserted with a valid fd (networking.c:128, replication.c:1951-1958) and fd is set to -1 only in unlinkClient itself, so the freed client is always removed from the list. Also clientsCronHandleTimeout returns 1 right after freeClient (server.c:935-936) and clientsCron does 'continue' at server.c:1012, so clientsCronResizeQueryBuffer(c) at server.c:1013 is not reached with the freed client in that iteration; in any later iteration c is reloaded from the list head (server.c:1007-1008) and is a different, live client object. Thus the dereferences at server.c:961/962/968/972/973/978 never touch the released client.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/server.c",
+    "line": 968,
+    "function": "clientsCronResizeQueryBuffer",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value10*",
+   "common_caller": {
+    "function": "clientsCron",
+    "file": "src/server.c"
+   },
+   "free_chain": [
+    [
+     "clientsCron",
+     "src/server.c",
+     1012
+    ],
+    [
+     "clientsCronHandleTimeout",
+     "src/server.c",
+     935
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clientsCron",
+     "src/server.c",
+     1013
+    ],
+    [
+     "clientsCronResizeQueryBuffer",
+     "src/server.c",
+     968
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "freeClient reaches zfree(c) (networking.c:876) only after unlinkClient(c) (networking.c:837), which deletes the client from server.clients while fd != -1 (networking.c:757-759/765). Every client in server.clients is inserted with a valid fd (networking.c:128, replication.c:1951-1958) and fd is set to -1 only in unlinkClient itself, so the freed client is always removed from the list. Also clientsCronHandleTimeout returns 1 right after freeClient (server.c:935-936) and clientsCron does 'continue' at server.c:1012, so clientsCronResizeQueryBuffer(c) at server.c:1013 is not reached with the freed client in that iteration; in any later iteration c is reloaded from the list head (server.c:1007-1008) and is a different, live client object. Thus the dereferences at server.c:961/962/968/972/973/978 never touch the released client.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/server.c",
+    "line": 972,
+    "function": "clientsCronResizeQueryBuffer",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value10*",
+   "common_caller": {
+    "function": "clientsCron",
+    "file": "src/server.c"
+   },
+   "free_chain": [
+    [
+     "clientsCron",
+     "src/server.c",
+     1012
+    ],
+    [
+     "clientsCronHandleTimeout",
+     "src/server.c",
+     935
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clientsCron",
+     "src/server.c",
+     1013
+    ],
+    [
+     "clientsCronResizeQueryBuffer",
+     "src/server.c",
+     972
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "freeClient reaches zfree(c) (networking.c:876) only after unlinkClient(c) (networking.c:837), which deletes the client from server.clients while fd != -1 (networking.c:757-759/765). Every client in server.clients is inserted with a valid fd (networking.c:128, replication.c:1951-1958) and fd is set to -1 only in unlinkClient itself, so the freed client is always removed from the list. Also clientsCronHandleTimeout returns 1 right after freeClient (server.c:935-936) and clientsCron does 'continue' at server.c:1012, so clientsCronResizeQueryBuffer(c) at server.c:1013 is not reached with the freed client in that iteration; in any later iteration c is reloaded from the list head (server.c:1007-1008) and is a different, live client object. Thus the dereferences at server.c:961/962/968/972/973/978 never touch the released client.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/server.c",
+    "line": 973,
+    "function": "clientsCronResizeQueryBuffer",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value10*",
+   "common_caller": {
+    "function": "clientsCron",
+    "file": "src/server.c"
+   },
+   "free_chain": [
+    [
+     "clientsCron",
+     "src/server.c",
+     1012
+    ],
+    [
+     "clientsCronHandleTimeout",
+     "src/server.c",
+     935
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clientsCron",
+     "src/server.c",
+     1013
+    ],
+    [
+     "clientsCronResizeQueryBuffer",
+     "src/server.c",
+     973
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "freeClient reaches zfree(c) (networking.c:876) only after unlinkClient(c) (networking.c:837), which deletes the client from server.clients while fd != -1 (networking.c:757-759/765). Every client in server.clients is inserted with a valid fd (networking.c:128, replication.c:1951-1958) and fd is set to -1 only in unlinkClient itself, so the freed client is always removed from the list. Also clientsCronHandleTimeout returns 1 right after freeClient (server.c:935-936) and clientsCron does 'continue' at server.c:1012, so clientsCronResizeQueryBuffer(c) at server.c:1013 is not reached with the freed client in that iteration; in any later iteration c is reloaded from the list head (server.c:1007-1008) and is a different, live client object. Thus the dereferences at server.c:961/962/968/972/973/978 never touch the released client.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/server.c",
+    "line": 978,
+    "function": "clientsCronResizeQueryBuffer",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value10*",
+   "common_caller": {
+    "function": "clientsCron",
+    "file": "src/server.c"
+   },
+   "free_chain": [
+    [
+     "clientsCron",
+     "src/server.c",
+     1012
+    ],
+    [
+     "clientsCronHandleTimeout",
+     "src/server.c",
+     935
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clientsCron",
+     "src/server.c",
+     1013
+    ],
+    [
+     "clientsCronResizeQueryBuffer",
+     "src/server.c",
+     978
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "freeClient reaches zfree(c) (networking.c:876) only after unlinkClient(c) (networking.c:837), which deletes the client from server.clients while fd != -1 (networking.c:757-759/765). Every client in server.clients is inserted with a valid fd (networking.c:128, replication.c:1951-1958) and fd is set to -1 only in unlinkClient itself, so the freed client is always removed from the list. Also clientsCronHandleTimeout returns 1 right after freeClient (server.c:935-936) and clientsCron does 'continue' at server.c:1012, so clientsCronResizeQueryBuffer(c) at server.c:1013 is not reached with the freed client in that iteration; in any later iteration c is reloaded from the list head (server.c:1007-1008) and is a different, live client object. Thus the dereferences at server.c:961/962/968/972/973/978 never touch the released client.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 398.0
+}

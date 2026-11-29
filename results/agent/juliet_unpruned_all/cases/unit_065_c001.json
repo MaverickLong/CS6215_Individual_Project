@@ -1,0 +1,146 @@
+{
+ "id": "unit_065_c001",
+ "subject": "unit_065",
+ "free": {
+  "file": "part_a.c",
+  "line": 24,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8678,
+  "completion_tokens": 1564
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 20,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     20
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 at part_a.c:20 is the store `data[i] = 5LL` inside the for loop (lines 18-21). The only free, part_a.c:24, comes strictly after that loop and is guarded by the same condition (staticFive==5) at line 12; nothing loops back to line 20 after the free, so the store can never execute after the block is released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 29,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     29
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "`data` is malloc'ed at part_a.c:14 (null checked with exit at line 15), freed at part_a.c:24, and then used at part_a.c:29 as `printLongLongLine(data[0])`, which loads the freed block at that line (io.c:47 takes the value). `data` is not reassigned between the free and the use, and staticFive is a static variable (part_a.c:5) never modified, so the guards at line 12 and line 26 are both true on the same execution.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "staticFive==5 is true"
+    },
+    {
+     "file": "part_a.c",
+     "line": 14,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(int64_t)); NULL gives exit(-1) at line 15, use the non-null case"
+    },
+    {
+     "file": "part_a.c",
+     "line": 20,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "initialization loop fills data[0..99]"
+    },
+    {
+     "file": "part_a.c",
+     "line": 24,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 26,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "second staticFive==5 guard is true as well"
+    },
+    {
+     "file": "part_a.c",
+     "line": 29,
+     "function": "func_1",
+     "kind": "use",
+     "callee": "",
+     "note": "printLongLongLine(data[0]) loads the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 136.7
+}

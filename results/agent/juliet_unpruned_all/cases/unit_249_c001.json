@@ -1,0 +1,60 @@
+{
+ "id": "unit_249_c001",
+ "subject": "unit_249",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5161,
+  "completion_tokens": 430
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the store data[i] = 5L (part_a.c:18) is inside the for-loop lines 16-19, which fills the freshly malloc'ed buffer (line 12). free(data) is only at line 22, after the loop has completed, and nothing in the loop body jumps back to line 18 after the free. The use therefore always precedes the free in the same invocation, and data is a local variable reset per call, so no execution reaches line 18 with already-freed memory.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 31.6
+}

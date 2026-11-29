@@ -1,0 +1,106 @@
+{
+ "id": "unit_122_c001",
+ "subject": "unit_122",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5204,
+  "completion_tokens": 940
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_b.c",
+    "line": 12,
+    "function": "func_1",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     12
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "In func_2, data = malloc(...) (part_a.c:12), filled in the loop (16-19), then freed at part_a.c:22. Immediately after, func_1(&data) is called at part_a.c:23 without setting data to NULL or reassigning it, so the memory location of local data still holds the released pointer. In func_1 the pointer is reloaded from that location, data = *dataPtr (part_b.c:10), and dereferenced as data[0] at part_b.c:12. The free really releases the block (malloc'd, not null since NULL exits at line 13), and the dereference happens after the free on the straight-line path with no intervening overwrite.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_2",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(int))"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_2",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data); data not set to NULL afterwards"
+    },
+    {
+     "file": "part_a.c",
+     "line": 23,
+     "function": "func_2",
+     "kind": "call",
+     "callee": "func_1",
+     "note": "func_1(&data) passes the address of the freed pointer"
+    },
+    {
+     "file": "part_b.c",
+     "line": 10,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = *dataPtr reloads the freed pointer from the location"
+    },
+    {
+     "file": "part_b.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "use",
+     "callee": "",
+     "note": "printIntLine(data[0]) dereferences the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 15.5
+}

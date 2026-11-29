@@ -1,0 +1,860 @@
+{
+ "id": "c093",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-benchmark.c",
+  "line": 814,
+  "function": "main"
+ },
+ "common_caller": {
+  "function": "main",
+  "file": "src/redis-benchmark.c"
+ },
+ "status": "submitted",
+ "turns": 16,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 440158,
+  "completion_tokens": 40251
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "main:812 assigns cmd a fresh block A and main:814 frees it. With -l (redis-benchmark.c:528-529 sets config.loop=1) the do-while of lines 720/836 re-enters. redisvFormatCommand returns -1 without writing *target on its plain-malloc failure paths (deps/hiredis/hiredis.c:878 and hiredis.c:953 for the Argv variant), so at main:728 cmd still holds the freed A. main:729 then calls benchmark(\"PING_BULK\",cmd,len) with len=-1; createClient's size_t len becomes SIZE_MAX (redis-benchmark.c:316,369) and sdscatlen's memcpy(sds.c:381) reads from the freed block A (sdsMakeRoomFor wraps newlen=SIZE_MAX+1MB to ~1MB so it returns non-NULL).",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 720,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "loop entry, config.loop=1 from -l"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 811,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "lrange_500 selected"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 812,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "succeeds, cmd = fresh block A"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 814,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "frees A, cmd left dangling"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 836,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "config.loop true, next iteration"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 727,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "ping_mbulk selected"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 728,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "fails (hiredis.c:878 malloc returns NULL), *target untouched, cmd still == A, len=-1"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 729,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 468,
+     "function": "benchmark",
+     "kind": "call",
+     "callee": "createClient",
+     "note": "len -1 -> size_t SIZE_MAX"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 369,
+     "function": "createClient",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": "reads cmd == A"
+    },
+    {
+     "file": "src/sds.c",
+     "line": 381,
+     "function": "sdscatlen",
+     "kind": "use",
+     "callee": "",
+     "note": "memcpy reads SIZE_MAX bytes from the freed block A"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 730,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "To reach any of these free(cmd) sites with cmd still holding the block freed at redis-benchmark.c:814, the redisFormatCommand/Argv call immediately above it must fail (hiredis.c:878/953 leave *target untouched) and return len=-1. But every such block first executes benchmark(...,cmd,len) with len=-1 (e.g. main:729 before the free at 730, main:735 before 736, ... main:831 before 832). With size_t len == SIZE_MAX, sdscatlen -> sdsMakeRoomFor (deps/hiredis/sds.c:194-236, addlen wraps to ~1MB, allocation succeeds) reaches memcpy at sds.c:381, which must move SIZE_MAX bytes and therefore faults (and if that ~1MB allocation fails, zmalloc/zrealloc abort, zmalloc.c:163/172). That call never returns, so the double free is never executed; there is no feasible path from the free at 814 to these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 736,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "To reach any of these free(cmd) sites with cmd still holding the block freed at redis-benchmark.c:814, the redisFormatCommand/Argv call immediately above it must fail (hiredis.c:878/953 leave *target untouched) and return len=-1. But every such block first executes benchmark(...,cmd,len) with len=-1 (e.g. main:729 before the free at 730, main:735 before 736, ... main:831 before 832). With size_t len == SIZE_MAX, sdscatlen -> sdsMakeRoomFor (deps/hiredis/sds.c:194-236, addlen wraps to ~1MB, allocation succeeds) reaches memcpy at sds.c:381, which must move SIZE_MAX bytes and therefore faults (and if that ~1MB allocation fails, zmalloc/zrealloc abort, zmalloc.c:163/172). That call never returns, so the double free is never executed; there is no feasible path from the free at 814 to these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 742,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "To reach any of these free(cmd) sites with cmd still holding the block freed at redis-benchmark.c:814, the redisFormatCommand/Argv call immediately above it must fail (hiredis.c:878/953 leave *target untouched) and return len=-1. But every such block first executes benchmark(...,cmd,len) with len=-1 (e.g. main:729 before the free at 730, main:735 before 736, ... main:831 before 832). With size_t len == SIZE_MAX, sdscatlen -> sdsMakeRoomFor (deps/hiredis/sds.c:194-236, addlen wraps to ~1MB, allocation succeeds) reaches memcpy at sds.c:381, which must move SIZE_MAX bytes and therefore faults (and if that ~1MB allocation fails, zmalloc/zrealloc abort, zmalloc.c:163/172). That call never returns, so the double free is never executed; there is no feasible path from the free at 814 to these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 748,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "To reach any of these free(cmd) sites with cmd still holding the block freed at redis-benchmark.c:814, the redisFormatCommand/Argv call immediately above it must fail (hiredis.c:878/953 leave *target untouched) and return len=-1. But every such block first executes benchmark(...,cmd,len) with len=-1 (e.g. main:729 before the free at 730, main:735 before 736, ... main:831 before 832). With size_t len == SIZE_MAX, sdscatlen -> sdsMakeRoomFor (deps/hiredis/sds.c:194-236, addlen wraps to ~1MB, allocation succeeds) reaches memcpy at sds.c:381, which must move SIZE_MAX bytes and therefore faults (and if that ~1MB allocation fails, zmalloc/zrealloc abort, zmalloc.c:163/172). That call never returns, so the double free is never executed; there is no feasible path from the free at 814 to these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 754,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     754
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "To reach any of these free(cmd) sites with cmd still holding the block freed at redis-benchmark.c:814, the redisFormatCommand/Argv call immediately above it must fail (hiredis.c:878/953 leave *target untouched) and return len=-1. But every such block first executes benchmark(...,cmd,len) with len=-1 (e.g. main:729 before the free at 730, main:735 before 736, ... main:831 before 832). With size_t len == SIZE_MAX, sdscatlen -> sdsMakeRoomFor (deps/hiredis/sds.c:194-236, addlen wraps to ~1MB, allocation succeeds) reaches memcpy at sds.c:381, which must move SIZE_MAX bytes and therefore faults (and if that ~1MB allocation fails, zmalloc/zrealloc abort, zmalloc.c:163/172). That call never returns, so the double free is never executed; there is no feasible path from the free at 814 to these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 760,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "To reach any of these free(cmd) sites with cmd still holding the block freed at redis-benchmark.c:814, the redisFormatCommand/Argv call immediately above it must fail (hiredis.c:878/953 leave *target untouched) and return len=-1. But every such block first executes benchmark(...,cmd,len) with len=-1 (e.g. main:729 before the free at 730, main:735 before 736, ... main:831 before 832). With size_t len == SIZE_MAX, sdscatlen -> sdsMakeRoomFor (deps/hiredis/sds.c:194-236, addlen wraps to ~1MB, allocation succeeds) reaches memcpy at sds.c:381, which must move SIZE_MAX bytes and therefore faults (and if that ~1MB allocation fails, zmalloc/zrealloc abort, zmalloc.c:163/172). That call never returns, so the double free is never executed; there is no feasible path from the free at 814 to these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 766,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     766
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "To reach any of these free(cmd) sites with cmd still holding the block freed at redis-benchmark.c:814, the redisFormatCommand/Argv call immediately above it must fail (hiredis.c:878/953 leave *target untouched) and return len=-1. But every such block first executes benchmark(...,cmd,len) with len=-1 (e.g. main:729 before the free at 730, main:735 before 736, ... main:831 before 832). With size_t len == SIZE_MAX, sdscatlen -> sdsMakeRoomFor (deps/hiredis/sds.c:194-236, addlen wraps to ~1MB, allocation succeeds) reaches memcpy at sds.c:381, which must move SIZE_MAX bytes and therefore faults (and if that ~1MB allocation fails, zmalloc/zrealloc abort, zmalloc.c:163/172). That call never returns, so the double free is never executed; there is no feasible path from the free at 814 to these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 772,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "To reach any of these free(cmd) sites with cmd still holding the block freed at redis-benchmark.c:814, the redisFormatCommand/Argv call immediately above it must fail (hiredis.c:878/953 leave *target untouched) and return len=-1. But every such block first executes benchmark(...,cmd,len) with len=-1 (e.g. main:729 before the free at 730, main:735 before 736, ... main:831 before 832). With size_t len == SIZE_MAX, sdscatlen -> sdsMakeRoomFor (deps/hiredis/sds.c:194-236, addlen wraps to ~1MB, allocation succeeds) reaches memcpy at sds.c:381, which must move SIZE_MAX bytes and therefore faults (and if that ~1MB allocation fails, zmalloc/zrealloc abort, zmalloc.c:163/172). That call never returns, so the double free is never executed; there is no feasible path from the free at 814 to these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 779,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "To reach any of these free(cmd) sites with cmd still holding the block freed at redis-benchmark.c:814, the redisFormatCommand/Argv call immediately above it must fail (hiredis.c:878/953 leave *target untouched) and return len=-1. But every such block first executes benchmark(...,cmd,len) with len=-1 (e.g. main:729 before the free at 730, main:735 before 736, ... main:831 before 832). With size_t len == SIZE_MAX, sdscatlen -> sdsMakeRoomFor (deps/hiredis/sds.c:194-236, addlen wraps to ~1MB, allocation succeeds) reaches memcpy at sds.c:381, which must move SIZE_MAX bytes and therefore faults (and if that ~1MB allocation fails, zmalloc/zrealloc abort, zmalloc.c:163/172). That call never returns, so the double free is never executed; there is no feasible path from the free at 814 to these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 785,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     785
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "To reach any of these free(cmd) sites with cmd still holding the block freed at redis-benchmark.c:814, the redisFormatCommand/Argv call immediately above it must fail (hiredis.c:878/953 leave *target untouched) and return len=-1. But every such block first executes benchmark(...,cmd,len) with len=-1 (e.g. main:729 before the free at 730, main:735 before 736, ... main:831 before 832). With size_t len == SIZE_MAX, sdscatlen -> sdsMakeRoomFor (deps/hiredis/sds.c:194-236, addlen wraps to ~1MB, allocation succeeds) reaches memcpy at sds.c:381, which must move SIZE_MAX bytes and therefore faults (and if that ~1MB allocation fails, zmalloc/zrealloc abort, zmalloc.c:163/172). That call never returns, so the double free is never executed; there is no feasible path from the free at 814 to these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 796,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     796
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "To reach any of these free(cmd) sites with cmd still holding the block freed at redis-benchmark.c:814, the redisFormatCommand/Argv call immediately above it must fail (hiredis.c:878/953 leave *target untouched) and return len=-1. But every such block first executes benchmark(...,cmd,len) with len=-1 (e.g. main:729 before the free at 730, main:735 before 736, ... main:831 before 832). With size_t len == SIZE_MAX, sdscatlen -> sdsMakeRoomFor (deps/hiredis/sds.c:194-236, addlen wraps to ~1MB, allocation succeeds) reaches memcpy at sds.c:381, which must move SIZE_MAX bytes and therefore faults (and if that ~1MB allocation fails, zmalloc/zrealloc abort, zmalloc.c:163/172). That call never returns, so the double free is never executed; there is no feasible path from the free at 814 to these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 802,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "To reach any of these free(cmd) sites with cmd still holding the block freed at redis-benchmark.c:814, the redisFormatCommand/Argv call immediately above it must fail (hiredis.c:878/953 leave *target untouched) and return len=-1. But every such block first executes benchmark(...,cmd,len) with len=-1 (e.g. main:729 before the free at 730, main:735 before 736, ... main:831 before 832). With size_t len == SIZE_MAX, sdscatlen -> sdsMakeRoomFor (deps/hiredis/sds.c:194-236, addlen wraps to ~1MB, allocation succeeds) reaches memcpy at sds.c:381, which must move SIZE_MAX bytes and therefore faults (and if that ~1MB allocation fails, zmalloc/zrealloc abort, zmalloc.c:163/172). That call never returns, so the double free is never executed; there is no feasible path from the free at 814 to these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 808,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "To reach any of these free(cmd) sites with cmd still holding the block freed at redis-benchmark.c:814, the redisFormatCommand/Argv call immediately above it must fail (hiredis.c:878/953 leave *target untouched) and return len=-1. But every such block first executes benchmark(...,cmd,len) with len=-1 (e.g. main:729 before the free at 730, main:735 before 736, ... main:831 before 832). With size_t len == SIZE_MAX, sdscatlen -> sdsMakeRoomFor (deps/hiredis/sds.c:194-236, addlen wraps to ~1MB, allocation succeeds) reaches memcpy at sds.c:381, which must move SIZE_MAX bytes and therefore faults (and if that ~1MB allocation fails, zmalloc/zrealloc abort, zmalloc.c:163/172). That call never returns, so the double free is never executed; there is no feasible path from the free at 814 to these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 820,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "To reach any of these free(cmd) sites with cmd still holding the block freed at redis-benchmark.c:814, the redisFormatCommand/Argv call immediately above it must fail (hiredis.c:878/953 leave *target untouched) and return len=-1. But every such block first executes benchmark(...,cmd,len) with len=-1 (e.g. main:729 before the free at 730, main:735 before 736, ... main:831 before 832). With size_t len == SIZE_MAX, sdscatlen -> sdsMakeRoomFor (deps/hiredis/sds.c:194-236, addlen wraps to ~1MB, allocation succeeds) reaches memcpy at sds.c:381, which must move SIZE_MAX bytes and therefore faults (and if that ~1MB allocation fails, zmalloc/zrealloc abort, zmalloc.c:163/172). That call never returns, so the double free is never executed; there is no feasible path from the free at 814 to these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 832,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "To reach any of these free(cmd) sites with cmd still holding the block freed at redis-benchmark.c:814, the redisFormatCommand/Argv call immediately above it must fail (hiredis.c:878/953 leave *target untouched) and return len=-1. But every such block first executes benchmark(...,cmd,len) with len=-1 (e.g. main:729 before the free at 730, main:735 before 736, ... main:831 before 832). With size_t len == SIZE_MAX, sdscatlen -> sdsMakeRoomFor (deps/hiredis/sds.c:194-236, addlen wraps to ~1MB, allocation succeeds) reaches memcpy at sds.c:381, which must move SIZE_MAX bytes and therefore faults (and if that ~1MB allocation fails, zmalloc/zrealloc abort, zmalloc.c:163/172). That call never returns, so the double free is never executed; there is no feasible path from the free at 814 to these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     381
+    ]
+   ],
+   "id": "U17",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "main:812 assigns cmd a fresh block A and main:814 frees it. With -l (redis-benchmark.c:528-529 sets config.loop=1) the do-while of lines 720/836 re-enters. redisvFormatCommand returns -1 without writing *target on its plain-malloc failure paths (deps/hiredis/hiredis.c:878 and hiredis.c:953 for the Argv variant), so at main:728 cmd still holds the freed A. main:729 then calls benchmark(\"PING_BULK\",cmd,len) with len=-1; createClient's size_t len becomes SIZE_MAX (redis-benchmark.c:316,369) and sdscatlen's memcpy(sds.c:381) reads from the freed block A (sdsMakeRoomFor wraps newlen=SIZE_MAX+1MB to ~1MB so it returns non-NULL).",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 720,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "loop entry, config.loop=1 from -l"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 811,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "lrange_500 selected"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 812,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "succeeds, cmd = fresh block A"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 814,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "frees A, cmd left dangling"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 836,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "config.loop true, next iteration"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 727,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "ping_mbulk selected"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 728,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "fails (hiredis.c:878 malloc returns NULL), *target untouched, cmd still == A, len=-1"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 729,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 468,
+     "function": "benchmark",
+     "kind": "call",
+     "callee": "createClient",
+     "note": "len -1 -> size_t SIZE_MAX"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 369,
+     "function": "createClient",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": "reads cmd == A"
+    },
+    {
+     "file": "src/sds.c",
+     "line": 381,
+     "function": "sdscatlen",
+     "kind": "use",
+     "callee": "",
+     "note": "memcpy reads SIZE_MAX bytes from the freed block A"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 2188.1
+}

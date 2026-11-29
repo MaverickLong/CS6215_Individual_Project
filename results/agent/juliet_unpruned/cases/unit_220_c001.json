@@ -1,0 +1,97 @@
+{
+ "id": "unit_220_c001",
+ "subject": "unit_220",
+ "free": {
+  "file": "part_a.c",
+  "line": 32,
+  "function": "func_4"
+ },
+ "common_caller": {
+  "function": "func_4",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12483,
+  "completion_tokens": 1463
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 29,
+    "function": "func_4",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_4",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     32
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     29
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "func_4 (part_a.c:22-34) is straight-line: `data = malloc(...)` at line 27 into the local, the use at line 29 (memset/kernel of the libc-deref) comes before `free(data)` at line 32, and there is no branch or loop that returns to line 29. func_3 (part_b.c:13-18) only copies *dataPtr and never calls back into func_4, so no recursion. In any later call of func_4 the local `data` is reassigned by the malloc at line 27, i.e. a different, live block. Hence the freed block is never used.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 30,
+    "function": "func_4",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_4",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     32
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     30
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Same body: store `data[100-1]='\\0'` at part_a.c:30 executes before `free(data)` at part_a.c:32; there is no loop, goto or recursive path back to line 30 (func_3 in part_b.c:13-18 is a no-op on the pointer). A repeat call of func_4 gets a new block from malloc at line 27, so the store would not refer to the freed object either.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 215.9
+}

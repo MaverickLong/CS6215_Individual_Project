@@ -1,0 +1,188 @@
+{
+ "id": "unit_182_c001",
+ "subject": "unit_182",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9478,
+  "completion_tokens": 1267
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 14,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     14
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 is the memset at part_a.c:14, which runs before the free at part_a.c:17 in the same straight-line block (lines 12-17). func_1 has no loop, so no execution reaches line 14 after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U2 is the store data[100-1]='\\0' at part_a.c:15, executed before the free at part_a.c:17 in the same block. Without any loop in func_1, line 15 cannot execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "data is malloc'ed at part_a.c:12 (non-null enforced by exit(-1) at line 13), filled at lines 14-15, and freed at part_a.c:17 inside the always-true 'if(5==5)' block. data is never reassigned or nulled afterwards; the next block at line 19 is again always true, so part_a.c:22 passes the dangling pointer to printLine, which dereferences it at io.c:15 in printf(\"%s\\n\", line). A freed buffer is read.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100); not null due to exit(-1) at line 13"
+    },
+    {
+     "file": "part_a.c",
+     "line": 17,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) in always-true block; data stays dangling"
+    },
+    {
+     "file": "part_a.c",
+     "line": 19,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "if(5==5) always taken, printLine(data) is reached with the freed pointer"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printLine",
+     "note": "passes freed data to printLine"
+    },
+    {
+     "file": "io.c",
+     "line": 13,
+     "function": "printLine",
+     "kind": "condition",
+     "callee": "",
+     "note": "line != NULL holds, the dangling pointer is non-null"
+    },
+    {
+     "file": "io.c",
+     "line": 15,
+     "function": "printLine",
+     "kind": "use",
+     "callee": "",
+     "note": "printf(\"%s\\n\", line) reads the freed buffer"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 468.1
+}

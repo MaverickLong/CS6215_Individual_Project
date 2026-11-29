@@ -1,0 +1,60 @@
+{
+ "id": "unit_125_c001",
+ "subject": "unit_125",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 11124,
+  "completion_tokens": 736
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the pointer data is malloc'ed at part_a.c:12 and immediately used in the fill loop at part_a.c:18; the free is at part_a.c:22, after the loop's exit (i reaches 100). No branch returns from line 22 back to line 18, so the store at line 18 always executes before the free within a single invocation. data is a function-local variable, so the later call func_1() at part_a.c:121 creates a fresh object rather than reusing the freed block.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 185.2
+}

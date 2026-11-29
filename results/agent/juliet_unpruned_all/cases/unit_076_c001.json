@@ -1,0 +1,188 @@
+{
+ "id": "unit_076_c001",
+ "subject": "unit_076",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9815,
+  "completion_tokens": 1760
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 16,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     16
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "data is malloc'ed at part_a.c:14 (with a NULL check at line 15 that exits otherwise), then wmemset(data,...) at line 16 and data[100-1]='\\0' at line 17 run, and only afterwards does free(data) execute at line 19. The statements 16/17 are in the same basic block that precedes the free, and there is no loop or jump in func_1 back from line 19 to 16/17, so the uses can never run after the release within one invocation. On a later invocation line 14 assigns a freshly malloc'ed block to data before line 16 is reached, so the used pointer is a new object, not the released one.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "data is malloc'ed at part_a.c:14 (with a NULL check at line 15 that exits otherwise), then wmemset(data,...) at line 16 and data[100-1]='\\0' at line 17 run, and only afterwards does free(data) execute at line 19. The statements 16/17 are in the same basic block that precedes the free, and there is no loop or jump in func_1 back from line 19 to 16/17, so the uses can never run after the release within one invocation. On a later invocation line 14 assigns a freshly malloc'ed block to data before line 16 is reached, so the used pointer is a new object, not the released one.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "staticFive is fixed at 5 (only occurrences: declaration part_a.c:5, tests at lines 12 and 21), so if the first block is entered the second one is too. data is allocated at line 14, freed at line 19, and never set to NULL or reassigned afterwards; line 24 then passes the still-dangling pointer to printWLine, which dereferences it in wprintf at io.c:23.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "staticFive==5, always true (staticFive is initialized to 5 and never modified)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 14,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(wchar_t)); non-NULL because line 15 exits otherwise"
+    },
+    {
+     "file": "part_a.c",
+     "line": 19,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block; data is not reset to NULL afterwards"
+    },
+    {
+     "file": "part_a.c",
+     "line": 21,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "second staticFive==5 test also true, so control continues to line 24"
+    },
+    {
+     "file": "part_a.c",
+     "line": 24,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printWLine",
+     "note": "passes the freed pointer data to printWLine"
+    },
+    {
+     "file": "io.c",
+     "line": 23,
+     "function": "printWLine",
+     "kind": "use",
+     "callee": "",
+     "note": "wprintf(L\"%ls\\n\", line) dereferences the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 94.6
+}

@@ -1,0 +1,578 @@
+{
+ "id": "c101",
+ "subject": "redis",
+ "free": {
+  "file": "src/scripting.c",
+  "line": 1571,
+  "function": "ldbSendLogs"
+ },
+ "common_caller": {
+  "function": "luaLdbLineHook",
+  "file": "src/scripting.c"
+ },
+ "status": "submitted",
+ "turns": 7,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 95475,
+  "completion_tokens": 13421
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 161,
+    "function": "listDelNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@ldb->struct.ldbState#3*->struct.list#0*",
+   "common_caller": {
+    "function": "luaLdbLineHook",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaLdbLineHook",
+     "src/scripting.c",
+     2378
+    ],
+    [
+     "ldbSendLogs",
+     "src/scripting.c",
+     1571
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaLdbLineHook",
+     "src/scripting.c",
+     2379
+    ],
+    [
+     "ldbRepl",
+     "src/scripting.c",
+     2282
+    ],
+    [
+     "ldbSendLogs",
+     "src/scripting.c",
+     1571
+    ],
+    [
+     "listDelNode",
+     "src/adlist.c",
+     161
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The block released at scripting.c:1571 is the list node ln = listFirst(ldb.logs) (ldb.logs->head). Inside listDelNode the node passed by this loop is always the head, so node->prev == NULL and line 164 'list->head = node->next;' unlinks it, i.e. the location ldb.logs->head is overwritten with a fresh/next node (or NULL) before zfree(node) at adlist.c:170. The dereferences at adlist.c:161-169 in the freeing call itself run before that zfree. A later listDelNode reached via ldbRepl (scripting.c:2282) -> ldbSendLogs:1571 only gets a different node: either ldb.logs is empty (the while at 1565 is not entered, ldb.logs was fully drained) or ldbLog (1537, listAddNodeTail) appended a newly allocated node in between. No listNode* of ldb.logs is kept across a call and ldbSendLogs is not re-entered inside its loop, so the freed node is never dereferenced again.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 162,
+    "function": "listDelNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@ldb->struct.ldbState#3*->struct.list#0*",
+   "common_caller": {
+    "function": "luaLdbLineHook",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaLdbLineHook",
+     "src/scripting.c",
+     2378
+    ],
+    [
+     "ldbSendLogs",
+     "src/scripting.c",
+     1571
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaLdbLineHook",
+     "src/scripting.c",
+     2379
+    ],
+    [
+     "ldbRepl",
+     "src/scripting.c",
+     2282
+    ],
+    [
+     "ldbSendLogs",
+     "src/scripting.c",
+     1571
+    ],
+    [
+     "listDelNode",
+     "src/adlist.c",
+     162
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The block released at scripting.c:1571 is the list node ln = listFirst(ldb.logs) (ldb.logs->head). Inside listDelNode the node passed by this loop is always the head, so node->prev == NULL and line 164 'list->head = node->next;' unlinks it, i.e. the location ldb.logs->head is overwritten with a fresh/next node (or NULL) before zfree(node) at adlist.c:170. The dereferences at adlist.c:161-169 in the freeing call itself run before that zfree. A later listDelNode reached via ldbRepl (scripting.c:2282) -> ldbSendLogs:1571 only gets a different node: either ldb.logs is empty (the while at 1565 is not entered, ldb.logs was fully drained) or ldbLog (1537, listAddNodeTail) appended a newly allocated node in between. No listNode* of ldb.logs is kept across a call and ldbSendLogs is not re-entered inside its loop, so the freed node is never dereferenced again.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 164,
+    "function": "listDelNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@ldb->struct.ldbState#3*->struct.list#0*",
+   "common_caller": {
+    "function": "luaLdbLineHook",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaLdbLineHook",
+     "src/scripting.c",
+     2378
+    ],
+    [
+     "ldbSendLogs",
+     "src/scripting.c",
+     1571
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaLdbLineHook",
+     "src/scripting.c",
+     2379
+    ],
+    [
+     "ldbRepl",
+     "src/scripting.c",
+     2282
+    ],
+    [
+     "ldbSendLogs",
+     "src/scripting.c",
+     1571
+    ],
+    [
+     "listDelNode",
+     "src/adlist.c",
+     164
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The block released at scripting.c:1571 is the list node ln = listFirst(ldb.logs) (ldb.logs->head). Inside listDelNode the node passed by this loop is always the head, so node->prev == NULL and line 164 'list->head = node->next;' unlinks it, i.e. the location ldb.logs->head is overwritten with a fresh/next node (or NULL) before zfree(node) at adlist.c:170. The dereferences at adlist.c:161-169 in the freeing call itself run before that zfree. A later listDelNode reached via ldbRepl (scripting.c:2282) -> ldbSendLogs:1571 only gets a different node: either ldb.logs is empty (the while at 1565 is not entered, ldb.logs was fully drained) or ldbLog (1537, listAddNodeTail) appended a newly allocated node in between. No listNode* of ldb.logs is kept across a call and ldbSendLogs is not re-entered inside its loop, so the freed node is never dereferenced again.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 165,
+    "function": "listDelNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@ldb->struct.ldbState#3*->struct.list#0*",
+   "common_caller": {
+    "function": "luaLdbLineHook",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaLdbLineHook",
+     "src/scripting.c",
+     2378
+    ],
+    [
+     "ldbSendLogs",
+     "src/scripting.c",
+     1571
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaLdbLineHook",
+     "src/scripting.c",
+     2379
+    ],
+    [
+     "ldbRepl",
+     "src/scripting.c",
+     2282
+    ],
+    [
+     "ldbSendLogs",
+     "src/scripting.c",
+     1571
+    ],
+    [
+     "listDelNode",
+     "src/adlist.c",
+     165
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The block released at scripting.c:1571 is the list node ln = listFirst(ldb.logs) (ldb.logs->head). Inside listDelNode the node passed by this loop is always the head, so node->prev == NULL and line 164 'list->head = node->next;' unlinks it, i.e. the location ldb.logs->head is overwritten with a fresh/next node (or NULL) before zfree(node) at adlist.c:170. The dereferences at adlist.c:161-169 in the freeing call itself run before that zfree. A later listDelNode reached via ldbRepl (scripting.c:2282) -> ldbSendLogs:1571 only gets a different node: either ldb.logs is empty (the while at 1565 is not entered, ldb.logs was fully drained) or ldbLog (1537, listAddNodeTail) appended a newly allocated node in between. No listNode* of ldb.logs is kept across a call and ldbSendLogs is not re-entered inside its loop, so the freed node is never dereferenced again.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 166,
+    "function": "listDelNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@ldb->struct.ldbState#3*->struct.list#0*",
+   "common_caller": {
+    "function": "luaLdbLineHook",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaLdbLineHook",
+     "src/scripting.c",
+     2378
+    ],
+    [
+     "ldbSendLogs",
+     "src/scripting.c",
+     1571
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaLdbLineHook",
+     "src/scripting.c",
+     2379
+    ],
+    [
+     "ldbRepl",
+     "src/scripting.c",
+     2282
+    ],
+    [
+     "ldbSendLogs",
+     "src/scripting.c",
+     1571
+    ],
+    [
+     "listDelNode",
+     "src/adlist.c",
+     166
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The block released at scripting.c:1571 is the list node ln = listFirst(ldb.logs) (ldb.logs->head). Inside listDelNode the node passed by this loop is always the head, so node->prev == NULL and line 164 'list->head = node->next;' unlinks it, i.e. the location ldb.logs->head is overwritten with a fresh/next node (or NULL) before zfree(node) at adlist.c:170. The dereferences at adlist.c:161-169 in the freeing call itself run before that zfree. A later listDelNode reached via ldbRepl (scripting.c:2282) -> ldbSendLogs:1571 only gets a different node: either ldb.logs is empty (the while at 1565 is not entered, ldb.logs was fully drained) or ldbLog (1537, listAddNodeTail) appended a newly allocated node in between. No listNode* of ldb.logs is kept across a call and ldbSendLogs is not re-entered inside its loop, so the freed node is never dereferenced again.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 168,
+    "function": "listDelNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@ldb->struct.ldbState#3*->struct.list#0*",
+   "common_caller": {
+    "function": "luaLdbLineHook",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaLdbLineHook",
+     "src/scripting.c",
+     2378
+    ],
+    [
+     "ldbSendLogs",
+     "src/scripting.c",
+     1571
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaLdbLineHook",
+     "src/scripting.c",
+     2379
+    ],
+    [
+     "ldbRepl",
+     "src/scripting.c",
+     2282
+    ],
+    [
+     "ldbSendLogs",
+     "src/scripting.c",
+     1571
+    ],
+    [
+     "listDelNode",
+     "src/adlist.c",
+     168
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The block released at scripting.c:1571 is the list node ln = listFirst(ldb.logs) (ldb.logs->head). Inside listDelNode the node passed by this loop is always the head, so node->prev == NULL and line 164 'list->head = node->next;' unlinks it, i.e. the location ldb.logs->head is overwritten with a fresh/next node (or NULL) before zfree(node) at adlist.c:170. The dereferences at adlist.c:161-169 in the freeing call itself run before that zfree. A later listDelNode reached via ldbRepl (scripting.c:2282) -> ldbSendLogs:1571 only gets a different node: either ldb.logs is empty (the while at 1565 is not entered, ldb.logs was fully drained) or ldbLog (1537, listAddNodeTail) appended a newly allocated node in between. No listNode* of ldb.logs is kept across a call and ldbSendLogs is not re-entered inside its loop, so the freed node is never dereferenced again.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 169,
+    "function": "listDelNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@ldb->struct.ldbState#3*->struct.list#0*",
+   "common_caller": {
+    "function": "luaLdbLineHook",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaLdbLineHook",
+     "src/scripting.c",
+     2378
+    ],
+    [
+     "ldbSendLogs",
+     "src/scripting.c",
+     1571
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaLdbLineHook",
+     "src/scripting.c",
+     2379
+    ],
+    [
+     "ldbRepl",
+     "src/scripting.c",
+     2282
+    ],
+    [
+     "ldbSendLogs",
+     "src/scripting.c",
+     1571
+    ],
+    [
+     "listDelNode",
+     "src/adlist.c",
+     169
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The block released at scripting.c:1571 is the list node ln = listFirst(ldb.logs) (ldb.logs->head). Inside listDelNode the node passed by this loop is always the head, so node->prev == NULL and line 164 'list->head = node->next;' unlinks it, i.e. the location ldb.logs->head is overwritten with a fresh/next node (or NULL) before zfree(node) at adlist.c:170. The dereferences at adlist.c:161-169 in the freeing call itself run before that zfree. A later listDelNode reached via ldbRepl (scripting.c:2282) -> ldbSendLogs:1571 only gets a different node: either ldb.logs is empty (the while at 1565 is not entered, ldb.logs was fully drained) or ldbLog (1537, listAddNodeTail) appended a newly allocated node in between. No listNode* of ldb.logs is kept across a call and ldbSendLogs is not re-entered inside its loop, so the freed node is never dereferenced again.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/scripting.c",
+    "line": 1568,
+    "function": "ldbSendLogs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@ldb->struct.ldbState#3*->struct.list#0*",
+   "common_caller": {
+    "function": "luaLdbLineHook",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaLdbLineHook",
+     "src/scripting.c",
+     2378
+    ],
+    [
+     "ldbSendLogs",
+     "src/scripting.c",
+     1571
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaLdbLineHook",
+     "src/scripting.c",
+     2379
+    ],
+    [
+     "ldbRepl",
+     "src/scripting.c",
+     2282
+    ],
+    [
+     "ldbSendLogs",
+     "src/scripting.c",
+     1568
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Use sites 1568/1569 operate on ln = listFirst(ldb.logs) (1566) and run before listDelNode(ldb.logs,ln) at 1571 in the same iteration. In the earlier call from luaLdbLineHook:2378 the loop drains ldb.logs completely, and listDelNode unlinks the node (adlist.c:164 'list->head = node->next') before zfree(node) at adlist.c:170, so the freed node is no longer reachable through ldb.logs->head. A second ldbSendLogs (reached via ldbRepl:2282) either finds ldb.logs empty and never enters the loop at 1565, or processes nodes freshly created by ldbLog (1537). Hence at 1568/1569 ln refers to a different, valid node, not the released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/scripting.c",
+    "line": 1569,
+    "function": "ldbSendLogs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@ldb->struct.ldbState#3*->struct.list#0*",
+   "common_caller": {
+    "function": "luaLdbLineHook",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaLdbLineHook",
+     "src/scripting.c",
+     2378
+    ],
+    [
+     "ldbSendLogs",
+     "src/scripting.c",
+     1571
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaLdbLineHook",
+     "src/scripting.c",
+     2379
+    ],
+    [
+     "ldbRepl",
+     "src/scripting.c",
+     2282
+    ],
+    [
+     "ldbSendLogs",
+     "src/scripting.c",
+     1569
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Use sites 1568/1569 operate on ln = listFirst(ldb.logs) (1566) and run before listDelNode(ldb.logs,ln) at 1571 in the same iteration. In the earlier call from luaLdbLineHook:2378 the loop drains ldb.logs completely, and listDelNode unlinks the node (adlist.c:164 'list->head = node->next') before zfree(node) at adlist.c:170, so the freed node is no longer reachable through ldb.logs->head. A second ldbSendLogs (reached via ldbRepl:2282) either finds ldb.logs empty and never enters the loop at 1565, or processes nodes freshly created by ldbLog (1537). Hence at 1568/1569 ln refers to a different, valid node, not the released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/scripting.c",
+    "line": 1571,
+    "function": "ldbSendLogs",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "@ldb->struct.ldbState#3*->struct.list#0*",
+   "common_caller": {
+    "function": "luaLdbLineHook",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaLdbLineHook",
+     "src/scripting.c",
+     2378
+    ],
+    [
+     "ldbSendLogs",
+     "src/scripting.c",
+     1571
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaLdbLineHook",
+     "src/scripting.c",
+     2379
+    ],
+    [
+     "ldbRepl",
+     "src/scripting.c",
+     2282
+    ],
+    [
+     "ldbSendLogs",
+     "src/scripting.c",
+     1571
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "This is the alleged re-free at scripting.c:1571 in a second ldbSendLogs call entered from ldbRepl (2282). The first call frees ln = listFirst(ldb.logs) after listDelNode unlinked it (adlist.c:164 'list->head = node->next'), and its loop at 1565 drains ldb.logs down to length 0. Therefore the second call either does not enter the loop at all, or calls listDelNode on a node newly allocated by ldbLog/listAddNodeTail (1537/106-124) in between. The second zfree (adlist.c:170) is applied to a different node object, never to the already released one, so there is no double free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 171.2
+}

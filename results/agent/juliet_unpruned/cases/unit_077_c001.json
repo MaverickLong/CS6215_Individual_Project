@@ -1,0 +1,97 @@
+{
+ "id": "unit_077_c001",
+ "subject": "unit_077",
+ "free": {
+  "file": "part_a.c",
+  "line": 44,
+  "function": "func_4"
+ },
+ "common_caller": {
+  "function": "func_4",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5290,
+  "completion_tokens": 715
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 39,
+    "function": "func_4",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_4",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     44
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     39
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Both use sites (part_a.c:39 data[i].intOne = 1 and part_a.c:40 data[i].intTwo = 2) lie inside the initialization loop of lines 37-41, which executes before free(data) at part_a.c:44 in the same invocation of func_4. The loop is fully exited at line 42, and control never returns from line 44/45 to lines 39-40 (no loop around the free, no recursion into func_4). So the stores can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 40,
+    "function": "func_4",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_4",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     44
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     40
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Both use sites (part_a.c:39 data[i].intOne = 1 and part_a.c:40 data[i].intTwo = 2) lie inside the initialization loop of lines 37-41, which executes before free(data) at part_a.c:44 in the same invocation of func_4. The loop is fully exited at line 42, and control never returns from line 44/45 to lines 39-40 (no loop around the free, no recursion into func_4). So the stores can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 58.0
+}

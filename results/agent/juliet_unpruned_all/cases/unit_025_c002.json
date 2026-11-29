@@ -1,0 +1,60 @@
+{
+ "id": "unit_025_c002",
+ "subject": "unit_025",
+ "free": {
+  "file": "part_a.c",
+  "line": 53,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5532,
+  "completion_tokens": 441
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 49,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     53
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     49
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The use at part_a.c:49 (data[i] = 5LL) is inside the initialization loop for(i = 0; i < 100; i++) at lines 46-50, which runs before the free(data) at part_a.c:53. The free is the last statement of the if-block (line 53, block ends at line 54); after it only the empty `;` at line 58 follows, with no further access to data. Therefore the store can never execute after the free, and no double free or dangling dereference is possible.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 99.3
+}

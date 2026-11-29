@@ -1,0 +1,2357 @@
+{
+ "id": "c004",
+ "subject": "redis",
+ "free": {
+  "file": "deps/hiredis/async.c",
+  "line": 316,
+  "function": "redisAsyncFree"
+ },
+ "common_caller": {
+  "function": "sentinelHandleRedisInstance",
+  "file": "src/sentinel.c"
+ },
+ "status": "submitted",
+ "turns": 8,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 289488,
+  "completion_tokens": 44578
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 230,
+    "function": "__redisPushCallback",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4234
+    ],
+    [
+     "sentinelSendPeriodicCommands",
+     "src/sentinel.c",
+     2607
+    ],
+    [
+     "redisAsyncCommand",
+     "deps/hiredis/async.c",
+     649
+    ],
+    [
+     "redisvAsyncCommand",
+     "deps/hiredis/async.c",
+     640
+    ],
+    [
+     "__redisAsyncCommand",
+     "deps/hiredis/async.c",
+     617
+    ],
+    [
+     "__redisPushCallback",
+     "deps/hiredis/async.c",
+     230
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The tracked location is ri->link->cc (instanceLink field #3). Every caller of instanceLinkCloseConnection passes link->cc itself (src/sentinel.c:1918, 3422, 1406, 1000, 1071), and that function clears the location before releasing it: 'if (link->cc == c) { link->cc = NULL; ... }' at src/sentinel.c:956-957 and 'link->disconnected = 1;' at 962, *before* redisAsyncFree(c) at 963. The disconnected flag is only ever cleared at 1968-1969, and that is guarded by 'link->cc &&', so after the close at 4233->1918 it stays 1 (createInstanceLink sets it to 1 at 933). Consequently the uses reached from 4234 cannot operate on the freed block: sentinelSendPeriodicCommands returns at src/sentinel.c:2568 ('if (ri->link->disconnected) return;') before reaching 2607/2613/2616, and sentinelSendHello would return at 2474 before 2481/2497. If a later invocation reconnects, link->cc is assigned a fresh context at 1914, i.e. a different object. So the freed context is never dereferenced through this location.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 231,
+    "function": "__redisPushCallback",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4234
+    ],
+    [
+     "sentinelSendPeriodicCommands",
+     "src/sentinel.c",
+     2607
+    ],
+    [
+     "redisAsyncCommand",
+     "deps/hiredis/async.c",
+     649
+    ],
+    [
+     "redisvAsyncCommand",
+     "deps/hiredis/async.c",
+     640
+    ],
+    [
+     "__redisAsyncCommand",
+     "deps/hiredis/async.c",
+     617
+    ],
+    [
+     "__redisPushCallback",
+     "deps/hiredis/async.c",
+     231
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The tracked location is ri->link->cc (instanceLink field #3). Every caller of instanceLinkCloseConnection passes link->cc itself (src/sentinel.c:1918, 3422, 1406, 1000, 1071), and that function clears the location before releasing it: 'if (link->cc == c) { link->cc = NULL; ... }' at src/sentinel.c:956-957 and 'link->disconnected = 1;' at 962, *before* redisAsyncFree(c) at 963. The disconnected flag is only ever cleared at 1968-1969, and that is guarded by 'link->cc &&', so after the close at 4233->1918 it stays 1 (createInstanceLink sets it to 1 at 933). Consequently the uses reached from 4234 cannot operate on the freed block: sentinelSendPeriodicCommands returns at src/sentinel.c:2568 ('if (ri->link->disconnected) return;') before reaching 2607/2613/2616, and sentinelSendHello would return at 2474 before 2481/2497. If a later invocation reconnects, link->cc is assigned a fresh context at 1914, i.e. a different object. So the freed context is never dereferenced through this location.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 232,
+    "function": "__redisPushCallback",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4234
+    ],
+    [
+     "sentinelSendPeriodicCommands",
+     "src/sentinel.c",
+     2607
+    ],
+    [
+     "redisAsyncCommand",
+     "deps/hiredis/async.c",
+     649
+    ],
+    [
+     "redisvAsyncCommand",
+     "deps/hiredis/async.c",
+     640
+    ],
+    [
+     "__redisAsyncCommand",
+     "deps/hiredis/async.c",
+     617
+    ],
+    [
+     "__redisPushCallback",
+     "deps/hiredis/async.c",
+     232
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The tracked location is ri->link->cc (instanceLink field #3). Every caller of instanceLinkCloseConnection passes link->cc itself (src/sentinel.c:1918, 3422, 1406, 1000, 1071), and that function clears the location before releasing it: 'if (link->cc == c) { link->cc = NULL; ... }' at src/sentinel.c:956-957 and 'link->disconnected = 1;' at 962, *before* redisAsyncFree(c) at 963. The disconnected flag is only ever cleared at 1968-1969, and that is guarded by 'link->cc &&', so after the close at 4233->1918 it stays 1 (createInstanceLink sets it to 1 at 933). Consequently the uses reached from 4234 cannot operate on the freed block: sentinelSendPeriodicCommands returns at src/sentinel.c:2568 ('if (ri->link->disconnected) return;') before reaching 2607/2613/2616, and sentinelSendHello would return at 2474 before 2481/2497. If a later invocation reconnects, link->cc is assigned a fresh context at 1914, i.e. a different object. So the freed context is never dereferenced through this location.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 233,
+    "function": "__redisPushCallback",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4234
+    ],
+    [
+     "sentinelSendPeriodicCommands",
+     "src/sentinel.c",
+     2607
+    ],
+    [
+     "redisAsyncCommand",
+     "deps/hiredis/async.c",
+     649
+    ],
+    [
+     "redisvAsyncCommand",
+     "deps/hiredis/async.c",
+     640
+    ],
+    [
+     "__redisAsyncCommand",
+     "deps/hiredis/async.c",
+     617
+    ],
+    [
+     "__redisPushCallback",
+     "deps/hiredis/async.c",
+     233
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The tracked location is ri->link->cc (instanceLink field #3). Every caller of instanceLinkCloseConnection passes link->cc itself (src/sentinel.c:1918, 3422, 1406, 1000, 1071), and that function clears the location before releasing it: 'if (link->cc == c) { link->cc = NULL; ... }' at src/sentinel.c:956-957 and 'link->disconnected = 1;' at 962, *before* redisAsyncFree(c) at 963. The disconnected flag is only ever cleared at 1968-1969, and that is guarded by 'link->cc &&', so after the close at 4233->1918 it stays 1 (createInstanceLink sets it to 1 at 933). Consequently the uses reached from 4234 cannot operate on the freed block: sentinelSendPeriodicCommands returns at src/sentinel.c:2568 ('if (ri->link->disconnected) return;') before reaching 2607/2613/2616, and sentinelSendHello would return at 2474 before 2481/2497. If a later invocation reconnects, link->cc is assigned a fresh context at 1914, i.e. a different object. So the freed context is never dereferenced through this location.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 234,
+    "function": "__redisPushCallback",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4234
+    ],
+    [
+     "sentinelSendPeriodicCommands",
+     "src/sentinel.c",
+     2607
+    ],
+    [
+     "redisAsyncCommand",
+     "deps/hiredis/async.c",
+     649
+    ],
+    [
+     "redisvAsyncCommand",
+     "deps/hiredis/async.c",
+     640
+    ],
+    [
+     "__redisAsyncCommand",
+     "deps/hiredis/async.c",
+     617
+    ],
+    [
+     "__redisPushCallback",
+     "deps/hiredis/async.c",
+     234
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The tracked location is ri->link->cc (instanceLink field #3). Every caller of instanceLinkCloseConnection passes link->cc itself (src/sentinel.c:1918, 3422, 1406, 1000, 1071), and that function clears the location before releasing it: 'if (link->cc == c) { link->cc = NULL; ... }' at src/sentinel.c:956-957 and 'link->disconnected = 1;' at 962, *before* redisAsyncFree(c) at 963. The disconnected flag is only ever cleared at 1968-1969, and that is guarded by 'link->cc &&', so after the close at 4233->1918 it stays 1 (createInstanceLink sets it to 1 at 933). Consequently the uses reached from 4234 cannot operate on the freed block: sentinelSendPeriodicCommands returns at src/sentinel.c:2568 ('if (ri->link->disconnected) return;') before reaching 2607/2613/2616, and sentinelSendHello would return at 2474 before 2481/2497. If a later invocation reconnects, link->cc is assigned a fresh context at 1914, i.e. a different object. So the freed context is never dereferenced through this location.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 279,
+    "function": "__redisAsyncFree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4247
+    ],
+    [
+     "sentinelCheckSubjectivelyDown",
+     "src/sentinel.c",
+     3422
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     279
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These use paths reach async.c:316 only through the second close at src/sentinel.c:3422, which is guarded by 'if (ri->link->cc && ...)' at 3413. After the free path F1 (4233 -> sentinelReconnectInstance:1918 -> instanceLinkCloseConnection:963) the same location was set to NULL at src/sentinel.c:957, so that guard fails and no second close of the same block can occur; a later reconnect would install a fresh context at 1914 (different object). Moreover, in the invocation that does call redisAsyncFree(ac) at async.c:316, the listed lines are part of the freeing routine itself and all execute before the block is actually released: __redisAsyncFree runs the callbacks and cleanup at async.c:271-302, and only redisFree(c) at async.c:305 performs free(c) (redisContext is the first member of redisAsyncContext, async.h:61-63). Likewise src/sentinel.c:961 (c->data = NULL) runs before the free call at 963 in the very same instanceLinkCloseConnection call, and async.c:314/315 run before line 316 in redisAsyncFree. U17 is that free site itself (same invocation, not a second free), so no execution uses the block after it was released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 283,
+    "function": "__redisAsyncFree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4247
+    ],
+    [
+     "sentinelCheckSubjectivelyDown",
+     "src/sentinel.c",
+     3422
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     283
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These use paths reach async.c:316 only through the second close at src/sentinel.c:3422, which is guarded by 'if (ri->link->cc && ...)' at 3413. After the free path F1 (4233 -> sentinelReconnectInstance:1918 -> instanceLinkCloseConnection:963) the same location was set to NULL at src/sentinel.c:957, so that guard fails and no second close of the same block can occur; a later reconnect would install a fresh context at 1914 (different object). Moreover, in the invocation that does call redisAsyncFree(ac) at async.c:316, the listed lines are part of the freeing routine itself and all execute before the block is actually released: __redisAsyncFree runs the callbacks and cleanup at async.c:271-302, and only redisFree(c) at async.c:305 performs free(c) (redisContext is the first member of redisAsyncContext, async.h:61-63). Likewise src/sentinel.c:961 (c->data = NULL) runs before the free call at 963 in the very same instanceLinkCloseConnection call, and async.c:314/315 run before line 316 in redisAsyncFree. U17 is that free site itself (same invocation, not a second free), so no execution uses the block after it was released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 285,
+    "function": "__redisAsyncFree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4247
+    ],
+    [
+     "sentinelCheckSubjectivelyDown",
+     "src/sentinel.c",
+     3422
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     285
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These use paths reach async.c:316 only through the second close at src/sentinel.c:3422, which is guarded by 'if (ri->link->cc && ...)' at 3413. After the free path F1 (4233 -> sentinelReconnectInstance:1918 -> instanceLinkCloseConnection:963) the same location was set to NULL at src/sentinel.c:957, so that guard fails and no second close of the same block can occur; a later reconnect would install a fresh context at 1914 (different object). Moreover, in the invocation that does call redisAsyncFree(ac) at async.c:316, the listed lines are part of the freeing routine itself and all execute before the block is actually released: __redisAsyncFree runs the callbacks and cleanup at async.c:271-302, and only redisFree(c) at async.c:305 performs free(c) (redisContext is the first member of redisAsyncContext, async.h:61-63). Likewise src/sentinel.c:961 (c->data = NULL) runs before the free call at 963 in the very same instanceLinkCloseConnection call, and async.c:314/315 run before line 316 in redisAsyncFree. U17 is that free site itself (same invocation, not a second free), so no execution uses the block after it was released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 289,
+    "function": "__redisAsyncFree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4247
+    ],
+    [
+     "sentinelCheckSubjectivelyDown",
+     "src/sentinel.c",
+     3422
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     289
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These use paths reach async.c:316 only through the second close at src/sentinel.c:3422, which is guarded by 'if (ri->link->cc && ...)' at 3413. After the free path F1 (4233 -> sentinelReconnectInstance:1918 -> instanceLinkCloseConnection:963) the same location was set to NULL at src/sentinel.c:957, so that guard fails and no second close of the same block can occur; a later reconnect would install a fresh context at 1914 (different object). Moreover, in the invocation that does call redisAsyncFree(ac) at async.c:316, the listed lines are part of the freeing routine itself and all execute before the block is actually released: __redisAsyncFree runs the callbacks and cleanup at async.c:271-302, and only redisFree(c) at async.c:305 performs free(c) (redisContext is the first member of redisAsyncContext, async.h:61-63). Likewise src/sentinel.c:961 (c->data = NULL) runs before the free call at 963 in the very same instanceLinkCloseConnection call, and async.c:314/315 run before line 316 in redisAsyncFree. U17 is that free site itself (same invocation, not a second free), so no execution uses the block after it was released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 292,
+    "function": "__redisAsyncFree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4247
+    ],
+    [
+     "sentinelCheckSubjectivelyDown",
+     "src/sentinel.c",
+     3422
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     292
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These use paths reach async.c:316 only through the second close at src/sentinel.c:3422, which is guarded by 'if (ri->link->cc && ...)' at 3413. After the free path F1 (4233 -> sentinelReconnectInstance:1918 -> instanceLinkCloseConnection:963) the same location was set to NULL at src/sentinel.c:957, so that guard fails and no second close of the same block can occur; a later reconnect would install a fresh context at 1914 (different object). Moreover, in the invocation that does call redisAsyncFree(ac) at async.c:316, the listed lines are part of the freeing routine itself and all execute before the block is actually released: __redisAsyncFree runs the callbacks and cleanup at async.c:271-302, and only redisFree(c) at async.c:305 performs free(c) (redisContext is the first member of redisAsyncContext, async.h:61-63). Likewise src/sentinel.c:961 (c->data = NULL) runs before the free call at 963 in the very same instanceLinkCloseConnection call, and async.c:314/315 run before line 316 in redisAsyncFree. U17 is that free site itself (same invocation, not a second free), so no execution uses the block after it was released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 296,
+    "function": "__redisAsyncFree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4247
+    ],
+    [
+     "sentinelCheckSubjectivelyDown",
+     "src/sentinel.c",
+     3422
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     296
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These use paths reach async.c:316 only through the second close at src/sentinel.c:3422, which is guarded by 'if (ri->link->cc && ...)' at 3413. After the free path F1 (4233 -> sentinelReconnectInstance:1918 -> instanceLinkCloseConnection:963) the same location was set to NULL at src/sentinel.c:957, so that guard fails and no second close of the same block can occur; a later reconnect would install a fresh context at 1914 (different object). Moreover, in the invocation that does call redisAsyncFree(ac) at async.c:316, the listed lines are part of the freeing routine itself and all execute before the block is actually released: __redisAsyncFree runs the callbacks and cleanup at async.c:271-302, and only redisFree(c) at async.c:305 performs free(c) (redisContext is the first member of redisAsyncContext, async.h:61-63). Likewise src/sentinel.c:961 (c->data = NULL) runs before the free call at 963 in the very same instanceLinkCloseConnection call, and async.c:314/315 run before line 316 in redisAsyncFree. U17 is that free site itself (same invocation, not a second free), so no execution uses the block after it was released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 297,
+    "function": "__redisAsyncFree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4247
+    ],
+    [
+     "sentinelCheckSubjectivelyDown",
+     "src/sentinel.c",
+     3422
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     297
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These use paths reach async.c:316 only through the second close at src/sentinel.c:3422, which is guarded by 'if (ri->link->cc && ...)' at 3413. After the free path F1 (4233 -> sentinelReconnectInstance:1918 -> instanceLinkCloseConnection:963) the same location was set to NULL at src/sentinel.c:957, so that guard fails and no second close of the same block can occur; a later reconnect would install a fresh context at 1914 (different object). Moreover, in the invocation that does call redisAsyncFree(ac) at async.c:316, the listed lines are part of the freeing routine itself and all execute before the block is actually released: __redisAsyncFree runs the callbacks and cleanup at async.c:271-302, and only redisFree(c) at async.c:305 performs free(c) (redisContext is the first member of redisAsyncContext, async.h:61-63). Likewise src/sentinel.c:961 (c->data = NULL) runs before the free call at 963 in the very same instanceLinkCloseConnection call, and async.c:314/315 run before line 316 in redisAsyncFree. U17 is that free site itself (same invocation, not a second free), so no execution uses the block after it was released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 298,
+    "function": "__redisAsyncFree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4247
+    ],
+    [
+     "sentinelCheckSubjectivelyDown",
+     "src/sentinel.c",
+     3422
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     298
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These use paths reach async.c:316 only through the second close at src/sentinel.c:3422, which is guarded by 'if (ri->link->cc && ...)' at 3413. After the free path F1 (4233 -> sentinelReconnectInstance:1918 -> instanceLinkCloseConnection:963) the same location was set to NULL at src/sentinel.c:957, so that guard fails and no second close of the same block can occur; a later reconnect would install a fresh context at 1914 (different object). Moreover, in the invocation that does call redisAsyncFree(ac) at async.c:316, the listed lines are part of the freeing routine itself and all execute before the block is actually released: __redisAsyncFree runs the callbacks and cleanup at async.c:271-302, and only redisFree(c) at async.c:305 performs free(c) (redisContext is the first member of redisAsyncContext, async.h:61-63). Likewise src/sentinel.c:961 (c->data = NULL) runs before the free call at 963 in the very same instanceLinkCloseConnection call, and async.c:314/315 run before line 316 in redisAsyncFree. U17 is that free site itself (same invocation, not a second free), so no execution uses the block after it was released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 300,
+    "function": "__redisAsyncFree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4247
+    ],
+    [
+     "sentinelCheckSubjectivelyDown",
+     "src/sentinel.c",
+     3422
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     300
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These use paths reach async.c:316 only through the second close at src/sentinel.c:3422, which is guarded by 'if (ri->link->cc && ...)' at 3413. After the free path F1 (4233 -> sentinelReconnectInstance:1918 -> instanceLinkCloseConnection:963) the same location was set to NULL at src/sentinel.c:957, so that guard fails and no second close of the same block can occur; a later reconnect would install a fresh context at 1914 (different object). Moreover, in the invocation that does call redisAsyncFree(ac) at async.c:316, the listed lines are part of the freeing routine itself and all execute before the block is actually released: __redisAsyncFree runs the callbacks and cleanup at async.c:271-302, and only redisFree(c) at async.c:305 performs free(c) (redisContext is the first member of redisAsyncContext, async.h:61-63). Likewise src/sentinel.c:961 (c->data = NULL) runs before the free call at 963 in the very same instanceLinkCloseConnection call, and async.c:314/315 run before line 316 in redisAsyncFree. U17 is that free site itself (same invocation, not a second free), so no execution uses the block after it was released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 314,
+    "function": "redisAsyncFree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4247
+    ],
+    [
+     "sentinelCheckSubjectivelyDown",
+     "src/sentinel.c",
+     3422
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     314
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These use paths reach async.c:316 only through the second close at src/sentinel.c:3422, which is guarded by 'if (ri->link->cc && ...)' at 3413. After the free path F1 (4233 -> sentinelReconnectInstance:1918 -> instanceLinkCloseConnection:963) the same location was set to NULL at src/sentinel.c:957, so that guard fails and no second close of the same block can occur; a later reconnect would install a fresh context at 1914 (different object). Moreover, in the invocation that does call redisAsyncFree(ac) at async.c:316, the listed lines are part of the freeing routine itself and all execute before the block is actually released: __redisAsyncFree runs the callbacks and cleanup at async.c:271-302, and only redisFree(c) at async.c:305 performs free(c) (redisContext is the first member of redisAsyncContext, async.h:61-63). Likewise src/sentinel.c:961 (c->data = NULL) runs before the free call at 963 in the very same instanceLinkCloseConnection call, and async.c:314/315 run before line 316 in redisAsyncFree. U17 is that free site itself (same invocation, not a second free), so no execution uses the block after it was released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 315,
+    "function": "redisAsyncFree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4247
+    ],
+    [
+     "sentinelCheckSubjectivelyDown",
+     "src/sentinel.c",
+     3422
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     315
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These use paths reach async.c:316 only through the second close at src/sentinel.c:3422, which is guarded by 'if (ri->link->cc && ...)' at 3413. After the free path F1 (4233 -> sentinelReconnectInstance:1918 -> instanceLinkCloseConnection:963) the same location was set to NULL at src/sentinel.c:957, so that guard fails and no second close of the same block can occur; a later reconnect would install a fresh context at 1914 (different object). Moreover, in the invocation that does call redisAsyncFree(ac) at async.c:316, the listed lines are part of the freeing routine itself and all execute before the block is actually released: __redisAsyncFree runs the callbacks and cleanup at async.c:271-302, and only redisFree(c) at async.c:305 performs free(c) (redisContext is the first member of redisAsyncContext, async.h:61-63). Likewise src/sentinel.c:961 (c->data = NULL) runs before the free call at 963 in the very same instanceLinkCloseConnection call, and async.c:314/315 run before line 316 in redisAsyncFree. U17 is that free site itself (same invocation, not a second free), so no execution uses the block after it was released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 316,
+    "function": "redisAsyncFree",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4247
+    ],
+    [
+     "sentinelCheckSubjectivelyDown",
+     "src/sentinel.c",
+     3422
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These use paths reach async.c:316 only through the second close at src/sentinel.c:3422, which is guarded by 'if (ri->link->cc && ...)' at 3413. After the free path F1 (4233 -> sentinelReconnectInstance:1918 -> instanceLinkCloseConnection:963) the same location was set to NULL at src/sentinel.c:957, so that guard fails and no second close of the same block can occur; a later reconnect would install a fresh context at 1914 (different object). Moreover, in the invocation that does call redisAsyncFree(ac) at async.c:316, the listed lines are part of the freeing routine itself and all execute before the block is actually released: __redisAsyncFree runs the callbacks and cleanup at async.c:271-302, and only redisFree(c) at async.c:305 performs free(c) (redisContext is the first member of redisAsyncContext, async.h:61-63). Likewise src/sentinel.c:961 (c->data = NULL) runs before the free call at 963 in the very same instanceLinkCloseConnection call, and async.c:314/315 run before line 316 in redisAsyncFree. U17 is that free site itself (same invocation, not a second free), so no execution uses the block after it was released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 581,
+    "function": "__redisAsyncCommand",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4234
+    ],
+    [
+     "sentinelSendPeriodicCommands",
+     "src/sentinel.c",
+     2607
+    ],
+    [
+     "redisAsyncCommand",
+     "deps/hiredis/async.c",
+     649
+    ],
+    [
+     "redisvAsyncCommand",
+     "deps/hiredis/async.c",
+     640
+    ],
+    [
+     "__redisAsyncCommand",
+     "deps/hiredis/async.c",
+     581
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The tracked location is ri->link->cc (instanceLink field #3). Every caller of instanceLinkCloseConnection passes link->cc itself (src/sentinel.c:1918, 3422, 1406, 1000, 1071), and that function clears the location before releasing it: 'if (link->cc == c) { link->cc = NULL; ... }' at src/sentinel.c:956-957 and 'link->disconnected = 1;' at 962, *before* redisAsyncFree(c) at 963. The disconnected flag is only ever cleared at 1968-1969, and that is guarded by 'link->cc &&', so after the close at 4233->1918 it stays 1 (createInstanceLink sets it to 1 at 933). Consequently the uses reached from 4234 cannot operate on the freed block: sentinelSendPeriodicCommands returns at src/sentinel.c:2568 ('if (ri->link->disconnected) return;') before reaching 2607/2613/2616, and sentinelSendHello would return at 2474 before 2481/2497. If a later invocation reconnects, link->cc is assigned a fresh context at 1914, i.e. a different object. So the freed context is never dereferenced through this location.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 596,
+    "function": "__redisAsyncCommand",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4234
+    ],
+    [
+     "sentinelSendPeriodicCommands",
+     "src/sentinel.c",
+     2607
+    ],
+    [
+     "redisAsyncCommand",
+     "deps/hiredis/async.c",
+     649
+    ],
+    [
+     "redisvAsyncCommand",
+     "deps/hiredis/async.c",
+     640
+    ],
+    [
+     "__redisAsyncCommand",
+     "deps/hiredis/async.c",
+     596
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The tracked location is ri->link->cc (instanceLink field #3). Every caller of instanceLinkCloseConnection passes link->cc itself (src/sentinel.c:1918, 3422, 1406, 1000, 1071), and that function clears the location before releasing it: 'if (link->cc == c) { link->cc = NULL; ... }' at src/sentinel.c:956-957 and 'link->disconnected = 1;' at 962, *before* redisAsyncFree(c) at 963. The disconnected flag is only ever cleared at 1968-1969, and that is guarded by 'link->cc &&', so after the close at 4233->1918 it stays 1 (createInstanceLink sets it to 1 at 933). Consequently the uses reached from 4234 cannot operate on the freed block: sentinelSendPeriodicCommands returns at src/sentinel.c:2568 ('if (ri->link->disconnected) return;') before reaching 2607/2613/2616, and sentinelSendHello would return at 2474 before 2481/2497. If a later invocation reconnects, link->cc is assigned a fresh context at 1914, i.e. a different object. So the freed context is never dereferenced through this location.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 602,
+    "function": "__redisAsyncCommand",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4234
+    ],
+    [
+     "sentinelSendPeriodicCommands",
+     "src/sentinel.c",
+     2607
+    ],
+    [
+     "redisAsyncCommand",
+     "deps/hiredis/async.c",
+     649
+    ],
+    [
+     "redisvAsyncCommand",
+     "deps/hiredis/async.c",
+     640
+    ],
+    [
+     "__redisAsyncCommand",
+     "deps/hiredis/async.c",
+     602
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The tracked location is ri->link->cc (instanceLink field #3). Every caller of instanceLinkCloseConnection passes link->cc itself (src/sentinel.c:1918, 3422, 1406, 1000, 1071), and that function clears the location before releasing it: 'if (link->cc == c) { link->cc = NULL; ... }' at src/sentinel.c:956-957 and 'link->disconnected = 1;' at 962, *before* redisAsyncFree(c) at 963. The disconnected flag is only ever cleared at 1968-1969, and that is guarded by 'link->cc &&', so after the close at 4233->1918 it stays 1 (createInstanceLink sets it to 1 at 933). Consequently the uses reached from 4234 cannot operate on the freed block: sentinelSendPeriodicCommands returns at src/sentinel.c:2568 ('if (ri->link->disconnected) return;') before reaching 2607/2613/2616, and sentinelSendHello would return at 2474 before 2481/2497. If a later invocation reconnects, link->cc is assigned a fresh context at 1914, i.e. a different object. So the freed context is never dereferenced through this location.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 604,
+    "function": "__redisAsyncCommand",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4234
+    ],
+    [
+     "sentinelSendPeriodicCommands",
+     "src/sentinel.c",
+     2607
+    ],
+    [
+     "redisAsyncCommand",
+     "deps/hiredis/async.c",
+     649
+    ],
+    [
+     "redisvAsyncCommand",
+     "deps/hiredis/async.c",
+     640
+    ],
+    [
+     "__redisAsyncCommand",
+     "deps/hiredis/async.c",
+     604
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The tracked location is ri->link->cc (instanceLink field #3). Every caller of instanceLinkCloseConnection passes link->cc itself (src/sentinel.c:1918, 3422, 1406, 1000, 1071), and that function clears the location before releasing it: 'if (link->cc == c) { link->cc = NULL; ... }' at src/sentinel.c:956-957 and 'link->disconnected = 1;' at 962, *before* redisAsyncFree(c) at 963. The disconnected flag is only ever cleared at 1968-1969, and that is guarded by 'link->cc &&', so after the close at 4233->1918 it stays 1 (createInstanceLink sets it to 1 at 933). Consequently the uses reached from 4234 cannot operate on the freed block: sentinelSendPeriodicCommands returns at src/sentinel.c:2568 ('if (ri->link->disconnected) return;') before reaching 2607/2613/2616, and sentinelSendHello would return at 2474 before 2481/2497. If a later invocation reconnects, link->cc is assigned a fresh context at 1914, i.e. a different object. So the freed context is never dereferenced through this location.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 609,
+    "function": "__redisAsyncCommand",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4234
+    ],
+    [
+     "sentinelSendPeriodicCommands",
+     "src/sentinel.c",
+     2607
+    ],
+    [
+     "redisAsyncCommand",
+     "deps/hiredis/async.c",
+     649
+    ],
+    [
+     "redisvAsyncCommand",
+     "deps/hiredis/async.c",
+     640
+    ],
+    [
+     "__redisAsyncCommand",
+     "deps/hiredis/async.c",
+     609
+    ]
+   ],
+   "id": "U22",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The tracked location is ri->link->cc (instanceLink field #3). Every caller of instanceLinkCloseConnection passes link->cc itself (src/sentinel.c:1918, 3422, 1406, 1000, 1071), and that function clears the location before releasing it: 'if (link->cc == c) { link->cc = NULL; ... }' at src/sentinel.c:956-957 and 'link->disconnected = 1;' at 962, *before* redisAsyncFree(c) at 963. The disconnected flag is only ever cleared at 1968-1969, and that is guarded by 'link->cc &&', so after the close at 4233->1918 it stays 1 (createInstanceLink sets it to 1 at 933). Consequently the uses reached from 4234 cannot operate on the freed block: sentinelSendPeriodicCommands returns at src/sentinel.c:2568 ('if (ri->link->disconnected) return;') before reaching 2607/2613/2616, and sentinelSendHello would return at 2474 before 2481/2497. If a later invocation reconnects, link->cc is assigned a fresh context at 1914, i.e. a different object. So the freed context is never dereferenced through this location.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 616,
+    "function": "__redisAsyncCommand",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4234
+    ],
+    [
+     "sentinelSendPeriodicCommands",
+     "src/sentinel.c",
+     2607
+    ],
+    [
+     "redisAsyncCommand",
+     "deps/hiredis/async.c",
+     649
+    ],
+    [
+     "redisvAsyncCommand",
+     "deps/hiredis/async.c",
+     640
+    ],
+    [
+     "__redisAsyncCommand",
+     "deps/hiredis/async.c",
+     616
+    ]
+   ],
+   "id": "U23",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The tracked location is ri->link->cc (instanceLink field #3). Every caller of instanceLinkCloseConnection passes link->cc itself (src/sentinel.c:1918, 3422, 1406, 1000, 1071), and that function clears the location before releasing it: 'if (link->cc == c) { link->cc = NULL; ... }' at src/sentinel.c:956-957 and 'link->disconnected = 1;' at 962, *before* redisAsyncFree(c) at 963. The disconnected flag is only ever cleared at 1968-1969, and that is guarded by 'link->cc &&', so after the close at 4233->1918 it stays 1 (createInstanceLink sets it to 1 at 933). Consequently the uses reached from 4234 cannot operate on the freed block: sentinelSendPeriodicCommands returns at src/sentinel.c:2568 ('if (ri->link->disconnected) return;') before reaching 2607/2613/2616, and sentinelSendHello would return at 2474 before 2481/2497. If a later invocation reconnects, link->cc is assigned a fresh context at 1914, i.e. a different object. So the freed context is never dereferenced through this location.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 619,
+    "function": "__redisAsyncCommand",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4234
+    ],
+    [
+     "sentinelSendPeriodicCommands",
+     "src/sentinel.c",
+     2607
+    ],
+    [
+     "redisAsyncCommand",
+     "deps/hiredis/async.c",
+     649
+    ],
+    [
+     "redisvAsyncCommand",
+     "deps/hiredis/async.c",
+     640
+    ],
+    [
+     "__redisAsyncCommand",
+     "deps/hiredis/async.c",
+     619
+    ]
+   ],
+   "id": "U24",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The tracked location is ri->link->cc (instanceLink field #3). Every caller of instanceLinkCloseConnection passes link->cc itself (src/sentinel.c:1918, 3422, 1406, 1000, 1071), and that function clears the location before releasing it: 'if (link->cc == c) { link->cc = NULL; ... }' at src/sentinel.c:956-957 and 'link->disconnected = 1;' at 962, *before* redisAsyncFree(c) at 963. The disconnected flag is only ever cleared at 1968-1969, and that is guarded by 'link->cc &&', so after the close at 4233->1918 it stays 1 (createInstanceLink sets it to 1 at 933). Consequently the uses reached from 4234 cannot operate on the freed block: sentinelSendPeriodicCommands returns at src/sentinel.c:2568 ('if (ri->link->disconnected) return;') before reaching 2607/2613/2616, and sentinelSendHello would return at 2474 before 2481/2497. If a later invocation reconnects, link->cc is assigned a fresh context at 1914, i.e. a different object. So the freed context is never dereferenced through this location.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 630,
+    "function": "__redisAsyncCommand",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4234
+    ],
+    [
+     "sentinelSendPeriodicCommands",
+     "src/sentinel.c",
+     2607
+    ],
+    [
+     "redisAsyncCommand",
+     "deps/hiredis/async.c",
+     649
+    ],
+    [
+     "redisvAsyncCommand",
+     "deps/hiredis/async.c",
+     640
+    ],
+    [
+     "__redisAsyncCommand",
+     "deps/hiredis/async.c",
+     630
+    ]
+   ],
+   "id": "U25",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The tracked location is ri->link->cc (instanceLink field #3). Every caller of instanceLinkCloseConnection passes link->cc itself (src/sentinel.c:1918, 3422, 1406, 1000, 1071), and that function clears the location before releasing it: 'if (link->cc == c) { link->cc = NULL; ... }' at src/sentinel.c:956-957 and 'link->disconnected = 1;' at 962, *before* redisAsyncFree(c) at 963. The disconnected flag is only ever cleared at 1968-1969, and that is guarded by 'link->cc &&', so after the close at 4233->1918 it stays 1 (createInstanceLink sets it to 1 at 933). Consequently the uses reached from 4234 cannot operate on the freed block: sentinelSendPeriodicCommands returns at src/sentinel.c:2568 ('if (ri->link->disconnected) return;') before reaching 2607/2613/2616, and sentinelSendHello would return at 2474 before 2481/2497. If a later invocation reconnects, link->cc is assigned a fresh context at 1914, i.e. a different object. So the freed context is never dereferenced through this location.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 976,
+    "function": "__redisSetError",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4234
+    ],
+    [
+     "sentinelSendPeriodicCommands",
+     "src/sentinel.c",
+     2607
+    ],
+    [
+     "redisAsyncCommand",
+     "deps/hiredis/async.c",
+     649
+    ],
+    [
+     "redisvAsyncCommand",
+     "deps/hiredis/async.c",
+     640
+    ],
+    [
+     "__redisAsyncCommand",
+     "deps/hiredis/async.c",
+     627
+    ],
+    [
+     "__redisAppendCommand",
+     "deps/hiredis/hiredis.c",
+     1252
+    ],
+    [
+     "__redisSetError",
+     "deps/hiredis/hiredis.c",
+     976
+    ]
+   ],
+   "id": "U26",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The tracked location is ri->link->cc (instanceLink field #3). Every caller of instanceLinkCloseConnection passes link->cc itself (src/sentinel.c:1918, 3422, 1406, 1000, 1071), and that function clears the location before releasing it: 'if (link->cc == c) { link->cc = NULL; ... }' at src/sentinel.c:956-957 and 'link->disconnected = 1;' at 962, *before* redisAsyncFree(c) at 963. The disconnected flag is only ever cleared at 1968-1969, and that is guarded by 'link->cc &&', so after the close at 4233->1918 it stays 1 (createInstanceLink sets it to 1 at 933). Consequently the uses reached from 4234 cannot operate on the freed block: sentinelSendPeriodicCommands returns at src/sentinel.c:2568 ('if (ri->link->disconnected) return;') before reaching 2607/2613/2616, and sentinelSendHello would return at 2474 before 2481/2497. If a later invocation reconnects, link->cc is assigned a fresh context at 1914, i.e. a different object. So the freed context is never dereferenced through this location.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 980,
+    "function": "__redisSetError",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4234
+    ],
+    [
+     "sentinelSendPeriodicCommands",
+     "src/sentinel.c",
+     2607
+    ],
+    [
+     "redisAsyncCommand",
+     "deps/hiredis/async.c",
+     649
+    ],
+    [
+     "redisvAsyncCommand",
+     "deps/hiredis/async.c",
+     640
+    ],
+    [
+     "__redisAsyncCommand",
+     "deps/hiredis/async.c",
+     627
+    ],
+    [
+     "__redisAppendCommand",
+     "deps/hiredis/hiredis.c",
+     1252
+    ],
+    [
+     "__redisSetError",
+     "deps/hiredis/hiredis.c",
+     980
+    ]
+   ],
+   "id": "U27",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The tracked location is ri->link->cc (instanceLink field #3). Every caller of instanceLinkCloseConnection passes link->cc itself (src/sentinel.c:1918, 3422, 1406, 1000, 1071), and that function clears the location before releasing it: 'if (link->cc == c) { link->cc = NULL; ... }' at src/sentinel.c:956-957 and 'link->disconnected = 1;' at 962, *before* redisAsyncFree(c) at 963. The disconnected flag is only ever cleared at 1968-1969, and that is guarded by 'link->cc &&', so after the close at 4233->1918 it stays 1 (createInstanceLink sets it to 1 at 933). Consequently the uses reached from 4234 cannot operate on the freed block: sentinelSendPeriodicCommands returns at src/sentinel.c:2568 ('if (ri->link->disconnected) return;') before reaching 2607/2613/2616, and sentinelSendHello would return at 2474 before 2481/2497. If a later invocation reconnects, link->cc is assigned a fresh context at 1914, i.e. a different object. So the freed context is never dereferenced through this location.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 981,
+    "function": "__redisSetError",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4234
+    ],
+    [
+     "sentinelSendPeriodicCommands",
+     "src/sentinel.c",
+     2607
+    ],
+    [
+     "redisAsyncCommand",
+     "deps/hiredis/async.c",
+     649
+    ],
+    [
+     "redisvAsyncCommand",
+     "deps/hiredis/async.c",
+     640
+    ],
+    [
+     "__redisAsyncCommand",
+     "deps/hiredis/async.c",
+     627
+    ],
+    [
+     "__redisAppendCommand",
+     "deps/hiredis/hiredis.c",
+     1252
+    ],
+    [
+     "__redisSetError",
+     "deps/hiredis/hiredis.c",
+     981
+    ]
+   ],
+   "id": "U28",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The tracked location is ri->link->cc (instanceLink field #3). Every caller of instanceLinkCloseConnection passes link->cc itself (src/sentinel.c:1918, 3422, 1406, 1000, 1071), and that function clears the location before releasing it: 'if (link->cc == c) { link->cc = NULL; ... }' at src/sentinel.c:956-957 and 'link->disconnected = 1;' at 962, *before* redisAsyncFree(c) at 963. The disconnected flag is only ever cleared at 1968-1969, and that is guarded by 'link->cc &&', so after the close at 4233->1918 it stays 1 (createInstanceLink sets it to 1 at 933). Consequently the uses reached from 4234 cannot operate on the freed block: sentinelSendPeriodicCommands returns at src/sentinel.c:2568 ('if (ri->link->disconnected) return;') before reaching 2607/2613/2616, and sentinelSendHello would return at 2474 before 2481/2497. If a later invocation reconnects, link->cc is assigned a fresh context at 1914, i.e. a different object. So the freed context is never dereferenced through this location.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1250,
+    "function": "__redisAppendCommand",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4234
+    ],
+    [
+     "sentinelSendPeriodicCommands",
+     "src/sentinel.c",
+     2607
+    ],
+    [
+     "redisAsyncCommand",
+     "deps/hiredis/async.c",
+     649
+    ],
+    [
+     "redisvAsyncCommand",
+     "deps/hiredis/async.c",
+     640
+    ],
+    [
+     "__redisAsyncCommand",
+     "deps/hiredis/async.c",
+     627
+    ],
+    [
+     "__redisAppendCommand",
+     "deps/hiredis/hiredis.c",
+     1250
+    ]
+   ],
+   "id": "U29",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The tracked location is ri->link->cc (instanceLink field #3). Every caller of instanceLinkCloseConnection passes link->cc itself (src/sentinel.c:1918, 3422, 1406, 1000, 1071), and that function clears the location before releasing it: 'if (link->cc == c) { link->cc = NULL; ... }' at src/sentinel.c:956-957 and 'link->disconnected = 1;' at 962, *before* redisAsyncFree(c) at 963. The disconnected flag is only ever cleared at 1968-1969, and that is guarded by 'link->cc &&', so after the close at 4233->1918 it stays 1 (createInstanceLink sets it to 1 at 933). Consequently the uses reached from 4234 cannot operate on the freed block: sentinelSendPeriodicCommands returns at src/sentinel.c:2568 ('if (ri->link->disconnected) return;') before reaching 2607/2613/2616, and sentinelSendHello would return at 2474 before 2481/2497. If a later invocation reconnects, link->cc is assigned a fresh context at 1914, i.e. a different object. So the freed context is never dereferenced through this location.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1256,
+    "function": "__redisAppendCommand",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4234
+    ],
+    [
+     "sentinelSendPeriodicCommands",
+     "src/sentinel.c",
+     2607
+    ],
+    [
+     "redisAsyncCommand",
+     "deps/hiredis/async.c",
+     649
+    ],
+    [
+     "redisvAsyncCommand",
+     "deps/hiredis/async.c",
+     640
+    ],
+    [
+     "__redisAsyncCommand",
+     "deps/hiredis/async.c",
+     627
+    ],
+    [
+     "__redisAppendCommand",
+     "deps/hiredis/hiredis.c",
+     1256
+    ]
+   ],
+   "id": "U30",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The tracked location is ri->link->cc (instanceLink field #3). Every caller of instanceLinkCloseConnection passes link->cc itself (src/sentinel.c:1918, 3422, 1406, 1000, 1071), and that function clears the location before releasing it: 'if (link->cc == c) { link->cc = NULL; ... }' at src/sentinel.c:956-957 and 'link->disconnected = 1;' at 962, *before* redisAsyncFree(c) at 963. The disconnected flag is only ever cleared at 1968-1969, and that is guarded by 'link->cc &&', so after the close at 4233->1918 it stays 1 (createInstanceLink sets it to 1 at 933). Consequently the uses reached from 4234 cannot operate on the freed block: sentinelSendPeriodicCommands returns at src/sentinel.c:2568 ('if (ri->link->disconnected) return;') before reaching 2607/2613/2616, and sentinelSendHello would return at 2474 before 2481/2497. If a later invocation reconnects, link->cc is assigned a fresh context at 1914, i.e. a different object. So the freed context is never dereferenced through this location.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sentinel.c",
+    "line": 961,
+    "function": "instanceLinkCloseConnection",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4247
+    ],
+    [
+     "sentinelCheckSubjectivelyDown",
+     "src/sentinel.c",
+     3422
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     961
+    ]
+   ],
+   "id": "U31",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These use paths reach async.c:316 only through the second close at src/sentinel.c:3422, which is guarded by 'if (ri->link->cc && ...)' at 3413. After the free path F1 (4233 -> sentinelReconnectInstance:1918 -> instanceLinkCloseConnection:963) the same location was set to NULL at src/sentinel.c:957, so that guard fails and no second close of the same block can occur; a later reconnect would install a fresh context at 1914 (different object). Moreover, in the invocation that does call redisAsyncFree(ac) at async.c:316, the listed lines are part of the freeing routine itself and all execute before the block is actually released: __redisAsyncFree runs the callbacks and cleanup at async.c:271-302, and only redisFree(c) at async.c:305 performs free(c) (redisContext is the first member of redisAsyncContext, async.h:61-63). Likewise src/sentinel.c:961 (c->data = NULL) runs before the free call at 963 in the very same instanceLinkCloseConnection call, and async.c:314/315 run before line 316 in redisAsyncFree. U17 is that free site itself (same invocation, not a second free), so no execution uses the block after it was released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sentinel.c",
+    "line": 2481,
+    "function": "sentinelSendHello",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.sentinelRedisInstance#5*->struct.instanceLink#3*",
+   "common_caller": {
+    "function": "sentinelHandleRedisInstance",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4233
+    ],
+    [
+     "sentinelReconnectInstance",
+     "src/sentinel.c",
+     1918
+    ],
+    [
+     "instanceLinkCloseConnection",
+     "src/sentinel.c",
+     963
+    ],
+    [
+     "redisAsyncFree",
+     "deps/hiredis/async.c",
+     316
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelHandleRedisInstance",
+     "src/sentinel.c",
+     4234
+    ],
+    [
+     "sentinelSendPeriodicCommands",
+     "src/sentinel.c",
+     2616
+    ],
+    [
+     "sentinelSendHello",
+     "src/sentinel.c",
+     2481
+    ]
+   ],
+   "id": "U32",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The tracked location is ri->link->cc (instanceLink field #3). Every caller of instanceLinkCloseConnection passes link->cc itself (src/sentinel.c:1918, 3422, 1406, 1000, 1071), and that function clears the location before releasing it: 'if (link->cc == c) { link->cc = NULL; ... }' at src/sentinel.c:956-957 and 'link->disconnected = 1;' at 962, *before* redisAsyncFree(c) at 963. The disconnected flag is only ever cleared at 1968-1969, and that is guarded by 'link->cc &&', so after the close at 4233->1918 it stays 1 (createInstanceLink sets it to 1 at 933). Consequently the uses reached from 4234 cannot operate on the freed block: sentinelSendPeriodicCommands returns at src/sentinel.c:2568 ('if (ri->link->disconnected) return;') before reaching 2607/2613/2616, and sentinelSendHello would return at 2474 before 2481/2497. If a later invocation reconnects, link->cc is assigned a fresh context at 1914, i.e. a different object. So the freed context is never dereferenced through this location.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 833.4
+}

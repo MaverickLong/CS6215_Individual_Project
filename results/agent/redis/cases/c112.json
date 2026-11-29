@@ -1,0 +1,100 @@
+{
+ "id": "c112",
+ "subject": "redis",
+ "free": {
+  "file": "src/server.c",
+  "line": 2087,
+  "function": "redisOpArrayFree"
+ },
+ "common_caller": {
+  "function": "processUnblockedClients",
+  "file": "src/blocked.c"
+ },
+ "status": "submitted",
+ "turns": 8,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 119951,
+  "completion_tokens": 17207
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/server.c",
+    "line": 2087,
+    "function": "redisOpArrayFree",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#135->struct.redisOpArray#0*",
+   "common_caller": {
+    "function": "processUnblockedClients",
+    "file": "src/blocked.c"
+   },
+   "free_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2529
+    ],
+    [
+     "call",
+     "src/server.c",
+     2338
+    ],
+    [
+     "redisOpArrayFree",
+     "src/server.c",
+     2087
+    ]
+   ],
+   "use_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2529
+    ],
+    [
+     "call",
+     "src/server.c",
+     2338
+    ],
+    [
+     "redisOpArrayFree",
+     "src/server.c",
+     2087
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free of this array is redisOpArrayFree(&server.also_propagate) at src/server.c:2338, taken when numops != 0 (2323). redisOpArrayFree does leave oa->ops dangling after zfree(oa->ops) at 2087, but the location is rewritten before any later execution of line 2087: every call() invocation unconditionally runs redisOpArrayInit(&server.also_propagate) at src/server.c:2245, which stores ops = NULL and numops = 0 (src/server.c:2055-2058), and the only other writer, redisOpArrayAppend, stores a fresh zrealloc() result (src/server.c:2065). Since numops can only be > 0 at the 2338 guard if such an append happened after the frame's last init, oa->ops at 2338 is NULL or a live block, never the block already released. A nested call() (EXEC/EVAL recursion) does not change this: a nested redisOpArrayFree zeroes numops, so the enclosing frame's 2323 test is false and 2338 is skipped, and the next call() re-initializes the array. Hence the same block is never freed twice at line 2087.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 843.9
+}

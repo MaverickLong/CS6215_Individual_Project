@@ -1,0 +1,117 @@
+{
+ "id": "c111",
+ "subject": "redis",
+ "free": {
+  "file": "src/sentinel.c",
+  "line": 1512,
+  "function": "sentinelResetMasterAndChangeAddress"
+ },
+ "common_caller": {
+  "function": "sentinelProcessHelloMessage",
+  "file": "src/sentinel.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 40049,
+  "completion_tokens": 5381
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sentinel.c",
+    "line": 919,
+    "function": "sentinelCallClientReconfScript",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value5->struct.sentinelRedisInstance#4*",
+   "common_caller": {
+    "function": "sentinelProcessHelloMessage",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelProcessHelloMessage",
+     "src/sentinel.c",
+     2407
+    ],
+    [
+     "sentinelResetMasterAndChangeAddress",
+     "src/sentinel.c",
+     1512
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelProcessHelloMessage",
+     "src/sentinel.c",
+     2408
+    ],
+    [
+     "sentinelCallClientReconfScript",
+     "src/sentinel.c",
+     919
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "In sentinelResetMasterAndChangeAddress, oldaddr is taken as master->addr (src/sentinel.c:1494) and master->addr is immediately overwritten with the freshly created newaddr (src/sentinel.c:1495, created at 1467) before the block is freed by releaseSentinelAddr(oldaddr) (src/sentinel.c:1512). There is no return between 1467 and 1495, so on every path where the free runs, the location master->addr already holds a different, live object. At the use site sentinelProcessHelloMessage:2408-2410 the callee gets from = old_addr (a fresh copy made by dupSentinelAddr at src/sentinel.c:2406) and to = master->addr, which is newaddr. Hence ll2string(...,to->port) at src/sentinel.c:919 and the from->/to-> dereferences at src/sentinel.c:923 touch newaddr/dup objects, not the address block freed at 1512. If createSentinelAddr fails (returns NULL at 1468) the function returns C_ERR before any free, so no free-then-use path exists at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sentinel.c",
+    "line": 923,
+    "function": "sentinelCallClientReconfScript",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value5->struct.sentinelRedisInstance#4*",
+   "common_caller": {
+    "function": "sentinelProcessHelloMessage",
+    "file": "src/sentinel.c"
+   },
+   "free_chain": [
+    [
+     "sentinelProcessHelloMessage",
+     "src/sentinel.c",
+     2407
+    ],
+    [
+     "sentinelResetMasterAndChangeAddress",
+     "src/sentinel.c",
+     1512
+    ]
+   ],
+   "use_chain": [
+    [
+     "sentinelProcessHelloMessage",
+     "src/sentinel.c",
+     2408
+    ],
+    [
+     "sentinelCallClientReconfScript",
+     "src/sentinel.c",
+     923
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "In sentinelResetMasterAndChangeAddress, oldaddr is taken as master->addr (src/sentinel.c:1494) and master->addr is immediately overwritten with the freshly created newaddr (src/sentinel.c:1495, created at 1467) before the block is freed by releaseSentinelAddr(oldaddr) (src/sentinel.c:1512). There is no return between 1467 and 1495, so on every path where the free runs, the location master->addr already holds a different, live object. At the use site sentinelProcessHelloMessage:2408-2410 the callee gets from = old_addr (a fresh copy made by dupSentinelAddr at src/sentinel.c:2406) and to = master->addr, which is newaddr. Hence ll2string(...,to->port) at src/sentinel.c:919 and the from->/to-> dereferences at src/sentinel.c:923 touch newaddr/dup objects, not the address block freed at 1512. If createSentinelAddr fails (returns NULL at 1468) the function returns C_ERR before any free, so no free-then-use path exists at all.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 270.5
+}

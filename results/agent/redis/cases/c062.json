@@ -1,0 +1,2185 @@
+{
+ "id": "c062",
+ "subject": "redis",
+ "free": {
+  "file": "src/object.c",
+  "line": 276,
+  "function": "freeZsetObject"
+ },
+ "common_caller": {
+  "function": "luaRedisGenericCommand",
+  "file": "src/scripting.c"
+ },
+ "status": "submitted",
+ "turns": 13,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 371841,
+  "completion_tokens": 41519
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 157,
+    "function": "sdsfree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 161,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     161
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 162,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     162
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 163,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     163
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 164,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     164
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 462,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     462
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 465,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     465
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 467,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     467
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 470,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     470
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 471,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     471
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 473,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     473
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 478,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     478
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 246,
+    "function": "freeListObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 256,
+    "function": "freeSetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 259,
+    "function": "freeSetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 271,
+    "function": "freeZsetObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     271
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 272,
+    "function": "freeZsetObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     272
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 273,
+    "function": "freeZsetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 276,
+    "function": "freeZsetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 286,
+    "function": "freeHashObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 289,
+    "function": "freeHashObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 159,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     159
+    ]
+   ],
+   "id": "U22",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 160,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     160
+    ]
+   ],
+   "id": "U23",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 165,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     165
+    ]
+   ],
+   "id": "U24",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 169,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     169
+    ]
+   ],
+   "id": "U25",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 157,
+    "function": "sdsfree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "id": "U26",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The claimed free is object.c:276, zfree(o->ptr) in freeZsetObject's OBJ_ENCODING_ZIPLIST branch, which is only reachable through decrRefCount's 'case OBJ_ZSET' (object.c:308). In luaRedisGenericCommand the object is always o = c->argv[j] (scripting.c:596), and every element of c->argv is an OBJ_STRING robj: it is created by createStringObject at scripting.c:416, or taken from the static object cache at scripting.c:411 (the cache is filled only with such objects at scripting.c:609), or replaced in place by commands that keep the string type (tryObjectEncoding at t_list.c:207, t_set.c:288, debug.c:334; only string/shared-string objects via rewriteClientCommandVector/rewriteClientCommandArgument in t_set.c:455/596, db.c:973, t_string.c:430, t_hash.c:602, geo.c:419-449). Nothing ever places a list, set, zset or hash object into a client's argv (MULTI/EXEC, which would swap argv, is CMD_NOSCRIPT and rejected at scripting.c:469). Therefore the decrRefCount at scripting.c:612 always dispatches to 'case OBJ_STRING' (object.c:305), i.e. freeStringObject; freeZsetObject (object.c:266-281) is never entered and line 276 never executes, so no block is released there on any path reaching these uses. The branches are also mutually exclusive: one object cannot be both ZIPLIST (free at 276) and SKIPLIST (uses at 271/272), nor HT (256/286) and INTSET (259), nor a set/list/hash object while being a string. Consequently the uses in src/dict.c, src/quicklist.c, freeListObject/freeSetObject/freeZsetObject/freeHashObject and the second sdsfree (object.c:239, deps/hiredis/sds.c:157) cannot follow that free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 87,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     87
+    ]
+   ],
+   "id": "U27",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These uses (sdslen(o->ptr) at scripting.c:605, sdsalloc(s) at scripting.c:610) are executed in the same cleanup iteration and before the decrRefCount(o) at scripting.c:612: the function's only gotos jump forward to 'cleanup' and the two for loops have monotonically increasing indices, so no path inside one call goes from line 612 back to 605/610. The only way to reach 605/610 after 612 is a later call of luaRedisGenericCommand (Lua calling redis.call again), and at the beginning of every such call the very same static argv slot is unconditionally overwritten at scripting.c:411 (argv[j] = cached_objects[j]) or scripting.c:416 (argv[j] = createStringObject(...)) before it is ever dereferenced. Moreover the object freed at scripting.c:612 is destroyed by zfree(o) at object.c:312 and is exactly the one that failed the cacheability test at scripting.c:601-604, so it is never put into cached_objects[] and can never reappear in argv; the cache only ever holds objects that were not freed. Hence at the use the location c->argv[j] never still holds the freed object/pointer (and that object is an OBJ_STRING anyway, so the free at object.c:276 is not the free that released its sds).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 92,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     92
+    ]
+   ],
+   "id": "U28",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These uses (sdslen(o->ptr) at scripting.c:605, sdsalloc(s) at scripting.c:610) are executed in the same cleanup iteration and before the decrRefCount(o) at scripting.c:612: the function's only gotos jump forward to 'cleanup' and the two for loops have monotonically increasing indices, so no path inside one call goes from line 612 back to 605/610. The only way to reach 605/610 after 612 is a later call of luaRedisGenericCommand (Lua calling redis.call again), and at the beginning of every such call the very same static argv slot is unconditionally overwritten at scripting.c:411 (argv[j] = cached_objects[j]) or scripting.c:416 (argv[j] = createStringObject(...)) before it is ever dereferenced. Moreover the object freed at scripting.c:612 is destroyed by zfree(o) at object.c:312 and is exactly the one that failed the cacheability test at scripting.c:601-604, so it is never put into cached_objects[] and can never reappear in argv; the cache only ever holds objects that were not freed. Hence at the use the location c->argv[j] never still holds the freed object/pointer (and that object is an OBJ_STRING anyway, so the free at object.c:276 is not the free that released its sds).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 94,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     94
+    ]
+   ],
+   "id": "U29",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These uses (sdslen(o->ptr) at scripting.c:605, sdsalloc(s) at scripting.c:610) are executed in the same cleanup iteration and before the decrRefCount(o) at scripting.c:612: the function's only gotos jump forward to 'cleanup' and the two for loops have monotonically increasing indices, so no path inside one call goes from line 612 back to 605/610. The only way to reach 605/610 after 612 is a later call of luaRedisGenericCommand (Lua calling redis.call again), and at the beginning of every such call the very same static argv slot is unconditionally overwritten at scripting.c:411 (argv[j] = cached_objects[j]) or scripting.c:416 (argv[j] = createStringObject(...)) before it is ever dereferenced. Moreover the object freed at scripting.c:612 is destroyed by zfree(o) at object.c:312 and is exactly the one that failed the cacheability test at scripting.c:601-604, so it is never put into cached_objects[] and can never reappear in argv; the cache only ever holds objects that were not freed. Hence at the use the location c->argv[j] never still holds the freed object/pointer (and that object is an OBJ_STRING anyway, so the free at object.c:276 is not the free that released its sds).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 96,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     96
+    ]
+   ],
+   "id": "U30",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These uses (sdslen(o->ptr) at scripting.c:605, sdsalloc(s) at scripting.c:610) are executed in the same cleanup iteration and before the decrRefCount(o) at scripting.c:612: the function's only gotos jump forward to 'cleanup' and the two for loops have monotonically increasing indices, so no path inside one call goes from line 612 back to 605/610. The only way to reach 605/610 after 612 is a later call of luaRedisGenericCommand (Lua calling redis.call again), and at the beginning of every such call the very same static argv slot is unconditionally overwritten at scripting.c:411 (argv[j] = cached_objects[j]) or scripting.c:416 (argv[j] = createStringObject(...)) before it is ever dereferenced. Moreover the object freed at scripting.c:612 is destroyed by zfree(o) at object.c:312 and is exactly the one that failed the cacheability test at scripting.c:601-604, so it is never put into cached_objects[] and can never reappear in argv; the cache only ever holds objects that were not freed. Hence at the use the location c->argv[j] never still holds the freed object/pointer (and that object is an OBJ_STRING anyway, so the free at object.c:276 is not the free that released its sds).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 98,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     98
+    ]
+   ],
+   "id": "U31",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These uses (sdslen(o->ptr) at scripting.c:605, sdsalloc(s) at scripting.c:610) are executed in the same cleanup iteration and before the decrRefCount(o) at scripting.c:612: the function's only gotos jump forward to 'cleanup' and the two for loops have monotonically increasing indices, so no path inside one call goes from line 612 back to 605/610. The only way to reach 605/610 after 612 is a later call of luaRedisGenericCommand (Lua calling redis.call again), and at the beginning of every such call the very same static argv slot is unconditionally overwritten at scripting.c:411 (argv[j] = cached_objects[j]) or scripting.c:416 (argv[j] = createStringObject(...)) before it is ever dereferenced. Moreover the object freed at scripting.c:612 is destroyed by zfree(o) at object.c:312 and is exactly the one that failed the cacheability test at scripting.c:601-604, so it is never put into cached_objects[] and can never reappear in argv; the cache only ever holds objects that were not freed. Hence at the use the location c->argv[j] never still holds the freed object/pointer (and that object is an OBJ_STRING anyway, so the free at object.c:276 is not the free that released its sds).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 180,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     180
+    ]
+   ],
+   "id": "U32",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These uses (sdslen(o->ptr) at scripting.c:605, sdsalloc(s) at scripting.c:610) are executed in the same cleanup iteration and before the decrRefCount(o) at scripting.c:612: the function's only gotos jump forward to 'cleanup' and the two for loops have monotonically increasing indices, so no path inside one call goes from line 612 back to 605/610. The only way to reach 605/610 after 612 is a later call of luaRedisGenericCommand (Lua calling redis.call again), and at the beginning of every such call the very same static argv slot is unconditionally overwritten at scripting.c:411 (argv[j] = cached_objects[j]) or scripting.c:416 (argv[j] = createStringObject(...)) before it is ever dereferenced. Moreover the object freed at scripting.c:612 is destroyed by zfree(o) at object.c:312 and is exactly the one that failed the cacheability test at scripting.c:601-604, so it is never put into cached_objects[] and can never reappear in argv; the cache only ever holds objects that were not freed. Hence at the use the location c->argv[j] never still holds the freed object/pointer (and that object is an OBJ_STRING anyway, so the free at object.c:276 is not the free that released its sds).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 185,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     185
+    ]
+   ],
+   "id": "U33",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These uses (sdslen(o->ptr) at scripting.c:605, sdsalloc(s) at scripting.c:610) are executed in the same cleanup iteration and before the decrRefCount(o) at scripting.c:612: the function's only gotos jump forward to 'cleanup' and the two for loops have monotonically increasing indices, so no path inside one call goes from line 612 back to 605/610. The only way to reach 605/610 after 612 is a later call of luaRedisGenericCommand (Lua calling redis.call again), and at the beginning of every such call the very same static argv slot is unconditionally overwritten at scripting.c:411 (argv[j] = cached_objects[j]) or scripting.c:416 (argv[j] = createStringObject(...)) before it is ever dereferenced. Moreover the object freed at scripting.c:612 is destroyed by zfree(o) at object.c:312 and is exactly the one that failed the cacheability test at scripting.c:601-604, so it is never put into cached_objects[] and can never reappear in argv; the cache only ever holds objects that were not freed. Hence at the use the location c->argv[j] never still holds the freed object/pointer (and that object is an OBJ_STRING anyway, so the free at object.c:276 is not the free that released its sds).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 187,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     187
+    ]
+   ],
+   "id": "U34",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These uses (sdslen(o->ptr) at scripting.c:605, sdsalloc(s) at scripting.c:610) are executed in the same cleanup iteration and before the decrRefCount(o) at scripting.c:612: the function's only gotos jump forward to 'cleanup' and the two for loops have monotonically increasing indices, so no path inside one call goes from line 612 back to 605/610. The only way to reach 605/610 after 612 is a later call of luaRedisGenericCommand (Lua calling redis.call again), and at the beginning of every such call the very same static argv slot is unconditionally overwritten at scripting.c:411 (argv[j] = cached_objects[j]) or scripting.c:416 (argv[j] = createStringObject(...)) before it is ever dereferenced. Moreover the object freed at scripting.c:612 is destroyed by zfree(o) at object.c:312 and is exactly the one that failed the cacheability test at scripting.c:601-604, so it is never put into cached_objects[] and can never reappear in argv; the cache only ever holds objects that were not freed. Hence at the use the location c->argv[j] never still holds the freed object/pointer (and that object is an OBJ_STRING anyway, so the free at object.c:276 is not the free that released its sds).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 189,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     189
+    ]
+   ],
+   "id": "U35",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These uses (sdslen(o->ptr) at scripting.c:605, sdsalloc(s) at scripting.c:610) are executed in the same cleanup iteration and before the decrRefCount(o) at scripting.c:612: the function's only gotos jump forward to 'cleanup' and the two for loops have monotonically increasing indices, so no path inside one call goes from line 612 back to 605/610. The only way to reach 605/610 after 612 is a later call of luaRedisGenericCommand (Lua calling redis.call again), and at the beginning of every such call the very same static argv slot is unconditionally overwritten at scripting.c:411 (argv[j] = cached_objects[j]) or scripting.c:416 (argv[j] = createStringObject(...)) before it is ever dereferenced. Moreover the object freed at scripting.c:612 is destroyed by zfree(o) at object.c:312 and is exactly the one that failed the cacheability test at scripting.c:601-604, so it is never put into cached_objects[] and can never reappear in argv; the cache only ever holds objects that were not freed. Hence at the use the location c->argv[j] never still holds the freed object/pointer (and that object is an OBJ_STRING anyway, so the free at object.c:276 is not the free that released its sds).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 191,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     191
+    ]
+   ],
+   "id": "U36",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These uses (sdslen(o->ptr) at scripting.c:605, sdsalloc(s) at scripting.c:610) are executed in the same cleanup iteration and before the decrRefCount(o) at scripting.c:612: the function's only gotos jump forward to 'cleanup' and the two for loops have monotonically increasing indices, so no path inside one call goes from line 612 back to 605/610. The only way to reach 605/610 after 612 is a later call of luaRedisGenericCommand (Lua calling redis.call again), and at the beginning of every such call the very same static argv slot is unconditionally overwritten at scripting.c:411 (argv[j] = cached_objects[j]) or scripting.c:416 (argv[j] = createStringObject(...)) before it is ever dereferenced. Moreover the object freed at scripting.c:612 is destroyed by zfree(o) at object.c:312 and is exactly the one that failed the cacheability test at scripting.c:601-604, so it is never put into cached_objects[] and can never reappear in argv; the cache only ever holds objects that were not freed. Hence at the use the location c->argv[j] never still holds the freed object/pointer (and that object is an OBJ_STRING anyway, so the free at object.c:276 is not the free that released its sds).",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 1105.3
+}

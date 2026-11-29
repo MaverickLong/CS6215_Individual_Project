@@ -1,0 +1,60 @@
+{
+ "id": "unit_040_c001",
+ "subject": "unit_040",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5193,
+  "completion_tokens": 473
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "func_1 allocates data at part_a.c:13, then the loop at lines 17-20 stores data[i] = 5L for i < 100; the store at line 19 is the only use site. The loop terminates (i reaches 100) and only then does free(data) execute at line 23, followed by break out of the switch and the end of the function. Line 19 cannot execute after line 23: there is no loop or second call that returns to the store, and the pointer data is not used afterwards. Hence the use always precedes the free and no execution reaches the store with freed memory.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 120.4
+}

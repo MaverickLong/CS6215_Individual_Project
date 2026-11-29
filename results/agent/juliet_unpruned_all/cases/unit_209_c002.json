@@ -1,0 +1,97 @@
+{
+ "id": "unit_209_c002",
+ "subject": "unit_209",
+ "free": {
+  "file": "part_a.c",
+  "line": 46,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5415,
+  "completion_tokens": 668
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 43,
+    "function": "func_2",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     46
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     43
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2, data is allocated at part_a.c:41, wmemset at line 43 and the store at line 44 happen, and only then is data freed at line 46. Lines 43/44 are in the same unconditional block that precedes the free, and func_2 (part_a.c:34-53) contains no loop or back-edge, so after the free at line 46 control leaves the function (only lines 48-52 remain, which the uses are not part of). Hence the uses at lines 43 and 44 can never execute after the free of the same block; a further call of func_2 would allocate a fresh block at line 41.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 44,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     46
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     44
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2, data is allocated at part_a.c:41, wmemset at line 43 and the store at line 44 happen, and only then is data freed at line 46. Lines 43/44 are in the same unconditional block that precedes the free, and func_2 (part_a.c:34-53) contains no loop or back-edge, so after the free at line 46 control leaves the function (only lines 48-52 remain, which the uses are not part of). Hence the uses at lines 43 and 44 can never execute after the free of the same block; a further call of func_2 would allocate a fresh block at line 41.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 11.6
+}

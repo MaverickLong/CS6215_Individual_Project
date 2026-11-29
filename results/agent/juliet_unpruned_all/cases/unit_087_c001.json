@@ -1,0 +1,97 @@
+{
+ "id": "unit_087_c001",
+ "subject": "unit_087",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5168,
+  "completion_tokens": 475
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "reversedString is allocated at part_a.c:11 and written in the loop (line 15) and at line 17 before the free at line 19. The loop at lines 13-16 completes and the store at line 17 happens before line 19; after the free at line 19 the only action is `return reversedString` (line 20). No execution order allows line 15 or line 17 to run after the free, so neither store accesses freed memory.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "reversedString is allocated at part_a.c:11 and written in the loop (line 15) and at line 17 before the free at line 19. The loop at lines 13-16 completes and the store at line 17 happens before line 19; after the free at line 19 the only action is `return reversedString` (line 20). No execution order allows line 15 or line 17 to run after the free, so neither store accesses freed memory.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 81.5
+}

@@ -1,0 +1,130 @@
+{
+ "id": "unit_232_c001",
+ "subject": "unit_232",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5101,
+  "completion_tokens": 1148
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store data[i] = 5 at part_a.c:18 happens only in the loop at lines 16-19, which runs before free(data) at line 22 in the same invocation of func_1. After the free the control flow goes through 'goto sink' (line 23/24) to line 26 and then returns; no edge leads back to line 18, so no execution reaches the store after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 26,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     26
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "data is malloc'd at part_a.c:12, never reassigned, freed at part_a.c:22 (free(data)), and then dereferenced at part_a.c:26 by printIntLine(data[0]), which loads data[0] from the freed block. Nothing between line 22 and line 26 overwrites data, so the freed block is accessed.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(int)); non-NULL enforced by the null check with exit at line 13"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block; data is not set to NULL afterwards"
+    },
+    {
+     "file": "part_a.c",
+     "line": 23,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "goto sink (line 24) continues to line 26 without reassigning data"
+    },
+    {
+     "file": "part_a.c",
+     "line": 26,
+     "function": "func_1",
+     "kind": "use",
+     "callee": "",
+     "note": "printIntLine(data[0]) loads data[0] from the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 50.2
+}

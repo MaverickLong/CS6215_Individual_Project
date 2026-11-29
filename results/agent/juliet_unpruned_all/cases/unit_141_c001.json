@@ -1,0 +1,146 @@
+{
+ "id": "unit_141_c001",
+ "subject": "unit_141",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5105,
+  "completion_tokens": 976
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Line 18 (data[i] = 5L) is inside the for loop at lines 16-19, which runs only once, immediately after the malloc at line 12 and before free(data) at line 22. There is no loop or goto that returns from the free at line 22/23 (goto sink at 23 goes to line 25) to line 18, so the store at line 18 can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 26,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     26
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "data is malloc'd at line 12, filled, then freed at line 22. free(data) does not null or overwrite data, and line 23 `goto sink` falls through to line 26 which loads data[0] and passes it to printLongLine. The block is released and data still points to it: use after free.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(long))"
+    },
+    {
+     "file": "part_a.c",
+     "line": 13,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "data != NULL, so the block is a valid allocated object"
+    },
+    {
+     "file": "part_a.c",
+     "line": 16,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "loop writes data[i] before the free"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block; data is not nulled"
+    },
+    {
+     "file": "part_a.c",
+     "line": 23,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "goto sink continues to line 25/26"
+    },
+    {
+     "file": "part_a.c",
+     "line": 26,
+     "function": "func_1",
+     "kind": "use",
+     "callee": "",
+     "note": "loads data[0] from the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 29.4
+}

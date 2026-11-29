@@ -1,0 +1,105 @@
+{
+ "id": "c068",
+ "subject": "redis",
+ "free": {
+  "file": "src/object.c",
+  "line": 286,
+  "function": "freeHashObject"
+ },
+ "common_caller": {
+  "function": "zremrangeGenericCommand",
+  "file": "src/t_zset.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 67944,
+  "completion_tokens": 12299
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 497,
+    "function": "compareStringObjectsWithFlags",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35->struct.zlexrangespec#0*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "zremrangeGenericCommand",
+    "file": "src/t_zset.c"
+   },
+   "free_chain": [
+    [
+     "zremrangeGenericCommand",
+     "src/t_zset.c",
+     1495
+    ],
+    [
+     "zslParseLexRange",
+     "src/t_zset.c",
+     524
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "zremrangeGenericCommand",
+     "src/t_zset.c",
+     1531
+    ],
+    [
+     "zzlDeleteRangeByLex",
+     "src/t_zset.c",
+     1047
+    ],
+    [
+     "zzlFirstInLexRange",
+     "src/t_zset.c",
+     868
+    ],
+    [
+     "zzlIsInLexRange",
+     "src/t_zset.c",
+     844
+    ],
+    [
+     "compareStringObjectsForLexRange",
+     "src/t_zset.c",
+     547
+    ],
+    [
+     "compareStringObjects",
+     "src/object.c",
+     505
+    ],
+    [
+     "compareStringObjectsWithFlags",
+     "src/object.c",
+     497
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free is on zslParseLexRange's failure branch: src/t_zset.c:522-526 frees the partially built range (decrRefCount(spec->min) at 524) and returns C_ERR. Those objects are always OBJ_STRING objects created by zslParseLexRangeItem (t_zset.c:499/503) or the shared min/max strings (server.c:1445-1446), never the zset's values. The only call from the common caller is t_zset.c:1495, and on C_ERR zremrangeGenericCommand does addReplyError immediately followed by 'return' at line 1497, before Step 3, so line 1531 (zzlDeleteRangeByLex) and the path 1047 -> zzlFirstInLexRange:868 -> zzlIsInLexRange:844 -> compareStringObjectsForLexRange:547 -> compareStringObjects:505 -> compareStringObjectsWithFlags:497 can never execute after that free in the same call. zremrangeGenericCommand has no loop, and any later invocation has a fresh local zlexrangespec (declared t_zset.c:1481) reset and re-parsed at 521-523 before use, so it never refers to the freed object. (The other callers at t_zset.c:2571 and t_zset.c:2662 likewise return on C_ERR.) The release in freeHashObject (object.c:286, case OBJ_HASH) is not even the one taken for these string objects, and the object is dead code after the error return either way.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 328.0
+}

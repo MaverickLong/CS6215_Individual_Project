@@ -1,0 +1,97 @@
+{
+ "id": "unit_064_c002",
+ "subject": "unit_064",
+ "free": {
+  "file": "part_a.c",
+  "line": 43,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5357,
+  "completion_tokens": 621
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 40,
+    "function": "func_2",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     43
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     40
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "func_2 (part_a.c:31-50) is a straight-line block: data is malloc'd at line 38, wmemset at line 40 and data[100-1] store at line 41 both execute, then free(data) at line 43, then the function returns. There is no loop or backward jump, so the uses at lines 40/41 can only precede the free in the same invocation; a later invocation would allocate a fresh block at line 38.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 41,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     43
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     41
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Same as U1: the store data[100-1] = L'\\0' at part_a.c:41 lies before free(data) at part_a.c:43 in the straight-line body of func_2 with no loop back, so the free can never be followed by this store on the same block.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 90.2
+}

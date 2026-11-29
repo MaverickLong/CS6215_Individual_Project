@@ -1,0 +1,60 @@
+{
+ "id": "unit_210_c001",
+ "subject": "unit_210",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5306,
+  "completion_tokens": 515
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store at part_a.c:18 is inside the for loop at lines 16-19, which lies entirely before free(data) at line 22 within the same if(globalReturnsTrue()) block. After the free, func_1 only executes the if(globalReturnsFalse()) block at lines 24-33 (or its else) and returns; there is no loop or back edge in func_1 that can reach line 18 again, so the store can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 10.0
+}

@@ -1,0 +1,3137 @@
+{
+ "id": "c013",
+ "subject": "redis",
+ "free": {
+  "file": "deps/hiredis/sds.c",
+  "line": 157,
+  "function": "sdsfree"
+ },
+ "common_caller": {
+  "function": "clusterReadHandler",
+  "file": "src/cluster.c"
+ },
+ "status": "submitted",
+ "turns": 14,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 652525,
+  "completion_tokens": 91654
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 198,
+    "function": "sdsMakeRoomFor",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     198
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Feasible path: a node N with an outgoing link L (link->node==N, N->link==L) is in PFAIL/FAIL; a crafted MEET with an unknown hdr->sender makes sender NULL, so clusterProcessPacket:1678 calls clusterProcessGossipSection early with sender=link->node=N. A gossip entry naming N with flags without FAIL/PFAIL/NOADDR and a different IP/port executes freeClusterLink(node->link)=freeClusterLink(L) at 1343, freeing L->sndbuf at 565 (sds.c:157) and L itself. Control returns to clusterProcessPacket:1681 clusterSendPing(link)/clusterSendMessage:2088/sdscatlen, which dereferences the freed L->sndbuf (still the same pointer) in sdsMakeRoomFor at deps/hiredis/sds.c:198. (The frontend's F1 route via 1731 is infeasible because it returns 0 and clusterReadHandler:2072 returns, but the gossip route is feasible with arbitrary packet input.)",
+   "witness": [
+    {
+     "file": "src/cluster.c",
+     "line": 2068,
+     "function": "clusterReadHandler",
+     "kind": "call",
+     "callee": "clusterProcessPacket",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1678,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterProcessGossipSection",
+     "note": "forged MEET with unknown sender name: !sender && type==MEET"
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1343,
+     "function": "clusterProcessGossipSection",
+     "kind": "call",
+     "callee": "freeClusterLink",
+     "note": "gossip entry names link->node N; N is PFAIL and advertises a different address, so node->link == link is freed"
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 565,
+     "function": "freeClusterLink",
+     "kind": "call",
+     "callee": "sdsfree",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 157,
+     "function": "sdsfree",
+     "kind": "free",
+     "callee": "",
+     "note": "frees the sds block held in link->sndbuf"
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 566,
+     "function": "freeClusterLink",
+     "kind": "other",
+     "callee": "",
+     "note": "continues after the free and returns"
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1364,
+     "function": "clusterProcessGossipSection",
+     "kind": "other",
+     "callee": "",
+     "note": "gossip loop ends, returns to caller"
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1681,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterSendPing",
+     "note": "same freed link is used"
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2289,
+     "function": "clusterSendPing",
+     "kind": "call",
+     "callee": "clusterSendMessage",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2088,
+     "function": "clusterSendMessage",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": "link->sndbuf still holds the freed sds pointer"
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 379,
+     "function": "sdscatlen",
+     "kind": "call",
+     "callee": "sdsMakeRoomFor",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 198,
+     "function": "sdsMakeRoomFor",
+     "kind": "use",
+     "callee": "",
+     "note": "reads s[-1] of the freed sds"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 221,
+    "function": "sdsMakeRoomFor",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     221
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Same feasible point as U1: freeClusterLink(node->link)==freeClusterLink(L) at 1343 frees L->sndbuf (565 -> sds.c:157) and L; line 1681 clusterSendPing(link)/clusterSendMessage:2088/sdscatlen dereferences the freed sndbuf, and sdsMakeRoomFor at deps/hiredis/sds.c:221 passes the freed header base to s_realloc.",
+   "witness": [
+    {
+     "file": "src/cluster.c",
+     "line": 2068,
+     "function": "clusterReadHandler",
+     "kind": "call",
+     "callee": "clusterProcessPacket",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1678,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterProcessGossipSection",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1343,
+     "function": "clusterProcessGossipSection",
+     "kind": "call",
+     "callee": "freeClusterLink",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 565,
+     "function": "freeClusterLink",
+     "kind": "call",
+     "callee": "sdsfree",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 157,
+     "function": "sdsfree",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 566,
+     "function": "freeClusterLink",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1364,
+     "function": "clusterProcessGossipSection",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1681,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterSendPing",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2289,
+     "function": "clusterSendPing",
+     "kind": "call",
+     "callee": "clusterSendMessage",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2088,
+     "function": "clusterSendMessage",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 379,
+     "function": "sdscatlen",
+     "kind": "call",
+     "callee": "sdsMakeRoomFor",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 221,
+     "function": "sdsMakeRoomFor",
+     "kind": "use",
+     "callee": "",
+     "note": "s_realloc on the freed sds header"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 229,
+    "function": "sdsMakeRoomFor",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     229
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Same feasible point as U1: the sndbuf sds of the processed link is freed at 1343->565->sds.c:157 after the gossip entry names the link's own node, and the later clusterSendPing(link) at 1681 reaches sdsMakeRoomFor:229, which memcpy's from the freed block.",
+   "witness": [
+    {
+     "file": "src/cluster.c",
+     "line": 2068,
+     "function": "clusterReadHandler",
+     "kind": "call",
+     "callee": "clusterProcessPacket",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1678,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterProcessGossipSection",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1343,
+     "function": "clusterProcessGossipSection",
+     "kind": "call",
+     "callee": "freeClusterLink",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 565,
+     "function": "freeClusterLink",
+     "kind": "call",
+     "callee": "sdsfree",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 157,
+     "function": "sdsfree",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 566,
+     "function": "freeClusterLink",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1364,
+     "function": "clusterProcessGossipSection",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1681,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterSendPing",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2289,
+     "function": "clusterSendPing",
+     "kind": "call",
+     "callee": "clusterSendMessage",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2088,
+     "function": "clusterSendMessage",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 379,
+     "function": "sdscatlen",
+     "kind": "call",
+     "callee": "sdsMakeRoomFor",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 229,
+     "function": "sdsMakeRoomFor",
+     "kind": "use",
+     "callee": "",
+     "note": "memcpy reads the freed sds block"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 104,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "deps/hiredis/sds.h",
+     104
+    ]
+   ],
+   "id": "U4",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Same feasible point as U1: clusterProcessGossipSection:1343 frees the very link being processed (node->link == link) via freeClusterLink:565 -> sdsfree:157 (frees link->sndbuf), and clusterSendPing(link) at 1681 reaches sdsMakeRoomFor:196 -> sdsavail, which reads the freed sds header at deps/hiredis/sds.h:104.",
+   "witness": [
+    {
+     "file": "src/cluster.c",
+     "line": 2068,
+     "function": "clusterReadHandler",
+     "kind": "call",
+     "callee": "clusterProcessPacket",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1678,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterProcessGossipSection",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1343,
+     "function": "clusterProcessGossipSection",
+     "kind": "call",
+     "callee": "freeClusterLink",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 565,
+     "function": "freeClusterLink",
+     "kind": "call",
+     "callee": "sdsfree",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 157,
+     "function": "sdsfree",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 566,
+     "function": "freeClusterLink",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1364,
+     "function": "clusterProcessGossipSection",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1681,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterSendPing",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2289,
+     "function": "clusterSendPing",
+     "kind": "call",
+     "callee": "clusterSendMessage",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2088,
+     "function": "clusterSendMessage",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 379,
+     "function": "sdscatlen",
+     "kind": "call",
+     "callee": "sdsMakeRoomFor",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 196,
+     "function": "sdsMakeRoomFor",
+     "kind": "call",
+     "callee": "sdsavail",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.h",
+     "line": 104,
+     "function": "sdsavail",
+     "kind": "use",
+     "callee": "",
+     "note": "reads s[-1] of the freed sds"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 111,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "deps/hiredis/sds.h",
+     111
+    ]
+   ],
+   "id": "U5",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Same feasible point as U1: the processed link's sndbuf is freed at 1343->565->sds.c:157 after the gossip names the link's own node; clusterSendPing(link) at 1681 reaches sdsMakeRoomFor:196 -> sdsavail, which reads the freed header at deps/hiredis/sds.h:111.",
+   "witness": [
+    {
+     "file": "src/cluster.c",
+     "line": 2068,
+     "function": "clusterReadHandler",
+     "kind": "call",
+     "callee": "clusterProcessPacket",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1678,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterProcessGossipSection",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1343,
+     "function": "clusterProcessGossipSection",
+     "kind": "call",
+     "callee": "freeClusterLink",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 565,
+     "function": "freeClusterLink",
+     "kind": "call",
+     "callee": "sdsfree",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 157,
+     "function": "sdsfree",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 566,
+     "function": "freeClusterLink",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1364,
+     "function": "clusterProcessGossipSection",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1681,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterSendPing",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2289,
+     "function": "clusterSendPing",
+     "kind": "call",
+     "callee": "clusterSendMessage",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2088,
+     "function": "clusterSendMessage",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 379,
+     "function": "sdscatlen",
+     "kind": "call",
+     "callee": "sdsMakeRoomFor",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 196,
+     "function": "sdsMakeRoomFor",
+     "kind": "call",
+     "callee": "sdsavail",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.h",
+     "line": 111,
+     "function": "sdsavail",
+     "kind": "use",
+     "callee": "",
+     "note": ""
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 115,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "deps/hiredis/sds.h",
+     115
+    ]
+   ],
+   "id": "U6",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Same feasible point as U1: freeClusterLink(node->link) at 1343 frees the processed link (node->link == link); its sndbuf is freed at 565->sds.c:157; the later clusterSendPing(link) at 1681 reaches sdsavail and reads the freed header at deps/hiredis/sds.h:115.",
+   "witness": [
+    {
+     "file": "src/cluster.c",
+     "line": 2068,
+     "function": "clusterReadHandler",
+     "kind": "call",
+     "callee": "clusterProcessPacket",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1678,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterProcessGossipSection",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1343,
+     "function": "clusterProcessGossipSection",
+     "kind": "call",
+     "callee": "freeClusterLink",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 565,
+     "function": "freeClusterLink",
+     "kind": "call",
+     "callee": "sdsfree",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 157,
+     "function": "sdsfree",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 566,
+     "function": "freeClusterLink",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1364,
+     "function": "clusterProcessGossipSection",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1681,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterSendPing",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2289,
+     "function": "clusterSendPing",
+     "kind": "call",
+     "callee": "clusterSendMessage",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2088,
+     "function": "clusterSendMessage",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 379,
+     "function": "sdscatlen",
+     "kind": "call",
+     "callee": "sdsMakeRoomFor",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 196,
+     "function": "sdsMakeRoomFor",
+     "kind": "call",
+     "callee": "sdsavail",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.h",
+     "line": 115,
+     "function": "sdsavail",
+     "kind": "use",
+     "callee": "",
+     "note": ""
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 119,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "deps/hiredis/sds.h",
+     119
+    ]
+   ],
+   "id": "U7",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Same feasible point as U1: clusterProcessGossipSection:1343 frees the processed link's sndbuf (565 -> sds.c:157), and clusterSendPing(link) at 1681 uses it via sdsMakeRoomFor:196 -> sdsavail at deps/hiredis/sds.h:119.",
+   "witness": [
+    {
+     "file": "src/cluster.c",
+     "line": 2068,
+     "function": "clusterReadHandler",
+     "kind": "call",
+     "callee": "clusterProcessPacket",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1678,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterProcessGossipSection",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1343,
+     "function": "clusterProcessGossipSection",
+     "kind": "call",
+     "callee": "freeClusterLink",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 565,
+     "function": "freeClusterLink",
+     "kind": "call",
+     "callee": "sdsfree",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 157,
+     "function": "sdsfree",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 566,
+     "function": "freeClusterLink",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1364,
+     "function": "clusterProcessGossipSection",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1681,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterSendPing",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2289,
+     "function": "clusterSendPing",
+     "kind": "call",
+     "callee": "clusterSendMessage",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2088,
+     "function": "clusterSendMessage",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 379,
+     "function": "sdscatlen",
+     "kind": "call",
+     "callee": "sdsMakeRoomFor",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 196,
+     "function": "sdsMakeRoomFor",
+     "kind": "call",
+     "callee": "sdsavail",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.h",
+     "line": 119,
+     "function": "sdsavail",
+     "kind": "use",
+     "callee": "",
+     "note": ""
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 123,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "deps/hiredis/sds.h",
+     123
+    ]
+   ],
+   "id": "U8",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Same feasible point as U1: freeClusterLink:565 frees the processed link's sndbuf (sds.c:157) at 1343; the later clusterSendPing(link) at 1681 reaches sdsMakeRoomFor:196 -> sdsavail, reading the freed header at deps/hiredis/sds.h:123.",
+   "witness": [
+    {
+     "file": "src/cluster.c",
+     "line": 2068,
+     "function": "clusterReadHandler",
+     "kind": "call",
+     "callee": "clusterProcessPacket",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1678,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterProcessGossipSection",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1343,
+     "function": "clusterProcessGossipSection",
+     "kind": "call",
+     "callee": "freeClusterLink",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 565,
+     "function": "freeClusterLink",
+     "kind": "call",
+     "callee": "sdsfree",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 157,
+     "function": "sdsfree",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 566,
+     "function": "freeClusterLink",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1364,
+     "function": "clusterProcessGossipSection",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1681,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterSendPing",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2289,
+     "function": "clusterSendPing",
+     "kind": "call",
+     "callee": "clusterSendMessage",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2088,
+     "function": "clusterSendMessage",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 379,
+     "function": "sdscatlen",
+     "kind": "call",
+     "callee": "sdsMakeRoomFor",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 196,
+     "function": "sdsMakeRoomFor",
+     "kind": "call",
+     "callee": "sdsavail",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.h",
+     "line": 123,
+     "function": "sdsavail",
+     "kind": "use",
+     "callee": "",
+     "note": ""
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 198,
+    "function": "sdsMakeRoomFor",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     198
+    ]
+   ],
+   "id": "U9",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "The same feasible gossip route frees the processed link's sndbuf (freeClusterLink:565 -> sds.c:157) after the gossip entry names the link's own node; the subsequent clusterSendPing(link) at 1681 reaches sdsMakeRoomFor (src/sds.c:198), which reads s[-1] of the freed sds.",
+   "witness": [
+    {
+     "file": "src/cluster.c",
+     "line": 2068,
+     "function": "clusterReadHandler",
+     "kind": "call",
+     "callee": "clusterProcessPacket",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1678,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterProcessGossipSection",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1343,
+     "function": "clusterProcessGossipSection",
+     "kind": "call",
+     "callee": "freeClusterLink",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 565,
+     "function": "freeClusterLink",
+     "kind": "call",
+     "callee": "sdsfree",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 157,
+     "function": "sdsfree",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 566,
+     "function": "freeClusterLink",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1364,
+     "function": "clusterProcessGossipSection",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1681,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterSendPing",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2289,
+     "function": "clusterSendPing",
+     "kind": "call",
+     "callee": "clusterSendMessage",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2088,
+     "function": "clusterSendMessage",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 379,
+     "function": "sdscatlen",
+     "kind": "call",
+     "callee": "sdsMakeRoomFor",
+     "note": ""
+    },
+    {
+     "file": "src/sds.c",
+     "line": 198,
+     "function": "sdsMakeRoomFor",
+     "kind": "use",
+     "callee": "",
+     "note": ""
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 229,
+    "function": "sdsMakeRoomFor",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     229
+    ]
+   ],
+   "id": "U10",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Same feasible gossip route: the processed link's sndbuf is freed at 1343->565->sds.c:157 and then used by clusterSendPing(link) at 1681; in sdsMakeRoomFor:229 (src/sds.c) memcpy reads the freed block.",
+   "witness": [
+    {
+     "file": "src/cluster.c",
+     "line": 2068,
+     "function": "clusterReadHandler",
+     "kind": "call",
+     "callee": "clusterProcessPacket",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1678,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterProcessGossipSection",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1343,
+     "function": "clusterProcessGossipSection",
+     "kind": "call",
+     "callee": "freeClusterLink",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 565,
+     "function": "freeClusterLink",
+     "kind": "call",
+     "callee": "sdsfree",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 157,
+     "function": "sdsfree",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 566,
+     "function": "freeClusterLink",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1364,
+     "function": "clusterProcessGossipSection",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1681,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterSendPing",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2289,
+     "function": "clusterSendPing",
+     "kind": "call",
+     "callee": "clusterSendMessage",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2088,
+     "function": "clusterSendMessage",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 379,
+     "function": "sdscatlen",
+     "kind": "call",
+     "callee": "sdsMakeRoomFor",
+     "note": ""
+    },
+    {
+     "file": "src/sds.c",
+     "line": 229,
+     "function": "sdsMakeRoomFor",
+     "kind": "use",
+     "callee": "",
+     "note": ""
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 104,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "src/sds.h",
+     104
+    ]
+   ],
+   "id": "U11",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Same feasible gossip route: freeClusterLink(node->link)==freeClusterLink(link) at 1343 frees the sndbuf at 565->sds.c:157; the later clusterSendPing(link) at 1681 reaches sdsMakeRoomFor:196 -> sdsavail, which reads the freed header at src/sds.h:104.",
+   "witness": [
+    {
+     "file": "src/cluster.c",
+     "line": 2068,
+     "function": "clusterReadHandler",
+     "kind": "call",
+     "callee": "clusterProcessPacket",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1678,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterProcessGossipSection",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1343,
+     "function": "clusterProcessGossipSection",
+     "kind": "call",
+     "callee": "freeClusterLink",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 565,
+     "function": "freeClusterLink",
+     "kind": "call",
+     "callee": "sdsfree",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 157,
+     "function": "sdsfree",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 566,
+     "function": "freeClusterLink",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1364,
+     "function": "clusterProcessGossipSection",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1681,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterSendPing",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2289,
+     "function": "clusterSendPing",
+     "kind": "call",
+     "callee": "clusterSendMessage",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2088,
+     "function": "clusterSendMessage",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 379,
+     "function": "sdscatlen",
+     "kind": "call",
+     "callee": "sdsMakeRoomFor",
+     "note": ""
+    },
+    {
+     "file": "src/sds.c",
+     "line": 196,
+     "function": "sdsMakeRoomFor",
+     "kind": "call",
+     "callee": "sdsavail",
+     "note": ""
+    },
+    {
+     "file": "src/sds.h",
+     "line": 104,
+     "function": "sdsavail",
+     "kind": "use",
+     "callee": "",
+     "note": ""
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 111,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "src/sds.h",
+     111
+    ]
+   ],
+   "id": "U12",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Same feasible gossip route: the processed link's sndbuf is freed at 1343->565->sds.c:157 and later used via clusterSendPing(link) at 1681; sdsMakeRoomFor:196 -> sdsavail reads the freed header at src/sds.h:111.",
+   "witness": [
+    {
+     "file": "src/cluster.c",
+     "line": 2068,
+     "function": "clusterReadHandler",
+     "kind": "call",
+     "callee": "clusterProcessPacket",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1678,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterProcessGossipSection",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1343,
+     "function": "clusterProcessGossipSection",
+     "kind": "call",
+     "callee": "freeClusterLink",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 565,
+     "function": "freeClusterLink",
+     "kind": "call",
+     "callee": "sdsfree",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 157,
+     "function": "sdsfree",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 566,
+     "function": "freeClusterLink",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1364,
+     "function": "clusterProcessGossipSection",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1681,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterSendPing",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2289,
+     "function": "clusterSendPing",
+     "kind": "call",
+     "callee": "clusterSendMessage",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2088,
+     "function": "clusterSendMessage",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 379,
+     "function": "sdscatlen",
+     "kind": "call",
+     "callee": "sdsMakeRoomFor",
+     "note": ""
+    },
+    {
+     "file": "src/sds.c",
+     "line": 196,
+     "function": "sdsMakeRoomFor",
+     "kind": "call",
+     "callee": "sdsavail",
+     "note": ""
+    },
+    {
+     "file": "src/sds.h",
+     "line": 111,
+     "function": "sdsavail",
+     "kind": "use",
+     "callee": "",
+     "note": ""
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 115,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "src/sds.h",
+     115
+    ]
+   ],
+   "id": "U13",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Same feasible gossip route: freeClusterLink:565 frees the processed link's sndbuf (sds.c:157) at 1343; clusterSendPing(link) at 1681 reaches sdsavail via sdsMakeRoomFor:196 and reads the freed header at src/sds.h:115.",
+   "witness": [
+    {
+     "file": "src/cluster.c",
+     "line": 2068,
+     "function": "clusterReadHandler",
+     "kind": "call",
+     "callee": "clusterProcessPacket",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1678,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterProcessGossipSection",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1343,
+     "function": "clusterProcessGossipSection",
+     "kind": "call",
+     "callee": "freeClusterLink",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 565,
+     "function": "freeClusterLink",
+     "kind": "call",
+     "callee": "sdsfree",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 157,
+     "function": "sdsfree",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 566,
+     "function": "freeClusterLink",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1364,
+     "function": "clusterProcessGossipSection",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1681,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterSendPing",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2289,
+     "function": "clusterSendPing",
+     "kind": "call",
+     "callee": "clusterSendMessage",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2088,
+     "function": "clusterSendMessage",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 379,
+     "function": "sdscatlen",
+     "kind": "call",
+     "callee": "sdsMakeRoomFor",
+     "note": ""
+    },
+    {
+     "file": "src/sds.c",
+     "line": 196,
+     "function": "sdsMakeRoomFor",
+     "kind": "call",
+     "callee": "sdsavail",
+     "note": ""
+    },
+    {
+     "file": "src/sds.h",
+     "line": 115,
+     "function": "sdsavail",
+     "kind": "use",
+     "callee": "",
+     "note": ""
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 119,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "src/sds.h",
+     119
+    ]
+   ],
+   "id": "U14",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Same feasible gossip route: the processed link's sndbuf is freed at 1343->565->sds.c:157, then clusterSendPing(link) at 1681 reaches sdsMakeRoomFor:196 -> sdsavail, which reads the freed header at src/sds.h:119.",
+   "witness": [
+    {
+     "file": "src/cluster.c",
+     "line": 2068,
+     "function": "clusterReadHandler",
+     "kind": "call",
+     "callee": "clusterProcessPacket",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1678,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterProcessGossipSection",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1343,
+     "function": "clusterProcessGossipSection",
+     "kind": "call",
+     "callee": "freeClusterLink",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 565,
+     "function": "freeClusterLink",
+     "kind": "call",
+     "callee": "sdsfree",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 157,
+     "function": "sdsfree",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 566,
+     "function": "freeClusterLink",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1364,
+     "function": "clusterProcessGossipSection",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1681,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterSendPing",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2289,
+     "function": "clusterSendPing",
+     "kind": "call",
+     "callee": "clusterSendMessage",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2088,
+     "function": "clusterSendMessage",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 379,
+     "function": "sdscatlen",
+     "kind": "call",
+     "callee": "sdsMakeRoomFor",
+     "note": ""
+    },
+    {
+     "file": "src/sds.c",
+     "line": 196,
+     "function": "sdsMakeRoomFor",
+     "kind": "call",
+     "callee": "sdsavail",
+     "note": ""
+    },
+    {
+     "file": "src/sds.h",
+     "line": 119,
+     "function": "sdsavail",
+     "kind": "use",
+     "callee": "",
+     "note": ""
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 123,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "src/sds.h",
+     123
+    ]
+   ],
+   "id": "U15",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Same feasible gossip route: freeClusterLink:565 frees the processed link's sndbuf (sds.c:157) at 1343; the later clusterSendPing(link) at 1681 reaches sdsMakeRoomFor:196 -> sdsavail, reading the freed header at src/sds.h:123.",
+   "witness": [
+    {
+     "file": "src/cluster.c",
+     "line": 2068,
+     "function": "clusterReadHandler",
+     "kind": "call",
+     "callee": "clusterProcessPacket",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1678,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterProcessGossipSection",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1343,
+     "function": "clusterProcessGossipSection",
+     "kind": "call",
+     "callee": "freeClusterLink",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 565,
+     "function": "freeClusterLink",
+     "kind": "call",
+     "callee": "sdsfree",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 157,
+     "function": "sdsfree",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 566,
+     "function": "freeClusterLink",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1364,
+     "function": "clusterProcessGossipSection",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1681,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterSendPing",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2289,
+     "function": "clusterSendPing",
+     "kind": "call",
+     "callee": "clusterSendMessage",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2088,
+     "function": "clusterSendMessage",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 379,
+     "function": "sdscatlen",
+     "kind": "call",
+     "callee": "sdsMakeRoomFor",
+     "note": ""
+    },
+    {
+     "file": "src/sds.c",
+     "line": 196,
+     "function": "sdsMakeRoomFor",
+     "kind": "call",
+     "callee": "sdsavail",
+     "note": ""
+    },
+    {
+     "file": "src/sds.h",
+     "line": 123,
+     "function": "sdsavail",
+     "kind": "use",
+     "callee": "",
+     "note": ""
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/zmalloc.c",
+    "line": 170,
+    "function": "zrealloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     221
+    ],
+    [
+     "zrealloc",
+     "src/zmalloc.c",
+     170
+    ]
+   ],
+   "id": "U16",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Same feasible gossip route: freeClusterLink(node->link)==freeClusterLink(link) at 1343 frees the processed link's sndbuf at 565->sds.c:157; then clusterSendPing(link) at 1681 reaches sdsMakeRoomFor:221, which calls zrealloc on the freed sds header, and zrealloc reads the freed allocation's size prefix at src/zmalloc.c:170.",
+   "witness": [
+    {
+     "file": "src/cluster.c",
+     "line": 2068,
+     "function": "clusterReadHandler",
+     "kind": "call",
+     "callee": "clusterProcessPacket",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1678,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterProcessGossipSection",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1343,
+     "function": "clusterProcessGossipSection",
+     "kind": "call",
+     "callee": "freeClusterLink",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 565,
+     "function": "freeClusterLink",
+     "kind": "call",
+     "callee": "sdsfree",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 157,
+     "function": "sdsfree",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 566,
+     "function": "freeClusterLink",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1364,
+     "function": "clusterProcessGossipSection",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1681,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterSendPing",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2289,
+     "function": "clusterSendPing",
+     "kind": "call",
+     "callee": "clusterSendMessage",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2088,
+     "function": "clusterSendMessage",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 379,
+     "function": "sdscatlen",
+     "kind": "call",
+     "callee": "sdsMakeRoomFor",
+     "note": ""
+    },
+    {
+     "file": "src/sds.c",
+     "line": 221,
+     "function": "sdsMakeRoomFor",
+     "kind": "call",
+     "callee": "zrealloc",
+     "note": ""
+    },
+    {
+     "file": "src/zmalloc.c",
+     "line": 170,
+     "function": "zrealloc",
+     "kind": "use",
+     "callee": "",
+     "note": "reads the freed allocation's size prefix"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/zmalloc.c",
+    "line": 171,
+    "function": "zrealloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     221
+    ],
+    [
+     "zrealloc",
+     "src/zmalloc.c",
+     171
+    ]
+   ],
+   "id": "U17",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Same feasible gossip route: the processed link's sndbuf is freed at 1343->565->sds.c:157; clusterSendPing(link) at 1681 reaches sdsMakeRoomFor:221 -> zrealloc, which calls realloc on the freed base pointer at src/zmalloc.c:171.",
+   "witness": [
+    {
+     "file": "src/cluster.c",
+     "line": 2068,
+     "function": "clusterReadHandler",
+     "kind": "call",
+     "callee": "clusterProcessPacket",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1678,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterProcessGossipSection",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1343,
+     "function": "clusterProcessGossipSection",
+     "kind": "call",
+     "callee": "freeClusterLink",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 565,
+     "function": "freeClusterLink",
+     "kind": "call",
+     "callee": "sdsfree",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 157,
+     "function": "sdsfree",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 566,
+     "function": "freeClusterLink",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1364,
+     "function": "clusterProcessGossipSection",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 1681,
+     "function": "clusterProcessPacket",
+     "kind": "call",
+     "callee": "clusterSendPing",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2289,
+     "function": "clusterSendPing",
+     "kind": "call",
+     "callee": "clusterSendMessage",
+     "note": ""
+    },
+    {
+     "file": "src/cluster.c",
+     "line": 2088,
+     "function": "clusterSendMessage",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 379,
+     "function": "sdscatlen",
+     "kind": "call",
+     "callee": "sdsMakeRoomFor",
+     "note": ""
+    },
+    {
+     "file": "src/sds.c",
+     "line": 221,
+     "function": "sdsMakeRoomFor",
+     "kind": "call",
+     "callee": "zrealloc",
+     "note": ""
+    },
+    {
+     "file": "src/zmalloc.c",
+     "line": 171,
+     "function": "zrealloc",
+     "kind": "use",
+     "callee": "",
+     "note": ""
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 1755.1
+}

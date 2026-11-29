@@ -1,0 +1,796 @@
+{
+ "id": "c087",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-benchmark.c",
+  "line": 772,
+  "function": "main"
+ },
+ "common_caller": {
+  "function": "main",
+  "file": "src/redis-benchmark.c"
+ },
+ "status": "submitted",
+ "turns": 10,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 201751,
+  "completion_tokens": 38601
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "free(cmd) at 772 releases the RPOP command buffer and cmd is not set to NULL. The next format call that runs in main (here redisFormatCommand at 794 with the large -d payload) can fail: redisvFormatCommand returns -1 at deps/hiredis/hiredis.c:879/897-910 without ever writing *target, so main's cmd still holds the buffer freed at 772, while len is -1. The very next statement, benchmark(\"LPUSH (needed to benchmark LRANGE)\",cmd,len) at 795, passes that stale pointer down (benchmark:468 -> createClient:369) into sdscatlen, whose memcpy at deps/hiredis/sds.c:381 reads len = (size_t)-1 bytes from the freed cmd buffer -> use after free (and then a crash).",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 772,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "free(cmd) releases the RPOP command buffer; cmd still points to it"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 788,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "lrange test selected, so the block at 794 runs"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 794,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "returns -1 on allocation failure (hiredis.c:878) and never writes *target, so cmd is left dangling and len == -1"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 795,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": "called with the stale cmd and len = -1"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 468,
+     "function": "benchmark",
+     "kind": "call",
+     "callee": "createClient",
+     "note": "len -1 converted to size_t"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 369,
+     "function": "createClient",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": "sdscatlen(c->obuf, cmd, (size_t)-1)"
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 381,
+     "function": "sdscatlen",
+     "kind": "use",
+     "callee": "",
+     "note": "memcpy reads from the freed cmd buffer"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 730,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Every one of these free(cmd) sites is preceded by its own redisFormatCommand(&cmd,...) call (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which on success stores a freshly malloc'd buffer into cmd (hiredis.c:894) - so the freed block from 772 is no longer referenced. The only path where that call does not overwrite cmd is its allocation-failure path (return -1, *target untouched, hiredis.c:897-910); on exactly that path len is -1, so the following benchmark(title,cmd,len) calls createClient(cmd, (size_t)-1, NULL) -> sdscatlen(c->obuf, cmd, (size_t)-1), which can never return (sdsMakeRoomFor's zmalloc aborts on the huge size, or the size_t(-1) memcpy faults). Hence no execution reaches these later free sites with cmd still pointing to the block released at 772, i.e. no double free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 736,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Every one of these free(cmd) sites is preceded by its own redisFormatCommand(&cmd,...) call (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which on success stores a freshly malloc'd buffer into cmd (hiredis.c:894) - so the freed block from 772 is no longer referenced. The only path where that call does not overwrite cmd is its allocation-failure path (return -1, *target untouched, hiredis.c:897-910); on exactly that path len is -1, so the following benchmark(title,cmd,len) calls createClient(cmd, (size_t)-1, NULL) -> sdscatlen(c->obuf, cmd, (size_t)-1), which can never return (sdsMakeRoomFor's zmalloc aborts on the huge size, or the size_t(-1) memcpy faults). Hence no execution reaches these later free sites with cmd still pointing to the block released at 772, i.e. no double free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 742,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Every one of these free(cmd) sites is preceded by its own redisFormatCommand(&cmd,...) call (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which on success stores a freshly malloc'd buffer into cmd (hiredis.c:894) - so the freed block from 772 is no longer referenced. The only path where that call does not overwrite cmd is its allocation-failure path (return -1, *target untouched, hiredis.c:897-910); on exactly that path len is -1, so the following benchmark(title,cmd,len) calls createClient(cmd, (size_t)-1, NULL) -> sdscatlen(c->obuf, cmd, (size_t)-1), which can never return (sdsMakeRoomFor's zmalloc aborts on the huge size, or the size_t(-1) memcpy faults). Hence no execution reaches these later free sites with cmd still pointing to the block released at 772, i.e. no double free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 748,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Every one of these free(cmd) sites is preceded by its own redisFormatCommand(&cmd,...) call (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which on success stores a freshly malloc'd buffer into cmd (hiredis.c:894) - so the freed block from 772 is no longer referenced. The only path where that call does not overwrite cmd is its allocation-failure path (return -1, *target untouched, hiredis.c:897-910); on exactly that path len is -1, so the following benchmark(title,cmd,len) calls createClient(cmd, (size_t)-1, NULL) -> sdscatlen(c->obuf, cmd, (size_t)-1), which can never return (sdsMakeRoomFor's zmalloc aborts on the huge size, or the size_t(-1) memcpy faults). Hence no execution reaches these later free sites with cmd still pointing to the block released at 772, i.e. no double free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 754,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     754
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Every one of these free(cmd) sites is preceded by its own redisFormatCommand(&cmd,...) call (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which on success stores a freshly malloc'd buffer into cmd (hiredis.c:894) - so the freed block from 772 is no longer referenced. The only path where that call does not overwrite cmd is its allocation-failure path (return -1, *target untouched, hiredis.c:897-910); on exactly that path len is -1, so the following benchmark(title,cmd,len) calls createClient(cmd, (size_t)-1, NULL) -> sdscatlen(c->obuf, cmd, (size_t)-1), which can never return (sdsMakeRoomFor's zmalloc aborts on the huge size, or the size_t(-1) memcpy faults). Hence no execution reaches these later free sites with cmd still pointing to the block released at 772, i.e. no double free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 760,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Every one of these free(cmd) sites is preceded by its own redisFormatCommand(&cmd,...) call (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which on success stores a freshly malloc'd buffer into cmd (hiredis.c:894) - so the freed block from 772 is no longer referenced. The only path where that call does not overwrite cmd is its allocation-failure path (return -1, *target untouched, hiredis.c:897-910); on exactly that path len is -1, so the following benchmark(title,cmd,len) calls createClient(cmd, (size_t)-1, NULL) -> sdscatlen(c->obuf, cmd, (size_t)-1), which can never return (sdsMakeRoomFor's zmalloc aborts on the huge size, or the size_t(-1) memcpy faults). Hence no execution reaches these later free sites with cmd still pointing to the block released at 772, i.e. no double free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 766,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     766
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Every one of these free(cmd) sites is preceded by its own redisFormatCommand(&cmd,...) call (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which on success stores a freshly malloc'd buffer into cmd (hiredis.c:894) - so the freed block from 772 is no longer referenced. The only path where that call does not overwrite cmd is its allocation-failure path (return -1, *target untouched, hiredis.c:897-910); on exactly that path len is -1, so the following benchmark(title,cmd,len) calls createClient(cmd, (size_t)-1, NULL) -> sdscatlen(c->obuf, cmd, (size_t)-1), which can never return (sdsMakeRoomFor's zmalloc aborts on the huge size, or the size_t(-1) memcpy faults). Hence no execution reaches these later free sites with cmd still pointing to the block released at 772, i.e. no double free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 779,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Every one of these free(cmd) sites is preceded by its own redisFormatCommand(&cmd,...) call (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which on success stores a freshly malloc'd buffer into cmd (hiredis.c:894) - so the freed block from 772 is no longer referenced. The only path where that call does not overwrite cmd is its allocation-failure path (return -1, *target untouched, hiredis.c:897-910); on exactly that path len is -1, so the following benchmark(title,cmd,len) calls createClient(cmd, (size_t)-1, NULL) -> sdscatlen(c->obuf, cmd, (size_t)-1), which can never return (sdsMakeRoomFor's zmalloc aborts on the huge size, or the size_t(-1) memcpy faults). Hence no execution reaches these later free sites with cmd still pointing to the block released at 772, i.e. no double free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 785,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     785
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Every one of these free(cmd) sites is preceded by its own redisFormatCommand(&cmd,...) call (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which on success stores a freshly malloc'd buffer into cmd (hiredis.c:894) - so the freed block from 772 is no longer referenced. The only path where that call does not overwrite cmd is its allocation-failure path (return -1, *target untouched, hiredis.c:897-910); on exactly that path len is -1, so the following benchmark(title,cmd,len) calls createClient(cmd, (size_t)-1, NULL) -> sdscatlen(c->obuf, cmd, (size_t)-1), which can never return (sdsMakeRoomFor's zmalloc aborts on the huge size, or the size_t(-1) memcpy faults). Hence no execution reaches these later free sites with cmd still pointing to the block released at 772, i.e. no double free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 796,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     796
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Every one of these free(cmd) sites is preceded by its own redisFormatCommand(&cmd,...) call (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which on success stores a freshly malloc'd buffer into cmd (hiredis.c:894) - so the freed block from 772 is no longer referenced. The only path where that call does not overwrite cmd is its allocation-failure path (return -1, *target untouched, hiredis.c:897-910); on exactly that path len is -1, so the following benchmark(title,cmd,len) calls createClient(cmd, (size_t)-1, NULL) -> sdscatlen(c->obuf, cmd, (size_t)-1), which can never return (sdsMakeRoomFor's zmalloc aborts on the huge size, or the size_t(-1) memcpy faults). Hence no execution reaches these later free sites with cmd still pointing to the block released at 772, i.e. no double free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 802,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Every one of these free(cmd) sites is preceded by its own redisFormatCommand(&cmd,...) call (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which on success stores a freshly malloc'd buffer into cmd (hiredis.c:894) - so the freed block from 772 is no longer referenced. The only path where that call does not overwrite cmd is its allocation-failure path (return -1, *target untouched, hiredis.c:897-910); on exactly that path len is -1, so the following benchmark(title,cmd,len) calls createClient(cmd, (size_t)-1, NULL) -> sdscatlen(c->obuf, cmd, (size_t)-1), which can never return (sdsMakeRoomFor's zmalloc aborts on the huge size, or the size_t(-1) memcpy faults). Hence no execution reaches these later free sites with cmd still pointing to the block released at 772, i.e. no double free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 808,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Every one of these free(cmd) sites is preceded by its own redisFormatCommand(&cmd,...) call (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which on success stores a freshly malloc'd buffer into cmd (hiredis.c:894) - so the freed block from 772 is no longer referenced. The only path where that call does not overwrite cmd is its allocation-failure path (return -1, *target untouched, hiredis.c:897-910); on exactly that path len is -1, so the following benchmark(title,cmd,len) calls createClient(cmd, (size_t)-1, NULL) -> sdscatlen(c->obuf, cmd, (size_t)-1), which can never return (sdsMakeRoomFor's zmalloc aborts on the huge size, or the size_t(-1) memcpy faults). Hence no execution reaches these later free sites with cmd still pointing to the block released at 772, i.e. no double free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 814,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Every one of these free(cmd) sites is preceded by its own redisFormatCommand(&cmd,...) call (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which on success stores a freshly malloc'd buffer into cmd (hiredis.c:894) - so the freed block from 772 is no longer referenced. The only path where that call does not overwrite cmd is its allocation-failure path (return -1, *target untouched, hiredis.c:897-910); on exactly that path len is -1, so the following benchmark(title,cmd,len) calls createClient(cmd, (size_t)-1, NULL) -> sdscatlen(c->obuf, cmd, (size_t)-1), which can never return (sdsMakeRoomFor's zmalloc aborts on the huge size, or the size_t(-1) memcpy faults). Hence no execution reaches these later free sites with cmd still pointing to the block released at 772, i.e. no double free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 820,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Every one of these free(cmd) sites is preceded by its own redisFormatCommand(&cmd,...) call (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which on success stores a freshly malloc'd buffer into cmd (hiredis.c:894) - so the freed block from 772 is no longer referenced. The only path where that call does not overwrite cmd is its allocation-failure path (return -1, *target untouched, hiredis.c:897-910); on exactly that path len is -1, so the following benchmark(title,cmd,len) calls createClient(cmd, (size_t)-1, NULL) -> sdscatlen(c->obuf, cmd, (size_t)-1), which can never return (sdsMakeRoomFor's zmalloc aborts on the huge size, or the size_t(-1) memcpy faults). Hence no execution reaches these later free sites with cmd still pointing to the block released at 772, i.e. no double free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 832,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Every one of these free(cmd) sites is preceded by its own redisFormatCommand(&cmd,...) call (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which on success stores a freshly malloc'd buffer into cmd (hiredis.c:894) - so the freed block from 772 is no longer referenced. The only path where that call does not overwrite cmd is its allocation-failure path (return -1, *target untouched, hiredis.c:897-910); on exactly that path len is -1, so the following benchmark(title,cmd,len) calls createClient(cmd, (size_t)-1, NULL) -> sdscatlen(c->obuf, cmd, (size_t)-1), which can never return (sdsMakeRoomFor's zmalloc aborts on the huge size, or the size_t(-1) memcpy faults). Hence no execution reaches these later free sites with cmd still pointing to the block released at 772, i.e. no double free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     381
+    ]
+   ],
+   "id": "U17",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "low",
+   "explanation": "Same as U1: the sdscatlen dereference of the stale cmd (freed at 772, never rewritten when the following redisFormatCommand fails and returns -1 without setting *target, hiredis.c:879/897-910) reads the released block. This is the same sdscatlen body; note only the hiredis copy (U1) is actually linked into redis-benchmark.",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 772,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "free(cmd) releases the RPOP command buffer; cmd still points to it"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 788,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "lrange test selected"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 794,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "failure leaves *target untouched, len == -1, cmd dangling"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 795,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 468,
+     "function": "benchmark",
+     "kind": "call",
+     "callee": "createClient",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 369,
+     "function": "createClient",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": ""
+    },
+    {
+     "file": "src/sds.c",
+     "line": 381,
+     "function": "sdscatlen",
+     "kind": "use",
+     "callee": "",
+     "note": "memcpy reads from the freed cmd buffer"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 889.2
+}

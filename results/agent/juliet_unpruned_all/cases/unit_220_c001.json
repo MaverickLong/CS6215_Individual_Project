@@ -1,0 +1,97 @@
+{
+ "id": "unit_220_c001",
+ "subject": "unit_220",
+ "free": {
+  "file": "part_a.c",
+  "line": 32,
+  "function": "func_4"
+ },
+ "common_caller": {
+  "function": "func_4",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12516,
+  "completion_tokens": 1523
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 29,
+    "function": "func_4",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_4",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     32
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     29
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_4 the uses are part_a.c:29 (memset, libc) and part_a.c:30 (store), which both precede the free at part_a.c:32 in the same invocation, and there is no loop or goto back to them. Each invocation of func_4 first sets data = NULL (part_a.c:26) and then data = malloc(...) (part_a.c:27), so on any later call the uses operate on a freshly allocated block, not on the block freed at line 32. func_4 is static (internal linkage, part_a.c:22) and its only caller is func_5 (part_a.c:39), so it cannot be re-entered from func_3/func_1 in part_b.c. The only code reached after the free is func_3(&data) at part_a.c:33, which is not one of the judged uses (func_3 in part_b.c:13-18 only loads the pointer). Hence neither line 29 nor line 30 can execute after the free on any path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 30,
+    "function": "func_4",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_4",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     32
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     30
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_4 the uses are part_a.c:29 (memset, libc) and part_a.c:30 (store), which both precede the free at part_a.c:32 in the same invocation, and there is no loop or goto back to them. Each invocation of func_4 first sets data = NULL (part_a.c:26) and then data = malloc(...) (part_a.c:27), so on any later call the uses operate on a freshly allocated block, not on the block freed at line 32. func_4 is static (internal linkage, part_a.c:22) and its only caller is func_5 (part_a.c:39), so it cannot be re-entered from func_3/func_1 in part_b.c. The only code reached after the free is func_3(&data) at part_a.c:33, which is not one of the judged uses (func_3 in part_b.c:13-18 only loads the pointer). Hence neither line 29 nor line 30 can execute after the free on any path.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 93.3
+}

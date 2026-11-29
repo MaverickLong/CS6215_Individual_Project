@@ -1,0 +1,60 @@
+{
+ "id": "unit_216_c001",
+ "subject": "unit_216",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5204,
+  "completion_tokens": 504
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 (part_a.c:18) is the store data[i] = 5L inside the for loop that initializes the freshly allocated buffer (malloc at line 12, non-null checked at line 13). The loop finishes before the free at line 22; after the free the function only evaluates the empty if/else at lines 38-47 and returns. No control flow (loop, goto, or later call) leads back to line 18 after line 22, so the store can never execute after the block is released.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 31.2
+}

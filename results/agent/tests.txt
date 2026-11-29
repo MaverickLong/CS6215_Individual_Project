@@ -1,0 +1,11 @@
+ok   valid path through a call
+ok   use before the free in the same call
+ok   use listed before the free
+ok   later line in a loop
+ok   call that does not exist
+ok   call to another callee
+ok   line outside the function
+ok   unknown function
+ok   free at another line
+ok   no use step
+10 tests, 0 failures

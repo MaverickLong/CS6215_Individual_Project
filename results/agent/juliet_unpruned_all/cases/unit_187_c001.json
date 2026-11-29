@@ -1,0 +1,97 @@
+{
+ "id": "unit_187_c001",
+ "subject": "unit_187",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5209,
+  "completion_tokens": 665
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Both use sites are stores into reversedString inside the fill loop (part_a.c:15) and the terminator write (part_a.c:17), which run only while/just after filling the freshly malloc'd buffer at line 11. The free at part_a.c:19 comes after line 17 and is immediately followed by 'return reversedString;' at line 20, so no control flow returns to line 15 or 17 after the free; the loop at lines 13-16 exits once j == i and is not re-entered. Hence the stores can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Both use sites are stores into reversedString inside the fill loop (part_a.c:15) and the terminator write (part_a.c:17), which run only while/just after filling the freshly malloc'd buffer at line 11. The free at part_a.c:19 comes after line 17 and is immediately followed by 'return reversedString;' at line 20, so no control flow returns to line 15 or 17 after the free; the loop at lines 13-16 exits once j == i and is not re-entered. Hence the stores can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 10.6
+}

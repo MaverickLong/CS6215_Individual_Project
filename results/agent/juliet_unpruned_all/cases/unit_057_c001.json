@@ -1,0 +1,60 @@
+{
+ "id": "unit_057_c001",
+ "subject": "unit_057",
+ "free": {
+  "file": "part_a.c",
+  "line": 42,
+  "function": "func_4"
+ },
+ "common_caller": {
+  "function": "func_4",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5148,
+  "completion_tokens": 668
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 38,
+    "function": "func_4",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_4",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     42
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     38
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The use is the store `data[i] = 5` at part_a.c:38, inside the initialization loop lines 34-40. The free is `free(data)` at part_a.c:42, which runs after the loop completes. No goto, loop back-edge or repeated call returns to line 38 after line 42; the only statement after the free is the call `func_3(&data)` at line 43 (which passes the address of data, not a dereference of the freed block), followed by return. Hence the store can only execute before the block is released.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 99.4
+}

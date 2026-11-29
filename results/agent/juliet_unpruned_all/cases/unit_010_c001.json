@@ -1,0 +1,97 @@
+{
+ "id": "unit_010_c001",
+ "subject": "unit_010",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5198,
+  "completion_tokens": 348
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 14,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     14
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Both uses (wmemset at part_a.c:14 and the store data[100-1] at part_a.c:15) execute before the free at part_a.c:17 within the same straight-line block guarded by if(1). There is no loop and no earlier/later re-entry of func_1, and the function returns immediately after free(data) (lines 19-28 do not use data). So no execution reaches either use after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Both uses (wmemset at part_a.c:14 and the store data[100-1] at part_a.c:15) execute before the free at part_a.c:17 within the same straight-line block guarded by if(1). There is no loop and no earlier/later re-entry of func_1, and the function returns immediately after free(data) (lines 19-28 do not use data). So no execution reaches either use after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 56.5
+}

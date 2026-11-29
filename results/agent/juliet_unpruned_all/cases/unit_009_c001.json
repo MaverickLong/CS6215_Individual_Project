@@ -1,0 +1,172 @@
+{
+ "id": "unit_009_c001",
+ "subject": "unit_009",
+ "free": {
+  "file": "part_a.c",
+  "line": 20,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 1,
+ "usage": {
+  "prompt_tokens": 10302,
+  "completion_tokens": 2198
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     20
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Line 17 (wmemset(data,...)) is in the first if-block executed strictly before free(data) at line 20; the function has no loop or backward branch, so the free cannot precede this use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     20
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store data[100-1] = L'\\0' at line 18 lies before free(data) at line 20 in straight-line code with no loop, so it never executes after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     20
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     25
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "data is malloc'ed at line 15 and freed at line 20 without any reassignment. staticTrue is a static int initialized to 1 and never changed, so the second if at line 22 is taken and printWLine(data) at line 25 passes the dangling pointer to wprintf (io.c:23), which dereferences it.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 20,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the malloc'ed buffer"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "staticTrue == 1 (static, never modified): block entered; data is not reassigned afterwards"
+    },
+    {
+     "file": "part_a.c",
+     "line": 25,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printWLine",
+     "note": "printWLine(data) with the freed pointer"
+    },
+    {
+     "file": "io.c",
+     "line": 23,
+     "function": "printWLine",
+     "kind": "use",
+     "callee": "",
+     "note": "wprintf(L\"%ls\\n\", line) dereferences the freed buffer"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 108.2
+}

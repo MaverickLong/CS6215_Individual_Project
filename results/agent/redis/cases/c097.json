@@ -1,0 +1,208 @@
+{
+ "id": "c097",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-cli.c",
+  "line": 1838,
+  "function": "pipeMode"
+ },
+ "common_caller": {
+  "function": "pipeMode",
+  "file": "src/redis-cli.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 25652,
+  "completion_tokens": 2570
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-cli.c",
+    "line": 1823,
+    "function": "pipeMode",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "local18*",
+   "common_caller": {
+    "function": "pipeMode",
+    "file": "src/redis-cli.c"
+   },
+   "free_chain": [
+    [
+     "pipeMode",
+     "src/redis-cli.c",
+     1838
+    ]
+   ],
+   "use_chain": [
+    [
+     "pipeMode",
+     "src/redis-cli.c",
+     1823
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at src/redis-cli.c:1838 (freeReplyObject(reply)) is at the end of the body of the inner do/while loop at 1817-1840, and the uses at 1823, 1824, 1826, 1827 and 1831 are at the top of that same loop body, guarded by `if (reply)` at 1822. For the loop to run another iteration after the free, `while(reply)` at 1840 is true, but the very first statement of the new iteration is the call redisReaderGetReply(reader,(void**)&reply) at 1818, and that function starts with `if (reply != NULL) *reply = NULL;` (deps/hiredis/hiredis.c:618-620) and then sets *reply to a freshly parsed redisReply object or leaves it NULL (hiredis.c:659-663). Thus the location holding the pointer is overwritten before any of the uses can re-load it: on every feasible path the value read at 1823/1824/1826/1827/1831 is either NULL (so `if (reply)` is false and the uses are skipped) or a brand-new reply object, never the block freed at 1838. The REDIS_ERR branch at 1818-1821 calls exit(1) and never returns, so it cannot carry the freed pointer onward either. No error path exists in which the freed pointer reaches these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-cli.c",
+    "line": 1824,
+    "function": "pipeMode",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "local18*",
+   "common_caller": {
+    "function": "pipeMode",
+    "file": "src/redis-cli.c"
+   },
+   "free_chain": [
+    [
+     "pipeMode",
+     "src/redis-cli.c",
+     1838
+    ]
+   ],
+   "use_chain": [
+    [
+     "pipeMode",
+     "src/redis-cli.c",
+     1824
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at src/redis-cli.c:1838 (freeReplyObject(reply)) is at the end of the body of the inner do/while loop at 1817-1840, and the uses at 1823, 1824, 1826, 1827 and 1831 are at the top of that same loop body, guarded by `if (reply)` at 1822. For the loop to run another iteration after the free, `while(reply)` at 1840 is true, but the very first statement of the new iteration is the call redisReaderGetReply(reader,(void**)&reply) at 1818, and that function starts with `if (reply != NULL) *reply = NULL;` (deps/hiredis/hiredis.c:618-620) and then sets *reply to a freshly parsed redisReply object or leaves it NULL (hiredis.c:659-663). Thus the location holding the pointer is overwritten before any of the uses can re-load it: on every feasible path the value read at 1823/1824/1826/1827/1831 is either NULL (so `if (reply)` is false and the uses are skipped) or a brand-new reply object, never the block freed at 1838. The REDIS_ERR branch at 1818-1821 calls exit(1) and never returns, so it cannot carry the freed pointer onward either. No error path exists in which the freed pointer reaches these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-cli.c",
+    "line": 1826,
+    "function": "pipeMode",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "local18*",
+   "common_caller": {
+    "function": "pipeMode",
+    "file": "src/redis-cli.c"
+   },
+   "free_chain": [
+    [
+     "pipeMode",
+     "src/redis-cli.c",
+     1838
+    ]
+   ],
+   "use_chain": [
+    [
+     "pipeMode",
+     "src/redis-cli.c",
+     1826
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at src/redis-cli.c:1838 (freeReplyObject(reply)) is at the end of the body of the inner do/while loop at 1817-1840, and the uses at 1823, 1824, 1826, 1827 and 1831 are at the top of that same loop body, guarded by `if (reply)` at 1822. For the loop to run another iteration after the free, `while(reply)` at 1840 is true, but the very first statement of the new iteration is the call redisReaderGetReply(reader,(void**)&reply) at 1818, and that function starts with `if (reply != NULL) *reply = NULL;` (deps/hiredis/hiredis.c:618-620) and then sets *reply to a freshly parsed redisReply object or leaves it NULL (hiredis.c:659-663). Thus the location holding the pointer is overwritten before any of the uses can re-load it: on every feasible path the value read at 1823/1824/1826/1827/1831 is either NULL (so `if (reply)` is false and the uses are skipped) or a brand-new reply object, never the block freed at 1838. The REDIS_ERR branch at 1818-1821 calls exit(1) and never returns, so it cannot carry the freed pointer onward either. No error path exists in which the freed pointer reaches these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-cli.c",
+    "line": 1827,
+    "function": "pipeMode",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "local18*",
+   "common_caller": {
+    "function": "pipeMode",
+    "file": "src/redis-cli.c"
+   },
+   "free_chain": [
+    [
+     "pipeMode",
+     "src/redis-cli.c",
+     1838
+    ]
+   ],
+   "use_chain": [
+    [
+     "pipeMode",
+     "src/redis-cli.c",
+     1827
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at src/redis-cli.c:1838 (freeReplyObject(reply)) is at the end of the body of the inner do/while loop at 1817-1840, and the uses at 1823, 1824, 1826, 1827 and 1831 are at the top of that same loop body, guarded by `if (reply)` at 1822. For the loop to run another iteration after the free, `while(reply)` at 1840 is true, but the very first statement of the new iteration is the call redisReaderGetReply(reader,(void**)&reply) at 1818, and that function starts with `if (reply != NULL) *reply = NULL;` (deps/hiredis/hiredis.c:618-620) and then sets *reply to a freshly parsed redisReply object or leaves it NULL (hiredis.c:659-663). Thus the location holding the pointer is overwritten before any of the uses can re-load it: on every feasible path the value read at 1823/1824/1826/1827/1831 is either NULL (so `if (reply)` is false and the uses are skipped) or a brand-new reply object, never the block freed at 1838. The REDIS_ERR branch at 1818-1821 calls exit(1) and never returns, so it cannot carry the freed pointer onward either. No error path exists in which the freed pointer reaches these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-cli.c",
+    "line": 1831,
+    "function": "pipeMode",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "local18*",
+   "common_caller": {
+    "function": "pipeMode",
+    "file": "src/redis-cli.c"
+   },
+   "free_chain": [
+    [
+     "pipeMode",
+     "src/redis-cli.c",
+     1838
+    ]
+   ],
+   "use_chain": [
+    [
+     "pipeMode",
+     "src/redis-cli.c",
+     1831
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at src/redis-cli.c:1838 (freeReplyObject(reply)) is at the end of the body of the inner do/while loop at 1817-1840, and the uses at 1823, 1824, 1826, 1827 and 1831 are at the top of that same loop body, guarded by `if (reply)` at 1822. For the loop to run another iteration after the free, `while(reply)` at 1840 is true, but the very first statement of the new iteration is the call redisReaderGetReply(reader,(void**)&reply) at 1818, and that function starts with `if (reply != NULL) *reply = NULL;` (deps/hiredis/hiredis.c:618-620) and then sets *reply to a freshly parsed redisReply object or leaves it NULL (hiredis.c:659-663). Thus the location holding the pointer is overwritten before any of the uses can re-load it: on every feasible path the value read at 1823/1824/1826/1827/1831 is either NULL (so `if (reply)` is false and the uses are skipped) or a brand-new reply object, never the block freed at 1838. The REDIS_ERR branch at 1818-1821 calls exit(1) and never returns, so it cannot carry the freed pointer onward either. No error path exists in which the freed pointer reaches these uses.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 879.7
+}

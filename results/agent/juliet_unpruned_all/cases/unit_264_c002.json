@@ -1,0 +1,60 @@
+{
+ "id": "unit_264_c002",
+ "subject": "unit_264",
+ "free": {
+  "file": "part_a.c",
+  "line": 56,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5321,
+  "completion_tokens": 529
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 52,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     56
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     52
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the only store through data is the loop body at part_a.c:52, which is guarded by `for(i = 0; i < 100; i++)` and terminates at line 53, before the free at part_a.c:56. After the free the function only runs the empty `if(staticTrue){ ; }` block (lines 58-62) and returns; there is no loop or branch that leads back to line 52. Since data is a local re-initialized to NULL and freshly malloc'd (lines 43-46) on each call, no later call can reuse the freed block. So the use cannot follow the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 49.4
+}

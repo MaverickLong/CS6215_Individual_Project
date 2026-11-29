@@ -1,0 +1,60 @@
+{
+ "id": "unit_039_c001",
+ "subject": "unit_039",
+ "free": {
+  "file": "part_a.c",
+  "line": 32,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5180,
+  "completion_tokens": 335
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 28,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     32
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     28
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store data[i] = 5LL at part_a.c:28 is in the initialization loop (i = 0..99) that completes before free(data) at part_a.c:32. After the free, func_1 only evaluates staticReturnsFalse() (line 34) and returns; there is no loop or call that returns to line 28, so the use cannot execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 88.6
+}

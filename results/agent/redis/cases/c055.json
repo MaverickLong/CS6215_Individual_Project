@@ -1,0 +1,2332 @@
+{
+ "id": "c055",
+ "subject": "redis",
+ "free": {
+  "file": "src/object.c",
+  "line": 259,
+  "function": "freeSetObject"
+ },
+ "common_caller": {
+  "function": "spopWithCountCommand",
+  "file": "src/t_set.c"
+ },
+ "status": "submitted",
+ "turns": 11,
+ "rejections": 1,
+ "usage": {
+  "prompt_tokens": 379350,
+  "completion_tokens": 43451
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 286,
+    "function": "sdsAllocPtr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     49
+    ],
+    [
+     "sdsZmallocSize",
+     "src/networking.c",
+     40
+    ],
+    [
+     "sdsAllocPtr",
+     "deps/hiredis/sds.c",
+     286
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     249
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 861,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "deps/hiredis/sds.c",
+     861
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 864,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "deps/hiredis/sds.c",
+     864
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 872,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "deps/hiredis/sds.c",
+     872
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 873,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "deps/hiredis/sds.c",
+     873
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 875,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "deps/hiredis/sds.c",
+     875
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/debug.c",
+    "line": 614,
+    "function": "serverLogObjectDebugInfo",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     614
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/intset.c",
+    "line": 276,
+    "function": "intsetLen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     608
+    ],
+    [
+     "setTypeSize",
+     "src/t_set.c",
+     233
+    ],
+    [
+     "intsetLen",
+     "src/intset.c",
+     276
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 225,
+    "function": "_addReplyToBuffer",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     340
+    ],
+    [
+     "_addReplyToBuffer",
+     "src/networking.c",
+     225
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 152,
+    "function": "quicklistCount",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     606
+    ],
+    [
+     "listTypeLength",
+     "src/t_list.c",
+     76
+    ],
+    [
+     "quicklistCount",
+     "src/quicklist.c",
+     152
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 286,
+    "function": "sdsAllocPtr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     49
+    ],
+    [
+     "sdsZmallocSize",
+     "src/networking.c",
+     40
+    ],
+    [
+     "sdsAllocPtr",
+     "src/sds.c",
+     286
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     249
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     381
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 861,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "src/sds.c",
+     861
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 864,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "src/sds.c",
+     864
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 872,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "src/sds.c",
+     872
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 873,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "src/sds.c",
+     873
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 875,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "src/sds.c",
+     875
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_hash.c",
+    "line": 290,
+    "function": "hashTypeLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     290
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_set.c",
+    "line": 231,
+    "function": "setTypeSize",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     608
+    ],
+    [
+     "setTypeSize",
+     "src/t_set.c",
+     231
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_zset.c",
+    "line": 1086,
+    "function": "zsetLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     612
+    ],
+    [
+     "zsetLength",
+     "src/t_zset.c",
+     1086
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 321,
+    "function": "zipRawEntryLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1010
+    ],
+    [
+     "zipRawEntryLength",
+     "src/ziplist.c",
+     321
+    ]
+   ],
+   "id": "U22",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 322,
+    "function": "zipRawEntryLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1010
+    ],
+    [
+     "zipRawEntryLength",
+     "src/ziplist.c",
+     322
+    ]
+   ],
+   "id": "U23",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 1005,
+    "function": "ziplistLen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1005
+    ]
+   ],
+   "id": "U24",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 1006,
+    "function": "ziplistLen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1006
+    ]
+   ],
+   "id": "U25",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 1009,
+    "function": "ziplistLen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1009
+    ]
+   ],
+   "id": "U26",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 1015,
+    "function": "ziplistLen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1015
+    ]
+   ],
+   "id": "U27",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "All 27 uses read the payload (o->ptr) of the object passed to addReplyBulk at src/t_set.c:539, but that object is never the one released on the free path. The free path's decrRefCount(objele) at src/t_set.c:523 belongs to the first 'remaining' loop (513-524): objele there is written by setTypeRandomElement at 514, and setTypeRemove(set,objele) at 522 removes that element from the old set, so for HT sets setTypeAdd(newset,objele) at 521 already holds its own reference (incrRefCount in setTypeAdd, src/t_set.c:57) and the object survives the decrRefCount at 523; for INTSET sets objele is the temporary created at 516 that was never stored in the set. Those objects are OBJ_STRING elements, so decrRefCount goes to freeStringObject, not to freeSetObject:259 (zfree of an intset payload). Before every use in the reply loop, the tracked location is overwritten: setTypeNext(si,&objele,&llele) at 533 rewrites objele (src/t_set.c:160/165) and 535 may reassign it again, so the robj dereferenced at 539 is always a different (fresh, or still set-owned and additionally incrRefCount'ed at 537) object. The old set holding the iterated elements is only released at 549, after the loop, so nothing used at 539 can be dangling.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 883.7
+}

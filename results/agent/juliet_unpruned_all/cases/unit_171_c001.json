@@ -1,0 +1,138 @@
+{
+ "id": "unit_171_c001",
+ "subject": "unit_171",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12590,
+  "completion_tokens": 1922
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store at part_a.c:18 is inside the loop at lines 16-19, which runs only before free(data) at part_a.c:22 in the same if-block. After the free, control goes to line 37 and never returns to line 18 (no loop, no second call), so the use cannot follow the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 40,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     40
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "globalReturnsTrueOrFalse() is rand()%2 (io.c:158-161), so line 10 can take the true branch: data = malloc(100*sizeof(int)) at part_a.c:12, freed at part_a.c:22. data is never reassigned afterwards, and line 37 can again be true, so printIntLine(data[0]) at part_a.c:40 dereferences the freed block. This is a use after free.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 10,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "globalReturnsTrueOrFalse() returns 1, taking the if branch"
+    },
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(int)); succeeds (non-null, else exit at line 13)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 37,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "globalReturnsTrueOrFalse() returns 1 again, entering this if"
+    },
+    {
+     "file": "part_a.c",
+     "line": 40,
+     "function": "func_1",
+     "kind": "use",
+     "callee": "",
+     "note": "printIntLine(data[0]) loads from the freed block; data was not reassigned after line 22"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 182.2
+}

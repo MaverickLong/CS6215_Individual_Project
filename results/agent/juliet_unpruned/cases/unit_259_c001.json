@@ -1,0 +1,143 @@
+{
+ "id": "unit_259_c001",
+ "subject": "unit_259",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8687,
+  "completion_tokens": 1418
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 is the store `data[i] = 5LL` at part_a.c:18 inside the initialization loop of lines 16-19. That loop runs before the free at part_a.c:22; after free(data) execution continues to line 23 (func_1) and then returns, so control never returns to line 18. func_2 is not called again in any loop after the free, therefore the store cannot execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_b.c",
+    "line": 9,
+    "function": "func_1",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     9
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "In func_2 the heap block from malloc at part_a.c:12 is released by free(data) at line 22, and `data` is neither reassigned nor nulled afterwards. Line 23 calls func_1(&data); func_1 loads `int64_t *data = *dataPtr` (part_b.c:7), which is the same, still-dangling pointer value, and dereferences it at part_b.c:9 (`data[0]`) to call printLongLongLine. That read of the released block is a genuine use after free.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_2",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(int64_t)); non-null checked at line 13"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_2",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block; data is not overwritten afterwards"
+    },
+    {
+     "file": "part_a.c",
+     "line": 23,
+     "function": "func_2",
+     "kind": "call",
+     "callee": "func_1",
+     "note": "func_1(&data) with the still-dangling pointer"
+    },
+    {
+     "file": "part_b.c",
+     "line": 7,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = *dataPtr, the freed pointer value"
+    },
+    {
+     "file": "part_b.c",
+     "line": 9,
+     "function": "func_1",
+     "kind": "use",
+     "callee": "",
+     "note": "reads data[0] from the freed block and passes it to printLongLongLine"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 108.4
+}

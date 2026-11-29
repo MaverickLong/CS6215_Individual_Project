@@ -1,0 +1,90 @@
+{
+ "id": "c115",
+ "subject": "redis",
+ "free": {
+  "file": "src/t_list.c",
+  "line": 864,
+  "function": "handleClientsBlockedOnLists"
+ },
+ "common_caller": {
+  "function": "processUnblockedClients",
+  "file": "src/blocked.c"
+ },
+ "status": "submitted",
+ "turns": 6,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 69034,
+  "completion_tokens": 18310
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_list.c",
+    "line": 864,
+    "function": "handleClientsBlockedOnLists",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#190*->struct.list#0*",
+   "common_caller": {
+    "function": "processUnblockedClients",
+    "file": "src/blocked.c"
+   },
+   "free_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     864
+    ]
+   ],
+   "use_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     864
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The freed pointer is the ready-list node l->head: `ln = listFirst(l)` at src/t_list.c:801 (listFirst is `(l)->head`, adlist.h:58) and `listDelNode(l,ln)` at t_list.c:864 frees it. listDelNode unlinks the node first: since it is the head, `list->head = node->next` (adlist.c:164) overwrites the very location the pointer was loaded from, and only afterwards does `zfree(node)` run (adlist.c:170). Hence on every later execution of t_list.c:864 (next inner-loop iteration, next outer-loop iteration, or a later call) `listFirst(l)` reloads a different, still-live node, or NULL once the list is empty, so the same block is never freed twice. Nodes are never re-linked after removal: they are only created fresh in signalListAsReady (t_list.c:697-701, listAddNodeTail) and the inner loop drains l completely (`while(listLength(l) != 0)`). Likewise the list object itself is handled safely: `l = server.ready_keys; server.ready_keys = listCreate();` (t_list.c:797-798) detaches the old list, which is released exactly once at t_list.c:866; server.ready_keys is never left pointing at a released list (only assigned at server.c:1881 and t_list.c:798). handleClientsBlockedOnLists has exactly one caller (server.c:2532) and nothing on the serve path (serveClientBlockedOnList -> propagate/rpoplpushHandlePush/addReply* -> signalListAsReady, which appends to the new server.ready_keys) re-enters it, so there is no recursive second free either.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 869.1
+}

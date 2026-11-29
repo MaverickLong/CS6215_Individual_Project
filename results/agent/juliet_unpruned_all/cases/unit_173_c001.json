@@ -1,0 +1,172 @@
+{
+ "id": "unit_173_c001",
+ "subject": "unit_173",
+ "free": {
+  "file": "part_a.c",
+  "line": 21,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 1,
+ "usage": {
+  "prompt_tokens": 10501,
+  "completion_tokens": 2264
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 16,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     21
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     16
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Lines 16-17 (data[i].intOne/intTwo stores) are inside the init loop at lines 14-18, which runs only before the free at line 21. The loop is not re-entered after free(data) and there is no goto back to it, so no path reaches lines 16/17 after the block is released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     21
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Lines 16-17 (data[i].intOne/intTwo stores) are inside the init loop at lines 14-18, which runs only before the free at line 21. The loop is not re-entered after free(data) and there is no goto back to it, so no path reaches lines 16/17 after the block is released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     21
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "data is malloc'd at line 10 (the null case exits at line 11, so on the continuing path a real block exists), freed at line 21, and then line 23 passes &data[0] to printStructLine, which dereferences the freed block at io.c:89 (structTwoIntsStruct->intOne/intTwo). data is never set to NULL nor reassigned after the free, so the pointer used is still the released block.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 10,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(twoIntsStruct)), non-null on the continuing path"
+    },
+    {
+     "file": "part_a.c",
+     "line": 21,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block; data is not set to NULL"
+    },
+    {
+     "file": "part_a.c",
+     "line": 23,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printStructLine",
+     "note": "printStructLine(&data[0]) passes the dangling pointer"
+    },
+    {
+     "file": "io.c",
+     "line": 89,
+     "function": "printStructLine",
+     "kind": "use",
+     "callee": "",
+     "note": "dereferences structTwoIntsStruct->intOne / ->intTwo from the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 166.8
+}

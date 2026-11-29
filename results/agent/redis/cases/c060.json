@@ -1,0 +1,105 @@
+{
+ "id": "c060",
+ "subject": "redis",
+ "free": {
+  "file": "src/object.c",
+  "line": 273,
+  "function": "freeZsetObject"
+ },
+ "common_caller": {
+  "function": "zremrangeGenericCommand",
+  "file": "src/t_zset.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 45390,
+  "completion_tokens": 5299
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 497,
+    "function": "compareStringObjectsWithFlags",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35->struct.zlexrangespec#0*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "zremrangeGenericCommand",
+    "file": "src/t_zset.c"
+   },
+   "free_chain": [
+    [
+     "zremrangeGenericCommand",
+     "src/t_zset.c",
+     1495
+    ],
+    [
+     "zslParseLexRange",
+     "src/t_zset.c",
+     524
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "use_chain": [
+    [
+     "zremrangeGenericCommand",
+     "src/t_zset.c",
+     1531
+    ],
+    [
+     "zzlDeleteRangeByLex",
+     "src/t_zset.c",
+     1047
+    ],
+    [
+     "zzlFirstInLexRange",
+     "src/t_zset.c",
+     868
+    ],
+    [
+     "zzlIsInLexRange",
+     "src/t_zset.c",
+     844
+    ],
+    [
+     "compareStringObjectsForLexRange",
+     "src/t_zset.c",
+     547
+    ],
+    [
+     "compareStringObjects",
+     "src/object.c",
+     505
+    ],
+    [
+     "compareStringObjectsWithFlags",
+     "src/object.c",
+     497
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free site object.c:273 (zfree(zs) in freeZsetObject, which frees the zset struct of an OBJ_ZSET object) is only reachable from zslParseLexRange's decrRefCount calls at t_zset.c:524-525, and only in the C_ERR branch. But (a) the objects there are OBJ_STRING, not OBJ_ZSET: zslParseLexRangeItem sets spec->min/spec->max to shared.minstring/shared.maxstring (server.c:1445, ordinary string objects) or to createStringObject(...) (t_zset.c:499/503), so decrRefCount takes the OBJ_STRING case at object.c:305 and never calls freeZsetObject; (b) even if that free happened, zslParseLexRange returning C_ERR makes zremrangeGenericCommand return at t_zset.c:1496-1497, so the use at t_zset.c:1531 -> zzlDeleteRangeByLex -> zzlFirstInLexRange -> zzlIsInLexRange (t_zset.c:844) -> compareStringObjectsForLexRange (t_zset.c:547) -> compareStringObjectsWithFlags (object.c:497) is never reached. On the success path that does reach the use, the lexrange robj's are still alive and are only released afterwards in cleanup at t_zset.c:1572.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 244.0
+}

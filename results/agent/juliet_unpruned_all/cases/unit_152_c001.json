@@ -1,0 +1,60 @@
+{
+ "id": "unit_152_c001",
+ "subject": "unit_152",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5220,
+  "completion_tokens": 554
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store data[i] = 5LL at part_a.c:18 is inside the for-loop (lines 16-19) that finishes before free(data) at part_a.c:22; nothing after line 22 jumps back to line 18, and the function just falls through the empty if/else at lines 38-47 and returns. In each call of func_1 'data' is a fresh local (line 7), so a later call writes to a newly malloc'ed block, not the freed one. Hence no execution reaches the use after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 8.2
+}

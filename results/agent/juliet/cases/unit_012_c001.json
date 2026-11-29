@@ -1,0 +1,127 @@
+{
+ "id": "unit_012_c001",
+ "subject": "unit_012",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9518,
+  "completion_tokens": 1138
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     18
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     9
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "func_2 allocates data at part_a.c:12 (non-null check at :13 exits otherwise), frees it at part_a.c:17, and then passes its address, still holding the freed block, to func_1 at part_a.c:18. func_1 reads data = *dataPtr (part_b.c:7) without any reassignment and hands it to printWLine (part_b.c:9), which dereferences it in wprintf at io.c:23 (non-null, so the branch at io.c:21 is taken). The freed block is used after being released.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_2",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(wchar_t)), non-null per check at line 13"
+    },
+    {
+     "file": "part_a.c",
+     "line": 17,
+     "function": "func_2",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 18,
+     "function": "func_2",
+     "kind": "call",
+     "callee": "func_1",
+     "note": "func_1(&data) - location still holds the freed pointer"
+    },
+    {
+     "file": "part_b.c",
+     "line": 7,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = *dataPtr loads the freed pointer, no reassignment"
+    },
+    {
+     "file": "part_b.c",
+     "line": 9,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printWLine",
+     "note": "printWLine(data)"
+    },
+    {
+     "file": "io.c",
+     "line": 21,
+     "function": "printWLine",
+     "kind": "condition",
+     "callee": "",
+     "note": "line != NULL is true for the freed non-null pointer"
+    },
+    {
+     "file": "io.c",
+     "line": 23,
+     "function": "printWLine",
+     "kind": "use",
+     "callee": "",
+     "note": "wprintf(L\"%ls\\n\", line) dereferences the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 50.2
+}

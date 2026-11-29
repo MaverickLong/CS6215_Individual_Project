@@ -1,0 +1,97 @@
+{
+ "id": "unit_188_c002",
+ "subject": "unit_188",
+ "free": {
+  "file": "part_a.c",
+  "line": 55,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5534,
+  "completion_tokens": 627
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 50,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     55
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     50
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the stores at part_a.c:50-51 are inside the initialization loop (lines 48-52) over the buffer allocated at line 44, and the free is at line 55, i.e. strictly after the loop. There is no loop or back edge that returns to lines 50/51 after the free, and the only code after the free (the if at lines 57-61, which just contains an empty statement) does not touch data. data is an automatic local, so another call of func_2 would use a different object. Hence the use sites can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 51,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     55
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     51
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the stores at part_a.c:50-51 are inside the initialization loop (lines 48-52) over the buffer allocated at line 44, and the free is at line 55, i.e. strictly after the loop. There is no loop or back edge that returns to lines 50/51 after the free, and the only code after the free (the if at lines 57-61, which just contains an empty statement) does not touch data. data is an automatic local, so another call of func_2 would use a different object. Hence the use sites can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 8.1
+}

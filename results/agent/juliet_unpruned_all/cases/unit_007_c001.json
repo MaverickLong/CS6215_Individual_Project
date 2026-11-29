@@ -1,0 +1,151 @@
+{
+ "id": "unit_007_c001",
+ "subject": "unit_007",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5267,
+  "completion_tokens": 1287
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 is the store data[i] = 5LL at part_a.c:18, executed in the loop i<100 at lines 16-19. The free is at part_a.c:22, after the loop terminates. Control flow only goes 18 -> 22, never 22 -> 18, so the store can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_b.c",
+    "line": 12,
+    "function": "func_1",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     12
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "func_2 mallocs data at part_a.c:12 (exits on NULL at line 13, so it is a valid block), frees it at line 22, then immediately calls func_1(&data) at line 23. func_1 reads the still-dangling pointer back from the passed location at part_b.c:10 and dereferences it at part_b.c:12 (data[0]). Nothing rewrites the location &data or the pointer, so the freed block is read.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_2",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(int64_t)); non-NULL guaranteed by exit(-1) at line 13"
+    },
+    {
+     "file": "part_a.c",
+     "line": 18,
+     "function": "func_2",
+     "kind": "other",
+     "callee": "",
+     "note": "loop initializes data[0..99]"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_2",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 23,
+     "function": "func_2",
+     "kind": "call",
+     "callee": "func_1",
+     "note": "func_1(&data) passes the address of the freed pointer variable"
+    },
+    {
+     "file": "part_b.c",
+     "line": 10,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = (*dataPtr) reloads the dangling pointer from the passed location"
+    },
+    {
+     "file": "part_b.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "use",
+     "callee": "",
+     "note": "data[0] dereferences the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 77.6
+}

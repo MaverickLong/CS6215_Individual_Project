@@ -1,0 +1,1392 @@
+{
+ "id": "c103",
+ "subject": "redis",
+ "free": {
+  "file": "src/sds.c",
+  "line": 157,
+  "function": "sdsfree"
+ },
+ "common_caller": {
+  "function": "clusterReadHandler",
+  "file": "src/cluster.c"
+ },
+ "status": "submitted",
+ "turns": 11,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 313476,
+  "completion_tokens": 34757
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 198,
+    "function": "sdsMakeRoomFor",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     198
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "The reported free of the location (privdata->clusterLink.sndbuf) is freeClusterLink(link) reached at src/cluster.c:1731, i.e. sdsfree(link->sndbuf) at src/cluster.c:565. That block (src/cluster.c:1718-1734) executes freeClusterLink(link) at 1731, then clusterDoBeforeSleep at 1732 and 'return 0' at 1733. In clusterReadHandler the call at src/cluster.c:2068 is 'if (clusterProcessPacket(link)) {...} else return;' so a 0 return makes clusterReadHandler return at 2072 ('Link no longer valid'); the while(1) loop at 2024 cannot start another iteration with that link (its fd is closed and its file events deleted in freeClusterLink, 561-570). The alternative link-destroying site in the same function, clusterDelNode(link->node) at 1706, likewise returns 0 at 1707. Therefore no execution reaches the uses at clusterProcessPacket:1681 (clusterSendPing -> clusterSendMessage -> sdscatlen/sdsMakeRoomFor) after the free at 1731; the last use of link->sndbuf (line 1681, and via clusterSendUpdate at 1860) all occur textually and in CFG order before the free, and the later iterations of clusterReadHandler's loop on the freed link are not reachable. The frontend's path free->use only exists because it assumed the call at 2068 returns and the loop keeps iterating, which the 'return 0' / 'else return' pair forbids.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 221,
+    "function": "sdsMakeRoomFor",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     221
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "The reported free of the location (privdata->clusterLink.sndbuf) is freeClusterLink(link) reached at src/cluster.c:1731, i.e. sdsfree(link->sndbuf) at src/cluster.c:565. That block (src/cluster.c:1718-1734) executes freeClusterLink(link) at 1731, then clusterDoBeforeSleep at 1732 and 'return 0' at 1733. In clusterReadHandler the call at src/cluster.c:2068 is 'if (clusterProcessPacket(link)) {...} else return;' so a 0 return makes clusterReadHandler return at 2072 ('Link no longer valid'); the while(1) loop at 2024 cannot start another iteration with that link (its fd is closed and its file events deleted in freeClusterLink, 561-570). The alternative link-destroying site in the same function, clusterDelNode(link->node) at 1706, likewise returns 0 at 1707. Therefore no execution reaches the uses at clusterProcessPacket:1681 (clusterSendPing -> clusterSendMessage -> sdscatlen/sdsMakeRoomFor) after the free at 1731; the last use of link->sndbuf (line 1681, and via clusterSendUpdate at 1860) all occur textually and in CFG order before the free, and the later iterations of clusterReadHandler's loop on the freed link are not reachable. The frontend's path free->use only exists because it assumed the call at 2068 returns and the loop keeps iterating, which the 'return 0' / 'else return' pair forbids.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 229,
+    "function": "sdsMakeRoomFor",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     229
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "The reported free of the location (privdata->clusterLink.sndbuf) is freeClusterLink(link) reached at src/cluster.c:1731, i.e. sdsfree(link->sndbuf) at src/cluster.c:565. That block (src/cluster.c:1718-1734) executes freeClusterLink(link) at 1731, then clusterDoBeforeSleep at 1732 and 'return 0' at 1733. In clusterReadHandler the call at src/cluster.c:2068 is 'if (clusterProcessPacket(link)) {...} else return;' so a 0 return makes clusterReadHandler return at 2072 ('Link no longer valid'); the while(1) loop at 2024 cannot start another iteration with that link (its fd is closed and its file events deleted in freeClusterLink, 561-570). The alternative link-destroying site in the same function, clusterDelNode(link->node) at 1706, likewise returns 0 at 1707. Therefore no execution reaches the uses at clusterProcessPacket:1681 (clusterSendPing -> clusterSendMessage -> sdscatlen/sdsMakeRoomFor) after the free at 1731; the last use of link->sndbuf (line 1681, and via clusterSendUpdate at 1860) all occur textually and in CFG order before the free, and the later iterations of clusterReadHandler's loop on the freed link are not reachable. The frontend's path free->use only exists because it assumed the call at 2068 returns and the loop keeps iterating, which the 'return 0' / 'else return' pair forbids.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 104,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "deps/hiredis/sds.h",
+     104
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "The reported free of the location (privdata->clusterLink.sndbuf) is freeClusterLink(link) reached at src/cluster.c:1731, i.e. sdsfree(link->sndbuf) at src/cluster.c:565. That block (src/cluster.c:1718-1734) executes freeClusterLink(link) at 1731, then clusterDoBeforeSleep at 1732 and 'return 0' at 1733. In clusterReadHandler the call at src/cluster.c:2068 is 'if (clusterProcessPacket(link)) {...} else return;' so a 0 return makes clusterReadHandler return at 2072 ('Link no longer valid'); the while(1) loop at 2024 cannot start another iteration with that link (its fd is closed and its file events deleted in freeClusterLink, 561-570). The alternative link-destroying site in the same function, clusterDelNode(link->node) at 1706, likewise returns 0 at 1707. Therefore no execution reaches the uses at clusterProcessPacket:1681 (clusterSendPing -> clusterSendMessage -> sdscatlen/sdsMakeRoomFor) after the free at 1731; the last use of link->sndbuf (line 1681, and via clusterSendUpdate at 1860) all occur textually and in CFG order before the free, and the later iterations of clusterReadHandler's loop on the freed link are not reachable. The frontend's path free->use only exists because it assumed the call at 2068 returns and the loop keeps iterating, which the 'return 0' / 'else return' pair forbids.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 111,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "deps/hiredis/sds.h",
+     111
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "The reported free of the location (privdata->clusterLink.sndbuf) is freeClusterLink(link) reached at src/cluster.c:1731, i.e. sdsfree(link->sndbuf) at src/cluster.c:565. That block (src/cluster.c:1718-1734) executes freeClusterLink(link) at 1731, then clusterDoBeforeSleep at 1732 and 'return 0' at 1733. In clusterReadHandler the call at src/cluster.c:2068 is 'if (clusterProcessPacket(link)) {...} else return;' so a 0 return makes clusterReadHandler return at 2072 ('Link no longer valid'); the while(1) loop at 2024 cannot start another iteration with that link (its fd is closed and its file events deleted in freeClusterLink, 561-570). The alternative link-destroying site in the same function, clusterDelNode(link->node) at 1706, likewise returns 0 at 1707. Therefore no execution reaches the uses at clusterProcessPacket:1681 (clusterSendPing -> clusterSendMessage -> sdscatlen/sdsMakeRoomFor) after the free at 1731; the last use of link->sndbuf (line 1681, and via clusterSendUpdate at 1860) all occur textually and in CFG order before the free, and the later iterations of clusterReadHandler's loop on the freed link are not reachable. The frontend's path free->use only exists because it assumed the call at 2068 returns and the loop keeps iterating, which the 'return 0' / 'else return' pair forbids.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 115,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "deps/hiredis/sds.h",
+     115
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "The reported free of the location (privdata->clusterLink.sndbuf) is freeClusterLink(link) reached at src/cluster.c:1731, i.e. sdsfree(link->sndbuf) at src/cluster.c:565. That block (src/cluster.c:1718-1734) executes freeClusterLink(link) at 1731, then clusterDoBeforeSleep at 1732 and 'return 0' at 1733. In clusterReadHandler the call at src/cluster.c:2068 is 'if (clusterProcessPacket(link)) {...} else return;' so a 0 return makes clusterReadHandler return at 2072 ('Link no longer valid'); the while(1) loop at 2024 cannot start another iteration with that link (its fd is closed and its file events deleted in freeClusterLink, 561-570). The alternative link-destroying site in the same function, clusterDelNode(link->node) at 1706, likewise returns 0 at 1707. Therefore no execution reaches the uses at clusterProcessPacket:1681 (clusterSendPing -> clusterSendMessage -> sdscatlen/sdsMakeRoomFor) after the free at 1731; the last use of link->sndbuf (line 1681, and via clusterSendUpdate at 1860) all occur textually and in CFG order before the free, and the later iterations of clusterReadHandler's loop on the freed link are not reachable. The frontend's path free->use only exists because it assumed the call at 2068 returns and the loop keeps iterating, which the 'return 0' / 'else return' pair forbids.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 119,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "deps/hiredis/sds.h",
+     119
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "The reported free of the location (privdata->clusterLink.sndbuf) is freeClusterLink(link) reached at src/cluster.c:1731, i.e. sdsfree(link->sndbuf) at src/cluster.c:565. That block (src/cluster.c:1718-1734) executes freeClusterLink(link) at 1731, then clusterDoBeforeSleep at 1732 and 'return 0' at 1733. In clusterReadHandler the call at src/cluster.c:2068 is 'if (clusterProcessPacket(link)) {...} else return;' so a 0 return makes clusterReadHandler return at 2072 ('Link no longer valid'); the while(1) loop at 2024 cannot start another iteration with that link (its fd is closed and its file events deleted in freeClusterLink, 561-570). The alternative link-destroying site in the same function, clusterDelNode(link->node) at 1706, likewise returns 0 at 1707. Therefore no execution reaches the uses at clusterProcessPacket:1681 (clusterSendPing -> clusterSendMessage -> sdscatlen/sdsMakeRoomFor) after the free at 1731; the last use of link->sndbuf (line 1681, and via clusterSendUpdate at 1860) all occur textually and in CFG order before the free, and the later iterations of clusterReadHandler's loop on the freed link are not reachable. The frontend's path free->use only exists because it assumed the call at 2068 returns and the loop keeps iterating, which the 'return 0' / 'else return' pair forbids.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 123,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "deps/hiredis/sds.h",
+     123
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "The reported free of the location (privdata->clusterLink.sndbuf) is freeClusterLink(link) reached at src/cluster.c:1731, i.e. sdsfree(link->sndbuf) at src/cluster.c:565. That block (src/cluster.c:1718-1734) executes freeClusterLink(link) at 1731, then clusterDoBeforeSleep at 1732 and 'return 0' at 1733. In clusterReadHandler the call at src/cluster.c:2068 is 'if (clusterProcessPacket(link)) {...} else return;' so a 0 return makes clusterReadHandler return at 2072 ('Link no longer valid'); the while(1) loop at 2024 cannot start another iteration with that link (its fd is closed and its file events deleted in freeClusterLink, 561-570). The alternative link-destroying site in the same function, clusterDelNode(link->node) at 1706, likewise returns 0 at 1707. Therefore no execution reaches the uses at clusterProcessPacket:1681 (clusterSendPing -> clusterSendMessage -> sdscatlen/sdsMakeRoomFor) after the free at 1731; the last use of link->sndbuf (line 1681, and via clusterSendUpdate at 1860) all occur textually and in CFG order before the free, and the later iterations of clusterReadHandler's loop on the freed link are not reachable. The frontend's path free->use only exists because it assumed the call at 2068 returns and the loop keeps iterating, which the 'return 0' / 'else return' pair forbids.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 198,
+    "function": "sdsMakeRoomFor",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     198
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "The reported free of the location (privdata->clusterLink.sndbuf) is freeClusterLink(link) reached at src/cluster.c:1731, i.e. sdsfree(link->sndbuf) at src/cluster.c:565. That block (src/cluster.c:1718-1734) executes freeClusterLink(link) at 1731, then clusterDoBeforeSleep at 1732 and 'return 0' at 1733. In clusterReadHandler the call at src/cluster.c:2068 is 'if (clusterProcessPacket(link)) {...} else return;' so a 0 return makes clusterReadHandler return at 2072 ('Link no longer valid'); the while(1) loop at 2024 cannot start another iteration with that link (its fd is closed and its file events deleted in freeClusterLink, 561-570). The alternative link-destroying site in the same function, clusterDelNode(link->node) at 1706, likewise returns 0 at 1707. Therefore no execution reaches the uses at clusterProcessPacket:1681 (clusterSendPing -> clusterSendMessage -> sdscatlen/sdsMakeRoomFor) after the free at 1731; the last use of link->sndbuf (line 1681, and via clusterSendUpdate at 1860) all occur textually and in CFG order before the free, and the later iterations of clusterReadHandler's loop on the freed link are not reachable. The frontend's path free->use only exists because it assumed the call at 2068 returns and the loop keeps iterating, which the 'return 0' / 'else return' pair forbids.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 229,
+    "function": "sdsMakeRoomFor",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     229
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "The reported free of the location (privdata->clusterLink.sndbuf) is freeClusterLink(link) reached at src/cluster.c:1731, i.e. sdsfree(link->sndbuf) at src/cluster.c:565. That block (src/cluster.c:1718-1734) executes freeClusterLink(link) at 1731, then clusterDoBeforeSleep at 1732 and 'return 0' at 1733. In clusterReadHandler the call at src/cluster.c:2068 is 'if (clusterProcessPacket(link)) {...} else return;' so a 0 return makes clusterReadHandler return at 2072 ('Link no longer valid'); the while(1) loop at 2024 cannot start another iteration with that link (its fd is closed and its file events deleted in freeClusterLink, 561-570). The alternative link-destroying site in the same function, clusterDelNode(link->node) at 1706, likewise returns 0 at 1707. Therefore no execution reaches the uses at clusterProcessPacket:1681 (clusterSendPing -> clusterSendMessage -> sdscatlen/sdsMakeRoomFor) after the free at 1731; the last use of link->sndbuf (line 1681, and via clusterSendUpdate at 1860) all occur textually and in CFG order before the free, and the later iterations of clusterReadHandler's loop on the freed link are not reachable. The frontend's path free->use only exists because it assumed the call at 2068 returns and the loop keeps iterating, which the 'return 0' / 'else return' pair forbids.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 104,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "src/sds.h",
+     104
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "The reported free of the location (privdata->clusterLink.sndbuf) is freeClusterLink(link) reached at src/cluster.c:1731, i.e. sdsfree(link->sndbuf) at src/cluster.c:565. That block (src/cluster.c:1718-1734) executes freeClusterLink(link) at 1731, then clusterDoBeforeSleep at 1732 and 'return 0' at 1733. In clusterReadHandler the call at src/cluster.c:2068 is 'if (clusterProcessPacket(link)) {...} else return;' so a 0 return makes clusterReadHandler return at 2072 ('Link no longer valid'); the while(1) loop at 2024 cannot start another iteration with that link (its fd is closed and its file events deleted in freeClusterLink, 561-570). The alternative link-destroying site in the same function, clusterDelNode(link->node) at 1706, likewise returns 0 at 1707. Therefore no execution reaches the uses at clusterProcessPacket:1681 (clusterSendPing -> clusterSendMessage -> sdscatlen/sdsMakeRoomFor) after the free at 1731; the last use of link->sndbuf (line 1681, and via clusterSendUpdate at 1860) all occur textually and in CFG order before the free, and the later iterations of clusterReadHandler's loop on the freed link are not reachable. The frontend's path free->use only exists because it assumed the call at 2068 returns and the loop keeps iterating, which the 'return 0' / 'else return' pair forbids.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 111,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "src/sds.h",
+     111
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "The reported free of the location (privdata->clusterLink.sndbuf) is freeClusterLink(link) reached at src/cluster.c:1731, i.e. sdsfree(link->sndbuf) at src/cluster.c:565. That block (src/cluster.c:1718-1734) executes freeClusterLink(link) at 1731, then clusterDoBeforeSleep at 1732 and 'return 0' at 1733. In clusterReadHandler the call at src/cluster.c:2068 is 'if (clusterProcessPacket(link)) {...} else return;' so a 0 return makes clusterReadHandler return at 2072 ('Link no longer valid'); the while(1) loop at 2024 cannot start another iteration with that link (its fd is closed and its file events deleted in freeClusterLink, 561-570). The alternative link-destroying site in the same function, clusterDelNode(link->node) at 1706, likewise returns 0 at 1707. Therefore no execution reaches the uses at clusterProcessPacket:1681 (clusterSendPing -> clusterSendMessage -> sdscatlen/sdsMakeRoomFor) after the free at 1731; the last use of link->sndbuf (line 1681, and via clusterSendUpdate at 1860) all occur textually and in CFG order before the free, and the later iterations of clusterReadHandler's loop on the freed link are not reachable. The frontend's path free->use only exists because it assumed the call at 2068 returns and the loop keeps iterating, which the 'return 0' / 'else return' pair forbids.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 115,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "src/sds.h",
+     115
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "The reported free of the location (privdata->clusterLink.sndbuf) is freeClusterLink(link) reached at src/cluster.c:1731, i.e. sdsfree(link->sndbuf) at src/cluster.c:565. That block (src/cluster.c:1718-1734) executes freeClusterLink(link) at 1731, then clusterDoBeforeSleep at 1732 and 'return 0' at 1733. In clusterReadHandler the call at src/cluster.c:2068 is 'if (clusterProcessPacket(link)) {...} else return;' so a 0 return makes clusterReadHandler return at 2072 ('Link no longer valid'); the while(1) loop at 2024 cannot start another iteration with that link (its fd is closed and its file events deleted in freeClusterLink, 561-570). The alternative link-destroying site in the same function, clusterDelNode(link->node) at 1706, likewise returns 0 at 1707. Therefore no execution reaches the uses at clusterProcessPacket:1681 (clusterSendPing -> clusterSendMessage -> sdscatlen/sdsMakeRoomFor) after the free at 1731; the last use of link->sndbuf (line 1681, and via clusterSendUpdate at 1860) all occur textually and in CFG order before the free, and the later iterations of clusterReadHandler's loop on the freed link are not reachable. The frontend's path free->use only exists because it assumed the call at 2068 returns and the loop keeps iterating, which the 'return 0' / 'else return' pair forbids.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 119,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "src/sds.h",
+     119
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "The reported free of the location (privdata->clusterLink.sndbuf) is freeClusterLink(link) reached at src/cluster.c:1731, i.e. sdsfree(link->sndbuf) at src/cluster.c:565. That block (src/cluster.c:1718-1734) executes freeClusterLink(link) at 1731, then clusterDoBeforeSleep at 1732 and 'return 0' at 1733. In clusterReadHandler the call at src/cluster.c:2068 is 'if (clusterProcessPacket(link)) {...} else return;' so a 0 return makes clusterReadHandler return at 2072 ('Link no longer valid'); the while(1) loop at 2024 cannot start another iteration with that link (its fd is closed and its file events deleted in freeClusterLink, 561-570). The alternative link-destroying site in the same function, clusterDelNode(link->node) at 1706, likewise returns 0 at 1707. Therefore no execution reaches the uses at clusterProcessPacket:1681 (clusterSendPing -> clusterSendMessage -> sdscatlen/sdsMakeRoomFor) after the free at 1731; the last use of link->sndbuf (line 1681, and via clusterSendUpdate at 1860) all occur textually and in CFG order before the free, and the later iterations of clusterReadHandler's loop on the freed link are not reachable. The frontend's path free->use only exists because it assumed the call at 2068 returns and the loop keeps iterating, which the 'return 0' / 'else return' pair forbids.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 123,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "src/sds.h",
+     123
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "The reported free of the location (privdata->clusterLink.sndbuf) is freeClusterLink(link) reached at src/cluster.c:1731, i.e. sdsfree(link->sndbuf) at src/cluster.c:565. That block (src/cluster.c:1718-1734) executes freeClusterLink(link) at 1731, then clusterDoBeforeSleep at 1732 and 'return 0' at 1733. In clusterReadHandler the call at src/cluster.c:2068 is 'if (clusterProcessPacket(link)) {...} else return;' so a 0 return makes clusterReadHandler return at 2072 ('Link no longer valid'); the while(1) loop at 2024 cannot start another iteration with that link (its fd is closed and its file events deleted in freeClusterLink, 561-570). The alternative link-destroying site in the same function, clusterDelNode(link->node) at 1706, likewise returns 0 at 1707. Therefore no execution reaches the uses at clusterProcessPacket:1681 (clusterSendPing -> clusterSendMessage -> sdscatlen/sdsMakeRoomFor) after the free at 1731; the last use of link->sndbuf (line 1681, and via clusterSendUpdate at 1860) all occur textually and in CFG order before the free, and the later iterations of clusterReadHandler's loop on the freed link are not reachable. The frontend's path free->use only exists because it assumed the call at 2068 returns and the loop keeps iterating, which the 'return 0' / 'else return' pair forbids.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/zmalloc.c",
+    "line": 170,
+    "function": "zrealloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     221
+    ],
+    [
+     "zrealloc",
+     "src/zmalloc.c",
+     170
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "The reported free of the location (privdata->clusterLink.sndbuf) is freeClusterLink(link) reached at src/cluster.c:1731, i.e. sdsfree(link->sndbuf) at src/cluster.c:565. That block (src/cluster.c:1718-1734) executes freeClusterLink(link) at 1731, then clusterDoBeforeSleep at 1732 and 'return 0' at 1733. In clusterReadHandler the call at src/cluster.c:2068 is 'if (clusterProcessPacket(link)) {...} else return;' so a 0 return makes clusterReadHandler return at 2072 ('Link no longer valid'); the while(1) loop at 2024 cannot start another iteration with that link (its fd is closed and its file events deleted in freeClusterLink, 561-570). The alternative link-destroying site in the same function, clusterDelNode(link->node) at 1706, likewise returns 0 at 1707. Therefore no execution reaches the uses at clusterProcessPacket:1681 (clusterSendPing -> clusterSendMessage -> sdscatlen/sdsMakeRoomFor) after the free at 1731; the last use of link->sndbuf (line 1681, and via clusterSendUpdate at 1860) all occur textually and in CFG order before the free, and the later iterations of clusterReadHandler's loop on the freed link are not reachable. The frontend's path free->use only exists because it assumed the call at 2068 returns and the loop keeps iterating, which the 'return 0' / 'else return' pair forbids.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/zmalloc.c",
+    "line": 171,
+    "function": "zrealloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#2*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     221
+    ],
+    [
+     "zrealloc",
+     "src/zmalloc.c",
+     171
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "The reported free of the location (privdata->clusterLink.sndbuf) is freeClusterLink(link) reached at src/cluster.c:1731, i.e. sdsfree(link->sndbuf) at src/cluster.c:565. That block (src/cluster.c:1718-1734) executes freeClusterLink(link) at 1731, then clusterDoBeforeSleep at 1732 and 'return 0' at 1733. In clusterReadHandler the call at src/cluster.c:2068 is 'if (clusterProcessPacket(link)) {...} else return;' so a 0 return makes clusterReadHandler return at 2072 ('Link no longer valid'); the while(1) loop at 2024 cannot start another iteration with that link (its fd is closed and its file events deleted in freeClusterLink, 561-570). The alternative link-destroying site in the same function, clusterDelNode(link->node) at 1706, likewise returns 0 at 1707. Therefore no execution reaches the uses at clusterProcessPacket:1681 (clusterSendPing -> clusterSendMessage -> sdscatlen/sdsMakeRoomFor) after the free at 1731; the last use of link->sndbuf (line 1681, and via clusterSendUpdate at 1860) all occur textually and in CFG order before the free, and the later iterations of clusterReadHandler's loop on the freed link are not reachable. The frontend's path free->use only exists because it assumed the call at 2068 returns and the loop keeps iterating, which the 'return 0' / 'else return' pair forbids.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 1610.7
+}

@@ -1,0 +1,106 @@
+{
+ "id": "unit_061_c001",
+ "subject": "unit_061",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5204,
+  "completion_tokens": 924
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_b.c",
+    "line": 12,
+    "function": "func_1",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     12
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "part_a.c:22 frees the malloc'ed block held in local `data`; the pointer variable `data` is not overwritten or nulled. part_a.c:23 unconditionally passes &data to func_1, which loads the (still stale) pointer at part_b.c:10 and dereferences it at part_b.c:12 (`printLongLine(data[0])`).",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_2",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(long)), checked non-NULL at line 13"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_2",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 23,
+     "function": "func_2",
+     "kind": "call",
+     "callee": "func_1",
+     "note": "func_1(&data) passes the address of the stale pointer"
+    },
+    {
+     "file": "part_b.c",
+     "line": 10,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = (*dataPtr) loads the freed pointer, never reassigned"
+    },
+    {
+     "file": "part_b.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "use",
+     "callee": "",
+     "note": "printLongLine(data[0]) dereferences the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 26.7
+}

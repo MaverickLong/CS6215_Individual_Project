@@ -1,0 +1,180 @@
+{
+ "id": "unit_112_c001",
+ "subject": "unit_112",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5763,
+  "completion_tokens": 1090
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 14,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     14
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 (wmemset at part_a.c:14) and U2 (data[100-1] = L'\\0' at part_a.c:15) are in the same straight-line block that ends with free(data) at part_a.c:17. There is no loop or backward edge, so these dereferences always execute before the free and can never run after it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 (wmemset at part_a.c:14) and U2 (data[100-1] = L'\\0' at part_a.c:15) are in the same straight-line block that ends with free(data) at part_a.c:17. There is no loop or backward edge, so these dereferences always execute before the free and can never run after it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "func_1 mallocs data at part_a.c:12 (exits if NULL), frees it at line 17, and does not reset data to NULL. The unconditioned block at part_a.c:19-24 then calls printWLine(data) at line 22 with the dangling pointer. printWLine (io.c:19-24) tests line != NULL, which the freed pointer passes, and dereferences it in wprintf at io.c:23. That is a use of the released block.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(wchar_t)); non-NULL, exit(-1) otherwise"
+    },
+    {
+     "file": "part_a.c",
+     "line": 17,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data); data keeps the dangling value"
+    },
+    {
+     "file": "part_a.c",
+     "line": 19,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "if(1) is taken, the block at 19-24 executes after the free"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printWLine",
+     "note": "printWLine(data) passes the freed pointer"
+    },
+    {
+     "file": "io.c",
+     "line": 23,
+     "function": "printWLine",
+     "kind": "use",
+     "callee": "",
+     "note": "wprintf(L\"%ls\\n\", line) dereferences the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 97.6
+}

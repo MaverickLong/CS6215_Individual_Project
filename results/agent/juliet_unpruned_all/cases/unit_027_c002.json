@@ -1,0 +1,60 @@
+{
+ "id": "unit_027_c002",
+ "subject": "unit_027",
+ "free": {
+  "file": "part_a.c",
+  "line": 63,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8828,
+  "completion_tokens": 796
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 59,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     63
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     59
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "func_2 initializes data=NULL at line 50, mallocs at line 53, writes data[i] in the loop at lines 56-60 (the use at line 59), and only then frees data at line 63. The store at line 59 precedes the free on every path and cannot execute after it; data is a local pointer never reloaded from memory, and a later call of func_2 re-initializes it at line 50 with a fresh allocation, so the freed block is not used afterwards.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 119.8
+}

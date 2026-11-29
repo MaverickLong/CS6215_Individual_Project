@@ -1,0 +1,97 @@
+{
+ "id": "unit_228_c001",
+ "subject": "unit_228",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5209,
+  "completion_tokens": 720
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the store of U1 (part_a.c:15, inside the loop at 13-16) and the store of U2 (part_a.c:17) both precede the free(reversedString) at part_a.c:19, and line 19 is immediately followed by `return reversedString;` (line 20). There is no loop or goto that re-enters lines 15-17 after the free, so within a call of func_1 the uses cannot execute after the free. A later call of func_1 (from func_2:36, which is not in a loop) allocates a new block at line 11, so the pointer would be a different object, not the freed one.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the store of U1 (part_a.c:15, inside the loop at 13-16) and the store of U2 (part_a.c:17) both precede the free(reversedString) at part_a.c:19, and line 19 is immediately followed by `return reversedString;` (line 20). There is no loop or goto that re-enters lines 15-17 after the free, so within a call of func_1 the uses cannot execute after the free. A later call of func_1 (from func_2:36, which is not in a loop) allocates a new block at line 11, so the pointer would be a different object, not the freed one.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 50.1
+}

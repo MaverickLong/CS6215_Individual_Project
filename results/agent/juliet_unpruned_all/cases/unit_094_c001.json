@@ -1,0 +1,138 @@
+{
+ "id": "unit_094_c001",
+ "subject": "unit_094",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5120,
+  "completion_tokens": 819
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Line 18 (data[i] = 5) is only reached from the malloc at line 12 inside the while(1) loop at line 10, and that loop executes the free at line 22 followed immediately by 'break' (line 23). The loop body is never re-entered, so there is no execution in which the store at line 18 follows the free at line 22.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 28,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     28
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "data is allocated at line 12, filled at line 18, freed at line 22, and the loop is exited via break at line 23. Then the second while(1) at line 25 executes printIntLine(data[0]) at line 28, which loads the freed block. data was never reassigned or set to NULL between the free and the load, so this is a genuine use after free.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(int)); non-NULL guaranteed by the exit(-1) check at line 13"
+    },
+    {
+     "file": "part_a.c",
+     "line": 18,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data[i] = 5 fills the block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 23,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "break leaves the first while loop; data still holds the freed pointer"
+    },
+    {
+     "file": "part_a.c",
+     "line": 28,
+     "function": "func_1",
+     "kind": "use",
+     "callee": "",
+     "note": "printIntLine(data[0]) loads from the released block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 129.5
+}

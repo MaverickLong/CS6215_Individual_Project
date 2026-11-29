@@ -1,0 +1,196 @@
+{
+ "id": "unit_205_c001",
+ "subject": "unit_205",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 13636,
+  "completion_tokens": 1481
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 (part_a.c:18) and U2 (part_a.c:19) are the stores in the initialization loop at part_a.c:16-20. That loop is inside the first if block and completes before the free at part_a.c:23; there is no branch or loop edge that returns to lines 18/19 after line 23, so these stores can only execute before the block is freed.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 (part_a.c:18) and U2 (part_a.c:19) are the stores in the initialization loop at part_a.c:16-20. That loop is inside the first if block and completes before the free at part_a.c:23; there is no branch or loop edge that returns to lines 18/19 after line 23, so these stores can only execute before the block is freed.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     28
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "globalReturnsTrue (io.c:148-151) always returns 1, so both part_a.c:10 and part_a.c:25 conditions hold. Line 12 malloc's data (null checked and exit(-1) at line 13), line 23 frees it, and data is never reassigned or nulled afterwards; line 28 then calls printStructLine with &data[0], which dereferences the freed block at io.c:89 (structTwoIntsStruct->intOne / ->intTwo).",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 10,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "globalReturnsTrue() returns 1, branch taken"
+    },
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(twoIntsStruct)); non-null checked at line 13"
+    },
+    {
+     "file": "part_a.c",
+     "line": 18,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "loop initializes the buffer"
+    },
+    {
+     "file": "part_a.c",
+     "line": 23,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block; data is not cleared"
+    },
+    {
+     "file": "part_a.c",
+     "line": 25,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "globalReturnsTrue() returns 1, second if taken"
+    },
+    {
+     "file": "part_a.c",
+     "line": 28,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printStructLine",
+     "note": "passes &data[0], pointing into the freed block"
+    },
+    {
+     "file": "io.c",
+     "line": 89,
+     "function": "printStructLine",
+     "kind": "use",
+     "callee": "",
+     "note": "printf reads structTwoIntsStruct->intOne and ->intTwo from freed memory"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 84.9
+}

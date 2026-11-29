@@ -1,0 +1,97 @@
+{
+ "id": "unit_096_c001",
+ "subject": "unit_096",
+ "free": {
+  "file": "part_a.c",
+  "line": 18,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5280,
+  "completion_tokens": 327
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the malloc'd pointer is used at part_a.c:15 (wmemset) and part_a.c:16 (data[100-1] store) and only freed afterwards at part_a.c:18. Execution is straight-line within case 6, there is no loop and no second call, so the uses cannot run after the free; they always precede it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 16,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     16
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the malloc'd pointer is used at part_a.c:15 (wmemset) and part_a.c:16 (data[100-1] store) and only freed afterwards at part_a.c:18. Execution is straight-line within case 6, there is no loop and no second call, so the uses cannot run after the free; they always precede it.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 113.9
+}

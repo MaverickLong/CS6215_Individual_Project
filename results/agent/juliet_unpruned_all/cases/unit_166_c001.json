@@ -1,0 +1,180 @@
+{
+ "id": "unit_166_c001",
+ "subject": "unit_166",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 10056,
+  "completion_tokens": 1255
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Lines 18-19 are stores inside the initialization loop (lines 16-20) which runs while the buffer is still valid, strictly before free(data) at part_a.c:23. The loop lies inside the same if(1) block as the free and is never re-entered after it, so these stores cannot execute after the block is released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Lines 18-19 are stores inside the initialization loop (lines 16-20) which runs while the buffer is still valid, strictly before free(data) at part_a.c:23. The loop lies inside the same if(1) block as the free and is never re-entered after it, so these stores cannot execute after the block is released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     28
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "part_a.c:12 mallocs the block and part_a.c:23 frees it; data is neither reassigned nor nulled afterwards. The unconditional if(1) block at line 25 then calls printStructLine(&data[0]) at line 28, and printStructLine dereferences the dangling pointer at io.c:89 (structTwoIntsStruct->intOne/intTwo).",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(twoIntsStruct)); non-null checked at line 13"
+    },
+    {
+     "file": "part_a.c",
+     "line": 23,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block; data is not set to NULL"
+    },
+    {
+     "file": "part_a.c",
+     "line": 25,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "if(1) is always taken, control continues after the free"
+    },
+    {
+     "file": "part_a.c",
+     "line": 28,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printStructLine",
+     "note": "passes &data[0], still the freed block"
+    },
+    {
+     "file": "io.c",
+     "line": 89,
+     "function": "printStructLine",
+     "kind": "use",
+     "callee": "",
+     "note": "printf dereferences structTwoIntsStruct->intOne and ->intTwo from the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 131.5
+}

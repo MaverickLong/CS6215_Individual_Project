@@ -1,0 +1,908 @@
+{
+ "id": "c094",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-benchmark.c",
+  "line": 820,
+  "function": "main"
+ },
+ "common_caller": {
+  "function": "main",
+  "file": "src/redis-benchmark.c"
+ },
+ "status": "submitted",
+ "turns": 12,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 294357,
+  "completion_tokens": 36546
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Free at main:820 releases the buffer B that cmd still points to. redisvFormatCommand (deps/hiredis/hiredis.c:878-894) and redisFormatCommandArgv (953-955) return -1 on allocation failure WITHOUT storing anything in *target. With '-l -t ping,lrange_600' the loop at 836 runs again; the format call at 728 fails, so cmd still refers to B and len=-1; benchmark at 729 forwards cmd to createClient:369, which calls sdscatlen(c->obuf,cmd,(size_t)-1); the memcpy at sds.c:381 reads the freed block. This is a use after free (the process crashes in that memcpy afterwards, but the use executes).",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 683,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "parseOptions consumes all args: argc becomes 0, config.loop=1 (-l) and tests=\",ping,lrange_600,\""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 702,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "argc==0, so the default benchmark suite is taken"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 720,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "first iteration of the do/while loop (do at 720)"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 817,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "test_is_selected(\"lrange_600\") is true"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 818,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "redisFormatCommand succeeds, so cmd = fresh buffer B (hiredis.c:894 *target = cmd)"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 820,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "free(B); cmd still holds B, it is not cleared"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 823,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "mset not selected, so cmd is not reassigned here"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 836,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "config.loop != 0 -> second loop iteration"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 727,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "test_is_selected(\"ping\") is true"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 728,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "malloc at hiredis.c:878 fails, redisvFormatCommand returns -1 without writing *target: cmd is still the freed B and len = -1"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 729,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 468,
+     "function": "benchmark",
+     "kind": "call",
+     "callee": "createClient",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 369,
+     "function": "createClient",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 381,
+     "function": "sdscatlen",
+     "kind": "use",
+     "callee": "",
+     "note": "memcpy(s+curlen,t,len) reads the freed buffer cmd (t) with len=(size_t)-1"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 730,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these free(cmd) calls (lines 730,736,742,748,754,760,766,772,779,785,796,802,808,814) is reached only in a later loop iteration, and in every block the free is immediately preceded by its own 'len = redisFormatCommand(&cmd,...)' (lines 728,734,740,746,752,758,764,770,776,783,794,800,806,812). On success that call stores a freshly malloc'd buffer (hiredis.c:894), so the block freed at the use line is a new object, not the buffer freed at line 820. The only way cmd could still hold the block freed at 820 is for that redisvFormatCommand to fail (it returns -1 without writing *target, hiredis.c:897-910), but then len==-1 and the benchmark() call in between passes cmd with length (size_t)-1 into createClient:369 -> sdscatlen(sdsMakeRoomFor/memcpy with SIZE_MAX) or into createMissingClients (416) after c->obuf became NULL; benchmark never returns, so the free at the use line cannot execute with the stale pointer. No path reaches these frees with cmd still pointing at the block freed at 820.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 736,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these free(cmd) calls (lines 730,736,742,748,754,760,766,772,779,785,796,802,808,814) is reached only in a later loop iteration, and in every block the free is immediately preceded by its own 'len = redisFormatCommand(&cmd,...)' (lines 728,734,740,746,752,758,764,770,776,783,794,800,806,812). On success that call stores a freshly malloc'd buffer (hiredis.c:894), so the block freed at the use line is a new object, not the buffer freed at line 820. The only way cmd could still hold the block freed at 820 is for that redisvFormatCommand to fail (it returns -1 without writing *target, hiredis.c:897-910), but then len==-1 and the benchmark() call in between passes cmd with length (size_t)-1 into createClient:369 -> sdscatlen(sdsMakeRoomFor/memcpy with SIZE_MAX) or into createMissingClients (416) after c->obuf became NULL; benchmark never returns, so the free at the use line cannot execute with the stale pointer. No path reaches these frees with cmd still pointing at the block freed at 820.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 742,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these free(cmd) calls (lines 730,736,742,748,754,760,766,772,779,785,796,802,808,814) is reached only in a later loop iteration, and in every block the free is immediately preceded by its own 'len = redisFormatCommand(&cmd,...)' (lines 728,734,740,746,752,758,764,770,776,783,794,800,806,812). On success that call stores a freshly malloc'd buffer (hiredis.c:894), so the block freed at the use line is a new object, not the buffer freed at line 820. The only way cmd could still hold the block freed at 820 is for that redisvFormatCommand to fail (it returns -1 without writing *target, hiredis.c:897-910), but then len==-1 and the benchmark() call in between passes cmd with length (size_t)-1 into createClient:369 -> sdscatlen(sdsMakeRoomFor/memcpy with SIZE_MAX) or into createMissingClients (416) after c->obuf became NULL; benchmark never returns, so the free at the use line cannot execute with the stale pointer. No path reaches these frees with cmd still pointing at the block freed at 820.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 748,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these free(cmd) calls (lines 730,736,742,748,754,760,766,772,779,785,796,802,808,814) is reached only in a later loop iteration, and in every block the free is immediately preceded by its own 'len = redisFormatCommand(&cmd,...)' (lines 728,734,740,746,752,758,764,770,776,783,794,800,806,812). On success that call stores a freshly malloc'd buffer (hiredis.c:894), so the block freed at the use line is a new object, not the buffer freed at line 820. The only way cmd could still hold the block freed at 820 is for that redisvFormatCommand to fail (it returns -1 without writing *target, hiredis.c:897-910), but then len==-1 and the benchmark() call in between passes cmd with length (size_t)-1 into createClient:369 -> sdscatlen(sdsMakeRoomFor/memcpy with SIZE_MAX) or into createMissingClients (416) after c->obuf became NULL; benchmark never returns, so the free at the use line cannot execute with the stale pointer. No path reaches these frees with cmd still pointing at the block freed at 820.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 754,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     754
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these free(cmd) calls (lines 730,736,742,748,754,760,766,772,779,785,796,802,808,814) is reached only in a later loop iteration, and in every block the free is immediately preceded by its own 'len = redisFormatCommand(&cmd,...)' (lines 728,734,740,746,752,758,764,770,776,783,794,800,806,812). On success that call stores a freshly malloc'd buffer (hiredis.c:894), so the block freed at the use line is a new object, not the buffer freed at line 820. The only way cmd could still hold the block freed at 820 is for that redisvFormatCommand to fail (it returns -1 without writing *target, hiredis.c:897-910), but then len==-1 and the benchmark() call in between passes cmd with length (size_t)-1 into createClient:369 -> sdscatlen(sdsMakeRoomFor/memcpy with SIZE_MAX) or into createMissingClients (416) after c->obuf became NULL; benchmark never returns, so the free at the use line cannot execute with the stale pointer. No path reaches these frees with cmd still pointing at the block freed at 820.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 760,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these free(cmd) calls (lines 730,736,742,748,754,760,766,772,779,785,796,802,808,814) is reached only in a later loop iteration, and in every block the free is immediately preceded by its own 'len = redisFormatCommand(&cmd,...)' (lines 728,734,740,746,752,758,764,770,776,783,794,800,806,812). On success that call stores a freshly malloc'd buffer (hiredis.c:894), so the block freed at the use line is a new object, not the buffer freed at line 820. The only way cmd could still hold the block freed at 820 is for that redisvFormatCommand to fail (it returns -1 without writing *target, hiredis.c:897-910), but then len==-1 and the benchmark() call in between passes cmd with length (size_t)-1 into createClient:369 -> sdscatlen(sdsMakeRoomFor/memcpy with SIZE_MAX) or into createMissingClients (416) after c->obuf became NULL; benchmark never returns, so the free at the use line cannot execute with the stale pointer. No path reaches these frees with cmd still pointing at the block freed at 820.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 766,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     766
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these free(cmd) calls (lines 730,736,742,748,754,760,766,772,779,785,796,802,808,814) is reached only in a later loop iteration, and in every block the free is immediately preceded by its own 'len = redisFormatCommand(&cmd,...)' (lines 728,734,740,746,752,758,764,770,776,783,794,800,806,812). On success that call stores a freshly malloc'd buffer (hiredis.c:894), so the block freed at the use line is a new object, not the buffer freed at line 820. The only way cmd could still hold the block freed at 820 is for that redisvFormatCommand to fail (it returns -1 without writing *target, hiredis.c:897-910), but then len==-1 and the benchmark() call in between passes cmd with length (size_t)-1 into createClient:369 -> sdscatlen(sdsMakeRoomFor/memcpy with SIZE_MAX) or into createMissingClients (416) after c->obuf became NULL; benchmark never returns, so the free at the use line cannot execute with the stale pointer. No path reaches these frees with cmd still pointing at the block freed at 820.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 772,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these free(cmd) calls (lines 730,736,742,748,754,760,766,772,779,785,796,802,808,814) is reached only in a later loop iteration, and in every block the free is immediately preceded by its own 'len = redisFormatCommand(&cmd,...)' (lines 728,734,740,746,752,758,764,770,776,783,794,800,806,812). On success that call stores a freshly malloc'd buffer (hiredis.c:894), so the block freed at the use line is a new object, not the buffer freed at line 820. The only way cmd could still hold the block freed at 820 is for that redisvFormatCommand to fail (it returns -1 without writing *target, hiredis.c:897-910), but then len==-1 and the benchmark() call in between passes cmd with length (size_t)-1 into createClient:369 -> sdscatlen(sdsMakeRoomFor/memcpy with SIZE_MAX) or into createMissingClients (416) after c->obuf became NULL; benchmark never returns, so the free at the use line cannot execute with the stale pointer. No path reaches these frees with cmd still pointing at the block freed at 820.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 779,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these free(cmd) calls (lines 730,736,742,748,754,760,766,772,779,785,796,802,808,814) is reached only in a later loop iteration, and in every block the free is immediately preceded by its own 'len = redisFormatCommand(&cmd,...)' (lines 728,734,740,746,752,758,764,770,776,783,794,800,806,812). On success that call stores a freshly malloc'd buffer (hiredis.c:894), so the block freed at the use line is a new object, not the buffer freed at line 820. The only way cmd could still hold the block freed at 820 is for that redisvFormatCommand to fail (it returns -1 without writing *target, hiredis.c:897-910), but then len==-1 and the benchmark() call in between passes cmd with length (size_t)-1 into createClient:369 -> sdscatlen(sdsMakeRoomFor/memcpy with SIZE_MAX) or into createMissingClients (416) after c->obuf became NULL; benchmark never returns, so the free at the use line cannot execute with the stale pointer. No path reaches these frees with cmd still pointing at the block freed at 820.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 785,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     785
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these free(cmd) calls (lines 730,736,742,748,754,760,766,772,779,785,796,802,808,814) is reached only in a later loop iteration, and in every block the free is immediately preceded by its own 'len = redisFormatCommand(&cmd,...)' (lines 728,734,740,746,752,758,764,770,776,783,794,800,806,812). On success that call stores a freshly malloc'd buffer (hiredis.c:894), so the block freed at the use line is a new object, not the buffer freed at line 820. The only way cmd could still hold the block freed at 820 is for that redisvFormatCommand to fail (it returns -1 without writing *target, hiredis.c:897-910), but then len==-1 and the benchmark() call in between passes cmd with length (size_t)-1 into createClient:369 -> sdscatlen(sdsMakeRoomFor/memcpy with SIZE_MAX) or into createMissingClients (416) after c->obuf became NULL; benchmark never returns, so the free at the use line cannot execute with the stale pointer. No path reaches these frees with cmd still pointing at the block freed at 820.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 796,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     796
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these free(cmd) calls (lines 730,736,742,748,754,760,766,772,779,785,796,802,808,814) is reached only in a later loop iteration, and in every block the free is immediately preceded by its own 'len = redisFormatCommand(&cmd,...)' (lines 728,734,740,746,752,758,764,770,776,783,794,800,806,812). On success that call stores a freshly malloc'd buffer (hiredis.c:894), so the block freed at the use line is a new object, not the buffer freed at line 820. The only way cmd could still hold the block freed at 820 is for that redisvFormatCommand to fail (it returns -1 without writing *target, hiredis.c:897-910), but then len==-1 and the benchmark() call in between passes cmd with length (size_t)-1 into createClient:369 -> sdscatlen(sdsMakeRoomFor/memcpy with SIZE_MAX) or into createMissingClients (416) after c->obuf became NULL; benchmark never returns, so the free at the use line cannot execute with the stale pointer. No path reaches these frees with cmd still pointing at the block freed at 820.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 802,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these free(cmd) calls (lines 730,736,742,748,754,760,766,772,779,785,796,802,808,814) is reached only in a later loop iteration, and in every block the free is immediately preceded by its own 'len = redisFormatCommand(&cmd,...)' (lines 728,734,740,746,752,758,764,770,776,783,794,800,806,812). On success that call stores a freshly malloc'd buffer (hiredis.c:894), so the block freed at the use line is a new object, not the buffer freed at line 820. The only way cmd could still hold the block freed at 820 is for that redisvFormatCommand to fail (it returns -1 without writing *target, hiredis.c:897-910), but then len==-1 and the benchmark() call in between passes cmd with length (size_t)-1 into createClient:369 -> sdscatlen(sdsMakeRoomFor/memcpy with SIZE_MAX) or into createMissingClients (416) after c->obuf became NULL; benchmark never returns, so the free at the use line cannot execute with the stale pointer. No path reaches these frees with cmd still pointing at the block freed at 820.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 808,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these free(cmd) calls (lines 730,736,742,748,754,760,766,772,779,785,796,802,808,814) is reached only in a later loop iteration, and in every block the free is immediately preceded by its own 'len = redisFormatCommand(&cmd,...)' (lines 728,734,740,746,752,758,764,770,776,783,794,800,806,812). On success that call stores a freshly malloc'd buffer (hiredis.c:894), so the block freed at the use line is a new object, not the buffer freed at line 820. The only way cmd could still hold the block freed at 820 is for that redisvFormatCommand to fail (it returns -1 without writing *target, hiredis.c:897-910), but then len==-1 and the benchmark() call in between passes cmd with length (size_t)-1 into createClient:369 -> sdscatlen(sdsMakeRoomFor/memcpy with SIZE_MAX) or into createMissingClients (416) after c->obuf became NULL; benchmark never returns, so the free at the use line cannot execute with the stale pointer. No path reaches these frees with cmd still pointing at the block freed at 820.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 814,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these free(cmd) calls (lines 730,736,742,748,754,760,766,772,779,785,796,802,808,814) is reached only in a later loop iteration, and in every block the free is immediately preceded by its own 'len = redisFormatCommand(&cmd,...)' (lines 728,734,740,746,752,758,764,770,776,783,794,800,806,812). On success that call stores a freshly malloc'd buffer (hiredis.c:894), so the block freed at the use line is a new object, not the buffer freed at line 820. The only way cmd could still hold the block freed at 820 is for that redisvFormatCommand to fail (it returns -1 without writing *target, hiredis.c:897-910), but then len==-1 and the benchmark() call in between passes cmd with length (size_t)-1 into createClient:369 -> sdscatlen(sdsMakeRoomFor/memcpy with SIZE_MAX) or into createMissingClients (416) after c->obuf became NULL; benchmark never returns, so the free at the use line cannot execute with the stale pointer. No path reaches these frees with cmd still pointing at the block freed at 820.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 832,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at line 832 is in the mset block and is preceded by 'len = redisFormatCommandArgv(&cmd,21,argv,NULL)' at line 830. On success that stores a fresh buffer in cmd (hiredis.c:969), so line 832 frees a new object, not the buffer freed at 820. If the call fails (hiredis.c:953-955 returns -1 without setting *target) cmd is the dangling buffer freed at 820 but len==-1, so benchmark at 831 enters createClient:369 with (size_t)-1 and dies in sdscatlen's sdsMakeRoomFor/memcpy (or in createMissingClients/the event loop after obuf became NULL); benchmark never returns and line 832 is not reached with the stale pointer.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     381
+    ]
+   ],
+   "id": "U17",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Same path as U1: src/sds.c:376-384 sdscatlen has the same code as the hiredis copy, so the call from createClient:369 with cmd = the buffer freed at main:820 and len=(size_t)-1 reads the freed block at the memcpy of line 381 (main:728's redisFormatCommand fails and leaves *target, i.e. cmd, untouched).",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 683,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "parseOptions: argc becomes 0, config.loop=1 (-l), tests=\",ping,lrange_600,\""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 702,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "argc==0 -> default benchmark suite"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 720,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "first iteration of the do/while loop"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 817,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "test_is_selected(\"lrange_600\") is true"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 818,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "redisFormatCommand succeeds: cmd = fresh buffer B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 820,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "free(B), cmd still points to B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 823,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "mset not selected: no reassignment of cmd"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 836,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "config.loop != 0 -> second iteration"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 727,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "test_is_selected(\"ping\") is true"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 728,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "allocation failure: redisFormatCommand returns -1 without writing *target, cmd stays = freed B, len = -1"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 729,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 468,
+     "function": "benchmark",
+     "kind": "call",
+     "callee": "createClient",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 369,
+     "function": "createClient",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": ""
+    },
+    {
+     "file": "src/sds.c",
+     "line": 381,
+     "function": "sdscatlen",
+     "kind": "use",
+     "callee": "",
+     "note": "memcpy(s+curlen,t,len) reads the freed buffer cmd"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 651.8
+}

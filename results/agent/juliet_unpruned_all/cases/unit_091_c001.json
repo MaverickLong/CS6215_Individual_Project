@@ -1,0 +1,188 @@
+{
+ "id": "unit_091_c001",
+ "subject": "unit_091",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5580,
+  "completion_tokens": 1205
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 14,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     14
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In the only executed iteration of the loop at part_a.c:10-19, the malloc at line 12 succeeds (NULL exits at line 13), data is used at lines 14-15, and only then is it freed at line 17 followed immediately by break at line 18; the loop is never re-entered. So the wmemset at line 14 and the store at line 15 always execute before the free and can never follow it, and no other path reaches them (the second loop at lines 20-26 never goes back to lines 14-15).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In the only executed iteration of the loop at part_a.c:10-19, the malloc at line 12 succeeds (NULL exits at line 13), data is used at lines 14-15, and only then is it freed at line 17 followed immediately by break at line 18; the loop is never re-entered. So the wmemset at line 14 and the store at line 15 always execute before the free and can never follow it, and no other path reaches them (the second loop at lines 20-26 never goes back to lines 14-15).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "data is malloc'ed at part_a.c:12 (malloc failure exits at line 13), freed at line 17, then only 'break' (line 18) intervenes; data is never reassigned or nulled. The second loop at lines 20-26 then calls printWLine(data) with the dangling pointer at line 23. printWLine's NULL check at io.c:21 passes since data is non-NULL, and wprintf(L\"%ls\\n\", line) at io.c:23 dereferences the freed block: a real use after free.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(...) succeeds, data non-NULL (NULL would exit at line 13)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 17,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data); block released"
+    },
+    {
+     "file": "part_a.c",
+     "line": 18,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "break out of the first loop; data still holds the freed pointer"
+    },
+    {
+     "file": "part_a.c",
+     "line": 23,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printWLine",
+     "note": "printWLine(data) with the dangling pointer"
+    },
+    {
+     "file": "io.c",
+     "line": 21,
+     "function": "printWLine",
+     "kind": "condition",
+     "callee": "",
+     "note": "line != NULL is true, data is non-NULL"
+    },
+    {
+     "file": "io.c",
+     "line": 23,
+     "function": "printWLine",
+     "kind": "use",
+     "callee": "",
+     "note": "wprintf reads the string through the freed pointer"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 104.8
+}

@@ -1,0 +1,119 @@
+{
+ "id": "c003",
+ "subject": "sed",
+ "free": {
+  "file": "lib/regcomp.c",
+  "line": 3720,
+  "function": "free_charset"
+ },
+ "common_caller": {
+  "function": "parse_bracket_exp",
+  "file": "lib/regcomp.c"
+ },
+ "status": "submitted",
+ "turns": 9,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 168571,
+  "completion_tokens": 27372
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regcomp.c",
+    "line": 3720,
+    "function": "free_charset",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value6->struct.re_charset_t#3*",
+   "common_caller": {
+    "function": "parse_bracket_exp",
+    "file": "lib/regcomp.c"
+   },
+   "free_chain": [
+    [
+     "parse_bracket_exp",
+     "lib/regcomp.c",
+     3289
+    ],
+    [
+     "free_charset",
+     "lib/regcomp.c",
+     3720
+    ]
+   ],
+   "use_chain": [
+    [
+     "parse_bracket_exp",
+     "lib/regcomp.c",
+     3305
+    ],
+    [
+     "free_charset",
+     "lib/regcomp.c",
+     3720
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "parse_bracket_exp frees mbcset at line 3289 (the 'simple bracket' else branch) and then builds a tree with create_token_tree at 3294. If that call returns NULL (create_token_tree returns NULL when dfa->str_tree_storage_idx == BIN_TREE_STORAGE_SIZE and the re_malloc of a bin_tree_storage_t at 3745 fails; idx starts at BIN_TREE_STORAGE_SIZE per init_dfa line 870, so the very first node creation, which for a pattern such as \"[[:alpha:]]\" is exactly this call, also attempts the allocation), control jumps to parse_bracket_exp_espace (3296/3300) and falls into parse_bracket_exp_free_return, which frees sbcset (3303) and calls free_charset (mbcset) a second time at 3305. mbcset is assigned only once (calloc at 3051) and is never set to NULL or reallocated in between, so the second call receives the already-released re_charset_t. In the non-_LIBC layout char_classes is field 3 (mbchars, range_starts, range_ends, char_classes), i.e. exactly the pointer the frontend tracks. It is non-NULL on this path: with dfa->mb_cur_max == 1 (e.g. C locale) a bracket containing a character class makes nchar_classes == 1 (build_charclass, line 3518-3525) while mbchars/coll_syms/equiv_classes/ranges stay 0, so the test at 3247-3249 is false and the else branch at 3285 freeing mbcset is taken. At the second call, re_free (cset->char_classes) at 3720 loads char_classes again from the freed re_charset_t (nothing reallocated the block in between; create_token_tree failed to allocate anything) and frees the same wctype_t array again: a double free, hence a use after free.",
+   "witness": [
+    {
+     "file": "lib/regcomp.c",
+     "line": 3247,
+     "function": "parse_bracket_exp",
+     "kind": "condition",
+     "callee": "",
+     "note": "bracket with only a character class and dfa->mb_cur_max == 1: nmbchars/ncoll_syms/nequiv_classes/nranges are 0 and the (mb_cur_max > 1 && ...) conjunct is false, so the else branch at 3285 is taken"
+    },
+    {
+     "file": "lib/regcomp.c",
+     "line": 3289,
+     "function": "parse_bracket_exp",
+     "kind": "call",
+     "callee": "free_charset",
+     "note": "first free_charset call: frees mbcset->char_classes (non-NULL, built by build_charclass) and then mbcset itself at 3721"
+    },
+    {
+     "file": "lib/regcomp.c",
+     "line": 3720,
+     "function": "free_charset",
+     "kind": "free",
+     "callee": "",
+     "note": "re_free (cset->char_classes) releases the wctype_t array"
+    },
+    {
+     "file": "lib/regcomp.c",
+     "line": 3295,
+     "function": "parse_bracket_exp",
+     "kind": "condition",
+     "callee": "",
+     "note": "create_token_tree at 3294 returned NULL (bin_tree_storage_t allocation at 3745 failed), so work_tree == NULL and control goes to parse_bracket_exp_espace at 3296"
+    },
+    {
+     "file": "lib/regcomp.c",
+     "line": 3305,
+     "function": "parse_bracket_exp",
+     "kind": "call",
+     "callee": "free_charset",
+     "note": "second free_charset call with the same mbcset, which was never reassigned after its calloc at 3051"
+    },
+    {
+     "file": "lib/regcomp.c",
+     "line": 3720,
+     "function": "free_charset",
+     "kind": "use",
+     "callee": "",
+     "note": "loads cset->char_classes from the already freed re_charset_t and frees the same block a second time: double free"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 692.5
+}

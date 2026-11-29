@@ -1,0 +1,97 @@
+{
+ "id": "unit_015_c002",
+ "subject": "unit_015",
+ "free": {
+  "file": "part_a.c",
+  "line": 55,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9355,
+  "completion_tokens": 803
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 50,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     55
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     50
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the pointer `data` is allocated at line 44 and initialized by the loop at lines 48-52. The stores at lines 50 and 51 are inside that loop, which completes before the free at line 55. After the free (lines 57-61) only an empty statement executes and the function returns; `data` is never used again. Hence the stores always execute before the free, never after it, in every call (func_2 is called once from func_5 at part_a.c:126).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 51,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     55
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     51
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the pointer `data` is allocated at line 44 and initialized by the loop at lines 48-52. The stores at lines 50 and 51 are inside that loop, which completes before the free at line 55. After the free (lines 57-61) only an empty statement executes and the function returns; `data` is never used again. Hence the stores always execute before the free, never after it, in every call (func_2 is called once from func_5 at part_a.c:126).",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 103.3
+}

@@ -1,0 +1,138 @@
+{
+ "id": "unit_052_c001",
+ "subject": "unit_052",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 1,
+ "usage": {
+  "prompt_tokens": 17102,
+  "completion_tokens": 2868
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store data[i] = 5L at part_a.c:18 is inside the initialization loop of the same guarded block, and the free(data) at part_a.c:22 comes after it in straight-line order; there is no control flow from line 22 back to line 18. In any later call of func_1 with globalFive==5, data is overwritten by the fresh malloc at line 12 (a different object), or the process exits at line 13 if malloc returns NULL. Hence line 18 never stores through the freed block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 27,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "globalFive is a global initialized to 5 in io.c:175 and never written, so both if(globalFive==5) blocks (part_a.c:10 and part_a.c:24) are taken in the same call. In the first block data is malloc'ed (line 12) and freed at line 22. Execution then falls to the second block at line 24 with data still holding the freed pointer (it is never reassigned to NULL or a new allocation after line 22). The load data[0] at line 27 therefore reads a freed block.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 10,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "globalFive==5 is true (globalFive is 5 and never modified)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(long)); succeeds (failure exits at line 13)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 24,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "second if(globalFive==5) is also true, data is still the freed pointer"
+    },
+    {
+     "file": "part_a.c",
+     "line": 27,
+     "function": "func_1",
+     "kind": "use",
+     "callee": "",
+     "note": "load data[0] from the freed block, passed to printLongLine"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 249.1
+}

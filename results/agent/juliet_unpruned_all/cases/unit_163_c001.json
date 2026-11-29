@@ -1,0 +1,188 @@
+{
+ "id": "unit_163_c001",
+ "subject": "unit_163",
+ "free": {
+  "file": "part_a.c",
+  "line": 18,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 13772,
+  "completion_tokens": 1620
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 is the memset(data,'A',99) at part_a.c:15, which runs on the straight-line path before free(data) at part_a.c:18. func_1 has no loop and is not re-entered, so there is no execution in which the free precedes the memset. The switch(6)/case 6 at part_a.c:10-12 is unconditional, so line 15 always precedes line 18.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 16,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     16
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U2 is the store data[100-1]='\\0' at part_a.c:16, which executes before free(data) at part_a.c:18 with no loop back to it in func_1. The block is freed only after this store, so the store can never access freed memory.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     29
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "data is malloc'd at part_a.c:13, freed at part_a.c:18, and then the same pointer value is passed unmodified to printLine at part_a.c:29 (switch(7)/case 7 is unconditional). printLine's non-NULL check at io.c:13 passes because data is a non-null dangling pointer, and printf(\"%s\\n\", line) at io.c:15 reads the freed block.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 13,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(char)); data != NULL guaranteed by exit(-1) at line 14"
+    },
+    {
+     "file": "part_a.c",
+     "line": 18,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the 100-byte block; data is not nullified or reassigned"
+    },
+    {
+     "file": "part_a.c",
+     "line": 25,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "switch(7) selects case 7 (line 27), so control reaches line 29"
+    },
+    {
+     "file": "part_a.c",
+     "line": 29,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printLine",
+     "note": "printLine(data) passes the dangling pointer"
+    },
+    {
+     "file": "io.c",
+     "line": 13,
+     "function": "printLine",
+     "kind": "condition",
+     "callee": "",
+     "note": "line != NULL is true: the freed pointer is non-null"
+    },
+    {
+     "file": "io.c",
+     "line": 15,
+     "function": "printLine",
+     "kind": "use",
+     "callee": "",
+     "note": "printf(\"%s\\n\", line) dereferences the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 198.3
+}

@@ -1,0 +1,233 @@
+{
+ "id": "c001",
+ "subject": "sed",
+ "free": {
+  "file": "lib/regcomp.c",
+  "line": 1733,
+  "function": "calc_eclosure_iter"
+ },
+ "common_caller": {
+  "function": "calc_eclosure_iter",
+  "file": "lib/regcomp.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 76272,
+  "completion_tokens": 21125
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regex_internal.c",
+    "line": 1215,
+    "function": "re_node_set_merge",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local45->struct.re_node_set#2*",
+   "common_caller": {
+    "function": "calc_eclosure_iter",
+    "file": "lib/regcomp.c"
+   },
+   "free_chain": [
+    [
+     "calc_eclosure_iter",
+     "lib/regcomp.c",
+     1733
+    ]
+   ],
+   "use_chain": [
+    [
+     "calc_eclosure_iter",
+     "lib/regcomp.c",
+     1727
+    ],
+    [
+     "re_node_set_merge",
+     "lib/regex_internal.c",
+     1215
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at lib/regcomp.c:1733 (re_node_set_free(&eclosure_elem) == re_free(eclosure_elem.elems), regex_internal.h:712) is the last statement of the loop body of the for-loop at 1705; the merge uses at 1727 can only be reached from it through the back edge of that loop (or through another invocation of the function), never in the same iteration. In every iteration that reaches 1727 the location eclosure_elem.elems has been overwritten first: either by the recursive call at 1720, which stores that frame's own freshly allocated eclosure (alloc at 1683, *new_set = eclosure at 1745), or by the shallow copy dfa->eclosures[edest] at 1725. The freed buffer is never stored in dfa->eclosures: line 1744 stores a frame's buffer only when the node is complete (or root), and in exactly that case the check at 1730 finds dfa->eclosures[edest].nelem != 0 and does not free it; the free at 1733 happens only when the callee took 'incomplete && !root' and set only dfa->eclosures[node].nelem = 0 (1742), leaving the buffer reachable nowhere else. A node is only computed while its eclosures entry has nelem == 0 (1656, 1718) and keeps non-zero nelem once complete, so no eclosures entry can hold a freed buffer either. Additionally re_node_set_merge reallocates dest->elems (1205-1209) and copies only Idx values. Hence on every path the pointers read at regex_internal.c:1215/1225/1227/1228/1237 belong to a live buffer different from the one freed at 1733.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regex_internal.c",
+    "line": 1225,
+    "function": "re_node_set_merge",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local45->struct.re_node_set#2*",
+   "common_caller": {
+    "function": "calc_eclosure_iter",
+    "file": "lib/regcomp.c"
+   },
+   "free_chain": [
+    [
+     "calc_eclosure_iter",
+     "lib/regcomp.c",
+     1733
+    ]
+   ],
+   "use_chain": [
+    [
+     "calc_eclosure_iter",
+     "lib/regcomp.c",
+     1727
+    ],
+    [
+     "re_node_set_merge",
+     "lib/regex_internal.c",
+     1225
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at lib/regcomp.c:1733 (re_node_set_free(&eclosure_elem) == re_free(eclosure_elem.elems), regex_internal.h:712) is the last statement of the loop body of the for-loop at 1705; the merge uses at 1727 can only be reached from it through the back edge of that loop (or through another invocation of the function), never in the same iteration. In every iteration that reaches 1727 the location eclosure_elem.elems has been overwritten first: either by the recursive call at 1720, which stores that frame's own freshly allocated eclosure (alloc at 1683, *new_set = eclosure at 1745), or by the shallow copy dfa->eclosures[edest] at 1725. The freed buffer is never stored in dfa->eclosures: line 1744 stores a frame's buffer only when the node is complete (or root), and in exactly that case the check at 1730 finds dfa->eclosures[edest].nelem != 0 and does not free it; the free at 1733 happens only when the callee took 'incomplete && !root' and set only dfa->eclosures[node].nelem = 0 (1742), leaving the buffer reachable nowhere else. A node is only computed while its eclosures entry has nelem == 0 (1656, 1718) and keeps non-zero nelem once complete, so no eclosures entry can hold a freed buffer either. Additionally re_node_set_merge reallocates dest->elems (1205-1209) and copies only Idx values. Hence on every path the pointers read at regex_internal.c:1215/1225/1227/1228/1237 belong to a live buffer different from the one freed at 1733.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regex_internal.c",
+    "line": 1227,
+    "function": "re_node_set_merge",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local45->struct.re_node_set#2*",
+   "common_caller": {
+    "function": "calc_eclosure_iter",
+    "file": "lib/regcomp.c"
+   },
+   "free_chain": [
+    [
+     "calc_eclosure_iter",
+     "lib/regcomp.c",
+     1733
+    ]
+   ],
+   "use_chain": [
+    [
+     "calc_eclosure_iter",
+     "lib/regcomp.c",
+     1727
+    ],
+    [
+     "re_node_set_merge",
+     "lib/regex_internal.c",
+     1227
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at lib/regcomp.c:1733 (re_node_set_free(&eclosure_elem) == re_free(eclosure_elem.elems), regex_internal.h:712) is the last statement of the loop body of the for-loop at 1705; the merge uses at 1727 can only be reached from it through the back edge of that loop (or through another invocation of the function), never in the same iteration. In every iteration that reaches 1727 the location eclosure_elem.elems has been overwritten first: either by the recursive call at 1720, which stores that frame's own freshly allocated eclosure (alloc at 1683, *new_set = eclosure at 1745), or by the shallow copy dfa->eclosures[edest] at 1725. The freed buffer is never stored in dfa->eclosures: line 1744 stores a frame's buffer only when the node is complete (or root), and in exactly that case the check at 1730 finds dfa->eclosures[edest].nelem != 0 and does not free it; the free at 1733 happens only when the callee took 'incomplete && !root' and set only dfa->eclosures[node].nelem = 0 (1742), leaving the buffer reachable nowhere else. A node is only computed while its eclosures entry has nelem == 0 (1656, 1718) and keeps non-zero nelem once complete, so no eclosures entry can hold a freed buffer either. Additionally re_node_set_merge reallocates dest->elems (1205-1209) and copies only Idx values. Hence on every path the pointers read at regex_internal.c:1215/1225/1227/1228/1237 belong to a live buffer different from the one freed at 1733.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regex_internal.c",
+    "line": 1228,
+    "function": "re_node_set_merge",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local45->struct.re_node_set#2*",
+   "common_caller": {
+    "function": "calc_eclosure_iter",
+    "file": "lib/regcomp.c"
+   },
+   "free_chain": [
+    [
+     "calc_eclosure_iter",
+     "lib/regcomp.c",
+     1733
+    ]
+   ],
+   "use_chain": [
+    [
+     "calc_eclosure_iter",
+     "lib/regcomp.c",
+     1727
+    ],
+    [
+     "re_node_set_merge",
+     "lib/regex_internal.c",
+     1228
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at lib/regcomp.c:1733 (re_node_set_free(&eclosure_elem) == re_free(eclosure_elem.elems), regex_internal.h:712) is the last statement of the loop body of the for-loop at 1705; the merge uses at 1727 can only be reached from it through the back edge of that loop (or through another invocation of the function), never in the same iteration. In every iteration that reaches 1727 the location eclosure_elem.elems has been overwritten first: either by the recursive call at 1720, which stores that frame's own freshly allocated eclosure (alloc at 1683, *new_set = eclosure at 1745), or by the shallow copy dfa->eclosures[edest] at 1725. The freed buffer is never stored in dfa->eclosures: line 1744 stores a frame's buffer only when the node is complete (or root), and in exactly that case the check at 1730 finds dfa->eclosures[edest].nelem != 0 and does not free it; the free at 1733 happens only when the callee took 'incomplete && !root' and set only dfa->eclosures[node].nelem = 0 (1742), leaving the buffer reachable nowhere else. A node is only computed while its eclosures entry has nelem == 0 (1656, 1718) and keeps non-zero nelem once complete, so no eclosures entry can hold a freed buffer either. Additionally re_node_set_merge reallocates dest->elems (1205-1209) and copies only Idx values. Hence on every path the pointers read at regex_internal.c:1215/1225/1227/1228/1237 belong to a live buffer different from the one freed at 1733.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regex_internal.c",
+    "line": 1237,
+    "function": "re_node_set_merge",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local45->struct.re_node_set#2*",
+   "common_caller": {
+    "function": "calc_eclosure_iter",
+    "file": "lib/regcomp.c"
+   },
+   "free_chain": [
+    [
+     "calc_eclosure_iter",
+     "lib/regcomp.c",
+     1733
+    ]
+   ],
+   "use_chain": [
+    [
+     "calc_eclosure_iter",
+     "lib/regcomp.c",
+     1727
+    ],
+    [
+     "re_node_set_merge",
+     "lib/regex_internal.c",
+     1237
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at lib/regcomp.c:1733 (re_node_set_free(&eclosure_elem) == re_free(eclosure_elem.elems), regex_internal.h:712) is the last statement of the loop body of the for-loop at 1705; the merge uses at 1727 can only be reached from it through the back edge of that loop (or through another invocation of the function), never in the same iteration. In every iteration that reaches 1727 the location eclosure_elem.elems has been overwritten first: either by the recursive call at 1720, which stores that frame's own freshly allocated eclosure (alloc at 1683, *new_set = eclosure at 1745), or by the shallow copy dfa->eclosures[edest] at 1725. The freed buffer is never stored in dfa->eclosures: line 1744 stores a frame's buffer only when the node is complete (or root), and in exactly that case the check at 1730 finds dfa->eclosures[edest].nelem != 0 and does not free it; the free at 1733 happens only when the callee took 'incomplete && !root' and set only dfa->eclosures[node].nelem = 0 (1742), leaving the buffer reachable nowhere else. A node is only computed while its eclosures entry has nelem == 0 (1656, 1718) and keeps non-zero nelem once complete, so no eclosures entry can hold a freed buffer either. Additionally re_node_set_merge reallocates dest->elems (1205-1209) and copies only Idx values. Hence on every path the pointers read at regex_internal.c:1215/1225/1227/1228/1237 belong to a live buffer different from the one freed at 1733.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 519.1
+}

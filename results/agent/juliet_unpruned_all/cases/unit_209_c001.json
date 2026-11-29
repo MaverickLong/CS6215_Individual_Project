@@ -1,0 +1,97 @@
+{
+ "id": "unit_209_c001",
+ "subject": "unit_209",
+ "free": {
+  "file": "part_a.c",
+  "line": 20,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5285,
+  "completion_tokens": 441
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     20
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the block is allocated at part_a.c:15, used at part_a.c:17 (wmemset) and part_a.c:18 (store of terminator), and only then freed at part_a.c:20. The function has no loops, labels or gotos (lines 8-32), so the uses at 17 and 18 execute strictly before the free in every execution; the free at line 20 is the last use of the pointer and after it execution falls through to the if(staticFalse) block (lines 22-31), which never touches data. No path exists on which the use follows the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     20
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the block is allocated at part_a.c:15, used at part_a.c:17 (wmemset) and part_a.c:18 (store of terminator), and only then freed at part_a.c:20. The function has no loops, labels or gotos (lines 8-32), so the uses at 17 and 18 execute strictly before the free in every execution; the free at line 20 is the last use of the pointer and after it execution falls through to the if(staticFalse) block (lines 22-31), which never touches data. No path exists on which the use follows the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 25.0
+}

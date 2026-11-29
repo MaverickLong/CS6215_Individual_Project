@@ -1,0 +1,1946 @@
+{
+ "id": "c105",
+ "subject": "redis",
+ "free": {
+  "file": "src/sds.c",
+  "line": 157,
+  "function": "sdsfree"
+ },
+ "common_caller": {
+  "function": "luaRedisGenericCommand",
+  "file": "src/scripting.c"
+ },
+ "status": "submitted",
+ "turns": 20,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 943058,
+  "completion_tokens": 57390
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 161,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     161
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The free (scripting.c:612 -> decrRefCount object.c:305 -> freeStringObject object.c:239 -> sdsfree sds.c:157) releases o->ptr of the robj c->argv[j] only when o->refcount==1 and o->type==OBJ_STRING. The uses in dict.c are reached through decrRefCount object.c:307 (OBJ_SET branch) of the same SSA load c->argv[j] on another loop iteration of the cleanup at scripting.c:595-614. The two iterations must supply the same robj pointer. That cannot happen with refcount 1: each argv slot is built independently at scripting.c:407-417 (cache slot j is taken and set to NULL at 411-412, otherwise createStringObject at 416 makes a fresh object), shared integer robjs handed out by tryObjectEncoding keep a permanent base reference plus one reference per argument (object.c:96-100, 391-399), and objects stored in a DB/set carry their own incremented reference (e.g. dbAdd duplicates the key sds at db.c:158, setTypeAdd increfs at t_set.c:56-58), so such an object is not freed at 612. Rewrites of c->argv (rewriteClientCommandVector networking.c:1643-1667, replaceClientCommandVector networking.c:1671-1678, geo.c:419-449, t_set.c:455/596, t_list.c:907, db.c:973) incref the objects they move before decrefing the old vector, so they do not create a second refcount-1 alias. Thus at the dict.c use the object is a different robj that was never freed at sds.c:157.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 162,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     162
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The free (scripting.c:612 -> decrRefCount object.c:305 -> freeStringObject object.c:239 -> sdsfree sds.c:157) releases o->ptr of the robj c->argv[j] only when o->refcount==1 and o->type==OBJ_STRING. The uses in dict.c are reached through decrRefCount object.c:307 (OBJ_SET branch) of the same SSA load c->argv[j] on another loop iteration of the cleanup at scripting.c:595-614. The two iterations must supply the same robj pointer. That cannot happen with refcount 1: each argv slot is built independently at scripting.c:407-417 (cache slot j is taken and set to NULL at 411-412, otherwise createStringObject at 416 makes a fresh object), shared integer robjs handed out by tryObjectEncoding keep a permanent base reference plus one reference per argument (object.c:96-100, 391-399), and objects stored in a DB/set carry their own incremented reference (e.g. dbAdd duplicates the key sds at db.c:158, setTypeAdd increfs at t_set.c:56-58), so such an object is not freed at 612. Rewrites of c->argv (rewriteClientCommandVector networking.c:1643-1667, replaceClientCommandVector networking.c:1671-1678, geo.c:419-449, t_set.c:455/596, t_list.c:907, db.c:973) incref the objects they move before decrefing the old vector, so they do not create a second refcount-1 alias. Thus at the dict.c use the object is a different robj that was never freed at sds.c:157.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 163,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     163
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The free (scripting.c:612 -> decrRefCount object.c:305 -> freeStringObject object.c:239 -> sdsfree sds.c:157) releases o->ptr of the robj c->argv[j] only when o->refcount==1 and o->type==OBJ_STRING. The uses in dict.c are reached through decrRefCount object.c:307 (OBJ_SET branch) of the same SSA load c->argv[j] on another loop iteration of the cleanup at scripting.c:595-614. The two iterations must supply the same robj pointer. That cannot happen with refcount 1: each argv slot is built independently at scripting.c:407-417 (cache slot j is taken and set to NULL at 411-412, otherwise createStringObject at 416 makes a fresh object), shared integer robjs handed out by tryObjectEncoding keep a permanent base reference plus one reference per argument (object.c:96-100, 391-399), and objects stored in a DB/set carry their own incremented reference (e.g. dbAdd duplicates the key sds at db.c:158, setTypeAdd increfs at t_set.c:56-58), so such an object is not freed at 612. Rewrites of c->argv (rewriteClientCommandVector networking.c:1643-1667, replaceClientCommandVector networking.c:1671-1678, geo.c:419-449, t_set.c:455/596, t_list.c:907, db.c:973) incref the objects they move before decrefing the old vector, so they do not create a second refcount-1 alias. Thus at the dict.c use the object is a different robj that was never freed at sds.c:157.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 164,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     164
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The free (scripting.c:612 -> decrRefCount object.c:305 -> freeStringObject object.c:239 -> sdsfree sds.c:157) releases o->ptr of the robj c->argv[j] only when o->refcount==1 and o->type==OBJ_STRING. The uses in dict.c are reached through decrRefCount object.c:307 (OBJ_SET branch) of the same SSA load c->argv[j] on another loop iteration of the cleanup at scripting.c:595-614. The two iterations must supply the same robj pointer. That cannot happen with refcount 1: each argv slot is built independently at scripting.c:407-417 (cache slot j is taken and set to NULL at 411-412, otherwise createStringObject at 416 makes a fresh object), shared integer robjs handed out by tryObjectEncoding keep a permanent base reference plus one reference per argument (object.c:96-100, 391-399), and objects stored in a DB/set carry their own incremented reference (e.g. dbAdd duplicates the key sds at db.c:158, setTypeAdd increfs at t_set.c:56-58), so such an object is not freed at 612. Rewrites of c->argv (rewriteClientCommandVector networking.c:1643-1667, replaceClientCommandVector networking.c:1671-1678, geo.c:419-449, t_set.c:455/596, t_list.c:907, db.c:973) incref the objects they move before decrefing the old vector, so they do not create a second refcount-1 alias. Thus at the dict.c use the object is a different robj that was never freed at sds.c:157.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 462,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     462
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The free (scripting.c:612 -> decrRefCount object.c:305 -> freeStringObject object.c:239 -> sdsfree sds.c:157) releases o->ptr of the robj c->argv[j] only when o->refcount==1 and o->type==OBJ_STRING. The uses in dict.c are reached through decrRefCount object.c:307 (OBJ_SET branch) of the same SSA load c->argv[j] on another loop iteration of the cleanup at scripting.c:595-614. The two iterations must supply the same robj pointer. That cannot happen with refcount 1: each argv slot is built independently at scripting.c:407-417 (cache slot j is taken and set to NULL at 411-412, otherwise createStringObject at 416 makes a fresh object), shared integer robjs handed out by tryObjectEncoding keep a permanent base reference plus one reference per argument (object.c:96-100, 391-399), and objects stored in a DB/set carry their own incremented reference (e.g. dbAdd duplicates the key sds at db.c:158, setTypeAdd increfs at t_set.c:56-58), so such an object is not freed at 612. Rewrites of c->argv (rewriteClientCommandVector networking.c:1643-1667, replaceClientCommandVector networking.c:1671-1678, geo.c:419-449, t_set.c:455/596, t_list.c:907, db.c:973) incref the objects they move before decrefing the old vector, so they do not create a second refcount-1 alias. Thus at the dict.c use the object is a different robj that was never freed at sds.c:157.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 465,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     465
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The free (scripting.c:612 -> decrRefCount object.c:305 -> freeStringObject object.c:239 -> sdsfree sds.c:157) releases o->ptr of the robj c->argv[j] only when o->refcount==1 and o->type==OBJ_STRING. The uses in dict.c are reached through decrRefCount object.c:307 (OBJ_SET branch) of the same SSA load c->argv[j] on another loop iteration of the cleanup at scripting.c:595-614. The two iterations must supply the same robj pointer. That cannot happen with refcount 1: each argv slot is built independently at scripting.c:407-417 (cache slot j is taken and set to NULL at 411-412, otherwise createStringObject at 416 makes a fresh object), shared integer robjs handed out by tryObjectEncoding keep a permanent base reference plus one reference per argument (object.c:96-100, 391-399), and objects stored in a DB/set carry their own incremented reference (e.g. dbAdd duplicates the key sds at db.c:158, setTypeAdd increfs at t_set.c:56-58), so such an object is not freed at 612. Rewrites of c->argv (rewriteClientCommandVector networking.c:1643-1667, replaceClientCommandVector networking.c:1671-1678, geo.c:419-449, t_set.c:455/596, t_list.c:907, db.c:973) incref the objects they move before decrefing the old vector, so they do not create a second refcount-1 alias. Thus at the dict.c use the object is a different robj that was never freed at sds.c:157.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 467,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     467
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The free (scripting.c:612 -> decrRefCount object.c:305 -> freeStringObject object.c:239 -> sdsfree sds.c:157) releases o->ptr of the robj c->argv[j] only when o->refcount==1 and o->type==OBJ_STRING. The uses in dict.c are reached through decrRefCount object.c:307 (OBJ_SET branch) of the same SSA load c->argv[j] on another loop iteration of the cleanup at scripting.c:595-614. The two iterations must supply the same robj pointer. That cannot happen with refcount 1: each argv slot is built independently at scripting.c:407-417 (cache slot j is taken and set to NULL at 411-412, otherwise createStringObject at 416 makes a fresh object), shared integer robjs handed out by tryObjectEncoding keep a permanent base reference plus one reference per argument (object.c:96-100, 391-399), and objects stored in a DB/set carry their own incremented reference (e.g. dbAdd duplicates the key sds at db.c:158, setTypeAdd increfs at t_set.c:56-58), so such an object is not freed at 612. Rewrites of c->argv (rewriteClientCommandVector networking.c:1643-1667, replaceClientCommandVector networking.c:1671-1678, geo.c:419-449, t_set.c:455/596, t_list.c:907, db.c:973) incref the objects they move before decrefing the old vector, so they do not create a second refcount-1 alias. Thus at the dict.c use the object is a different robj that was never freed at sds.c:157.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 470,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     470
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The free (scripting.c:612 -> decrRefCount object.c:305 -> freeStringObject object.c:239 -> sdsfree sds.c:157) releases o->ptr of the robj c->argv[j] only when o->refcount==1 and o->type==OBJ_STRING. The uses in dict.c are reached through decrRefCount object.c:307 (OBJ_SET branch) of the same SSA load c->argv[j] on another loop iteration of the cleanup at scripting.c:595-614. The two iterations must supply the same robj pointer. That cannot happen with refcount 1: each argv slot is built independently at scripting.c:407-417 (cache slot j is taken and set to NULL at 411-412, otherwise createStringObject at 416 makes a fresh object), shared integer robjs handed out by tryObjectEncoding keep a permanent base reference plus one reference per argument (object.c:96-100, 391-399), and objects stored in a DB/set carry their own incremented reference (e.g. dbAdd duplicates the key sds at db.c:158, setTypeAdd increfs at t_set.c:56-58), so such an object is not freed at 612. Rewrites of c->argv (rewriteClientCommandVector networking.c:1643-1667, replaceClientCommandVector networking.c:1671-1678, geo.c:419-449, t_set.c:455/596, t_list.c:907, db.c:973) incref the objects they move before decrefing the old vector, so they do not create a second refcount-1 alias. Thus at the dict.c use the object is a different robj that was never freed at sds.c:157.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 471,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     471
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The free (scripting.c:612 -> decrRefCount object.c:305 -> freeStringObject object.c:239 -> sdsfree sds.c:157) releases o->ptr of the robj c->argv[j] only when o->refcount==1 and o->type==OBJ_STRING. The uses in dict.c are reached through decrRefCount object.c:307 (OBJ_SET branch) of the same SSA load c->argv[j] on another loop iteration of the cleanup at scripting.c:595-614. The two iterations must supply the same robj pointer. That cannot happen with refcount 1: each argv slot is built independently at scripting.c:407-417 (cache slot j is taken and set to NULL at 411-412, otherwise createStringObject at 416 makes a fresh object), shared integer robjs handed out by tryObjectEncoding keep a permanent base reference plus one reference per argument (object.c:96-100, 391-399), and objects stored in a DB/set carry their own incremented reference (e.g. dbAdd duplicates the key sds at db.c:158, setTypeAdd increfs at t_set.c:56-58), so such an object is not freed at 612. Rewrites of c->argv (rewriteClientCommandVector networking.c:1643-1667, replaceClientCommandVector networking.c:1671-1678, geo.c:419-449, t_set.c:455/596, t_list.c:907, db.c:973) incref the objects they move before decrefing the old vector, so they do not create a second refcount-1 alias. Thus at the dict.c use the object is a different robj that was never freed at sds.c:157.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 473,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     473
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The free (scripting.c:612 -> decrRefCount object.c:305 -> freeStringObject object.c:239 -> sdsfree sds.c:157) releases o->ptr of the robj c->argv[j] only when o->refcount==1 and o->type==OBJ_STRING. The uses in dict.c are reached through decrRefCount object.c:307 (OBJ_SET branch) of the same SSA load c->argv[j] on another loop iteration of the cleanup at scripting.c:595-614. The two iterations must supply the same robj pointer. That cannot happen with refcount 1: each argv slot is built independently at scripting.c:407-417 (cache slot j is taken and set to NULL at 411-412, otherwise createStringObject at 416 makes a fresh object), shared integer robjs handed out by tryObjectEncoding keep a permanent base reference plus one reference per argument (object.c:96-100, 391-399), and objects stored in a DB/set carry their own incremented reference (e.g. dbAdd duplicates the key sds at db.c:158, setTypeAdd increfs at t_set.c:56-58), so such an object is not freed at 612. Rewrites of c->argv (rewriteClientCommandVector networking.c:1643-1667, replaceClientCommandVector networking.c:1671-1678, geo.c:419-449, t_set.c:455/596, t_list.c:907, db.c:973) incref the objects they move before decrefing the old vector, so they do not create a second refcount-1 alias. Thus at the dict.c use the object is a different robj that was never freed at sds.c:157.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 478,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     478
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The free (scripting.c:612 -> decrRefCount object.c:305 -> freeStringObject object.c:239 -> sdsfree sds.c:157) releases o->ptr of the robj c->argv[j] only when o->refcount==1 and o->type==OBJ_STRING. The uses in dict.c are reached through decrRefCount object.c:307 (OBJ_SET branch) of the same SSA load c->argv[j] on another loop iteration of the cleanup at scripting.c:595-614. The two iterations must supply the same robj pointer. That cannot happen with refcount 1: each argv slot is built independently at scripting.c:407-417 (cache slot j is taken and set to NULL at 411-412, otherwise createStringObject at 416 makes a fresh object), shared integer robjs handed out by tryObjectEncoding keep a permanent base reference plus one reference per argument (object.c:96-100, 391-399), and objects stored in a DB/set carry their own incremented reference (e.g. dbAdd duplicates the key sds at db.c:158, setTypeAdd increfs at t_set.c:56-58), so such an object is not freed at 612. Rewrites of c->argv (rewriteClientCommandVector networking.c:1643-1667, replaceClientCommandVector networking.c:1671-1678, geo.c:419-449, t_set.c:455/596, t_list.c:907, db.c:973) incref the objects they move before decrefing the old vector, so they do not create a second refcount-1 alias. Thus at the dict.c use the object is a different robj that was never freed at sds.c:157.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 246,
+    "function": "freeListObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "U12 (object.c:246 quicklistRelease) and U13/U14 (object.c:256 dictRelease / object.c:259 zfree) are the OBJ_LIST/OBJ_SET branches of the same decrRefCount call at scripting.c:612. A given robj has one type, so the same object cannot first take the OBJ_STRING free path (object.c:305, the only path to sdsfree sds.c:157) and later the OBJ_LIST/OBJ_SET path; reaching them requires a second cleanup-loop iteration with the same c->argv[j] pointer, and the build at scripting.c:407-417 gives each position a distinct object (cache slot j is consumed and NULLed) while objects provably kept alive elsewhere (DB/set references via incrRefCount, shared integer objects) never satisfy o->refcount==1 and are therefore not freed at 612.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 256,
+    "function": "freeSetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "U12 (object.c:246 quicklistRelease) and U13/U14 (object.c:256 dictRelease / object.c:259 zfree) are the OBJ_LIST/OBJ_SET branches of the same decrRefCount call at scripting.c:612. A given robj has one type, so the same object cannot first take the OBJ_STRING free path (object.c:305, the only path to sdsfree sds.c:157) and later the OBJ_LIST/OBJ_SET path; reaching them requires a second cleanup-loop iteration with the same c->argv[j] pointer, and the build at scripting.c:407-417 gives each position a distinct object (cache slot j is consumed and NULLed) while objects provably kept alive elsewhere (DB/set references via incrRefCount, shared integer objects) never satisfy o->refcount==1 and are therefore not freed at 612.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 259,
+    "function": "freeSetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "U12 (object.c:246 quicklistRelease) and U13/U14 (object.c:256 dictRelease / object.c:259 zfree) are the OBJ_LIST/OBJ_SET branches of the same decrRefCount call at scripting.c:612. A given robj has one type, so the same object cannot first take the OBJ_STRING free path (object.c:305, the only path to sdsfree sds.c:157) and later the OBJ_LIST/OBJ_SET path; reaching them requires a second cleanup-loop iteration with the same c->argv[j] pointer, and the build at scripting.c:407-417 gives each position a distinct object (cache slot j is consumed and NULLed) while objects provably kept alive elsewhere (DB/set references via incrRefCount, shared integer objects) never satisfy o->refcount==1 and are therefore not freed at 612.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 271,
+    "function": "freeZsetObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     271
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "These are the OBJ_ZSET branch of decrRefCount at scripting.c:612 (object.c:308 -> freeZsetObject object.c:271-276). The only free of a string block is the OBJ_STRING branch (object.c:305 -> object.c:239 -> sds.c:157). For the zset branch to touch the freed robj, the same c->argv[j] value would have to be decrRefCount'ed again later in the cleanup loop (scripting.c:595-614) after having been freed as a string. Each argv position is an independent object (scripting.c:407-417: per-index cache slot consumed and NULLed, else a fresh createStringObject), objects with refcount 1 are the only ones freed at 612, and objects stored in the DB or in sets are incrRefCount'ed (db.c:158/190, t_set.c:56-58, t_zset.c zsetAdd sdsdup), so no second refcount-1 alias of the same robj exists. The zset freed at object.c:271 is therefore a different object.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 272,
+    "function": "freeZsetObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     272
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "These are the OBJ_ZSET branch of decrRefCount at scripting.c:612 (object.c:308 -> freeZsetObject object.c:271-276). The only free of a string block is the OBJ_STRING branch (object.c:305 -> object.c:239 -> sds.c:157). For the zset branch to touch the freed robj, the same c->argv[j] value would have to be decrRefCount'ed again later in the cleanup loop (scripting.c:595-614) after having been freed as a string. Each argv position is an independent object (scripting.c:407-417: per-index cache slot consumed and NULLed, else a fresh createStringObject), objects with refcount 1 are the only ones freed at 612, and objects stored in the DB or in sets are incrRefCount'ed (db.c:158/190, t_set.c:56-58, t_zset.c zsetAdd sdsdup), so no second refcount-1 alias of the same robj exists. The zset freed at object.c:271 is therefore a different object.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 273,
+    "function": "freeZsetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "These are the OBJ_ZSET branch of decrRefCount at scripting.c:612 (object.c:308 -> freeZsetObject object.c:271-276). The only free of a string block is the OBJ_STRING branch (object.c:305 -> object.c:239 -> sds.c:157). For the zset branch to touch the freed robj, the same c->argv[j] value would have to be decrRefCount'ed again later in the cleanup loop (scripting.c:595-614) after having been freed as a string. Each argv position is an independent object (scripting.c:407-417: per-index cache slot consumed and NULLed, else a fresh createStringObject), objects with refcount 1 are the only ones freed at 612, and objects stored in the DB or in sets are incrRefCount'ed (db.c:158/190, t_set.c:56-58, t_zset.c zsetAdd sdsdup), so no second refcount-1 alias of the same robj exists. The zset freed at object.c:271 is therefore a different object.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 276,
+    "function": "freeZsetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "These are the OBJ_ZSET branch of decrRefCount at scripting.c:612 (object.c:308 -> freeZsetObject object.c:271-276). The only free of a string block is the OBJ_STRING branch (object.c:305 -> object.c:239 -> sds.c:157). For the zset branch to touch the freed robj, the same c->argv[j] value would have to be decrRefCount'ed again later in the cleanup loop (scripting.c:595-614) after having been freed as a string. Each argv position is an independent object (scripting.c:407-417: per-index cache slot consumed and NULLed, else a fresh createStringObject), objects with refcount 1 are the only ones freed at 612, and objects stored in the DB or in sets are incrRefCount'ed (db.c:158/190, t_set.c:56-58, t_zset.c zsetAdd sdsdup), so no second refcount-1 alias of the same robj exists. The zset freed at object.c:271 is therefore a different object.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 286,
+    "function": "freeHashObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "OBJ_HASH branch of decrRefCount (object.c:309 -> freeHashObject object.c:286/289) of the same per-iteration load c->argv[j]. Same argument as for the other type branches: decrRefCount at scripting.c:612 frees o only when refcount==1 and type/encoding select the string branch; a later iteration processing the same robj is impossible because every argv slot is a distinct object (scripting.c:407-417 consumes and NULLs the per-index cache entry or creates a fresh object) and any object with an additional owner (DB value, set member, shared integer) has refcount>1 and is not freed at 612 (incrRefCount is done at db.c:190, t_set.c:56-58, object.c:96-100/397-399).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 289,
+    "function": "freeHashObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "OBJ_HASH branch of decrRefCount (object.c:309 -> freeHashObject object.c:286/289) of the same per-iteration load c->argv[j]. Same argument as for the other type branches: decrRefCount at scripting.c:612 frees o only when refcount==1 and type/encoding select the string branch; a later iteration processing the same robj is impossible because every argv slot is a distinct object (scripting.c:407-417 consumes and NULLs the per-index cache entry or creates a fresh object) and any object with an additional owner (DB value, set member, shared integer) has refcount>1 and is not freed at 612 (incrRefCount is done at db.c:190, t_set.c:56-58, object.c:96-100/397-399).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 159,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     159
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "These are the quicklistRelease dereferences reached through freeListObject (object.c:246) from the OBJ_LIST branch at scripting.c:612. The freed sds at sds.c:157 belongs to a robj freed via the OBJ_STRING branch (object.c:305 -> freeStringObject object.c:239). The list brancd touches c->argv[j]->ptr of a robj that is a different object: within one call of decrRefCount only one type branch runs, and a later iteration of the cleanup loop (scripting.c:595-614) loads a different argument object, since each slot is built independently (per-index cache slot consumed/NULLed at 411-412 or fresh object at 416) and objects retained elsewhere keep refcount>1 and are skipped by the free path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 160,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     160
+    ]
+   ],
+   "id": "U22",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "These are the quicklistRelease dereferences reached through freeListObject (object.c:246) from the OBJ_LIST branch at scripting.c:612. The freed sds at sds.c:157 belongs to a robj freed via the OBJ_STRING branch (object.c:305 -> freeStringObject object.c:239). The list brancd touches c->argv[j]->ptr of a robj that is a different object: within one call of decrRefCount only one type branch runs, and a later iteration of the cleanup loop (scripting.c:595-614) loads a different argument object, since each slot is built independently (per-index cache slot consumed/NULLed at 411-412 or fresh object at 416) and objects retained elsewhere keep refcount>1 and are skipped by the free path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 165,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     165
+    ]
+   ],
+   "id": "U23",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "These are the quicklistRelease dereferences reached through freeListObject (object.c:246) from the OBJ_LIST branch at scripting.c:612. The freed sds at sds.c:157 belongs to a robj freed via the OBJ_STRING branch (object.c:305 -> freeStringObject object.c:239). The list brancd touches c->argv[j]->ptr of a robj that is a different object: within one call of decrRefCount only one type branch runs, and a later iteration of the cleanup loop (scripting.c:595-614) loads a different argument object, since each slot is built independently (per-index cache slot consumed/NULLed at 411-412 or fresh object at 416) and objects retained elsewhere keep refcount>1 and are skipped by the free path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 169,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     169
+    ]
+   ],
+   "id": "U24",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "These are the quicklistRelease dereferences reached through freeListObject (object.c:246) from the OBJ_LIST branch at scripting.c:612. The freed sds at sds.c:157 belongs to a robj freed via the OBJ_STRING branch (object.c:305 -> freeStringObject object.c:239). The list brancd touches c->argv[j]->ptr of a robj that is a different object: within one call of decrRefCount only one type branch runs, and a later iteration of the cleanup loop (scripting.c:595-614) loads a different argument object, since each slot is built independently (per-index cache slot consumed/NULLed at 411-412 or fresh object at 416) and objects retained elsewhere keep refcount>1 and are skipped by the free path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 180,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     180
+    ]
+   ],
+   "id": "U25",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "U25-U29 are the sdsalloc(s) dereferences at scripting.c:610, inside the 'cacheable' if-branch (601-610). The free is at scripting.c:612, inside the mutually exclusive else-branch of the very same iteration. A path from the free to this use must therefore go around the j-loop (595-614) and process the same robj c->argv[j] again: at the first iteration o->refcount==1 -> the string branch frees o->ptr (sds.c:157) and zfree(o) (object.c:312), and at the later iteration line 602 would have to read o->refcount and line 610 sdsalloc(o->ptr) of that freed object. That requires the same robj pointer at two positions of c->argv with refcount 1. No such alias exists: slots are built independently (per-index cached object consumed and slot set to NULL at 407-414, else a fresh createStringObject at 416), shared integer objects keep a permanent base reference plus one per use (object.c:96-100, 391-399), and objects referenced by the DB/sets carry their own reference (db.c:190 setKey, t_set.c:56-58), so they are not freed at 612. Rewrites of c->argv keep incref-before-decref discipline (networking.c:1650-1661, 1671-1678; geo.c:419-449; t_set.c:455,596; t_list.c:907; db.c:973), so no stale refcount-1 duplicate is introduced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 185,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     185
+    ]
+   ],
+   "id": "U26",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "U25-U29 are the sdsalloc(s) dereferences at scripting.c:610, inside the 'cacheable' if-branch (601-610). The free is at scripting.c:612, inside the mutually exclusive else-branch of the very same iteration. A path from the free to this use must therefore go around the j-loop (595-614) and process the same robj c->argv[j] again: at the first iteration o->refcount==1 -> the string branch frees o->ptr (sds.c:157) and zfree(o) (object.c:312), and at the later iteration line 602 would have to read o->refcount and line 610 sdsalloc(o->ptr) of that freed object. That requires the same robj pointer at two positions of c->argv with refcount 1. No such alias exists: slots are built independently (per-index cached object consumed and slot set to NULL at 407-414, else a fresh createStringObject at 416), shared integer objects keep a permanent base reference plus one per use (object.c:96-100, 391-399), and objects referenced by the DB/sets carry their own reference (db.c:190 setKey, t_set.c:56-58), so they are not freed at 612. Rewrites of c->argv keep incref-before-decref discipline (networking.c:1650-1661, 1671-1678; geo.c:419-449; t_set.c:455,596; t_list.c:907; db.c:973), so no stale refcount-1 duplicate is introduced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 187,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     187
+    ]
+   ],
+   "id": "U27",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "U25-U29 are the sdsalloc(s) dereferences at scripting.c:610, inside the 'cacheable' if-branch (601-610). The free is at scripting.c:612, inside the mutually exclusive else-branch of the very same iteration. A path from the free to this use must therefore go around the j-loop (595-614) and process the same robj c->argv[j] again: at the first iteration o->refcount==1 -> the string branch frees o->ptr (sds.c:157) and zfree(o) (object.c:312), and at the later iteration line 602 would have to read o->refcount and line 610 sdsalloc(o->ptr) of that freed object. That requires the same robj pointer at two positions of c->argv with refcount 1. No such alias exists: slots are built independently (per-index cached object consumed and slot set to NULL at 407-414, else a fresh createStringObject at 416), shared integer objects keep a permanent base reference plus one per use (object.c:96-100, 391-399), and objects referenced by the DB/sets carry their own reference (db.c:190 setKey, t_set.c:56-58), so they are not freed at 612. Rewrites of c->argv keep incref-before-decref discipline (networking.c:1650-1661, 1671-1678; geo.c:419-449; t_set.c:455,596; t_list.c:907; db.c:973), so no stale refcount-1 duplicate is introduced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 189,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     189
+    ]
+   ],
+   "id": "U28",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "U25-U29 are the sdsalloc(s) dereferences at scripting.c:610, inside the 'cacheable' if-branch (601-610). The free is at scripting.c:612, inside the mutually exclusive else-branch of the very same iteration. A path from the free to this use must therefore go around the j-loop (595-614) and process the same robj c->argv[j] again: at the first iteration o->refcount==1 -> the string branch frees o->ptr (sds.c:157) and zfree(o) (object.c:312), and at the later iteration line 602 would have to read o->refcount and line 610 sdsalloc(o->ptr) of that freed object. That requires the same robj pointer at two positions of c->argv with refcount 1. No such alias exists: slots are built independently (per-index cached object consumed and slot set to NULL at 407-414, else a fresh createStringObject at 416), shared integer objects keep a permanent base reference plus one per use (object.c:96-100, 391-399), and objects referenced by the DB/sets carry their own reference (db.c:190 setKey, t_set.c:56-58), so they are not freed at 612. Rewrites of c->argv keep incref-before-decref discipline (networking.c:1650-1661, 1671-1678; geo.c:419-449; t_set.c:455,596; t_list.c:907; db.c:973), so no stale refcount-1 duplicate is introduced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 191,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     191
+    ]
+   ],
+   "id": "U29",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "U25-U29 are the sdsalloc(s) dereferences at scripting.c:610, inside the 'cacheable' if-branch (601-610). The free is at scripting.c:612, inside the mutually exclusive else-branch of the very same iteration. A path from the free to this use must therefore go around the j-loop (595-614) and process the same robj c->argv[j] again: at the first iteration o->refcount==1 -> the string branch frees o->ptr (sds.c:157) and zfree(o) (object.c:312), and at the later iteration line 602 would have to read o->refcount and line 610 sdsalloc(o->ptr) of that freed object. That requires the same robj pointer at two positions of c->argv with refcount 1. No such alias exists: slots are built independently (per-index cached object consumed and slot set to NULL at 407-414, else a fresh createStringObject at 416), shared integer objects keep a permanent base reference plus one per use (object.c:96-100, 391-399), and objects referenced by the DB/sets carry their own reference (db.c:190 setKey, t_set.c:56-58), so they are not freed at 612. Rewrites of c->argv keep incref-before-decref discipline (networking.c:1650-1661, 1671-1678; geo.c:419-449; t_set.c:455,596; t_list.c:907; db.c:973), so no stale refcount-1 duplicate is introduced.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 1609.3
+}

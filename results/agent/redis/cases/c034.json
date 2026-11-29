@@ -1,0 +1,1430 @@
+{
+ "id": "c034",
+ "subject": "redis",
+ "free": {
+  "file": "src/networking.c",
+  "line": 828,
+  "function": "freeClient"
+ },
+ "common_caller": {
+  "function": "clusterReadHandler",
+  "file": "src/cluster.c"
+ },
+ "status": "submitted",
+ "turns": 24,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 1302922,
+  "completion_tokens": 64978
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 63,
+    "function": "listRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#42*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     828
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     828
+    ],
+    [
+     "listRelease",
+     "src/adlist.c",
+     63
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "The free is the call listRelease(c->pubsub_patterns) at src/networking.c:828 (c == server.master). The reported 'uses' at src/adlist.c:63/64/67 are the reads list->head / list->len / list->free inside that very same listRelease call; they execute before the list is actually released by zfree(list) at src/adlist.c:71, so the use precedes the free. A second freeClient() on the same client (the only way these lines could run after the free) is impossible: when the master client is really freed, networking.c:860 calls replicationHandleMasterDisconnection(), which sets server.master = NULL (src/replication.c:1765), and on the caching path replicationCacheMaster() -> replicationHandleMasterDisconnection() (src/replication.c:1917-1928) also clears server.master. So replicationSetMaster's 'if (server.master) freeClient(server.master)' (src/replication.c:1730) cannot run again on the freed client.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 64,
+    "function": "listRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#42*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     828
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     828
+    ],
+    [
+     "listRelease",
+     "src/adlist.c",
+     64
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "The free is the call listRelease(c->pubsub_patterns) at src/networking.c:828 (c == server.master). The reported 'uses' at src/adlist.c:63/64/67 are the reads list->head / list->len / list->free inside that very same listRelease call; they execute before the list is actually released by zfree(list) at src/adlist.c:71, so the use precedes the free. A second freeClient() on the same client (the only way these lines could run after the free) is impossible: when the master client is really freed, networking.c:860 calls replicationHandleMasterDisconnection(), which sets server.master = NULL (src/replication.c:1765), and on the caching path replicationCacheMaster() -> replicationHandleMasterDisconnection() (src/replication.c:1917-1928) also clears server.master. So replicationSetMaster's 'if (server.master) freeClient(server.master)' (src/replication.c:1730) cannot run again on the freed client.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 67,
+    "function": "listRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#42*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     828
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     828
+    ],
+    [
+     "listRelease",
+     "src/adlist.c",
+     67
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "The free is the call listRelease(c->pubsub_patterns) at src/networking.c:828 (c == server.master). The reported 'uses' at src/adlist.c:63/64/67 are the reads list->head / list->len / list->free inside that very same listRelease call; they execute before the list is actually released by zfree(list) at src/adlist.c:71, so the use precedes the free. A second freeClient() on the same client (the only way these lines could run after the free) is impossible: when the master client is really freed, networking.c:860 calls replicationHandleMasterDisconnection(), which sets server.master = NULL (src/replication.c:1765), and on the caching path replicationCacheMaster() -> replicationHandleMasterDisconnection() (src/replication.c:1917-1928) also clears server.master. So replicationSetMaster's 'if (server.master) freeClient(server.master)' (src/replication.c:1730) cannot run again on the freed client.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 164,
+    "function": "listDelNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#42*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     828
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     826
+    ],
+    [
+     "pubsubUnsubscribeAllPatterns",
+     "src/pubsub.c",
+     211
+    ],
+    [
+     "pubsubUnsubscribePattern",
+     "src/pubsub.c",
+     158
+    ],
+    [
+     "listDelNode",
+     "src/adlist.c",
+     164
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These accesses to c->pubsub_patterns (listRewind at src/pubsub.c:207, listSearchKey at src/pubsub.c:156, listDelNode at src/pubsub.c:158) all occur in pubsubUnsubscribeAllPatterns(c,0) called at src/networking.c:826, i.e. strictly before the list is released at src/networking.c:828; while they run, c->pubsub_patterns is still the live list. They could only follow the free if freeClient() were re-entered with the same client afterwards, but the client being destroyed here is server.master and server.master is set to NULL in the course of freeClient (src/networking.c:860 -> src/replication.c:1765, or via src/replication.c:1917-1928), so the free at src/replication.c:1730 cannot happen a second time on this object.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 168,
+    "function": "listDelNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#42*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     828
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     826
+    ],
+    [
+     "pubsubUnsubscribeAllPatterns",
+     "src/pubsub.c",
+     211
+    ],
+    [
+     "pubsubUnsubscribePattern",
+     "src/pubsub.c",
+     158
+    ],
+    [
+     "listDelNode",
+     "src/adlist.c",
+     168
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These accesses to c->pubsub_patterns (listRewind at src/pubsub.c:207, listSearchKey at src/pubsub.c:156, listDelNode at src/pubsub.c:158) all occur in pubsubUnsubscribeAllPatterns(c,0) called at src/networking.c:826, i.e. strictly before the list is released at src/networking.c:828; while they run, c->pubsub_patterns is still the live list. They could only follow the free if freeClient() were re-entered with the same client afterwards, but the client being destroyed here is server.master and server.master is set to NULL in the course of freeClient (src/networking.c:860 -> src/replication.c:1765, or via src/replication.c:1917-1928), so the free at src/replication.c:1730 cannot happen a second time on this object.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 169,
+    "function": "listDelNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#42*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     828
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     826
+    ],
+    [
+     "pubsubUnsubscribeAllPatterns",
+     "src/pubsub.c",
+     211
+    ],
+    [
+     "pubsubUnsubscribePattern",
+     "src/pubsub.c",
+     158
+    ],
+    [
+     "listDelNode",
+     "src/adlist.c",
+     169
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These accesses to c->pubsub_patterns (listRewind at src/pubsub.c:207, listSearchKey at src/pubsub.c:156, listDelNode at src/pubsub.c:158) all occur in pubsubUnsubscribeAllPatterns(c,0) called at src/networking.c:826, i.e. strictly before the list is released at src/networking.c:828; while they run, c->pubsub_patterns is still the live list. They could only follow the free if freeClient() were re-entered with the same client afterwards, but the client being destroyed here is server.master and server.master is set to NULL in the course of freeClient (src/networking.c:860 -> src/replication.c:1765, or via src/replication.c:1917-1928), so the free at src/replication.c:1730 cannot happen a second time on this object.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 171,
+    "function": "listDelNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#42*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     828
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     826
+    ],
+    [
+     "pubsubUnsubscribeAllPatterns",
+     "src/pubsub.c",
+     211
+    ],
+    [
+     "pubsubUnsubscribePattern",
+     "src/pubsub.c",
+     158
+    ],
+    [
+     "listDelNode",
+     "src/adlist.c",
+     171
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These accesses to c->pubsub_patterns (listRewind at src/pubsub.c:207, listSearchKey at src/pubsub.c:156, listDelNode at src/pubsub.c:158) all occur in pubsubUnsubscribeAllPatterns(c,0) called at src/networking.c:826, i.e. strictly before the list is released at src/networking.c:828; while they run, c->pubsub_patterns is still the live list. They could only follow the free if freeClient() were re-entered with the same client afterwards, but the client being destroyed here is server.master and server.master is set to NULL in the course of freeClient (src/networking.c:860 -> src/replication.c:1765, or via src/replication.c:1917-1928), so the free at src/replication.c:1730 cannot happen a second time on this object.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 198,
+    "function": "listRewind",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#42*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     828
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     826
+    ],
+    [
+     "pubsubUnsubscribeAllPatterns",
+     "src/pubsub.c",
+     207
+    ],
+    [
+     "listRewind",
+     "src/adlist.c",
+     198
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These accesses to c->pubsub_patterns (listRewind at src/pubsub.c:207, listSearchKey at src/pubsub.c:156, listDelNode at src/pubsub.c:158) all occur in pubsubUnsubscribeAllPatterns(c,0) called at src/networking.c:826, i.e. strictly before the list is released at src/networking.c:828; while they run, c->pubsub_patterns is still the live list. They could only follow the free if freeClient() were re-entered with the same client afterwards, but the client being destroyed here is server.master and server.master is set to NULL in the course of freeClient (src/networking.c:860 -> src/replication.c:1765, or via src/replication.c:1917-1928), so the free at src/replication.c:1730 cannot happen a second time on this object.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 289,
+    "function": "listSearchKey",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#42*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     828
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     826
+    ],
+    [
+     "pubsubUnsubscribeAllPatterns",
+     "src/pubsub.c",
+     211
+    ],
+    [
+     "pubsubUnsubscribePattern",
+     "src/pubsub.c",
+     156
+    ],
+    [
+     "listSearchKey",
+     "src/adlist.c",
+     289
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These accesses to c->pubsub_patterns (listRewind at src/pubsub.c:207, listSearchKey at src/pubsub.c:156, listDelNode at src/pubsub.c:158) all occur in pubsubUnsubscribeAllPatterns(c,0) called at src/networking.c:826, i.e. strictly before the list is released at src/networking.c:828; while they run, c->pubsub_patterns is still the live list. They could only follow the free if freeClient() were re-entered with the same client afterwards, but the client being destroyed here is server.master and server.master is set to NULL in the course of freeClient (src/networking.c:860 -> src/replication.c:1765, or via src/replication.c:1917-1928), so the free at src/replication.c:1730 cannot happen a second time on this object.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 290,
+    "function": "listSearchKey",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#42*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     828
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     826
+    ],
+    [
+     "pubsubUnsubscribeAllPatterns",
+     "src/pubsub.c",
+     211
+    ],
+    [
+     "pubsubUnsubscribePattern",
+     "src/pubsub.c",
+     156
+    ],
+    [
+     "listSearchKey",
+     "src/adlist.c",
+     290
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These accesses to c->pubsub_patterns (listRewind at src/pubsub.c:207, listSearchKey at src/pubsub.c:156, listDelNode at src/pubsub.c:158) all occur in pubsubUnsubscribeAllPatterns(c,0) called at src/networking.c:826, i.e. strictly before the list is released at src/networking.c:828; while they run, c->pubsub_patterns is still the live list. They could only follow the free if freeClient() were re-entered with the same client afterwards, but the client being destroyed here is server.master and server.master is set to NULL in the course of freeClient (src/networking.c:860 -> src/replication.c:1765, or via src/replication.c:1917-1928), so the free at src/replication.c:1730 cannot happen a second time on this object.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 828,
+    "function": "freeClient",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#42*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     828
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     828
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "This claim is that src/networking.c:828 (listRelease(c->pubsub_patterns)) frees the same list twice. The only way to reach line 828 again for the same client is a second freeClient() call on server.master, but freeClient() clears that location: with CLIENT_MASTER set it calls replicationHandleMasterDisconnection() at src/networking.c:860 which does 'server.master = NULL' (src/replication.c:1765), and if it caches instead it returns at src/networking.c:802 after replicationCacheMaster() already set server.master = NULL (src/replication.c:1917-1928). Hence 'if (server.master) freeClient(server.master)' (src/replication.c:1730) cannot free the same client twice, and within one call line 828 is executed once.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 1459,
+    "function": "catClientInfoString",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#42*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     828
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     115
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     257
+    ],
+    [
+     "asyncCloseClientOnOutputBufferLimitReached",
+     "src/networking.c",
+     1820
+    ],
+    [
+     "catClientInfoString",
+     "src/networking.c",
+     1459
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "All these uses sit inside 'if (notify)' blocks: src/pubsub.c:115-119 (pubsubUnsubscribeChannel), src/pubsub.c:166-170 (pubsubUnsubscribePattern), src/pubsub.c:189-194 (pubsubUnsubscribeAllChannels), src/pubsub.c:213-219 (pubsubUnsubscribeAllPatterns), and the addReply()-driven chain to catClientInfoString (:1459 listLength(client->pubsub_patterns)) is only reachable through those same notify branches. freeClient() calls pubsubUnsubscribeAllChannels(c,0) at src/networking.c:825 and pubsubUnsubscribeAllPatterns(c,0) at :826, so notify is 0 on this path and none of these lines execute (in addition they would run before the release at :828). catClientInfoString with this client is likewise not reachable after the free, since the client (server.master) is unlinked at src/networking.c:837 and server.master is cleared at :860/src/replication.c:1765.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/pubsub.c",
+    "line": 119,
+    "function": "pubsubUnsubscribeChannel",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#42*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     828
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     119
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "All these uses sit inside 'if (notify)' blocks: src/pubsub.c:115-119 (pubsubUnsubscribeChannel), src/pubsub.c:166-170 (pubsubUnsubscribePattern), src/pubsub.c:189-194 (pubsubUnsubscribeAllChannels), src/pubsub.c:213-219 (pubsubUnsubscribeAllPatterns), and the addReply()-driven chain to catClientInfoString (:1459 listLength(client->pubsub_patterns)) is only reachable through those same notify branches. freeClient() calls pubsubUnsubscribeAllChannels(c,0) at src/networking.c:825 and pubsubUnsubscribeAllPatterns(c,0) at :826, so notify is 0 on this path and none of these lines execute (in addition they would run before the release at :828). catClientInfoString with this client is likewise not reachable after the free, since the client (server.master) is unlinked at src/networking.c:837 and server.master is cleared at :860/src/replication.c:1765.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/pubsub.c",
+    "line": 170,
+    "function": "pubsubUnsubscribePattern",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#42*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     828
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     826
+    ],
+    [
+     "pubsubUnsubscribeAllPatterns",
+     "src/pubsub.c",
+     211
+    ],
+    [
+     "pubsubUnsubscribePattern",
+     "src/pubsub.c",
+     170
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "All these uses sit inside 'if (notify)' blocks: src/pubsub.c:115-119 (pubsubUnsubscribeChannel), src/pubsub.c:166-170 (pubsubUnsubscribePattern), src/pubsub.c:189-194 (pubsubUnsubscribeAllChannels), src/pubsub.c:213-219 (pubsubUnsubscribeAllPatterns), and the addReply()-driven chain to catClientInfoString (:1459 listLength(client->pubsub_patterns)) is only reachable through those same notify branches. freeClient() calls pubsubUnsubscribeAllChannels(c,0) at src/networking.c:825 and pubsubUnsubscribeAllPatterns(c,0) at :826, so notify is 0 on this path and none of these lines execute (in addition they would run before the release at :828). catClientInfoString with this client is likewise not reachable after the free, since the client (server.master) is unlinked at src/networking.c:837 and server.master is cleared at :860/src/replication.c:1765.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/pubsub.c",
+    "line": 194,
+    "function": "pubsubUnsubscribeAllChannels",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#42*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     828
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     194
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "All these uses sit inside 'if (notify)' blocks: src/pubsub.c:115-119 (pubsubUnsubscribeChannel), src/pubsub.c:166-170 (pubsubUnsubscribePattern), src/pubsub.c:189-194 (pubsubUnsubscribeAllChannels), src/pubsub.c:213-219 (pubsubUnsubscribeAllPatterns), and the addReply()-driven chain to catClientInfoString (:1459 listLength(client->pubsub_patterns)) is only reachable through those same notify branches. freeClient() calls pubsubUnsubscribeAllChannels(c,0) at src/networking.c:825 and pubsubUnsubscribeAllPatterns(c,0) at :826, so notify is 0 on this path and none of these lines execute (in addition they would run before the release at :828). catClientInfoString with this client is likewise not reachable after the free, since the client (server.master) is unlinked at src/networking.c:837 and server.master is cleared at :860/src/replication.c:1765.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/pubsub.c",
+    "line": 219,
+    "function": "pubsubUnsubscribeAllPatterns",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#42*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     828
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     826
+    ],
+    [
+     "pubsubUnsubscribeAllPatterns",
+     "src/pubsub.c",
+     219
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "All these uses sit inside 'if (notify)' blocks: src/pubsub.c:115-119 (pubsubUnsubscribeChannel), src/pubsub.c:166-170 (pubsubUnsubscribePattern), src/pubsub.c:189-194 (pubsubUnsubscribeAllChannels), src/pubsub.c:213-219 (pubsubUnsubscribeAllPatterns), and the addReply()-driven chain to catClientInfoString (:1459 listLength(client->pubsub_patterns)) is only reachable through those same notify branches. freeClient() calls pubsubUnsubscribeAllChannels(c,0) at src/networking.c:825 and pubsubUnsubscribeAllPatterns(c,0) at :826, so notify is 0 on this path and none of these lines execute (in addition they would run before the release at :828). catClientInfoString with this client is likewise not reachable after the free, since the client (server.master) is unlinked at src/networking.c:837 and server.master is cleared at :860/src/replication.c:1765.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 1612.6
+}

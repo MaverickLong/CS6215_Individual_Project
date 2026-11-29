@@ -1,0 +1,106 @@
+{
+ "id": "unit_007_c001",
+ "subject": "unit_007",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 1,
+ "usage": {
+  "prompt_tokens": 12139,
+  "completion_tokens": 1383
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_b.c",
+    "line": 12,
+    "function": "func_1",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     12
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "func_2 mallocs `data` (part_a.c:12), writes it in the loop, then frees it at part_a.c:22 without nulling or reusing it, and unconditionally calls func_1(&data) at part_a.c:23. In func_1, dataPtr = dataVoidPtr = &data (part_b.c:8), data = *dataPtr (part_b.c:10) reloads the freed pointer from the location, and part_b.c:12 loads data[0] from the released block and passes it to printLongLongLine. The location is never overwritten and the object is the same block, so this is a real use after free.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_2",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(int64_t)); non-null checked at line 13"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_2",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data); the block is released, data keeps its stale value"
+    },
+    {
+     "file": "part_a.c",
+     "line": 23,
+     "function": "func_2",
+     "kind": "call",
+     "callee": "func_1",
+     "note": "func_1(&data) passes the address of the stale pointer"
+    },
+    {
+     "file": "part_b.c",
+     "line": 10,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = *dataPtr reloads the freed pointer from the location"
+    },
+    {
+     "file": "part_b.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "use",
+     "callee": "",
+     "note": "data[0] loads from the freed block and passes it to printLongLongLine"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 53.8
+}

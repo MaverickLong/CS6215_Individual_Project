@@ -1,0 +1,2332 @@
+{
+ "id": "c047",
+ "subject": "redis",
+ "free": {
+  "file": "src/object.c",
+  "line": 246,
+  "function": "freeListObject"
+ },
+ "common_caller": {
+  "function": "spopWithCountCommand",
+  "file": "src/t_set.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 92162,
+  "completion_tokens": 14746
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 286,
+    "function": "sdsAllocPtr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     49
+    ],
+    [
+     "sdsZmallocSize",
+     "src/networking.c",
+     40
+    ],
+    [
+     "sdsAllocPtr",
+     "deps/hiredis/sds.c",
+     286
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     249
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 861,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "deps/hiredis/sds.c",
+     861
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 864,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "deps/hiredis/sds.c",
+     864
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 872,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "deps/hiredis/sds.c",
+     872
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 873,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "deps/hiredis/sds.c",
+     873
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 875,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "deps/hiredis/sds.c",
+     875
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/debug.c",
+    "line": 614,
+    "function": "serverLogObjectDebugInfo",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     614
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/intset.c",
+    "line": 276,
+    "function": "intsetLen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     608
+    ],
+    [
+     "setTypeSize",
+     "src/t_set.c",
+     233
+    ],
+    [
+     "intsetLen",
+     "src/intset.c",
+     276
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 225,
+    "function": "_addReplyToBuffer",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     340
+    ],
+    [
+     "_addReplyToBuffer",
+     "src/networking.c",
+     225
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 152,
+    "function": "quicklistCount",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     606
+    ],
+    [
+     "listTypeLength",
+     "src/t_list.c",
+     76
+    ],
+    [
+     "quicklistCount",
+     "src/quicklist.c",
+     152
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 286,
+    "function": "sdsAllocPtr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     49
+    ],
+    [
+     "sdsZmallocSize",
+     "src/networking.c",
+     40
+    ],
+    [
+     "sdsAllocPtr",
+     "src/sds.c",
+     286
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     249
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     381
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 861,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "src/sds.c",
+     861
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 864,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "src/sds.c",
+     864
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 872,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "src/sds.c",
+     872
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 873,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "src/sds.c",
+     873
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 875,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "src/sds.c",
+     875
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_hash.c",
+    "line": 290,
+    "function": "hashTypeLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     290
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_set.c",
+    "line": 231,
+    "function": "setTypeSize",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     608
+    ],
+    [
+     "setTypeSize",
+     "src/t_set.c",
+     231
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_zset.c",
+    "line": 1086,
+    "function": "zsetLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     612
+    ],
+    [
+     "zsetLength",
+     "src/t_zset.c",
+     1086
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 321,
+    "function": "zipRawEntryLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1010
+    ],
+    [
+     "zipRawEntryLength",
+     "src/ziplist.c",
+     321
+    ]
+   ],
+   "id": "U22",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 322,
+    "function": "zipRawEntryLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1010
+    ],
+    [
+     "zipRawEntryLength",
+     "src/ziplist.c",
+     322
+    ]
+   ],
+   "id": "U23",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 1005,
+    "function": "ziplistLen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1005
+    ]
+   ],
+   "id": "U24",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 1006,
+    "function": "ziplistLen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1006
+    ]
+   ],
+   "id": "U25",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 1009,
+    "function": "ziplistLen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1009
+    ]
+   ],
+   "id": "U26",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 1015,
+    "function": "ziplistLen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1015
+    ]
+   ],
+   "id": "U27",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The only use of the reported pointer is addReplyBulk(c, objele) at src/t_set.c:539 (all use paths start there and then dereference the object's o->ptr in addReply/_addReplyToBuffer/_addReplyObjectToList and, on the assert path, in getStringObjectSdsUsedMemory/serverLogObjectDebugInfo). The free at src/t_set.c:523 frees the element robj obtained at line 514 inside the earlier 'while(remaining--)' loop, after it was removed from the set by setTypeRemove at line 522 (setDictType's key destructor is dictObjectDestructor, so the refcount really can reach 0). The object used at line 539 is a different one: in the second loop objele is unconditionally overwritten before use, either by setTypeNext at line 533 (src/t_set.c:160, *objele = dictGetKey(de) \u2014 an element still in the old set) or by createStringObjectFromLongLong at line 535 for intset encodings. The element released at 523 was deleted from `set` at 522 and is therefore not enumerable by the iterator created at 532, so a freed element can never be reached at line 539. Moreover the reported free site itself is unreachable on this path: set elements are always OBJ_STRING robj (server.c:536-543, t_set.c:42-46/53-59), so decrRefCount at object.c:303-311 calls freeStringObject, never freeListObject (object.c:243-251, which requires OBJ_ENCODING_QUICKLIST of an OBJ_LIST). Hence no execution frees a block at t_set.c:523 and then uses that same block at t_set.c:539.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 333.2
+}

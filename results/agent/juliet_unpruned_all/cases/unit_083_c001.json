@@ -1,0 +1,60 @@
+{
+ "id": "unit_083_c001",
+ "subject": "unit_083",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5322,
+  "completion_tokens": 471
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the pointer is malloc'd at part_a.c:12, then the loop at part_a.c:16-19 stores data[i]=5 (line 18); only after that loop finishes does free(data) run at part_a.c:22. Line 22 is not inside any loop, and nothing calls func_1 again, so there is no execution in which the store at line 18 runs after the free at line 22. The store is a use before the free, not after it.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 60.1
+}

@@ -1,0 +1,97 @@
+{
+ "id": "unit_059_c001",
+ "subject": "unit_059",
+ "free": {
+  "file": "part_a.c",
+  "line": 27,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5256,
+  "completion_tokens": 315
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 24,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the pointer is malloc'd at part_a.c:22, used at lines 24 (memset) and 25 (store), and only then freed at line 27. Both uses precede the free in the same straight-line block; the free at line 27 is the last statement of the if-block and there is no loop or later call, so no execution reaches line 24 or 25 after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 25,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     25
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the pointer is malloc'd at part_a.c:22, used at lines 24 (memset) and 25 (store), and only then freed at line 27. Both uses precede the free in the same straight-line block; the free at line 27 is the last statement of the if-block and there is no loop or later call, so no execution reaches line 24 or 25 after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 63.4
+}

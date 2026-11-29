@@ -1,0 +1,201 @@
+{
+ "id": "unit_131_c001",
+ "subject": "unit_131",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 10603,
+  "completion_tokens": 1918
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 14,
+    "function": "func_2",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     14
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 (part_a.c:14, memset) and U2 (part_a.c:15, data[100-1]='\\0') both execute in straight-line code between the malloc at part_a.c:12 (with exit on NULL at :13) and the free at part_a.c:17, in the same invocation of func_2. There is no loop or backward branch in func_2 (lines 7-19), and the use path given for them is just `func_2 (part_a.c:14/15)`, so these statements can never run after the free; at that point the block is still allocated. The only post-free use of the pointer is via func_1 at line 18 (U3).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 (part_a.c:14, memset) and U2 (part_a.c:15, data[100-1]='\\0') both execute in straight-line code between the malloc at part_a.c:12 (with exit on NULL at :13) and the free at part_a.c:17, in the same invocation of func_2. There is no loop or backward branch in func_2 (lines 7-19), and the use path given for them is just `func_2 (part_a.c:14/15)`, so these statements can never run after the free; at that point the block is still allocated. The only post-free use of the pointer is via func_1 at line 18 (U3).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     18
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     9
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "func_2 mallocs data (part_a.c:12, exit on NULL at :13), initializes it (:14-15) and frees it at :17. The local 'data' is not set to NULL nor overwritten; at :18 its address is passed to func_1, which loads it back (part_b.c:7 `data = *dataPtr`), passes it to printLine (part_b.c:9), and printLine's check `line != NULL` is true (the value is the freed, non-null block). printf at io.c:15 then reads the freed 100-byte block: a real use after free.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_2",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100); exit(-1) if NULL, so the block exists"
+    },
+    {
+     "file": "part_a.c",
+     "line": 17,
+     "function": "func_2",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block; 'data' still holds the dangling pointer"
+    },
+    {
+     "file": "part_a.c",
+     "line": 18,
+     "function": "func_2",
+     "kind": "call",
+     "callee": "func_1",
+     "note": "func_1(&data) passes the address of the dangling local"
+    },
+    {
+     "file": "part_b.c",
+     "line": 7,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = *dataPtr reads back the freed pointer"
+    },
+    {
+     "file": "part_b.c",
+     "line": 9,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printLine",
+     "note": "freed pointer passed to printLine"
+    },
+    {
+     "file": "io.c",
+     "line": 13,
+     "function": "printLine",
+     "kind": "condition",
+     "callee": "",
+     "note": "line != NULL holds, so the printf branch is taken"
+    },
+    {
+     "file": "io.c",
+     "line": 15,
+     "function": "printLine",
+     "kind": "use",
+     "callee": "",
+     "note": "printf(\"%s\\n\", line) dereferences the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 24.2
+}

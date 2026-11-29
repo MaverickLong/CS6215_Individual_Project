@@ -1,0 +1,519 @@
+{
+ "id": "c053",
+ "subject": "redis",
+ "free": {
+  "file": "src/object.c",
+  "line": 256,
+  "function": "freeSetObject"
+ },
+ "common_caller": {
+  "function": "sinterGenericCommand",
+  "file": "src/t_set.c"
+ },
+ "status": "submitted",
+ "turns": 8,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 184932,
+  "completion_tokens": 27552
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 344,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     344
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at t_set.c:860 is decrRefCount(eleobj) where eleobj was just assigned at t_set.c:858 by createStringObjectFromLongLong(intobj): a temporary never inserted into any set (intset/blob or dict). Furthermore freeSetObject (object.c:256) only runs for o->type == OBJ_SET (object.c:307), while the temporary is always OBJ_STRING (object.c:96-111), and for shared integers createStringObjectFromLongLong does incrRefCount (object.c:99; shared.integers refcount starts at 1, server.c:1431-1433), so decrRefCount at 860/863 only drops it back to 1 and frees nothing. The uses at t_set.c:876 are in the other, mutually exclusive branch (encoding == OBJ_ENCODING_HT, line 865), and the freed temp can never be a member of sets[0]'s dict. Between the free and any use, eleobj is always overwritten: by setTypeNext at t_set.c:845 (which writes *objele = dictGetKey(de) or *objele = NULL, t_set.c:160/165) on each new while iteration, or by createStringObjectFromLongLong at 858/892, so the pointer read at 869/876 is a different object (an existing set element). Finally, even if the freed temporary were passed to isObjectRepresentableAsLongLong (object.c:356), it is INT-encoded, so that function returns at object.c:352-354 and never calls string2ll; the use lines util.c:344-376 therefore cannot access the block freed at t_set.c:860.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 349,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     349
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at t_set.c:860 is decrRefCount(eleobj) where eleobj was just assigned at t_set.c:858 by createStringObjectFromLongLong(intobj): a temporary never inserted into any set (intset/blob or dict). Furthermore freeSetObject (object.c:256) only runs for o->type == OBJ_SET (object.c:307), while the temporary is always OBJ_STRING (object.c:96-111), and for shared integers createStringObjectFromLongLong does incrRefCount (object.c:99; shared.integers refcount starts at 1, server.c:1431-1433), so decrRefCount at 860/863 only drops it back to 1 and frees nothing. The uses at t_set.c:876 are in the other, mutually exclusive branch (encoding == OBJ_ENCODING_HT, line 865), and the freed temp can never be a member of sets[0]'s dict. Between the free and any use, eleobj is always overwritten: by setTypeNext at t_set.c:845 (which writes *objele = dictGetKey(de) or *objele = NULL, t_set.c:160/165) on each new while iteration, or by createStringObjectFromLongLong at 858/892, so the pointer read at 869/876 is a different object (an existing set element). Finally, even if the freed temporary were passed to isObjectRepresentableAsLongLong (object.c:356), it is INT-encoded, so that function returns at object.c:352-354 and never calls string2ll; the use lines util.c:344-376 therefore cannot access the block freed at t_set.c:860.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 359,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     359
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at t_set.c:860 is decrRefCount(eleobj) where eleobj was just assigned at t_set.c:858 by createStringObjectFromLongLong(intobj): a temporary never inserted into any set (intset/blob or dict). Furthermore freeSetObject (object.c:256) only runs for o->type == OBJ_SET (object.c:307), while the temporary is always OBJ_STRING (object.c:96-111), and for shared integers createStringObjectFromLongLong does incrRefCount (object.c:99; shared.integers refcount starts at 1, server.c:1431-1433), so decrRefCount at 860/863 only drops it back to 1 and frees nothing. The uses at t_set.c:876 are in the other, mutually exclusive branch (encoding == OBJ_ENCODING_HT, line 865), and the freed temp can never be a member of sets[0]'s dict. Between the free and any use, eleobj is always overwritten: by setTypeNext at t_set.c:845 (which writes *objele = dictGetKey(de) or *objele = NULL, t_set.c:160/165) on each new while iteration, or by createStringObjectFromLongLong at 858/892, so the pointer read at 869/876 is a different object (an existing set element). Finally, even if the freed temporary were passed to isObjectRepresentableAsLongLong (object.c:356), it is INT-encoded, so that function returns at object.c:352-354 and never calls string2ll; the use lines util.c:344-376 therefore cannot access the block freed at t_set.c:860.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 360,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     360
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at t_set.c:860 is decrRefCount(eleobj) where eleobj was just assigned at t_set.c:858 by createStringObjectFromLongLong(intobj): a temporary never inserted into any set (intset/blob or dict). Furthermore freeSetObject (object.c:256) only runs for o->type == OBJ_SET (object.c:307), while the temporary is always OBJ_STRING (object.c:96-111), and for shared integers createStringObjectFromLongLong does incrRefCount (object.c:99; shared.integers refcount starts at 1, server.c:1431-1433), so decrRefCount at 860/863 only drops it back to 1 and frees nothing. The uses at t_set.c:876 are in the other, mutually exclusive branch (encoding == OBJ_ENCODING_HT, line 865), and the freed temp can never be a member of sets[0]'s dict. Between the free and any use, eleobj is always overwritten: by setTypeNext at t_set.c:845 (which writes *objele = dictGetKey(de) or *objele = NULL, t_set.c:160/165) on each new while iteration, or by createStringObjectFromLongLong at 858/892, so the pointer read at 869/876 is a different object (an existing set element). Finally, even if the freed temporary were passed to isObjectRepresentableAsLongLong (object.c:356), it is INT-encoded, so that function returns at object.c:352-354 and never calls string2ll; the use lines util.c:344-376 therefore cannot access the block freed at t_set.c:860.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 362,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     362
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at t_set.c:860 is decrRefCount(eleobj) where eleobj was just assigned at t_set.c:858 by createStringObjectFromLongLong(intobj): a temporary never inserted into any set (intset/blob or dict). Furthermore freeSetObject (object.c:256) only runs for o->type == OBJ_SET (object.c:307), while the temporary is always OBJ_STRING (object.c:96-111), and for shared integers createStringObjectFromLongLong does incrRefCount (object.c:99; shared.integers refcount starts at 1, server.c:1431-1433), so decrRefCount at 860/863 only drops it back to 1 and frees nothing. The uses at t_set.c:876 are in the other, mutually exclusive branch (encoding == OBJ_ENCODING_HT, line 865), and the freed temp can never be a member of sets[0]'s dict. Between the free and any use, eleobj is always overwritten: by setTypeNext at t_set.c:845 (which writes *objele = dictGetKey(de) or *objele = NULL, t_set.c:160/165) on each new while iteration, or by createStringObjectFromLongLong at 858/892, so the pointer read at 869/876 is a different object (an existing set element). Finally, even if the freed temporary were passed to isObjectRepresentableAsLongLong (object.c:356), it is INT-encoded, so that function returns at object.c:352-354 and never calls string2ll; the use lines util.c:344-376 therefore cannot access the block freed at t_set.c:860.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 369,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     369
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at t_set.c:860 is decrRefCount(eleobj) where eleobj was just assigned at t_set.c:858 by createStringObjectFromLongLong(intobj): a temporary never inserted into any set (intset/blob or dict). Furthermore freeSetObject (object.c:256) only runs for o->type == OBJ_SET (object.c:307), while the temporary is always OBJ_STRING (object.c:96-111), and for shared integers createStringObjectFromLongLong does incrRefCount (object.c:99; shared.integers refcount starts at 1, server.c:1431-1433), so decrRefCount at 860/863 only drops it back to 1 and frees nothing. The uses at t_set.c:876 are in the other, mutually exclusive branch (encoding == OBJ_ENCODING_HT, line 865), and the freed temp can never be a member of sets[0]'s dict. Between the free and any use, eleobj is always overwritten: by setTypeNext at t_set.c:845 (which writes *objele = dictGetKey(de) or *objele = NULL, t_set.c:160/165) on each new while iteration, or by createStringObjectFromLongLong at 858/892, so the pointer read at 869/876 is a different object (an existing set element). Finally, even if the freed temporary were passed to isObjectRepresentableAsLongLong (object.c:356), it is INT-encoded, so that function returns at object.c:352-354 and never calls string2ll; the use lines util.c:344-376 therefore cannot access the block freed at t_set.c:860.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 374,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     374
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at t_set.c:860 is decrRefCount(eleobj) where eleobj was just assigned at t_set.c:858 by createStringObjectFromLongLong(intobj): a temporary never inserted into any set (intset/blob or dict). Furthermore freeSetObject (object.c:256) only runs for o->type == OBJ_SET (object.c:307), while the temporary is always OBJ_STRING (object.c:96-111), and for shared integers createStringObjectFromLongLong does incrRefCount (object.c:99; shared.integers refcount starts at 1, server.c:1431-1433), so decrRefCount at 860/863 only drops it back to 1 and frees nothing. The uses at t_set.c:876 are in the other, mutually exclusive branch (encoding == OBJ_ENCODING_HT, line 865), and the freed temp can never be a member of sets[0]'s dict. Between the free and any use, eleobj is always overwritten: by setTypeNext at t_set.c:845 (which writes *objele = dictGetKey(de) or *objele = NULL, t_set.c:160/165) on each new while iteration, or by createStringObjectFromLongLong at 858/892, so the pointer read at 869/876 is a different object (an existing set element). Finally, even if the freed temporary were passed to isObjectRepresentableAsLongLong (object.c:356), it is INT-encoded, so that function returns at object.c:352-354 and never calls string2ll; the use lines util.c:344-376 therefore cannot access the block freed at t_set.c:860.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 376,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     376
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at t_set.c:860 is decrRefCount(eleobj) where eleobj was just assigned at t_set.c:858 by createStringObjectFromLongLong(intobj): a temporary never inserted into any set (intset/blob or dict). Furthermore freeSetObject (object.c:256) only runs for o->type == OBJ_SET (object.c:307), while the temporary is always OBJ_STRING (object.c:96-111), and for shared integers createStringObjectFromLongLong does incrRefCount (object.c:99; shared.integers refcount starts at 1, server.c:1431-1433), so decrRefCount at 860/863 only drops it back to 1 and frees nothing. The uses at t_set.c:876 are in the other, mutually exclusive branch (encoding == OBJ_ENCODING_HT, line 865), and the freed temp can never be a member of sets[0]'s dict. Between the free and any use, eleobj is always overwritten: by setTypeNext at t_set.c:845 (which writes *objele = dictGetKey(de) or *objele = NULL, t_set.c:160/165) on each new while iteration, or by createStringObjectFromLongLong at 858/892, so the pointer read at 869/876 is a different object (an existing set element). Finally, even if the freed temporary were passed to isObjectRepresentableAsLongLong (object.c:356), it is INT-encoded, so that function returns at object.c:352-354 and never calls string2ll; the use lines util.c:344-376 therefore cannot access the block freed at t_set.c:860.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 608.0
+}

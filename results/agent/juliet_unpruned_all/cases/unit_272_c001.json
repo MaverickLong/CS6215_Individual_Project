@@ -1,0 +1,97 @@
+{
+ "id": "unit_272_c001",
+ "subject": "unit_272",
+ "free": {
+  "file": "part_a.c",
+  "line": 29,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5202,
+  "completion_tokens": 315
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 26,
+    "function": "func_2",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     29
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     26
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 (part_a.c) the pointer data is allocated at line 24, written through at lines 26-27, and freed only afterwards at line 29. There is no loop and no backward branch, so the uses at 26 (wmemset) and 27 (store of the terminator) always execute before the free and never after it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 27,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     29
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     27
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 (part_a.c) the pointer data is allocated at line 24, written through at lines 26-27, and freed only afterwards at line 29. There is no loop and no backward branch, so the uses at 26 (wmemset) and 27 (store of the terminator) always execute before the free and never after it.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 50.7
+}

@@ -1,0 +1,857 @@
+{
+ "id": "c116",
+ "subject": "redis",
+ "free": {
+  "file": "src/t_list.c",
+  "line": 866,
+  "function": "handleClientsBlockedOnLists"
+ },
+ "common_caller": {
+  "function": "processUnblockedClients",
+  "file": "src/blocked.c"
+ },
+ "status": "submitted",
+ "turns": 13,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 338047,
+  "completion_tokens": 33515
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 63,
+    "function": "listRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#190*",
+   "common_caller": {
+    "function": "processUnblockedClients",
+    "file": "src/blocked.c"
+   },
+   "free_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     866
+    ]
+   ],
+   "use_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     866
+    ],
+    [
+     "listRelease",
+     "src/adlist.c",
+     63
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "listRelease(l) at t_list.c:866 releases the list saved in local `l`, which came from server.ready_keys at t_list.c:797. At that very moment line 798 already installed a freshly created list (server.ready_keys = listCreate()). Line 866 can only execute again on a later iteration of the loop at t_list.c:790, and that path always passes through 797-798, re-loading the (new) server.ready_keys into `l` and installing another fresh list. server.ready_keys is written only at server.c:1881 and t_list.c:798, so the block released at 866 is never reachable again; the loads at adlist.c:63/64/67 therefore dereference the fresh list, not the freed one.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 64,
+    "function": "listRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#190*",
+   "common_caller": {
+    "function": "processUnblockedClients",
+    "file": "src/blocked.c"
+   },
+   "free_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     866
+    ]
+   ],
+   "use_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     866
+    ],
+    [
+     "listRelease",
+     "src/adlist.c",
+     64
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "listRelease(l) at t_list.c:866 releases the list saved in local `l`, which came from server.ready_keys at t_list.c:797. At that very moment line 798 already installed a freshly created list (server.ready_keys = listCreate()). Line 866 can only execute again on a later iteration of the loop at t_list.c:790, and that path always passes through 797-798, re-loading the (new) server.ready_keys into `l` and installing another fresh list. server.ready_keys is written only at server.c:1881 and t_list.c:798, so the block released at 866 is never reachable again; the loads at adlist.c:63/64/67 therefore dereference the fresh list, not the freed one.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 67,
+    "function": "listRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#190*",
+   "common_caller": {
+    "function": "processUnblockedClients",
+    "file": "src/blocked.c"
+   },
+   "free_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     866
+    ]
+   ],
+   "use_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     866
+    ],
+    [
+     "listRelease",
+     "src/adlist.c",
+     67
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "listRelease(l) at t_list.c:866 releases the list saved in local `l`, which came from server.ready_keys at t_list.c:797. At that very moment line 798 already installed a freshly created list (server.ready_keys = listCreate()). Line 866 can only execute again on a later iteration of the loop at t_list.c:790, and that path always passes through 797-798, re-loading the (new) server.ready_keys into `l` and installing another fresh list. server.ready_keys is written only at server.c:1881 and t_list.c:798, so the block released at 866 is never reachable again; the loads at adlist.c:63/64/67 therefore dereference the fresh list, not the freed one.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 164,
+    "function": "listDelNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#190*",
+   "common_caller": {
+    "function": "processUnblockedClients",
+    "file": "src/blocked.c"
+   },
+   "free_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     866
+    ]
+   ],
+   "use_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     864
+    ],
+    [
+     "listDelNode",
+     "src/adlist.c",
+     164
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "listDelNode(l,ln) at t_list.c:864 only runs inside the inner loop started at t_list.c:800. Before entering it, t_list.c:797-798 always reloads `l` from server.ready_keys and replaces server.ready_keys with a new list; the list pointed to by `l` in that iteration is released only later at line 866. Therefore the list dereferenced inside listDelNode at adlist.c:164/168/169/171 is always the current, not-yet-released list; after the release at 866 the value is overwritten at 797/798 before any further listDelNode call.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 168,
+    "function": "listDelNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#190*",
+   "common_caller": {
+    "function": "processUnblockedClients",
+    "file": "src/blocked.c"
+   },
+   "free_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     866
+    ]
+   ],
+   "use_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     864
+    ],
+    [
+     "listDelNode",
+     "src/adlist.c",
+     168
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "listDelNode(l,ln) at t_list.c:864 only runs inside the inner loop started at t_list.c:800. Before entering it, t_list.c:797-798 always reloads `l` from server.ready_keys and replaces server.ready_keys with a new list; the list pointed to by `l` in that iteration is released only later at line 866. Therefore the list dereferenced inside listDelNode at adlist.c:164/168/169/171 is always the current, not-yet-released list; after the release at 866 the value is overwritten at 797/798 before any further listDelNode call.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 169,
+    "function": "listDelNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#190*",
+   "common_caller": {
+    "function": "processUnblockedClients",
+    "file": "src/blocked.c"
+   },
+   "free_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     866
+    ]
+   ],
+   "use_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     864
+    ],
+    [
+     "listDelNode",
+     "src/adlist.c",
+     169
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "listDelNode(l,ln) at t_list.c:864 only runs inside the inner loop started at t_list.c:800. Before entering it, t_list.c:797-798 always reloads `l` from server.ready_keys and replaces server.ready_keys with a new list; the list pointed to by `l` in that iteration is released only later at line 866. Therefore the list dereferenced inside listDelNode at adlist.c:164/168/169/171 is always the current, not-yet-released list; after the release at 866 the value is overwritten at 797/798 before any further listDelNode call.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 171,
+    "function": "listDelNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#190*",
+   "common_caller": {
+    "function": "processUnblockedClients",
+    "file": "src/blocked.c"
+   },
+   "free_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     866
+    ]
+   ],
+   "use_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     864
+    ],
+    [
+     "listDelNode",
+     "src/adlist.c",
+     171
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "listDelNode(l,ln) at t_list.c:864 only runs inside the inner loop started at t_list.c:800. Before entering it, t_list.c:797-798 always reloads `l` from server.ready_keys and replaces server.ready_keys with a new list; the list pointed to by `l` in that iteration is released only later at line 866. Therefore the list dereferenced inside listDelNode at adlist.c:164/168/169/171 is always the current, not-yet-released list; after the release at 866 the value is overwritten at 797/798 before any further listDelNode call.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/server.c",
+    "line": 2531,
+    "function": "processCommand",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#190*",
+   "common_caller": {
+    "function": "processUnblockedClients",
+    "file": "src/blocked.c"
+   },
+   "free_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     866
+    ]
+   ],
+   "use_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2531
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "server.c:2531 reads server.ready_keys->len (listLength is the macro in adlist.h:57). The only place that releases the previous value of that field is t_list.c:866, and it first moved the old list to the local `l` at 797 and installed a new list at 798. When a later processCommand iteration reaches server.c:2531, server.ready_keys holds the list created at t_list.c:798 (which is never released while installed), so the location does not hold the freed block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_list.c",
+    "line": 790,
+    "function": "handleClientsBlockedOnLists",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#190*",
+   "common_caller": {
+    "function": "processUnblockedClients",
+    "file": "src/blocked.c"
+   },
+   "free_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     866
+    ]
+   ],
+   "use_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     790
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "After the release at t_list.c:866 the only way back to line 790 (loop condition) is through 791-798, which re-loads `l` from server.ready_keys (797) and replaces server.ready_keys with a fresh listCreate() result (798). Thus the uses at 790, 800 (listLength(l)) and 801 (listFirst(l)) and any second execution of listRelease(l) at 866 operate on the new list object, not on the block freed at 866 (adlist.c:71). server.ready_keys is written only at server.c:1881 and t_list.c:798, so the freed list cannot be re-installed.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_list.c",
+    "line": 800,
+    "function": "handleClientsBlockedOnLists",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#190*",
+   "common_caller": {
+    "function": "processUnblockedClients",
+    "file": "src/blocked.c"
+   },
+   "free_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     866
+    ]
+   ],
+   "use_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     800
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "After the release at t_list.c:866 the only way back to line 790 (loop condition) is through 791-798, which re-loads `l` from server.ready_keys (797) and replaces server.ready_keys with a fresh listCreate() result (798). Thus the uses at 790, 800 (listLength(l)) and 801 (listFirst(l)) and any second execution of listRelease(l) at 866 operate on the new list object, not on the block freed at 866 (adlist.c:71). server.ready_keys is written only at server.c:1881 and t_list.c:798, so the freed list cannot be re-installed.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_list.c",
+    "line": 801,
+    "function": "handleClientsBlockedOnLists",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#190*",
+   "common_caller": {
+    "function": "processUnblockedClients",
+    "file": "src/blocked.c"
+   },
+   "free_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     866
+    ]
+   ],
+   "use_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     801
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "After the release at t_list.c:866 the only way back to line 790 (loop condition) is through 791-798, which re-loads `l` from server.ready_keys (797) and replaces server.ready_keys with a fresh listCreate() result (798). Thus the uses at 790, 800 (listLength(l)) and 801 (listFirst(l)) and any second execution of listRelease(l) at 866 operate on the new list object, not on the block freed at 866 (adlist.c:71). server.ready_keys is written only at server.c:1881 and t_list.c:798, so the freed list cannot be re-installed.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_list.c",
+    "line": 866,
+    "function": "handleClientsBlockedOnLists",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#190*",
+   "common_caller": {
+    "function": "processUnblockedClients",
+    "file": "src/blocked.c"
+   },
+   "free_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     866
+    ]
+   ],
+   "use_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2532
+    ],
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     866
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "After the release at t_list.c:866 the only way back to line 790 (loop condition) is through 791-798, which re-loads `l` from server.ready_keys (797) and replaces server.ready_keys with a fresh listCreate() result (798). Thus the uses at 790, 800 (listLength(l)) and 801 (listFirst(l)) and any second execution of listRelease(l) at 866 operate on the new list object, not on the block freed at 866 (adlist.c:71). server.ready_keys is written only at server.c:1881 and t_list.c:798, so the freed list cannot be re-installed.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 1037.6
+}

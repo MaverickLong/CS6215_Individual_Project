@@ -1,0 +1,127 @@
+{
+ "id": "unit_001_c002",
+ "subject": "unit_001",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5531,
+  "completion_tokens": 1576
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     35
+    ],
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     36
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "func_1 is called from func_2:35 with the literal \"text\", so aString != NULL. It mallocs reversedString (part_a.c:11), fills it, frees it at part_a.c:19, and then returns the now-dangling pointer at part_a.c:20. func_2 stores that returned value in reversedString (part_a.c:35) and passes it unchanged to printLine at part_a.c:36. printLine's line is non-NULL, so io.c:15 calls printf(\"%s\\n\", line), which dereferences/reads the freed heap block. Nothing reassigns the pointer between the free and the use, so this is a genuine use after free.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 35,
+     "function": "func_2",
+     "kind": "call",
+     "callee": "func_1",
+     "note": "call func_1(\"text\"); the returned value is kept in local reversedString"
+    },
+    {
+     "file": "part_a.c",
+     "line": 8,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "aString != NULL is true for \"text\", so the allocation/free branch is taken"
+    },
+    {
+     "file": "part_a.c",
+     "line": 19,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(reversedString) releases the heap block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 20,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "returns the dangling reversedString pointer to func_2"
+    },
+    {
+     "file": "part_a.c",
+     "line": 36,
+     "function": "func_2",
+     "kind": "call",
+     "callee": "printLine",
+     "note": "passes the freed pointer to printLine"
+    },
+    {
+     "file": "io.c",
+     "line": 13,
+     "function": "printLine",
+     "kind": "condition",
+     "callee": "",
+     "note": "line != NULL is true, so the printf is executed"
+    },
+    {
+     "file": "io.c",
+     "line": 15,
+     "function": "printLine",
+     "kind": "use",
+     "callee": "",
+     "note": "printf(\"%s\\n\", line) reads the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 115.0
+}

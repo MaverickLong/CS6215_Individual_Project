@@ -1,0 +1,97 @@
+{
+ "id": "unit_124_c001",
+ "subject": "unit_124",
+ "free": {
+  "file": "part_a.c",
+  "line": 26,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12445,
+  "completion_tokens": 983
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 21,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     26
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     21
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The writes data[i].intOne/intTwo at part_a.c:21-22 are inside the initialization loop (lines 19-23) that fills the buffer before free(data) at line 26. There is no edge back to that loop after the free: lines 28-37 only test staticFalse and fall through to the function's return, so the stores can never execute after the block was released. On a repeated call of func_1 (from func_5, part_a.c:128) data is reset to NULL at line 12 and re-allocated at line 15, so the loop would then write into a fresh block, not the freed one.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     26
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The writes data[i].intOne/intTwo at part_a.c:21-22 are inside the initialization loop (lines 19-23) that fills the buffer before free(data) at line 26. There is no edge back to that loop after the free: lines 28-37 only test staticFalse and fall through to the function's return, so the stores can never execute after the block was released. On a repeated call of func_1 (from func_5, part_a.c:128) data is reset to NULL at line 12 and re-allocated at line 15, so the loop would then write into a fresh block, not the freed one.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 172.0
+}

@@ -1,0 +1,519 @@
+{
+ "id": "c057",
+ "subject": "redis",
+ "free": {
+  "file": "src/object.c",
+  "line": 259,
+  "function": "freeSetObject"
+ },
+ "common_caller": {
+  "function": "sinterGenericCommand",
+  "file": "src/t_set.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 38607,
+  "completion_tokens": 13612
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 344,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     344
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The reported free at t_set.c:860 (decrRefCount(eleobj)) operates on a fresh object created at t_set.c:858 by createStringObjectFromLongLong, which is always an OBJ_STRING object (object.c:96-110: shared.integers[...] or createObject(OBJ_STRING,...)), so decrRefCount's OBJ_SET case (object.c:307) and hence freeSetObject's zfree(o->ptr) at object.c:259 never execute on this path; the string object is freed instead. Even taking line 860 as the free of eleobj, after it the code immediately breaks out of the j-loop (t_set.c:861), so j < setnum and eleobj is not used again in that iteration. Any path from line 860 to the use at t_set.c:876 has to go through the loop head at t_set.c:845, where setTypeNext(si,&eleobj,&intobj) rewrites *objele (t_set.c:157-165: *objele = dictGetKey(de), or NULL for the INTSET case), so the value dereferenced at object.c:356/string2ll is not the freed one. In addition, line 860 is only reachable in the OBJ_ENCODING_INTSET branch (t_set.c:848), while line 876 is in the OBJ_ENCODING_HT branch (t_set.c:865), and the iterator encoding is fixed for the whole loop (t_set.c:844, t_set.c:124/127), so the use cannot follow the free within one call at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 349,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     349
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The reported free at t_set.c:860 (decrRefCount(eleobj)) operates on a fresh object created at t_set.c:858 by createStringObjectFromLongLong, which is always an OBJ_STRING object (object.c:96-110: shared.integers[...] or createObject(OBJ_STRING,...)), so decrRefCount's OBJ_SET case (object.c:307) and hence freeSetObject's zfree(o->ptr) at object.c:259 never execute on this path; the string object is freed instead. Even taking line 860 as the free of eleobj, after it the code immediately breaks out of the j-loop (t_set.c:861), so j < setnum and eleobj is not used again in that iteration. Any path from line 860 to the use at t_set.c:876 has to go through the loop head at t_set.c:845, where setTypeNext(si,&eleobj,&intobj) rewrites *objele (t_set.c:157-165: *objele = dictGetKey(de), or NULL for the INTSET case), so the value dereferenced at object.c:356/string2ll is not the freed one. In addition, line 860 is only reachable in the OBJ_ENCODING_INTSET branch (t_set.c:848), while line 876 is in the OBJ_ENCODING_HT branch (t_set.c:865), and the iterator encoding is fixed for the whole loop (t_set.c:844, t_set.c:124/127), so the use cannot follow the free within one call at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 359,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     359
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The reported free at t_set.c:860 (decrRefCount(eleobj)) operates on a fresh object created at t_set.c:858 by createStringObjectFromLongLong, which is always an OBJ_STRING object (object.c:96-110: shared.integers[...] or createObject(OBJ_STRING,...)), so decrRefCount's OBJ_SET case (object.c:307) and hence freeSetObject's zfree(o->ptr) at object.c:259 never execute on this path; the string object is freed instead. Even taking line 860 as the free of eleobj, after it the code immediately breaks out of the j-loop (t_set.c:861), so j < setnum and eleobj is not used again in that iteration. Any path from line 860 to the use at t_set.c:876 has to go through the loop head at t_set.c:845, where setTypeNext(si,&eleobj,&intobj) rewrites *objele (t_set.c:157-165: *objele = dictGetKey(de), or NULL for the INTSET case), so the value dereferenced at object.c:356/string2ll is not the freed one. In addition, line 860 is only reachable in the OBJ_ENCODING_INTSET branch (t_set.c:848), while line 876 is in the OBJ_ENCODING_HT branch (t_set.c:865), and the iterator encoding is fixed for the whole loop (t_set.c:844, t_set.c:124/127), so the use cannot follow the free within one call at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 360,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     360
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The reported free at t_set.c:860 (decrRefCount(eleobj)) operates on a fresh object created at t_set.c:858 by createStringObjectFromLongLong, which is always an OBJ_STRING object (object.c:96-110: shared.integers[...] or createObject(OBJ_STRING,...)), so decrRefCount's OBJ_SET case (object.c:307) and hence freeSetObject's zfree(o->ptr) at object.c:259 never execute on this path; the string object is freed instead. Even taking line 860 as the free of eleobj, after it the code immediately breaks out of the j-loop (t_set.c:861), so j < setnum and eleobj is not used again in that iteration. Any path from line 860 to the use at t_set.c:876 has to go through the loop head at t_set.c:845, where setTypeNext(si,&eleobj,&intobj) rewrites *objele (t_set.c:157-165: *objele = dictGetKey(de), or NULL for the INTSET case), so the value dereferenced at object.c:356/string2ll is not the freed one. In addition, line 860 is only reachable in the OBJ_ENCODING_INTSET branch (t_set.c:848), while line 876 is in the OBJ_ENCODING_HT branch (t_set.c:865), and the iterator encoding is fixed for the whole loop (t_set.c:844, t_set.c:124/127), so the use cannot follow the free within one call at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 362,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     362
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The reported free at t_set.c:860 (decrRefCount(eleobj)) operates on a fresh object created at t_set.c:858 by createStringObjectFromLongLong, which is always an OBJ_STRING object (object.c:96-110: shared.integers[...] or createObject(OBJ_STRING,...)), so decrRefCount's OBJ_SET case (object.c:307) and hence freeSetObject's zfree(o->ptr) at object.c:259 never execute on this path; the string object is freed instead. Even taking line 860 as the free of eleobj, after it the code immediately breaks out of the j-loop (t_set.c:861), so j < setnum and eleobj is not used again in that iteration. Any path from line 860 to the use at t_set.c:876 has to go through the loop head at t_set.c:845, where setTypeNext(si,&eleobj,&intobj) rewrites *objele (t_set.c:157-165: *objele = dictGetKey(de), or NULL for the INTSET case), so the value dereferenced at object.c:356/string2ll is not the freed one. In addition, line 860 is only reachable in the OBJ_ENCODING_INTSET branch (t_set.c:848), while line 876 is in the OBJ_ENCODING_HT branch (t_set.c:865), and the iterator encoding is fixed for the whole loop (t_set.c:844, t_set.c:124/127), so the use cannot follow the free within one call at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 369,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     369
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The reported free at t_set.c:860 (decrRefCount(eleobj)) operates on a fresh object created at t_set.c:858 by createStringObjectFromLongLong, which is always an OBJ_STRING object (object.c:96-110: shared.integers[...] or createObject(OBJ_STRING,...)), so decrRefCount's OBJ_SET case (object.c:307) and hence freeSetObject's zfree(o->ptr) at object.c:259 never execute on this path; the string object is freed instead. Even taking line 860 as the free of eleobj, after it the code immediately breaks out of the j-loop (t_set.c:861), so j < setnum and eleobj is not used again in that iteration. Any path from line 860 to the use at t_set.c:876 has to go through the loop head at t_set.c:845, where setTypeNext(si,&eleobj,&intobj) rewrites *objele (t_set.c:157-165: *objele = dictGetKey(de), or NULL for the INTSET case), so the value dereferenced at object.c:356/string2ll is not the freed one. In addition, line 860 is only reachable in the OBJ_ENCODING_INTSET branch (t_set.c:848), while line 876 is in the OBJ_ENCODING_HT branch (t_set.c:865), and the iterator encoding is fixed for the whole loop (t_set.c:844, t_set.c:124/127), so the use cannot follow the free within one call at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 374,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     374
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The reported free at t_set.c:860 (decrRefCount(eleobj)) operates on a fresh object created at t_set.c:858 by createStringObjectFromLongLong, which is always an OBJ_STRING object (object.c:96-110: shared.integers[...] or createObject(OBJ_STRING,...)), so decrRefCount's OBJ_SET case (object.c:307) and hence freeSetObject's zfree(o->ptr) at object.c:259 never execute on this path; the string object is freed instead. Even taking line 860 as the free of eleobj, after it the code immediately breaks out of the j-loop (t_set.c:861), so j < setnum and eleobj is not used again in that iteration. Any path from line 860 to the use at t_set.c:876 has to go through the loop head at t_set.c:845, where setTypeNext(si,&eleobj,&intobj) rewrites *objele (t_set.c:157-165: *objele = dictGetKey(de), or NULL for the INTSET case), so the value dereferenced at object.c:356/string2ll is not the freed one. In addition, line 860 is only reachable in the OBJ_ENCODING_INTSET branch (t_set.c:848), while line 876 is in the OBJ_ENCODING_HT branch (t_set.c:865), and the iterator encoding is fixed for the whole loop (t_set.c:844, t_set.c:124/127), so the use cannot follow the free within one call at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 376,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     376
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The reported free at t_set.c:860 (decrRefCount(eleobj)) operates on a fresh object created at t_set.c:858 by createStringObjectFromLongLong, which is always an OBJ_STRING object (object.c:96-110: shared.integers[...] or createObject(OBJ_STRING,...)), so decrRefCount's OBJ_SET case (object.c:307) and hence freeSetObject's zfree(o->ptr) at object.c:259 never execute on this path; the string object is freed instead. Even taking line 860 as the free of eleobj, after it the code immediately breaks out of the j-loop (t_set.c:861), so j < setnum and eleobj is not used again in that iteration. Any path from line 860 to the use at t_set.c:876 has to go through the loop head at t_set.c:845, where setTypeNext(si,&eleobj,&intobj) rewrites *objele (t_set.c:157-165: *objele = dictGetKey(de), or NULL for the INTSET case), so the value dereferenced at object.c:356/string2ll is not the freed one. In addition, line 860 is only reachable in the OBJ_ENCODING_INTSET branch (t_set.c:848), while line 876 is in the OBJ_ENCODING_HT branch (t_set.c:865), and the iterator encoding is fixed for the whole loop (t_set.c:844, t_set.c:124/127), so the use cannot follow the free within one call at all.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 296.5
+}

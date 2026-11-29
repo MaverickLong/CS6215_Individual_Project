@@ -1,0 +1,109 @@
+{
+ "id": "c005",
+ "subject": "gzip",
+ "free": {
+  "file": "lib/vasnprintf.c",
+  "line": 5199,
+  "function": "vasnprintf"
+ },
+ "common_caller": {
+  "function": "vasnprintf",
+  "file": "lib/vasnprintf.c"
+ },
+ "status": "submitted",
+ "turns": 9,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 93773,
+  "completion_tokens": 16146
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5203,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5199
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5203
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "CLEANUP() at line 5199 expands to 'if (d.dir != d.direct_alloc_dir) free (d.dir)' (lines 1783-1787), so it frees the directive array. dp was set to &d.dir[0] (line 1870) and walks that array, so after the free the expression at line 5203, 'dp->conversion == 'c' || dp->conversion == 's'', loads from the released block. The free runs when count < 0 (line 5189, snprintf reported failure), and the load at 5203 is evaluated when saved_errno == 0 (line 5201). errno is explicitly set to 0 just before the snprintf call (line 4995) and the code itself anticipates 'the errno that it has set, if any' (line 5191), i.e. a failing snprintf may leave errno 0; d.dir is heap allocated whenever the format has more than N_DIRECT_ALLOC_DIRECTIVES = 7 directives (printf-parse.c:93, printf-parse.h:50). Neither dp nor d.dir is reassigned between the free at 5199 and the load at 5203, and the function returns right afterwards (line 5206).",
+   "witness": [
+    {
+     "file": "lib/vasnprintf.c",
+     "line": 1779,
+     "function": "vasnprintf",
+     "kind": "other",
+     "callee": "",
+     "note": "PRINTF_PARSE succeeds; a format with more than 7 directives makes d.dir a malloc'ed array (printf-parse.c:93, printf-parse.h:50)"
+    },
+    {
+     "file": "lib/vasnprintf.c",
+     "line": 1870,
+     "function": "vasnprintf",
+     "kind": "other",
+     "callee": "",
+     "note": "dp = &d.dir[0] walks the heap array; processing a directive whose snprintf call fails (retcount < 0) while errno is still 0 from line 4995"
+    },
+    {
+     "file": "lib/vasnprintf.c",
+     "line": 5189,
+     "function": "vasnprintf",
+     "kind": "condition",
+     "callee": "",
+     "note": "count < 0 holds: SNPRINTF reported failure"
+    },
+    {
+     "file": "lib/vasnprintf.c",
+     "line": 5199,
+     "function": "vasnprintf",
+     "kind": "free",
+     "callee": "",
+     "note": "CLEANUP() executes free (d.dir) at line 1785, releasing the array dp points into"
+    },
+    {
+     "file": "lib/vasnprintf.c",
+     "line": 5201,
+     "function": "vasnprintf",
+     "kind": "condition",
+     "callee": "",
+     "note": "saved_errno == 0, so the fallback arm of the ?: is evaluated"
+    },
+    {
+     "file": "lib/vasnprintf.c",
+     "line": 5203,
+     "function": "vasnprintf",
+     "kind": "use",
+     "callee": "",
+     "note": "dp->conversion is loaded from the already freed d.dir array"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 547.6
+}

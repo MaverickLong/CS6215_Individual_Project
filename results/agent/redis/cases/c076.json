@@ -1,0 +1,1179 @@
+{
+ "id": "c076",
+ "subject": "redis",
+ "free": {
+  "file": "src/object.c",
+  "line": 312,
+  "function": "decrRefCount"
+ },
+ "common_caller": {
+  "function": "sinterGenericCommand",
+  "file": "src/t_set.c"
+ },
+ "status": "submitted",
+ "turns": 6,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 86517,
+  "completion_tokens": 13397
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 351,
+    "function": "isObjectRepresentableAsLongLong",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     351
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:860 (decrRefCount -> object.c:312 zfree) releases only the temporary created on the preceding line (858, createStringObjectFromLongLong). After the free, line 861 breaks the inner for-loop with j<setnum (so line 883 is not taken) and control returns to the while condition at line 845, which calls setTypeNext(si,&eleobj,&intobj); setTypeNext (t_set.c:156-170) always stores through objele when it returns a valid encoding (*objele = dictGetKey(de) or *objele = NULL). Thus the tracked location eleobj (local35*) is overwritten before the use. Additionally, the free happens in the encoding==OBJ_ENCODING_INTSET branch (line 848), whereas the use at line 876 lies in the mutually exclusive encoding==OBJ_ENCODING_HT branch (line 865), so it cannot run in the same iteration. isObjectRepresentableAsLongLong at object.c:351-356 is therefore always called with a live element owned by sets[0], never with the freed temporary.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 352,
+    "function": "isObjectRepresentableAsLongLong",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     352
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:860 (decrRefCount -> object.c:312 zfree) releases only the temporary created on the preceding line (858, createStringObjectFromLongLong). After the free, line 861 breaks the inner for-loop with j<setnum (so line 883 is not taken) and control returns to the while condition at line 845, which calls setTypeNext(si,&eleobj,&intobj); setTypeNext (t_set.c:156-170) always stores through objele when it returns a valid encoding (*objele = dictGetKey(de) or *objele = NULL). Thus the tracked location eleobj (local35*) is overwritten before the use. Additionally, the free happens in the encoding==OBJ_ENCODING_INTSET branch (line 848), whereas the use at line 876 lies in the mutually exclusive encoding==OBJ_ENCODING_HT branch (line 865), so it cannot run in the same iteration. isObjectRepresentableAsLongLong at object.c:351-356 is therefore always called with a live element owned by sets[0], never with the freed temporary.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 353,
+    "function": "isObjectRepresentableAsLongLong",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     353
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:860 (decrRefCount -> object.c:312 zfree) releases only the temporary created on the preceding line (858, createStringObjectFromLongLong). After the free, line 861 breaks the inner for-loop with j<setnum (so line 883 is not taken) and control returns to the while condition at line 845, which calls setTypeNext(si,&eleobj,&intobj); setTypeNext (t_set.c:156-170) always stores through objele when it returns a valid encoding (*objele = dictGetKey(de) or *objele = NULL). Thus the tracked location eleobj (local35*) is overwritten before the use. Additionally, the free happens in the encoding==OBJ_ENCODING_INTSET branch (line 848), whereas the use at line 876 lies in the mutually exclusive encoding==OBJ_ENCODING_HT branch (line 865), so it cannot run in the same iteration. isObjectRepresentableAsLongLong at object.c:351-356 is therefore always called with a live element owned by sets[0], never with the freed temporary.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 356,
+    "function": "isObjectRepresentableAsLongLong",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:860 (decrRefCount -> object.c:312 zfree) releases only the temporary created on the preceding line (858, createStringObjectFromLongLong). After the free, line 861 breaks the inner for-loop with j<setnum (so line 883 is not taken) and control returns to the while condition at line 845, which calls setTypeNext(si,&eleobj,&intobj); setTypeNext (t_set.c:156-170) always stores through objele when it returns a valid encoding (*objele = dictGetKey(de) or *objele = NULL). Thus the tracked location eleobj (local35*) is overwritten before the use. Additionally, the free happens in the encoding==OBJ_ENCODING_INTSET branch (line 848), whereas the use at line 876 lies in the mutually exclusive encoding==OBJ_ENCODING_HT branch (line 865), so it cannot run in the same iteration. isObjectRepresentableAsLongLong at object.c:351-356 is therefore always called with a live element owned by sets[0], never with the freed temporary.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_hash.c",
+    "line": 287,
+    "function": "hashTypeLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     351
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     287
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These hashTypeLength dereferences are reached only from the assertion-failure debug print (_serverAssertPrintObject -> serverLogObjectDebugInfo(o), debug.c:610/621) on the object passed to isObjectRepresentableAsLongLong. That object comes from the call at t_set.c:876, i.e. the current eleobj, which cannot be the object freed at t_set.c:860: after that free line 861 breaks the inner loop and line 845 (setTypeNext) overwrites eleobj (setTypeNext writes *objele on every non -1 return, t_set.c:156-170) before line 876 can be reached, and line 876 is in the OBJ_ENCODING_HT branch (865) which is exclusive with the free's OBJ_ENCODING_INTSET branch (848). The freed block is a temporary from line 858 owned by nobody, while the debug-printed object is a live set element (refcount >= 1 held by sets[0]).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_hash.c",
+    "line": 288,
+    "function": "hashTypeLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     351
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These hashTypeLength dereferences are reached only from the assertion-failure debug print (_serverAssertPrintObject -> serverLogObjectDebugInfo(o), debug.c:610/621) on the object passed to isObjectRepresentableAsLongLong. That object comes from the call at t_set.c:876, i.e. the current eleobj, which cannot be the object freed at t_set.c:860: after that free line 861 breaks the inner loop and line 845 (setTypeNext) overwrites eleobj (setTypeNext writes *objele on every non -1 return, t_set.c:156-170) before line 876 can be reached, and line 876 is in the OBJ_ENCODING_HT branch (865) which is exclusive with the free's OBJ_ENCODING_INTSET branch (848). The freed block is a temporary from line 858 owned by nobody, while the debug-printed object is a live set element (refcount >= 1 held by sets[0]).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_hash.c",
+    "line": 289,
+    "function": "hashTypeLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     351
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     289
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These hashTypeLength dereferences are reached only from the assertion-failure debug print (_serverAssertPrintObject -> serverLogObjectDebugInfo(o), debug.c:610/621) on the object passed to isObjectRepresentableAsLongLong. That object comes from the call at t_set.c:876, i.e. the current eleobj, which cannot be the object freed at t_set.c:860: after that free line 861 breaks the inner loop and line 845 (setTypeNext) overwrites eleobj (setTypeNext writes *objele on every non -1 return, t_set.c:156-170) before line 876 can be reached, and line 876 is in the OBJ_ENCODING_HT branch (865) which is exclusive with the free's OBJ_ENCODING_INTSET branch (848). The freed block is a temporary from line 858 owned by nobody, while the debug-printed object is a live set element (refcount >= 1 held by sets[0]).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_hash.c",
+    "line": 290,
+    "function": "hashTypeLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     351
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     290
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These hashTypeLength dereferences are reached only from the assertion-failure debug print (_serverAssertPrintObject -> serverLogObjectDebugInfo(o), debug.c:610/621) on the object passed to isObjectRepresentableAsLongLong. That object comes from the call at t_set.c:876, i.e. the current eleobj, which cannot be the object freed at t_set.c:860: after that free line 861 breaks the inner loop and line 845 (setTypeNext) overwrites eleobj (setTypeNext writes *objele on every non -1 return, t_set.c:156-170) before line 876 can be reached, and line 876 is in the OBJ_ENCODING_HT branch (865) which is exclusive with the free's OBJ_ENCODING_INTSET branch (848). The freed block is a temporary from line 858 owned by nobody, while the debug-printed object is a live set element (refcount >= 1 held by sets[0]).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_set.c",
+    "line": 230,
+    "function": "setTypeSize",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     351
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     608
+    ],
+    [
+     "setTypeSize",
+     "src/t_set.c",
+     230
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "setTypeSize(subject) here operates on the object o passed to isObjectRepresentableAsLongLong via serverLogObjectDebugInfo (debug.c:608/621), which is the eleobj of the call at t_set.c:876. That pointer is reloaded from the eleobj location and, before line 876 is reached after the free at line 860, the location is overwritten by setTypeNext at line 845 (*objele assignment, t_set.c:156-170); moreover 876 (OBJ_ENCODING_HT branch, line 865) cannot execute in the same iteration as the free (OBJ_ENCODING_INTSET branch, line 848). The freed temporary from line 858 is a different object from the live set element used here.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_set.c",
+    "line": 231,
+    "function": "setTypeSize",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     351
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     608
+    ],
+    [
+     "setTypeSize",
+     "src/t_set.c",
+     231
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "setTypeSize(subject) here operates on the object o passed to isObjectRepresentableAsLongLong via serverLogObjectDebugInfo (debug.c:608/621), which is the eleobj of the call at t_set.c:876. That pointer is reloaded from the eleobj location and, before line 876 is reached after the free at line 860, the location is overwritten by setTypeNext at line 845 (*objele assignment, t_set.c:156-170); moreover 876 (OBJ_ENCODING_HT branch, line 865) cannot execute in the same iteration as the free (OBJ_ENCODING_INTSET branch, line 848). The freed temporary from line 858 is a different object from the live set element used here.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_set.c",
+    "line": 232,
+    "function": "setTypeSize",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     351
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     608
+    ],
+    [
+     "setTypeSize",
+     "src/t_set.c",
+     232
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "setTypeSize(subject) here operates on the object o passed to isObjectRepresentableAsLongLong via serverLogObjectDebugInfo (debug.c:608/621), which is the eleobj of the call at t_set.c:876. That pointer is reloaded from the eleobj location and, before line 876 is reached after the free at line 860, the location is overwritten by setTypeNext at line 845 (*objele assignment, t_set.c:156-170); moreover 876 (OBJ_ENCODING_HT branch, line 865) cannot execute in the same iteration as the free (OBJ_ENCODING_INTSET branch, line 848). The freed temporary from line 858 is a different object from the live set element used here.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_set.c",
+    "line": 233,
+    "function": "setTypeSize",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     351
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     608
+    ],
+    [
+     "setTypeSize",
+     "src/t_set.c",
+     233
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "setTypeSize(subject) here operates on the object o passed to isObjectRepresentableAsLongLong via serverLogObjectDebugInfo (debug.c:608/621), which is the eleobj of the call at t_set.c:876. That pointer is reloaded from the eleobj location and, before line 876 is reached after the free at line 860, the location is overwritten by setTypeNext at line 845 (*objele assignment, t_set.c:156-170); moreover 876 (OBJ_ENCODING_HT branch, line 865) cannot execute in the same iteration as the free (OBJ_ENCODING_INTSET branch, line 848). The freed temporary from line 858 is a different object from the live set element used here.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_set.c",
+    "line": 869,
+    "function": "sinterGenericCommand",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     869
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Lines 869/871 load eleobj in the OBJ_ENCODING_HT branch (line 865), while the free at line 860 executes only in the OBJ_ENCODING_INTSET branch (line 848), so they are mutually exclusive inside one loop iteration. To reach line 869 in a later iteration, execution must first go back through the while condition at line 845, which calls setTypeNext(si,&eleobj,&intobj); setTypeNext (t_set.c:156-170) writes *objele on every valid return, so eleobj is overwritten with a live dict key of sets[0] (or NULL) and no longer points at the block freed at object.c:312 from line 860.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_set.c",
+    "line": 871,
+    "function": "sinterGenericCommand",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     871
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Lines 869/871 load eleobj in the OBJ_ENCODING_HT branch (line 865), while the free at line 860 executes only in the OBJ_ENCODING_INTSET branch (line 848), so they are mutually exclusive inside one loop iteration. To reach line 869 in a later iteration, execution must first go back through the while condition at line 845, which calls setTypeNext(si,&eleobj,&intobj); setTypeNext (t_set.c:156-170) writes *objele on every valid return, so eleobj is overwritten with a live dict key of sets[0] (or NULL) and no longer points at the block freed at object.c:312 from line 860.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_zset.c",
+    "line": 1083,
+    "function": "zsetLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     351
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     612
+    ],
+    [
+     "zsetLength",
+     "src/t_zset.c",
+     1083
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "zsetLength(o) is reached from serverLogObjectDebugInfo (debug.c:612/621) for the object o of isObjectRepresentableAsLongLong, i.e. the eleobj passed at t_set.c:876. That value is a live element of sets[0], not the temporary freed at line 860: between the free and line 876 the eleobj location is overwritten by setTypeNext at line 845 (which assigns *objele, t_set.c:160/165), and line 876 lies in the OBJ_ENCODING_HT branch (865) which cannot run in the same iteration as the free in the OBJ_ENCODING_INTSET branch (848).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_zset.c",
+    "line": 1084,
+    "function": "zsetLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     351
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     612
+    ],
+    [
+     "zsetLength",
+     "src/t_zset.c",
+     1084
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "zsetLength(o) is reached from serverLogObjectDebugInfo (debug.c:612/621) for the object o of isObjectRepresentableAsLongLong, i.e. the eleobj passed at t_set.c:876. That value is a live element of sets[0], not the temporary freed at line 860: between the free and line 876 the eleobj location is overwritten by setTypeNext at line 845 (which assigns *objele, t_set.c:160/165), and line 876 lies in the OBJ_ENCODING_HT branch (865) which cannot run in the same iteration as the free in the OBJ_ENCODING_INTSET branch (848).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_zset.c",
+    "line": 1085,
+    "function": "zsetLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     351
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     612
+    ],
+    [
+     "zsetLength",
+     "src/t_zset.c",
+     1085
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "zsetLength(o) is reached from serverLogObjectDebugInfo (debug.c:612/621) for the object o of isObjectRepresentableAsLongLong, i.e. the eleobj passed at t_set.c:876. That value is a live element of sets[0], not the temporary freed at line 860: between the free and line 876 the eleobj location is overwritten by setTypeNext at line 845 (which assigns *objele, t_set.c:160/165), and line 876 lies in the OBJ_ENCODING_HT branch (865) which cannot run in the same iteration as the free in the OBJ_ENCODING_INTSET branch (848).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_zset.c",
+    "line": 1086,
+    "function": "zsetLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     351
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     612
+    ],
+    [
+     "zsetLength",
+     "src/t_zset.c",
+     1086
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "zsetLength(o) is reached from serverLogObjectDebugInfo (debug.c:612/621) for the object o of isObjectRepresentableAsLongLong, i.e. the eleobj passed at t_set.c:876. That value is a live element of sets[0], not the temporary freed at line 860: between the free and line 876 the eleobj location is overwritten by setTypeNext at line 845 (which assigns *objele, t_set.c:160/165), and line 876 lies in the OBJ_ENCODING_HT branch (865) which cannot run in the same iteration as the free in the OBJ_ENCODING_INTSET branch (848).",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 472.5
+}

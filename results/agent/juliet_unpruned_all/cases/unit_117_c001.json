@@ -1,0 +1,60 @@
+{
+ "id": "unit_117_c001",
+ "subject": "unit_117",
+ "free": {
+  "file": "part_a.c",
+  "line": 24,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5174,
+  "completion_tokens": 498
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 20,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     20
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only use of data's block is the store data[i] = 5L in the loop at part_a.c:18-21, which is executed before free(data) at part_a.c:24 inside the same if(staticFive==5) block. After the free (line 24) the function only executes the if(staticFive!=5)/else at lines 26-35, which never touches data again, and the loop at 18-21 is not entered again. So the store at line 20 can only run while the block is still allocated; there is no path from the free at line 24 to the use at line 20.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 62.7
+}

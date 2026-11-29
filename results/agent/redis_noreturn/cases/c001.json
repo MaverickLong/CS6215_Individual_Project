@@ -1,0 +1,546 @@
+{
+ "id": "c001",
+ "subject": "redis",
+ "free": {
+  "file": "deps/lua/src/strbuf.c",
+  "line": 113,
+  "function": "strbuf_free"
+ },
+ "common_caller": {
+  "function": "json_encode",
+  "file": "deps/lua/src/lua_cjson.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 54443,
+  "completion_tokens": 8436
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.c",
+    "line": 96,
+    "function": "debug_stats",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6",
+   "common_caller": {
+    "function": "json_encode",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_encode",
+     "deps/lua/src/lua_cjson.c",
+     723
+    ],
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_encode",
+     "deps/lua/src/lua_cjson.c",
+     729
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     106
+    ],
+    [
+     "debug_stats",
+     "deps/lua/src/strbuf.c",
+     96
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free on path F1 is strbuf_free(json) at lua_cjson.c:553 inside json_check_encode_depth. Line 553 is followed unconditionally by luaL_error(...) at lua_cjson.c:555, which never returns: luaL_error calls lua_error (lauxlib.c:86-93) and always longjmps out of json_encode. So after the free, json_encode never continues to line 724 (strbuf_string, uses U8/U9) nor to line 729 (strbuf_free, which contains uses U1-U2 in debug_stats and U3-U7 in its own body); the whole frame is unwound by the error. The only way json_append_data (lua_cjson.c:723) returns normally is when json_check_encode_depth took the early return at lua_cjson.c:549-550, i.e. without freeing. A later, separate invocation of json_encode would use a new stack strbuf and a new malloc'ed buffer (strbuf_init at lua_cjson.c:716), i.e. different objects. Additionally, free(s) at strbuf.c:113 only runs when s->dynamic is nonzero (strbuf.c:112), while json_encode's buffers are non-dynamic structs (strbuf_init sets dynamic = 0, strbuf.c:57; encode_buf is the embedded cfg->encode_buf or the local local_encode_buf), so that free does not release the block on these paths at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.c",
+    "line": 98,
+    "function": "debug_stats",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6",
+   "common_caller": {
+    "function": "json_encode",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_encode",
+     "deps/lua/src/lua_cjson.c",
+     723
+    ],
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_encode",
+     "deps/lua/src/lua_cjson.c",
+     729
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     106
+    ],
+    [
+     "debug_stats",
+     "deps/lua/src/strbuf.c",
+     98
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free on path F1 is strbuf_free(json) at lua_cjson.c:553 inside json_check_encode_depth. Line 553 is followed unconditionally by luaL_error(...) at lua_cjson.c:555, which never returns: luaL_error calls lua_error (lauxlib.c:86-93) and always longjmps out of json_encode. So after the free, json_encode never continues to line 724 (strbuf_string, uses U8/U9) nor to line 729 (strbuf_free, which contains uses U1-U2 in debug_stats and U3-U7 in its own body); the whole frame is unwound by the error. The only way json_append_data (lua_cjson.c:723) returns normally is when json_check_encode_depth took the early return at lua_cjson.c:549-550, i.e. without freeing. A later, separate invocation of json_encode would use a new stack strbuf and a new malloc'ed buffer (strbuf_init at lua_cjson.c:716), i.e. different objects. Additionally, free(s) at strbuf.c:113 only runs when s->dynamic is nonzero (strbuf.c:112), while json_encode's buffers are non-dynamic structs (strbuf_init sets dynamic = 0, strbuf.c:57; encode_buf is the embedded cfg->encode_buf or the local local_encode_buf), so that free does not release the block on these paths at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.c",
+    "line": 108,
+    "function": "strbuf_free",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6",
+   "common_caller": {
+    "function": "json_encode",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_encode",
+     "deps/lua/src/lua_cjson.c",
+     723
+    ],
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_encode",
+     "deps/lua/src/lua_cjson.c",
+     729
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     108
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free on path F1 is strbuf_free(json) at lua_cjson.c:553 inside json_check_encode_depth. Line 553 is followed unconditionally by luaL_error(...) at lua_cjson.c:555, which never returns: luaL_error calls lua_error (lauxlib.c:86-93) and always longjmps out of json_encode. So after the free, json_encode never continues to line 724 (strbuf_string, uses U8/U9) nor to line 729 (strbuf_free, which contains uses U1-U2 in debug_stats and U3-U7 in its own body); the whole frame is unwound by the error. The only way json_append_data (lua_cjson.c:723) returns normally is when json_check_encode_depth took the early return at lua_cjson.c:549-550, i.e. without freeing. A later, separate invocation of json_encode would use a new stack strbuf and a new malloc'ed buffer (strbuf_init at lua_cjson.c:716), i.e. different objects. Additionally, free(s) at strbuf.c:113 only runs when s->dynamic is nonzero (strbuf.c:112), while json_encode's buffers are non-dynamic structs (strbuf_init sets dynamic = 0, strbuf.c:57; encode_buf is the embedded cfg->encode_buf or the local local_encode_buf), so that free does not release the block on these paths at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.c",
+    "line": 109,
+    "function": "strbuf_free",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6",
+   "common_caller": {
+    "function": "json_encode",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_encode",
+     "deps/lua/src/lua_cjson.c",
+     723
+    ],
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_encode",
+     "deps/lua/src/lua_cjson.c",
+     729
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     109
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free on path F1 is strbuf_free(json) at lua_cjson.c:553 inside json_check_encode_depth. Line 553 is followed unconditionally by luaL_error(...) at lua_cjson.c:555, which never returns: luaL_error calls lua_error (lauxlib.c:86-93) and always longjmps out of json_encode. So after the free, json_encode never continues to line 724 (strbuf_string, uses U8/U9) nor to line 729 (strbuf_free, which contains uses U1-U2 in debug_stats and U3-U7 in its own body); the whole frame is unwound by the error. The only way json_append_data (lua_cjson.c:723) returns normally is when json_check_encode_depth took the early return at lua_cjson.c:549-550, i.e. without freeing. A later, separate invocation of json_encode would use a new stack strbuf and a new malloc'ed buffer (strbuf_init at lua_cjson.c:716), i.e. different objects. Additionally, free(s) at strbuf.c:113 only runs when s->dynamic is nonzero (strbuf.c:112), while json_encode's buffers are non-dynamic structs (strbuf_init sets dynamic = 0, strbuf.c:57; encode_buf is the embedded cfg->encode_buf or the local local_encode_buf), so that free does not release the block on these paths at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.c",
+    "line": 110,
+    "function": "strbuf_free",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6",
+   "common_caller": {
+    "function": "json_encode",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_encode",
+     "deps/lua/src/lua_cjson.c",
+     723
+    ],
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_encode",
+     "deps/lua/src/lua_cjson.c",
+     729
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     110
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free on path F1 is strbuf_free(json) at lua_cjson.c:553 inside json_check_encode_depth. Line 553 is followed unconditionally by luaL_error(...) at lua_cjson.c:555, which never returns: luaL_error calls lua_error (lauxlib.c:86-93) and always longjmps out of json_encode. So after the free, json_encode never continues to line 724 (strbuf_string, uses U8/U9) nor to line 729 (strbuf_free, which contains uses U1-U2 in debug_stats and U3-U7 in its own body); the whole frame is unwound by the error. The only way json_append_data (lua_cjson.c:723) returns normally is when json_check_encode_depth took the early return at lua_cjson.c:549-550, i.e. without freeing. A later, separate invocation of json_encode would use a new stack strbuf and a new malloc'ed buffer (strbuf_init at lua_cjson.c:716), i.e. different objects. Additionally, free(s) at strbuf.c:113 only runs when s->dynamic is nonzero (strbuf.c:112), while json_encode's buffers are non-dynamic structs (strbuf_init sets dynamic = 0, strbuf.c:57; encode_buf is the embedded cfg->encode_buf or the local local_encode_buf), so that free does not release the block on these paths at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.c",
+    "line": 112,
+    "function": "strbuf_free",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6",
+   "common_caller": {
+    "function": "json_encode",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_encode",
+     "deps/lua/src/lua_cjson.c",
+     723
+    ],
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_encode",
+     "deps/lua/src/lua_cjson.c",
+     729
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     112
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free on path F1 is strbuf_free(json) at lua_cjson.c:553 inside json_check_encode_depth. Line 553 is followed unconditionally by luaL_error(...) at lua_cjson.c:555, which never returns: luaL_error calls lua_error (lauxlib.c:86-93) and always longjmps out of json_encode. So after the free, json_encode never continues to line 724 (strbuf_string, uses U8/U9) nor to line 729 (strbuf_free, which contains uses U1-U2 in debug_stats and U3-U7 in its own body); the whole frame is unwound by the error. The only way json_append_data (lua_cjson.c:723) returns normally is when json_check_encode_depth took the early return at lua_cjson.c:549-550, i.e. without freeing. A later, separate invocation of json_encode would use a new stack strbuf and a new malloc'ed buffer (strbuf_init at lua_cjson.c:716), i.e. different objects. Additionally, free(s) at strbuf.c:113 only runs when s->dynamic is nonzero (strbuf.c:112), while json_encode's buffers are non-dynamic structs (strbuf_init sets dynamic = 0, strbuf.c:57; encode_buf is the embedded cfg->encode_buf or the local local_encode_buf), so that free does not release the block on these paths at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.c",
+    "line": 113,
+    "function": "strbuf_free",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value6",
+   "common_caller": {
+    "function": "json_encode",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_encode",
+     "deps/lua/src/lua_cjson.c",
+     723
+    ],
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_encode",
+     "deps/lua/src/lua_cjson.c",
+     729
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free on path F1 is strbuf_free(json) at lua_cjson.c:553 inside json_check_encode_depth. Line 553 is followed unconditionally by luaL_error(...) at lua_cjson.c:555, which never returns: luaL_error calls lua_error (lauxlib.c:86-93) and always longjmps out of json_encode. So after the free, json_encode never continues to line 724 (strbuf_string, uses U8/U9) nor to line 729 (strbuf_free, which contains uses U1-U2 in debug_stats and U3-U7 in its own body); the whole frame is unwound by the error. The only way json_append_data (lua_cjson.c:723) returns normally is when json_check_encode_depth took the early return at lua_cjson.c:549-550, i.e. without freeing. A later, separate invocation of json_encode would use a new stack strbuf and a new malloc'ed buffer (strbuf_init at lua_cjson.c:716), i.e. different objects. Additionally, free(s) at strbuf.c:113 only runs when s->dynamic is nonzero (strbuf.c:112), while json_encode's buffers are non-dynamic structs (strbuf_init sets dynamic = 0, strbuf.c:57; encode_buf is the embedded cfg->encode_buf or the local local_encode_buf), so that free does not release the block on these paths at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.h",
+    "line": 148,
+    "function": "strbuf_string",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6",
+   "common_caller": {
+    "function": "json_encode",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_encode",
+     "deps/lua/src/lua_cjson.c",
+     723
+    ],
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_encode",
+     "deps/lua/src/lua_cjson.c",
+     724
+    ],
+    [
+     "strbuf_string",
+     "deps/lua/src/strbuf.h",
+     148
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free on path F1 is strbuf_free(json) at lua_cjson.c:553 inside json_check_encode_depth. Line 553 is followed unconditionally by luaL_error(...) at lua_cjson.c:555, which never returns: luaL_error calls lua_error (lauxlib.c:86-93) and always longjmps out of json_encode. So after the free, json_encode never continues to line 724 (strbuf_string, uses U8/U9) nor to line 729 (strbuf_free, which contains uses U1-U2 in debug_stats and U3-U7 in its own body); the whole frame is unwound by the error. The only way json_append_data (lua_cjson.c:723) returns normally is when json_check_encode_depth took the early return at lua_cjson.c:549-550, i.e. without freeing. A later, separate invocation of json_encode would use a new stack strbuf and a new malloc'ed buffer (strbuf_init at lua_cjson.c:716), i.e. different objects. Additionally, free(s) at strbuf.c:113 only runs when s->dynamic is nonzero (strbuf.c:112), while json_encode's buffers are non-dynamic structs (strbuf_init sets dynamic = 0, strbuf.c:57; encode_buf is the embedded cfg->encode_buf or the local local_encode_buf), so that free does not release the block on these paths at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.h",
+    "line": 150,
+    "function": "strbuf_string",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6",
+   "common_caller": {
+    "function": "json_encode",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_encode",
+     "deps/lua/src/lua_cjson.c",
+     723
+    ],
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_encode",
+     "deps/lua/src/lua_cjson.c",
+     724
+    ],
+    [
+     "strbuf_string",
+     "deps/lua/src/strbuf.h",
+     150
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free on path F1 is strbuf_free(json) at lua_cjson.c:553 inside json_check_encode_depth. Line 553 is followed unconditionally by luaL_error(...) at lua_cjson.c:555, which never returns: luaL_error calls lua_error (lauxlib.c:86-93) and always longjmps out of json_encode. So after the free, json_encode never continues to line 724 (strbuf_string, uses U8/U9) nor to line 729 (strbuf_free, which contains uses U1-U2 in debug_stats and U3-U7 in its own body); the whole frame is unwound by the error. The only way json_append_data (lua_cjson.c:723) returns normally is when json_check_encode_depth took the early return at lua_cjson.c:549-550, i.e. without freeing. A later, separate invocation of json_encode would use a new stack strbuf and a new malloc'ed buffer (strbuf_init at lua_cjson.c:716), i.e. different objects. Additionally, free(s) at strbuf.c:113 only runs when s->dynamic is nonzero (strbuf.c:112), while json_encode's buffers are non-dynamic structs (strbuf_init sets dynamic = 0, strbuf.c:57; encode_buf is the embedded cfg->encode_buf or the local local_encode_buf), so that free does not release the block on these paths at all.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 309.6
+}

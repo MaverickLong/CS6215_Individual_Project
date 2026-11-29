@@ -1,0 +1,138 @@
+{
+ "id": "unit_252_c001",
+ "subject": "unit_252",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5091,
+  "completion_tokens": 699
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Line 18 (data[i] = 5L) is inside the loop at lines 16-19, which runs before the free at line 22 in the same straight-line block (lines 14-20). There is no control flow from line 22 back to line 18 (no loop enclosing the free), so no execution reaches line 18 after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 27,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "data is malloc'ed at line 12, freed at line 22 without being set to NULL or reassigned. Line 27 then loads data[0] in the unconditional block at lines 24-29, so the freed block is dereferenced after free.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(long)); non-NULL checked at line 13"
+    },
+    {
+     "file": "part_a.c",
+     "line": 18,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "loop fills data[0..99] (this use happens before the free)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 24,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "if(1) taken; data is not reassigned or nulled"
+    },
+    {
+     "file": "part_a.c",
+     "line": 27,
+     "function": "func_1",
+     "kind": "use",
+     "callee": "",
+     "note": "printLongLine(data[0]) loads the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 321.7
+}

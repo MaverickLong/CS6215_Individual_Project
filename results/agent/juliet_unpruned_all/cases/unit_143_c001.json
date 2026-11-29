@@ -1,0 +1,196 @@
+{
+ "id": "unit_143_c001",
+ "subject": "unit_143",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 1,
+ "usage": {
+  "prompt_tokens": 18126,
+  "completion_tokens": 2549
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 14,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     14
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Both uses are textually and dynamically before the free: wmemset(data,...) at part_a.c:14 and the store data[100-1]='\\0' at part_a.c:15 execute inside the first if-block, which finishes with free(data) at part_a.c:17. func_1 has no loop or goto, so after the free at line 17 control can never return to lines 14/15. The frontend only matched pointer values without checking order.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Both uses are textually and dynamically before the free: wmemset(data,...) at part_a.c:14 and the store data[100-1]='\\0' at part_a.c:15 execute inside the first if-block, which finishes with free(data) at part_a.c:17. func_1 has no loop or goto, so after the free at line 17 control can never return to lines 14/15. The frontend only matched pointer values without checking order.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "GLOBAL_CONST_TRUE is 1 (io.c:166), so both if-blocks in func_1 run. data = malloc(...) at part_a.c:12 (non-NULL, else exit(-1) at line 13), then free(data) at part_a.c:17. data is never reassigned or set to NULL afterwards, so at part_a.c:22 printWLine(data) receives the dangling pointer; inside printWLine the NULL check at io.c:21 passes and wprintf(L\"%ls\\n\", line) at io.c:23 dereferences the freed block. Genuine use after free.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 10,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "GLOBAL_CONST_TRUE == 1, so the block is entered"
+    },
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(wchar_t))"
+    },
+    {
+     "file": "part_a.c",
+     "line": 17,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 19,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "second GLOBAL_CONST_TRUE == 1, block entered"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printWLine",
+     "note": "printWLine(data) with the still-dangling data"
+    },
+    {
+     "file": "io.c",
+     "line": 21,
+     "function": "printWLine",
+     "kind": "condition",
+     "callee": "",
+     "note": "line != NULL holds since the freed pointer was not nulled"
+    },
+    {
+     "file": "io.c",
+     "line": 23,
+     "function": "printWLine",
+     "kind": "use",
+     "callee": "",
+     "note": "wprintf dereferences the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 67.5
+}

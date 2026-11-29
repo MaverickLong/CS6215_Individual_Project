@@ -1,0 +1,60 @@
+{
+ "id": "unit_037_c002",
+ "subject": "unit_037",
+ "free": {
+  "file": "part_a.c",
+  "line": 53,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5295,
+  "completion_tokens": 425
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 49,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     53
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     49
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2, data is malloc'ed at line 43, initialized in the loop at lines 46-50 (the use at line 49 is the store data[i] = 5), and only then freed at line 53. The free at line 53 lies after the loop, so line 49 always executes before the free; the code after the free (lines 55-59) contains no use of data and there is no loop back to line 49. Hence no execution reaches the store after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 96.9
+}

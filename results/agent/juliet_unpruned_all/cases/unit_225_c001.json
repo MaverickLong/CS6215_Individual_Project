@@ -1,0 +1,180 @@
+{
+ "id": "unit_225_c001",
+ "subject": "unit_225",
+ "free": {
+  "file": "part_a.c",
+  "line": 24,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 6538,
+  "completion_tokens": 1172
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 (part_a.c:19) and U2 (part_a.c:20) are the stores inside the initialization loop for(i=0;i<100;i++) at lines 17-21, which runs immediately after the malloc at line 13 and is finished before the free at line 24. After free(data) at line 24 the code breaks out of the switch (line 25) and goes to switch(7) at line 31 / case 7 at line 33; the loop is never re-entered, so these stores cannot execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 20,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     20
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 (part_a.c:19) and U2 (part_a.c:20) are the stores inside the initialization loop for(i=0;i<100;i++) at lines 17-21, which runs immediately after the malloc at line 13 and is finished before the free at line 24. After free(data) at line 24 the code breaks out of the switch (line 25) and goes to switch(7) at line 31 / case 7 at line 33; the loop is never re-entered, so these stores cannot execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     35
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "data is malloc'd at part_a.c:13 (null-checked and exited at line 14), initialized, then freed at line 24, and is never reassigned or nulled afterwards. Execution continues at line 31 switch(7), whose constant condition selects case 7 at line 33, which calls printStructLine(&data[0]) at line 35, which dereferences the freed block in io.c:89 (structTwoIntsStruct->intOne/intTwo). So the freed block is read after free on the path switch(6)=case 6 -> free -> switch(7)=case 7.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 13,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(twoIntsStruct)); non-null (line 14 exits otherwise)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 24,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the malloc block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 31,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "switch(7) selects case 7 at line 33"
+    },
+    {
+     "file": "part_a.c",
+     "line": 35,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printStructLine",
+     "note": "printStructLine(&data[0]) uses the freed pointer"
+    },
+    {
+     "file": "io.c",
+     "line": 89,
+     "function": "printStructLine",
+     "kind": "use",
+     "callee": "",
+     "note": "dereferences the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 52.6
+}

@@ -1,0 +1,97 @@
+{
+ "id": "unit_250_c002",
+ "subject": "unit_250",
+ "free": {
+  "file": "part_a.c",
+  "line": 43,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5424,
+  "completion_tokens": 457
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 40,
+    "function": "func_2",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     43
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     40
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the mallocation at part_a.c:38 is followed by the uses at part_a.c:40 (wmemset) and part_a.c:41 (data[100-1] store), and only then by free(data) at part_a.c:43. All of these are in one straight-line block; there is no loop or goto, and free at line 43 is the last use of data in that block (the subsequent if body at part_a.c:48 is empty). Hence the free cannot run before the uses, so no use-after-free path exists.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 41,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     43
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     41
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the mallocation at part_a.c:38 is followed by the uses at part_a.c:40 (wmemset) and part_a.c:41 (data[100-1] store), and only then by free(data) at part_a.c:43. All of these are in one straight-line block; there is no loop or goto, and free at line 43 is the last use of data in that block (the subsequent if body at part_a.c:48 is empty). Hence the free cannot run before the uses, so no use-after-free path exists.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 42.0
+}

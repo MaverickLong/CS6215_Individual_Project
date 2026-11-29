@@ -1,0 +1,97 @@
+{
+ "id": "unit_124_c002",
+ "subject": "unit_124",
+ "free": {
+  "file": "part_a.c",
+  "line": 58,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9282,
+  "completion_tokens": 732
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 53,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     58
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     53
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the stores to data[i].intOne / data[i].intTwo at part_a.c:53-54 are inside the initialization loop at lines 51-55, which completes before free(data) at line 58. data is a fresh local (part_a.c:44-47), func_2 is entered only once (from func_5 at part_a.c:129) and the function returns immediately after the free (lines 58-65 contain no further use of data, no loop or goto back to line 51). Therefore no execution reaches lines 53/54 after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 54,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     58
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     54
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the stores to data[i].intOne / data[i].intTwo at part_a.c:53-54 are inside the initialization loop at lines 51-55, which completes before free(data) at line 58. data is a fresh local (part_a.c:44-47), func_2 is entered only once (from func_5 at part_a.c:129) and the function returns immediately after the free (lines 58-65 contain no further use of data, no loop or goto back to line 51). Therefore no execution reaches lines 53/54 after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 148.8
+}

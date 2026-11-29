@@ -1,0 +1,111 @@
+{
+ "id": "unit_228_c002",
+ "subject": "unit_228",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5715,
+  "completion_tokens": 981
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     36
+    ],
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     37
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "func_1 mallocs a buffer at part_a.c:11, frees it at part_a.c:19 and then returns the same (now dangling) pointer at line 20. func_2 stores that value in reversedString (line 36) and immediately passes it to printLine (line 37). Nothing reassigns the pointer between free and use; the NULL case is excluded because a failed malloc exits at line 12. printLine's guard 'line != NULL' passes and printf at io.c:15 reads the released block -> use after free.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 36,
+     "function": "func_2",
+     "kind": "call",
+     "callee": "func_1",
+     "note": "func_2 calls func_1(\"text\") and stores the result in reversedString"
+    },
+    {
+     "file": "part_a.c",
+     "line": 19,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(reversedString) releases the malloc'ed buffer (line 11) before returning"
+    },
+    {
+     "file": "part_a.c",
+     "line": 20,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "returns the freed pointer unchanged, so the returned value still points at the released block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 37,
+     "function": "func_2",
+     "kind": "call",
+     "callee": "printLine",
+     "note": "passes the freed pointer to printLine; it is not reassigned in between"
+    },
+    {
+     "file": "io.c",
+     "line": 15,
+     "function": "printLine",
+     "kind": "use",
+     "callee": "",
+     "note": "printf(\"%s\\n\", line) dereferences the freed buffer; line != NULL because the returned pointer was malloc'ed successfully (NULL would have exited at part_a.c:12)"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 45.7
+}

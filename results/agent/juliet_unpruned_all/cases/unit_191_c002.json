@@ -1,0 +1,60 @@
+{
+ "id": "unit_191_c002",
+ "subject": "unit_191",
+ "free": {
+  "file": "part_a.c",
+  "line": 56,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5543,
+  "completion_tokens": 475
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 52,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     56
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     52
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 (part_a.c) the store at line 52 is inside the initialization loop `for(i=0;i<100;i++) data[i]=5L;` (lines 50-53), which completes before the free at line 56. After line 56 nothing dereferences data: the only remaining code is the empty `if(STATIC_CONST_TRUE){ ; }` block at lines 58-62. `data` is a plain local (line 41) that is re-set by malloc at line 46 on each call, so there is no loop or later call that returns to line 52 with the freed block. The use precedes the free on every execution, so it cannot execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 88.7
+}

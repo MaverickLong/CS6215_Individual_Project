@@ -1,0 +1,97 @@
+{
+ "id": "unit_115_c001",
+ "subject": "unit_115",
+ "free": {
+  "file": "part_a.c",
+  "line": 18,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5280,
+  "completion_tokens": 493
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the pointer `data` is malloc'ed at part_a.c:13, verified non-NULL at line 14, then memset at line 15 and stored at line 16, and only afterwards freed at line 18. The uses (part_a.c:15 libc memset, part_a.c:16 store) are textually and dynamically before the free, inside the same straight-line `case 6` block (lines 12-19) with no loop or goto back to the uses and no further use after the `break` at line 19. Hence no execution can reach either use after the free; the free only happens after the last use of `data`.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 16,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     16
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the pointer `data` is malloc'ed at part_a.c:13, verified non-NULL at line 14, then memset at line 15 and stored at line 16, and only afterwards freed at line 18. The uses (part_a.c:15 libc memset, part_a.c:16 store) are textually and dynamically before the free, inside the same straight-line `case 6` block (lines 12-19) with no loop or goto back to the uses and no further use after the `break` at line 19. Hence no execution can reach either use after the free; the free only happens after the last use of `data`.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 53.0
+}

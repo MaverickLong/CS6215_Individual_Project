@@ -1,0 +1,60 @@
+{
+ "id": "unit_150_c001",
+ "subject": "unit_150",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8952,
+  "completion_tokens": 1009
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the store at part_a.c:18 is the body of the loop at lines 16-19, which must run to completion before free(data) at part_a.c:22. The free is the last use of data in that call (lines 23-33 only touch globalFive), and every new call resets the local data to NULL (line 9) and re-allocates it (line 12), so the freed block from an earlier call is never stored into again. Hence the use at line 18 can never execute after the free at line 22.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 403.1
+}

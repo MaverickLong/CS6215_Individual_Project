@@ -1,0 +1,127 @@
+{
+ "id": "unit_075_c001",
+ "subject": "unit_075",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 6776,
+  "completion_tokens": 1189
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     24
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     9
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "func_2 mallocs data at part_a.c:12 (exits if NULL, so on the feasible path data is a live block), fills it, then frees it at part_a.c:23 and immediately calls func_1(&data) at part_a.c:24. func_1 loads the pointer from the location at part_b.c:7 (never overwritten after the free) and dereferences it at part_b.c:9 through printStructLine, which reads structTwoIntsStruct->intOne/intTwo at io.c:89. The block is freed and the same pointer value is used to access it -> use after free.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_2",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(twoIntsStruct)); non-null on the feasible path (line 13 exits otherwise)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 13,
+     "function": "func_2",
+     "kind": "condition",
+     "callee": "",
+     "note": "data != NULL on paths that reach line 23"
+    },
+    {
+     "file": "part_a.c",
+     "line": 23,
+     "function": "func_2",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 24,
+     "function": "func_2",
+     "kind": "call",
+     "callee": "func_1",
+     "note": "func_1(&data) passes the address of the still-stale pointer"
+    },
+    {
+     "file": "part_b.c",
+     "line": 7,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = *dataPtr; reloads the freed pointer from the location, no reassignment"
+    },
+    {
+     "file": "part_b.c",
+     "line": 9,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printStructLine",
+     "note": "passes &data[0], i.e. the freed block"
+    },
+    {
+     "file": "io.c",
+     "line": 89,
+     "function": "printStructLine",
+     "kind": "use",
+     "callee": "",
+     "note": "reads structTwoIntsStruct->intOne and ->intTwo from the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 23.5
+}

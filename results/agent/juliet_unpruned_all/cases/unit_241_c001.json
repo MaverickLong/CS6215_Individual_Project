@@ -1,0 +1,97 @@
+{
+ "id": "unit_241_c001",
+ "subject": "unit_241",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5417,
+  "completion_tokens": 476
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 14,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     14
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the only free of data is part_a.c:17, inside the if-branch that also contains the uses: memset at part_a.c:14 and the store data[100-1]='\\0' at part_a.c:15. Both uses are executed strictly before the free in the same block (lines 12-17 form a single straight-line sequence), and func_1 contains no loop or goto that could bring control back to lines 14/15 after line 17. The else-branch (lines 21-26) frees a different allocation and never reaches lines 14/15. Hence the uses can only run before the free, never after it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the only free of data is part_a.c:17, inside the if-branch that also contains the uses: memset at part_a.c:14 and the store data[100-1]='\\0' at part_a.c:15. Both uses are executed strictly before the free in the same block (lines 12-17 form a single straight-line sequence), and func_1 contains no loop or goto that could bring control back to lines 14/15 after line 17. The else-branch (lines 21-26) frees a different allocation and never reaches lines 14/15. Hence the uses can only run before the free, never after it.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 30.1
+}

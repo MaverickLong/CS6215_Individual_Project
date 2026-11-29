@@ -1,0 +1,60 @@
+{
+ "id": "unit_239_c001",
+ "subject": "unit_239",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5194,
+  "completion_tokens": 435
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store at part_a.c:19 (data[i] = 5) lies in the inner loop at lines 17-20, which runs entirely before the free(data) at part_a.c:23 within each iteration of the outer loop (line 11). The outer loop runs only once, and even across iterations a fresh malloc at line 13 precedes the store, so the store can never execute after the free on any path.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 31.7
+}

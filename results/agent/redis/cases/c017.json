@@ -1,0 +1,559 @@
+{
+ "id": "c017",
+ "subject": "redis",
+ "free": {
+  "file": "deps/hiredis/sds.c",
+  "line": 157,
+  "function": "sdsfree"
+ },
+ "common_caller": {
+  "function": "sinterGenericCommand",
+  "file": "src/t_set.c"
+ },
+ "status": "submitted",
+ "turns": 7,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 85092,
+  "completion_tokens": 12332
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 344,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     344
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free (src/t_set.c:860 or :863 decrRefCount(eleobj), reaching sdsfree via src/object.c:305->239->deps/hiredis/sds.c:157) only runs in the branch `encoding == OBJ_ENCODING_INTSET` (src/t_set.c:848), operating on the temporary object created at src/t_set.c:858. The use is reached through src/t_set.c:876, which is in the other branch `encoding == OBJ_ENCODING_HT` (src/t_set.c:865). In one invocation of sinterGenericCommand, `encoding` is the iterated set's encoding: setTypeInitIterator stores it once (src/t_set.c:124) and setTypeNext just returns si->encoding (src/t_set.c:157,162,169); sets[0]->encoding is never changed inside the function (only dstset, created at src/t_set.c:838, may be converted by setTypeAdd), and sinterGenericCommand is not recursive (only called from src/t_set.c:928 and :932). So the INTSET branch containing the free and the HT branch containing the use can never run in the same invocation: the free cannot precede the use. Additionally the freed block is the sds of the throw-away object from src/t_set.c:858, while the pointer read at the use is o->ptr of a persistent dict member of sets[0] (dictGetKey, src/t_set.c:160), so it is a different object; the local `eleobj` is re-written by every setTypeNext call (src/t_set.c:160/165). Finally, createStringObjectFromLongLong on an int64_t element returns a shared integer (refcount>1, src/object.c:99) or an INT-encoded object (src/object.c:104), so freeStringObject (src/object.c:238) never calls sdsfree for it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 349,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     349
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free (src/t_set.c:860 or :863 decrRefCount(eleobj), reaching sdsfree via src/object.c:305->239->deps/hiredis/sds.c:157) only runs in the branch `encoding == OBJ_ENCODING_INTSET` (src/t_set.c:848), operating on the temporary object created at src/t_set.c:858. The use is reached through src/t_set.c:876, which is in the other branch `encoding == OBJ_ENCODING_HT` (src/t_set.c:865). In one invocation of sinterGenericCommand, `encoding` is the iterated set's encoding: setTypeInitIterator stores it once (src/t_set.c:124) and setTypeNext just returns si->encoding (src/t_set.c:157,162,169); sets[0]->encoding is never changed inside the function (only dstset, created at src/t_set.c:838, may be converted by setTypeAdd), and sinterGenericCommand is not recursive (only called from src/t_set.c:928 and :932). So the INTSET branch containing the free and the HT branch containing the use can never run in the same invocation: the free cannot precede the use. Additionally the freed block is the sds of the throw-away object from src/t_set.c:858, while the pointer read at the use is o->ptr of a persistent dict member of sets[0] (dictGetKey, src/t_set.c:160), so it is a different object; the local `eleobj` is re-written by every setTypeNext call (src/t_set.c:160/165). Finally, createStringObjectFromLongLong on an int64_t element returns a shared integer (refcount>1, src/object.c:99) or an INT-encoded object (src/object.c:104), so freeStringObject (src/object.c:238) never calls sdsfree for it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 359,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     359
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free (src/t_set.c:860 or :863 decrRefCount(eleobj), reaching sdsfree via src/object.c:305->239->deps/hiredis/sds.c:157) only runs in the branch `encoding == OBJ_ENCODING_INTSET` (src/t_set.c:848), operating on the temporary object created at src/t_set.c:858. The use is reached through src/t_set.c:876, which is in the other branch `encoding == OBJ_ENCODING_HT` (src/t_set.c:865). In one invocation of sinterGenericCommand, `encoding` is the iterated set's encoding: setTypeInitIterator stores it once (src/t_set.c:124) and setTypeNext just returns si->encoding (src/t_set.c:157,162,169); sets[0]->encoding is never changed inside the function (only dstset, created at src/t_set.c:838, may be converted by setTypeAdd), and sinterGenericCommand is not recursive (only called from src/t_set.c:928 and :932). So the INTSET branch containing the free and the HT branch containing the use can never run in the same invocation: the free cannot precede the use. Additionally the freed block is the sds of the throw-away object from src/t_set.c:858, while the pointer read at the use is o->ptr of a persistent dict member of sets[0] (dictGetKey, src/t_set.c:160), so it is a different object; the local `eleobj` is re-written by every setTypeNext call (src/t_set.c:160/165). Finally, createStringObjectFromLongLong on an int64_t element returns a shared integer (refcount>1, src/object.c:99) or an INT-encoded object (src/object.c:104), so freeStringObject (src/object.c:238) never calls sdsfree for it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 360,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     360
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free (src/t_set.c:860 or :863 decrRefCount(eleobj), reaching sdsfree via src/object.c:305->239->deps/hiredis/sds.c:157) only runs in the branch `encoding == OBJ_ENCODING_INTSET` (src/t_set.c:848), operating on the temporary object created at src/t_set.c:858. The use is reached through src/t_set.c:876, which is in the other branch `encoding == OBJ_ENCODING_HT` (src/t_set.c:865). In one invocation of sinterGenericCommand, `encoding` is the iterated set's encoding: setTypeInitIterator stores it once (src/t_set.c:124) and setTypeNext just returns si->encoding (src/t_set.c:157,162,169); sets[0]->encoding is never changed inside the function (only dstset, created at src/t_set.c:838, may be converted by setTypeAdd), and sinterGenericCommand is not recursive (only called from src/t_set.c:928 and :932). So the INTSET branch containing the free and the HT branch containing the use can never run in the same invocation: the free cannot precede the use. Additionally the freed block is the sds of the throw-away object from src/t_set.c:858, while the pointer read at the use is o->ptr of a persistent dict member of sets[0] (dictGetKey, src/t_set.c:160), so it is a different object; the local `eleobj` is re-written by every setTypeNext call (src/t_set.c:160/165). Finally, createStringObjectFromLongLong on an int64_t element returns a shared integer (refcount>1, src/object.c:99) or an INT-encoded object (src/object.c:104), so freeStringObject (src/object.c:238) never calls sdsfree for it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 362,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     362
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free (src/t_set.c:860 or :863 decrRefCount(eleobj), reaching sdsfree via src/object.c:305->239->deps/hiredis/sds.c:157) only runs in the branch `encoding == OBJ_ENCODING_INTSET` (src/t_set.c:848), operating on the temporary object created at src/t_set.c:858. The use is reached through src/t_set.c:876, which is in the other branch `encoding == OBJ_ENCODING_HT` (src/t_set.c:865). In one invocation of sinterGenericCommand, `encoding` is the iterated set's encoding: setTypeInitIterator stores it once (src/t_set.c:124) and setTypeNext just returns si->encoding (src/t_set.c:157,162,169); sets[0]->encoding is never changed inside the function (only dstset, created at src/t_set.c:838, may be converted by setTypeAdd), and sinterGenericCommand is not recursive (only called from src/t_set.c:928 and :932). So the INTSET branch containing the free and the HT branch containing the use can never run in the same invocation: the free cannot precede the use. Additionally the freed block is the sds of the throw-away object from src/t_set.c:858, while the pointer read at the use is o->ptr of a persistent dict member of sets[0] (dictGetKey, src/t_set.c:160), so it is a different object; the local `eleobj` is re-written by every setTypeNext call (src/t_set.c:160/165). Finally, createStringObjectFromLongLong on an int64_t element returns a shared integer (refcount>1, src/object.c:99) or an INT-encoded object (src/object.c:104), so freeStringObject (src/object.c:238) never calls sdsfree for it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 369,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     369
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free (src/t_set.c:860 or :863 decrRefCount(eleobj), reaching sdsfree via src/object.c:305->239->deps/hiredis/sds.c:157) only runs in the branch `encoding == OBJ_ENCODING_INTSET` (src/t_set.c:848), operating on the temporary object created at src/t_set.c:858. The use is reached through src/t_set.c:876, which is in the other branch `encoding == OBJ_ENCODING_HT` (src/t_set.c:865). In one invocation of sinterGenericCommand, `encoding` is the iterated set's encoding: setTypeInitIterator stores it once (src/t_set.c:124) and setTypeNext just returns si->encoding (src/t_set.c:157,162,169); sets[0]->encoding is never changed inside the function (only dstset, created at src/t_set.c:838, may be converted by setTypeAdd), and sinterGenericCommand is not recursive (only called from src/t_set.c:928 and :932). So the INTSET branch containing the free and the HT branch containing the use can never run in the same invocation: the free cannot precede the use. Additionally the freed block is the sds of the throw-away object from src/t_set.c:858, while the pointer read at the use is o->ptr of a persistent dict member of sets[0] (dictGetKey, src/t_set.c:160), so it is a different object; the local `eleobj` is re-written by every setTypeNext call (src/t_set.c:160/165). Finally, createStringObjectFromLongLong on an int64_t element returns a shared integer (refcount>1, src/object.c:99) or an INT-encoded object (src/object.c:104), so freeStringObject (src/object.c:238) never calls sdsfree for it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 374,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     374
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free (src/t_set.c:860 or :863 decrRefCount(eleobj), reaching sdsfree via src/object.c:305->239->deps/hiredis/sds.c:157) only runs in the branch `encoding == OBJ_ENCODING_INTSET` (src/t_set.c:848), operating on the temporary object created at src/t_set.c:858. The use is reached through src/t_set.c:876, which is in the other branch `encoding == OBJ_ENCODING_HT` (src/t_set.c:865). In one invocation of sinterGenericCommand, `encoding` is the iterated set's encoding: setTypeInitIterator stores it once (src/t_set.c:124) and setTypeNext just returns si->encoding (src/t_set.c:157,162,169); sets[0]->encoding is never changed inside the function (only dstset, created at src/t_set.c:838, may be converted by setTypeAdd), and sinterGenericCommand is not recursive (only called from src/t_set.c:928 and :932). So the INTSET branch containing the free and the HT branch containing the use can never run in the same invocation: the free cannot precede the use. Additionally the freed block is the sds of the throw-away object from src/t_set.c:858, while the pointer read at the use is o->ptr of a persistent dict member of sets[0] (dictGetKey, src/t_set.c:160), so it is a different object; the local `eleobj` is re-written by every setTypeNext call (src/t_set.c:160/165). Finally, createStringObjectFromLongLong on an int64_t element returns a shared integer (refcount>1, src/object.c:99) or an INT-encoded object (src/object.c:104), so freeStringObject (src/object.c:238) never calls sdsfree for it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 376,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     376
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free (src/t_set.c:860 or :863 decrRefCount(eleobj), reaching sdsfree via src/object.c:305->239->deps/hiredis/sds.c:157) only runs in the branch `encoding == OBJ_ENCODING_INTSET` (src/t_set.c:848), operating on the temporary object created at src/t_set.c:858. The use is reached through src/t_set.c:876, which is in the other branch `encoding == OBJ_ENCODING_HT` (src/t_set.c:865). In one invocation of sinterGenericCommand, `encoding` is the iterated set's encoding: setTypeInitIterator stores it once (src/t_set.c:124) and setTypeNext just returns si->encoding (src/t_set.c:157,162,169); sets[0]->encoding is never changed inside the function (only dstset, created at src/t_set.c:838, may be converted by setTypeAdd), and sinterGenericCommand is not recursive (only called from src/t_set.c:928 and :932). So the INTSET branch containing the free and the HT branch containing the use can never run in the same invocation: the free cannot precede the use. Additionally the freed block is the sds of the throw-away object from src/t_set.c:858, while the pointer read at the use is o->ptr of a persistent dict member of sets[0] (dictGetKey, src/t_set.c:160), so it is a different object; the local `eleobj` is re-written by every setTypeNext call (src/t_set.c:160/165). Finally, createStringObjectFromLongLong on an int64_t element returns a shared integer (refcount>1, src/object.c:99) or an INT-encoded object (src/object.c:104), so freeStringObject (src/object.c:238) never calls sdsfree for it.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 446.2
+}

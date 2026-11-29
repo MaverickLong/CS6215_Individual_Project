@@ -1,0 +1,60 @@
+{
+ "id": "unit_153_c002",
+ "subject": "unit_153",
+ "free": {
+  "file": "part_a.c",
+  "line": 55,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9255,
+  "completion_tokens": 719
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 51,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     55
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     51
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store at part_a.c:51 is inside the loop at lines 49-52, which finishes before the free at line 55. After the free, func_2 only executes the empty branch at lines 57-61 and returns; no control flow returns to line 51, and the only call to func_2 (line 124) does not loop, so the freed block cannot be reached by this store.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 17.0
+}

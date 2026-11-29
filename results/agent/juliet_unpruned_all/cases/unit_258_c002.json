@@ -1,0 +1,60 @@
+{
+ "id": "unit_258_c002",
+ "subject": "unit_258",
+ "free": {
+  "file": "part_a.c",
+  "line": 53,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5401,
+  "completion_tokens": 613
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 49,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     53
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     49
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store at part_a.c:49 is inside the loop at lines 47-50, which executes before the free at part_a.c:53. After the free, execution only reaches the empty block at lines 55-59 and returns; there is no path from the free back to line 49. In any subsequent call to func_2, data is reassigned by the malloc at line 43, so the store would use a fresh block, not the freed one.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 46.3
+}

@@ -1,0 +1,97 @@
+{
+ "id": "c099",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-cli.c",
+  "line": 2067,
+  "function": "getKeySizes"
+ },
+ "common_caller": {
+  "function": "getKeySizes",
+  "file": "src/redis-cli.c"
+ },
+ "status": "submitted",
+ "turns": 7,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 49937,
+  "completion_tokens": 5099
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-cli.c",
+    "line": 2056,
+    "function": "getKeySizes",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "local23*",
+   "common_caller": {
+    "function": "getKeySizes",
+    "file": "src/redis-cli.c"
+   },
+   "free_chain": [
+    [
+     "getKeySizes",
+     "src/redis-cli.c",
+     2067
+    ]
+   ],
+   "use_chain": [
+    [
+     "getKeySizes",
+     "src/redis-cli.c",
+     2056
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at src/redis-cli.c:2067 (freeReplyObject(reply)) is the last statement of a loop iteration. Any later dereference of `reply` (U1 at 2056: reply->type, U2 at 2064: reply->integer) only happens in a subsequent iteration of the retrieval loop (2044-2068), and such an iteration always first executes redisGetReply(context, (void**)&reply) at 2052. That function (deps/hiredis/hiredis.c:1210-1237) writes the new reply object into *reply before returning REDIS_OK; if it returns REDIS_ERR the code calls exit(1) at 2055 and never reaches 2056/2064. Also, an iteration can skip 2052 only via the `continue` at 2048, which jumps over both uses. So between the free and either use the local slot holding the pointer is overwritten with a fresh reply object (or NULL), and the freed block is never dereferenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-cli.c",
+    "line": 2064,
+    "function": "getKeySizes",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "local23*",
+   "common_caller": {
+    "function": "getKeySizes",
+    "file": "src/redis-cli.c"
+   },
+   "free_chain": [
+    [
+     "getKeySizes",
+     "src/redis-cli.c",
+     2067
+    ]
+   ],
+   "use_chain": [
+    [
+     "getKeySizes",
+     "src/redis-cli.c",
+     2064
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at src/redis-cli.c:2067 (freeReplyObject(reply)) is the last statement of a loop iteration. Any later dereference of `reply` (U1 at 2056: reply->type, U2 at 2064: reply->integer) only happens in a subsequent iteration of the retrieval loop (2044-2068), and such an iteration always first executes redisGetReply(context, (void**)&reply) at 2052. That function (deps/hiredis/hiredis.c:1210-1237) writes the new reply object into *reply before returning REDIS_OK; if it returns REDIS_ERR the code calls exit(1) at 2055 and never reaches 2056/2064. Also, an iteration can skip 2052 only via the `continue` at 2048, which jumps over both uses. So between the free and either use the local slot holding the pointer is overwritten with a fresh reply object (or NULL), and the freed block is never dereferenced.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 187.4
+}

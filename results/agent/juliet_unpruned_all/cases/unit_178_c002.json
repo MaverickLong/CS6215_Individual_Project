@@ -1,0 +1,97 @@
+{
+ "id": "unit_178_c002",
+ "subject": "unit_178",
+ "free": {
+  "file": "part_a.c",
+  "line": 38,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9054,
+  "completion_tokens": 991
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 33,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value3",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     38
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     33
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "func_1 takes the else branch, allocates data at line 27, fills it in the loop at lines 31-35 (uses at 33/34), and only then frees it at line 38. Within one call of func_1 there is no loop or branch that returns from line 38 to lines 33-34, so the use always precedes the free. A later call of func_1 re-allocates a fresh block (line 27), so the used pointer would be a different object, not the freed one.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 34,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value3",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     38
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     34
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "func_1 takes the else branch, allocates data at line 27, fills it in the loop at lines 31-35 (uses at 33/34), and only then frees it at line 38. Within one call of func_1 there is no loop or branch that returns from line 38 to lines 33-34, so the use always precedes the free. A later call of func_1 re-allocates a fresh block (line 27), so the used pointer would be a different object, not the freed one.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 187.6
+}

@@ -1,0 +1,2614 @@
+{
+ "id": "c038",
+ "subject": "redis",
+ "free": {
+  "file": "src/networking.c",
+  "line": 876,
+  "function": "freeClient"
+ },
+ "common_caller": {
+  "function": "clusterReadHandler",
+  "file": "src/cluster.c"
+ },
+ "status": "submitted",
+ "turns": 28,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 1209501,
+  "completion_tokens": 50052
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/blocked.c",
+    "line": 135,
+    "function": "unblockClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     817
+    ],
+    [
+     "unblockClient",
+     "src/blocked.c",
+     135
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/blocked.c",
+    "line": 137,
+    "function": "unblockClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     817
+    ],
+    [
+     "unblockClient",
+     "src/blocked.c",
+     137
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/blocked.c",
+    "line": 144,
+    "function": "unblockClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     817
+    ],
+    [
+     "unblockClient",
+     "src/blocked.c",
+     144
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/blocked.c",
+    "line": 145,
+    "function": "unblockClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     817
+    ],
+    [
+     "unblockClient",
+     "src/blocked.c",
+     145
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/blocked.c",
+    "line": 149,
+    "function": "unblockClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     817
+    ],
+    [
+     "unblockClient",
+     "src/blocked.c",
+     149
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/blocked.c",
+    "line": 150,
+    "function": "unblockClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     817
+    ],
+    [
+     "unblockClient",
+     "src/blocked.c",
+     150
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/multi.c",
+    "line": 44,
+    "function": "freeClientMultiState",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     874
+    ],
+    [
+     "freeClientMultiState",
+     "src/multi.c",
+     44
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/multi.c",
+    "line": 237,
+    "function": "unwatchAllKeys",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     821
+    ],
+    [
+     "unwatchAllKeys",
+     "src/multi.c",
+     237
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/multi.c",
+    "line": 238,
+    "function": "unwatchAllKeys",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     821
+    ],
+    [
+     "unwatchAllKeys",
+     "src/multi.c",
+     238
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/multi.c",
+    "line": 253,
+    "function": "unwatchAllKeys",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     821
+    ],
+    [
+     "unwatchAllKeys",
+     "src/multi.c",
+     253
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 794,
+    "function": "freeClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     794
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 796,
+    "function": "freeClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     796
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 807,
+    "function": "freeClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     807
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 813,
+    "function": "freeClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     813
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 814,
+    "function": "freeClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     814
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 817,
+    "function": "freeClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     817
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 818,
+    "function": "freeClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 822,
+    "function": "freeClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     822
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 827,
+    "function": "freeClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 828,
+    "function": "freeClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     828
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 831,
+    "function": "freeClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 841,
+    "function": "freeClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     841
+    ]
+   ],
+   "id": "U22",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 842,
+    "function": "freeClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     842
+    ]
+   ],
+   "id": "U23",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 843,
+    "function": "freeClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     843
+    ]
+   ],
+   "id": "U24",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 844,
+    "function": "freeClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     844
+    ]
+   ],
+   "id": "U25",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 846,
+    "function": "freeClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     846
+    ]
+   ],
+   "id": "U26",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 853,
+    "function": "freeClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     853
+    ]
+   ],
+   "id": "U27",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 860,
+    "function": "freeClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     860
+    ]
+   ],
+   "id": "U28",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 864,
+    "function": "freeClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     864
+    ]
+   ],
+   "id": "U29",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 872,
+    "function": "freeClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     872
+    ]
+   ],
+   "id": "U30",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 873,
+    "function": "freeClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     873
+    ]
+   ],
+   "id": "U31",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 875,
+    "function": "freeClient",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     875
+    ]
+   ],
+   "id": "U32",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 876,
+    "function": "freeClient",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "id": "U33",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free reached from this path is freeClient(server.master) at src/replication.c:1730, which ends in zfree(c) at src/networking.c:876. Since that client carries CLIENT_MASTER (set at creation, src/replication.c:970), freeClient executes `if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();` at src/networking.c:860 BEFORE the zfree, and replicationHandleMasterDisconnection sets server.master = NULL (src/replication.c:1765). So the tracked location is cleared at the free, and the caller's guard `if (server.master)` (replication.c:1730) can never pass the dangling pointer to a second freeClient call. All listed uses (blocked.c:135-150 via networking.c:817, multi.c:237-253 via networking.c:821, multi.c:44 via networking.c:874, and networking.c:794-875 itself) are executed inside the same freeClient invocation strictly before the zfree at 876 in program order, and no call made by freeClient (unblockClient, unwatchAllKeys, pubsubUnsubscribeAllChannels, unlinkClient, replicationHandleMasterDisconnection) frees the client or re-enters freeClient on it. The client is also removed from every list that could still reference it (unlinkClient at networking.c:746-784), so no use of the released block follows the free on any feasible path.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 1564.7
+}

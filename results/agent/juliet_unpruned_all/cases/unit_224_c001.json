@@ -1,0 +1,97 @@
+{
+ "id": "unit_224_c001",
+ "subject": "unit_224",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5219,
+  "completion_tokens": 520
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 14,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     14
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "func_1 (part_a.c) is straight-line code with no loops: line 12 mallocs, lines 14 (wmemset, U1) and 15 (data[100-1] store, U2) touch the buffer, and only then line 17 frees it. After the free the code only executes goto sink (18) into the empty block at 19-21 and returns. No control-flow path leads from line 17 back to lines 14/15, so the uses can only run before the free (they operate on the live malloc'd block). data is a local variable, so a later call of func_1 creates a fresh block, not the freed one.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "func_1 (part_a.c) is straight-line code with no loops: line 12 mallocs, lines 14 (wmemset, U1) and 15 (data[100-1] store, U2) touch the buffer, and only then line 17 frees it. After the free the code only executes goto sink (18) into the empty block at 19-21 and returns. No control-flow path leads from line 17 back to lines 14/15, so the uses can only run before the free (they operate on the live malloc'd block). data is a local variable, so a later call of func_1 creates a fresh block, not the freed one.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 44.7
+}

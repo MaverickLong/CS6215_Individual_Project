@@ -1,0 +1,6476 @@
+{
+ "unit_001": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       35
+      ],
+      [
+       "func_1",
+       "part_a.c",
+       19
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       36
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_002": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       34
+      ],
+      [
+       "func_1",
+       "part_a.c",
+       19
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       35
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_003": [],
+ "unit_004": [],
+ "unit_005": [],
+ "unit_006": [],
+ "unit_007": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_2"
+   },
+   "tier": 2,
+   "uses": [
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "part_b.c",
+      "line": 12,
+      "function": "func_1",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "local1*",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       23
+      ],
+      [
+       "func_1",
+       "part_b.c",
+       12
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_008": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 28,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       28
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_009": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 20,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 23,
+      "function": "printWLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       20
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       25
+      ],
+      [
+       "printWLine",
+       "io.c",
+       23
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_010": [],
+ "unit_011": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 27,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_012": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_2"
+   },
+   "tier": 2,
+   "uses": [
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "io.c",
+      "line": 23,
+      "function": "printWLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "local1*",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       18
+      ],
+      [
+       "func_1",
+       "part_b.c",
+       9
+      ],
+      [
+       "printWLine",
+       "io.c",
+       23
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_013": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_014": [],
+ "unit_015": [],
+ "unit_016": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 24,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 29,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       24
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       29
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_017": [],
+ "unit_018": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 27,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_019": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_020": [],
+ "unit_021": [],
+ "unit_022": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 25,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 30,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       25
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       30
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_023": [],
+ "unit_024": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 23,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 28,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       23
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       28
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_025": [],
+ "unit_026": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 20,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 22,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       20
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_027": [],
+ "unit_028": [],
+ "unit_029": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 27,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_030": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       23
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_031": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 32,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 37,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       32
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       37
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_032": [],
+ "unit_033": [],
+ "unit_034": [],
+ "unit_035": [],
+ "unit_036": [],
+ "unit_037": [],
+ "unit_038": [],
+ "unit_039": [],
+ "unit_040": [],
+ "unit_041": [],
+ "unit_042": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 27,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 23,
+      "function": "printWLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       32
+      ],
+      [
+       "printWLine",
+       "io.c",
+       23
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_043": [],
+ "unit_044": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       18
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       23
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_045": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 27,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_046": [],
+ "unit_047": [],
+ "unit_048": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 23,
+      "function": "printWLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ],
+      [
+       "printWLine",
+       "io.c",
+       23
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_049": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 20,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 22,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       20
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_050": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 25,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 30,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       25
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       30
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_051": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       32
+      ],
+      [
+       "func_1",
+       "part_a.c",
+       19
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       33
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_052": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 27,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_053": [],
+ "unit_054": [],
+ "unit_055": [],
+ "unit_056": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 26,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       26
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_057": [],
+ "unit_058": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 23,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 89,
+      "function": "printStructLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       23
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       29
+      ],
+      [
+       "printStructLine",
+       "io.c",
+       89
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_059": [],
+ "unit_060": [],
+ "unit_061": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_2"
+   },
+   "tier": 2,
+   "uses": [
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "part_b.c",
+      "line": 12,
+      "function": "func_1",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "local1*",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       23
+      ],
+      [
+       "func_1",
+       "part_b.c",
+       12
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_062": [],
+ "unit_063": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 32,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 37,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       32
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       37
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_064": [],
+ "unit_065": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 24,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 29,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       24
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       29
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_066": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 23,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 34,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       23
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       34
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_067": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 23,
+      "function": "printWLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ],
+      [
+       "printWLine",
+       "io.c",
+       23
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_068": [],
+ "unit_069": [],
+ "unit_070": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 27,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_071": [],
+ "unit_072": [],
+ "unit_073": [],
+ "unit_074": [],
+ "unit_075": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 23,
+    "function": "func_2"
+   },
+   "tier": 2,
+   "uses": [
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "io.c",
+      "line": 89,
+      "function": "printStructLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "local1*",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       23
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       24
+      ],
+      [
+       "func_1",
+       "part_b.c",
+       9
+      ],
+      [
+       "printStructLine",
+       "io.c",
+       89
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_076": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 23,
+      "function": "printWLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       19
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       24
+      ],
+      [
+       "printWLine",
+       "io.c",
+       23
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_077": [],
+ "unit_078": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       36
+      ],
+      [
+       "func_1",
+       "part_a.c",
+       19
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       37
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_079": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       34
+      ],
+      [
+       "func_1",
+       "part_a.c",
+       19
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       35
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_080": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 20,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 22,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       20
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_081": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 27,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_082": [],
+ "unit_083": [],
+ "unit_084": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 23,
+      "function": "printWLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       15
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       17
+      ],
+      [
+       "printWLine",
+       "io.c",
+       23
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_085": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 24,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 29,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       24
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       29
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_086": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 23,
+      "function": "printWLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ],
+      [
+       "printWLine",
+       "io.c",
+       23
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_087": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       34
+      ],
+      [
+       "func_1",
+       "part_a.c",
+       19
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       35
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_088": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 23,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 89,
+      "function": "printStructLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       23
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ],
+      [
+       "printStructLine",
+       "io.c",
+       89
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_089": [],
+ "unit_090": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       34
+      ],
+      [
+       "func_1",
+       "part_a.c",
+       19
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       35
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_091": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 23,
+      "function": "printWLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       23
+      ],
+      [
+       "printWLine",
+       "io.c",
+       23
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_092": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 23,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 28,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       23
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       28
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_093": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       37
+      ],
+      [
+       "func_1",
+       "part_a.c",
+       19
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       38
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_094": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 28,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       28
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_095": [],
+ "unit_096": [],
+ "unit_097": [],
+ "unit_098": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 27,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_099": [],
+ "unit_100": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       30
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_101": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 26,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 89,
+      "function": "printStructLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       26
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       31
+      ],
+      [
+       "printStructLine",
+       "io.c",
+       89
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_102": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 23,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 89,
+      "function": "printStructLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       23
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       28
+      ],
+      [
+       "printStructLine",
+       "io.c",
+       89
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_103": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 27,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_104": [],
+ "unit_105": [],
+ "unit_106": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 25,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 30,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       25
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       30
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_107": [],
+ "unit_108": [],
+ "unit_109": [],
+ "unit_110": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_111": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 27,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_112": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 23,
+      "function": "printWLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ],
+      [
+       "printWLine",
+       "io.c",
+       23
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_113": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       34
+      ],
+      [
+       "func_1",
+       "part_a.c",
+       19
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       35
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_114": [],
+ "unit_115": [],
+ "unit_116": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 23,
+      "function": "printWLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       21
+      ],
+      [
+       "printWLine",
+       "io.c",
+       23
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_117": [],
+ "unit_118": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 24,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 29,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       24
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       29
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_119": [],
+ "unit_120": [],
+ "unit_121": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 23,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 89,
+      "function": "printStructLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       23
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       42
+      ],
+      [
+       "printStructLine",
+       "io.c",
+       89
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_122": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_2"
+   },
+   "tier": 2,
+   "uses": [
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "part_b.c",
+      "line": 12,
+      "function": "func_1",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "local1*",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       23
+      ],
+      [
+       "func_1",
+       "part_b.c",
+       12
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_123": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 27,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_124": [],
+ "unit_125": [],
+ "unit_126": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 23,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 34,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       23
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       34
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_127": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       34
+      ],
+      [
+       "func_1",
+       "part_a.c",
+       19
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       35
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_128": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 20,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 23,
+      "function": "printWLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       20
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       25
+      ],
+      [
+       "printWLine",
+       "io.c",
+       23
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_129": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 23,
+      "function": "printWLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       18
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       23
+      ],
+      [
+       "printWLine",
+       "io.c",
+       23
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_130": [],
+ "unit_131": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_2"
+   },
+   "tier": 2,
+   "uses": [
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "local1*",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       18
+      ],
+      [
+       "func_1",
+       "part_b.c",
+       9
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_132": [],
+ "unit_133": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 27,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_134": [],
+ "unit_135": [],
+ "unit_136": [],
+ "unit_137": [],
+ "unit_138": [],
+ "unit_139": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 27,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_140": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 20,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       20
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       25
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_141": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 26,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       26
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_142": [],
+ "unit_143": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 23,
+      "function": "printWLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ],
+      [
+       "printWLine",
+       "io.c",
+       23
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_144": [],
+ "unit_145": [],
+ "unit_146": [],
+ "unit_147": [],
+ "unit_148": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 33,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 89,
+      "function": "printStructLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       33
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       38
+      ],
+      [
+       "printStructLine",
+       "io.c",
+       89
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_149": [],
+ "unit_150": [],
+ "unit_151": [],
+ "unit_152": [],
+ "unit_153": [],
+ "unit_154": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 40,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       40
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_155": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 23,
+      "function": "printWLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       18
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       29
+      ],
+      [
+       "printWLine",
+       "io.c",
+       23
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_156": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 27,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       32
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_157": [],
+ "unit_158": [],
+ "unit_159": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 25,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 30,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       25
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       30
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_160": [],
+ "unit_161": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 25,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 89,
+      "function": "printStructLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       25
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       30
+      ],
+      [
+       "printStructLine",
+       "io.c",
+       89
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_162": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 25,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 89,
+      "function": "printStructLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       25
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       30
+      ],
+      [
+       "printStructLine",
+       "io.c",
+       89
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_163": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       18
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       29
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_164": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 20,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       20
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       25
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_165": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 25,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 30,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       25
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       30
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_166": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 23,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 89,
+      "function": "printStructLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       23
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       28
+      ],
+      [
+       "printStructLine",
+       "io.c",
+       89
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_167": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 23,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 89,
+      "function": "printStructLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       23
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       28
+      ],
+      [
+       "printStructLine",
+       "io.c",
+       89
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_168": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 27,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_169": [],
+ "unit_170": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       19
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       24
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_171": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 40,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       40
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_172": [],
+ "unit_173": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 21,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 89,
+      "function": "printStructLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       21
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       23
+      ],
+      [
+       "printStructLine",
+       "io.c",
+       89
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_174": [],
+ "unit_175": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 27,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_176": [],
+ "unit_177": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       44
+      ],
+      [
+       "func_1",
+       "part_a.c",
+       19
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       45
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_178": [],
+ "unit_179": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       15
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       17
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_180": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_3",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_3",
+       "part_a.c",
+       58
+      ],
+      [
+       "func_1",
+       "part_a.c",
+       19
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_3",
+       "part_a.c",
+       59
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_181": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 26,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 89,
+      "function": "printStructLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       26
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       31
+      ],
+      [
+       "printStructLine",
+       "io.c",
+       89
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_182": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_183": [],
+ "unit_184": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 27,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_185": [],
+ "unit_186": [],
+ "unit_187": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       37
+      ],
+      [
+       "func_1",
+       "part_a.c",
+       19
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       38
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_188": [],
+ "unit_189": [],
+ "unit_190": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 28,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       28
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_191": [],
+ "unit_192": [],
+ "unit_193": [],
+ "unit_194": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_2"
+   },
+   "tier": 2,
+   "uses": [
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "part_b.c",
+      "line": 9,
+      "function": "func_1",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "local1*",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       23
+      ],
+      [
+       "func_1",
+       "part_b.c",
+       9
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_195": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 23,
+      "function": "printWLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       19
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       24
+      ],
+      [
+       "printWLine",
+       "io.c",
+       23
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_196": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 27,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_197": [],
+ "unit_198": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 32,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 37,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       32
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       37
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_199": [],
+ "unit_200": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_2"
+   },
+   "tier": 2,
+   "uses": [
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "local1*",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       18
+      ],
+      [
+       "func_1",
+       "part_b.c",
+       12
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_201": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 23,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 89,
+      "function": "printStructLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       23
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       28
+      ],
+      [
+       "printStructLine",
+       "io.c",
+       89
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_202": [],
+ "unit_203": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       34
+      ],
+      [
+       "func_1",
+       "part_a.c",
+       19
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       35
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_204": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       21
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_205": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 23,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 89,
+      "function": "printStructLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       23
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       28
+      ],
+      [
+       "printStructLine",
+       "io.c",
+       89
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_206": [],
+ "unit_207": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 23,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 34,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       23
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       34
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_208": [],
+ "unit_209": [],
+ "unit_210": [],
+ "unit_211": [],
+ "unit_212": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_213": [],
+ "unit_214": [],
+ "unit_215": [],
+ "unit_216": [],
+ "unit_217": [],
+ "unit_218": [],
+ "unit_219": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 23,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 89,
+      "function": "printStructLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       23
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       28
+      ],
+      [
+       "printStructLine",
+       "io.c",
+       89
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_220": [],
+ "unit_221": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 23,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 89,
+      "function": "printStructLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       23
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       28
+      ],
+      [
+       "printStructLine",
+       "io.c",
+       89
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_222": [],
+ "unit_223": [],
+ "unit_224": [],
+ "unit_225": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 24,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 89,
+      "function": "printStructLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       24
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       35
+      ],
+      [
+       "printStructLine",
+       "io.c",
+       89
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_226": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 40,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       40
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_227": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_228": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       36
+      ],
+      [
+       "func_1",
+       "part_a.c",
+       19
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       37
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_229": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_2"
+   },
+   "tier": 2,
+   "uses": [
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "part_b.c",
+      "line": 9,
+      "function": "func_1",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "local1*",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       23
+      ],
+      [
+       "func_1",
+       "part_b.c",
+       9
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_230": [],
+ "unit_231": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 24,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 29,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       24
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       29
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_232": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 26,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       26
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_233": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 24,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 89,
+      "function": "printStructLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       24
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       29
+      ],
+      [
+       "printStructLine",
+       "io.c",
+       89
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_234": [],
+ "unit_235": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 27,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_236": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 24,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 29,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       24
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       29
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_237": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 23,
+      "function": "printWLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       30
+      ],
+      [
+       "printWLine",
+       "io.c",
+       23
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_238": [],
+ "unit_239": [],
+ "unit_240": [],
+ "unit_241": [],
+ "unit_242": [],
+ "unit_243": [],
+ "unit_244": [],
+ "unit_245": [],
+ "unit_246": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 27,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_247": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 25,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 30,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       25
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       30
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_248": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       34
+      ],
+      [
+       "func_1",
+       "part_a.c",
+       19
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       35
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_249": [],
+ "unit_250": [],
+ "unit_251": [],
+ "unit_252": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 27,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_253": [],
+ "unit_254": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_255": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 27,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       27
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_256": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       34
+      ],
+      [
+       "func_1",
+       "part_a.c",
+       19
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       35
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_257": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 23,
+      "function": "printWLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ],
+      [
+       "printWLine",
+       "io.c",
+       23
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_258": [],
+ "unit_259": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_2"
+   },
+   "tier": 2,
+   "uses": [
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "part_b.c",
+      "line": 9,
+      "function": "func_1",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "local1*",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       22
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       23
+      ],
+      [
+       "func_1",
+       "part_b.c",
+       9
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_260": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 23,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "part_a.c",
+      "line": 28,
+      "function": "func_1",
+      "kind": "load"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       23
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       28
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_261": [],
+ "unit_262": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 23,
+      "function": "printWLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       22
+      ],
+      [
+       "printWLine",
+       "io.c",
+       23
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_263": [],
+ "unit_264": [],
+ "unit_265": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_2"
+   },
+   "tier": 2,
+   "uses": [
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "io.c",
+      "line": 23,
+      "function": "printWLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "local1*",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       17
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       18
+      ],
+      [
+       "func_1",
+       "part_b.c",
+       12
+      ],
+      [
+       "printWLine",
+       "io.c",
+       23
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_266": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 23,
+    "function": "func_2"
+   },
+   "tier": 2,
+   "uses": [
+    {
+     "tier": 2,
+     "rule": "location",
+     "use": {
+      "file": "io.c",
+      "line": 89,
+      "function": "printStructLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "local1*",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       23
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       24
+      ],
+      [
+       "func_1",
+       "part_b.c",
+       12
+      ],
+      [
+       "printStructLine",
+       "io.c",
+       89
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_267": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value1",
+     "common_caller": {
+      "function": "func_2",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       35
+      ],
+      [
+       "func_1",
+       "part_a.c",
+       19
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_2",
+       "part_a.c",
+       36
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_268": [
+  {
+   "free": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1"
+   },
+   "tier": 1,
+   "uses": [
+    {
+     "tier": 1,
+     "rule": "same-value",
+     "use": {
+      "file": "io.c",
+      "line": 15,
+      "function": "printLine",
+      "kind": "callee"
+     },
+     "unconditional_free": true,
+     "pointer": "value0",
+     "common_caller": {
+      "function": "func_1",
+      "file": "part_a.c"
+     },
+     "free_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       19
+      ]
+     ],
+     "use_chain": [
+      [
+       "func_1",
+       "part_a.c",
+       24
+      ],
+      [
+       "printLine",
+       "io.c",
+       15
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unit_269": [],
+ "unit_270": [],
+ "unit_271": [],
+ "unit_272": [],
+ "unit_273": [],
+ "unit_274": [],
+ "unit_275": [],
+ "unit_276": []
+}

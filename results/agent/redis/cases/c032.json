@@ -1,0 +1,3119 @@
+{
+ "id": "c032",
+ "subject": "redis",
+ "free": {
+  "file": "src/networking.c",
+  "line": 827,
+  "function": "freeClient"
+ },
+ "common_caller": {
+  "function": "clusterReadHandler",
+  "file": "src/cluster.c"
+ },
+ "status": "submitted",
+ "turns": 19,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 785401,
+  "completion_tokens": 62226
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 161,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     161
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site is the wrapper call dictRelease(c->pubsub_channels) at networking.c:827 with c == server.master (replication.c:1730). These uses execute inside that same call: dictRelease() at dict.c:485-490 runs _dictClear(d,&d->ht[0]) and _dictClear(d,&d->ht[1]) and only then zfree(d) at dict.c:489. The uses at dict.c:161-164 (_dictReset) and dict.c:462-478 (_dictClear) are therefore executed before the block is released; on every path that reaches them the dict has not been freed yet, so they cannot be uses of released memory.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 162,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     162
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site is the wrapper call dictRelease(c->pubsub_channels) at networking.c:827 with c == server.master (replication.c:1730). These uses execute inside that same call: dictRelease() at dict.c:485-490 runs _dictClear(d,&d->ht[0]) and _dictClear(d,&d->ht[1]) and only then zfree(d) at dict.c:489. The uses at dict.c:161-164 (_dictReset) and dict.c:462-478 (_dictClear) are therefore executed before the block is released; on every path that reaches them the dict has not been freed yet, so they cannot be uses of released memory.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 163,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     163
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site is the wrapper call dictRelease(c->pubsub_channels) at networking.c:827 with c == server.master (replication.c:1730). These uses execute inside that same call: dictRelease() at dict.c:485-490 runs _dictClear(d,&d->ht[0]) and _dictClear(d,&d->ht[1]) and only then zfree(d) at dict.c:489. The uses at dict.c:161-164 (_dictReset) and dict.c:462-478 (_dictClear) are therefore executed before the block is released; on every path that reaches them the dict has not been freed yet, so they cannot be uses of released memory.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 164,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     164
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site is the wrapper call dictRelease(c->pubsub_channels) at networking.c:827 with c == server.master (replication.c:1730). These uses execute inside that same call: dictRelease() at dict.c:485-490 runs _dictClear(d,&d->ht[0]) and _dictClear(d,&d->ht[1]) and only then zfree(d) at dict.c:489. The uses at dict.c:161-164 (_dictReset) and dict.c:462-478 (_dictClear) are therefore executed before the block is released; on every path that reaches them the dict has not been freed yet, so they cannot be uses of released memory.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 247,
+    "function": "dictRehash",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     97
+    ],
+    [
+     "dictDelete",
+     "src/dict.c",
+     450
+    ],
+    [
+     "dictGenericDelete",
+     "src/dict.c",
+     419
+    ],
+    [
+     "_dictRehashStep",
+     "src/dict.c",
+     318
+    ],
+    [
+     "dictRehash",
+     "src/dict.c",
+     247
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached from the calls at networking.c:825 (pubsubUnsubscribeAllChannels(c,0) -> pubsubUnsubscribeChannel -> dictDelete/dictGenericDelete/_dictRehashStep/dictRehash) and networking.c:826 (pubsubUnsubscribeAllPatterns(c,0)), which execute before dictRelease(c->pubsub_channels) at networking.c:827 in the same freeClient call; after line 827 freeClient never calls them again. A second freeClient with the same client is impossible: freeClient(server.master) sets server.master = NULL (networking.c:860 -> replication.c:1765), unlinks the client (networking.c:837, unlinkClient at 746-766) and zfree's it (networking.c:876); the caching branch (networking.c:794-803) returns before 827 and also nulls server.master. Also, on the given free path clusterProcessPacket does clusterDelNode(link->node); return 0 (cluster.c:1706-1707) so clusterReadHandler returns at cluster.c:2072 and never loops back to freeClient. In addition, with notify = 0 the uses at pubsub.c:118, 169, 193 and 218 are inside 'if (notify)' blocks (pubsub.c:114, 165, 189, 213) and are not executed on this path at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 249,
+    "function": "dictRehash",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     97
+    ],
+    [
+     "dictDelete",
+     "src/dict.c",
+     450
+    ],
+    [
+     "dictGenericDelete",
+     "src/dict.c",
+     419
+    ],
+    [
+     "_dictRehashStep",
+     "src/dict.c",
+     318
+    ],
+    [
+     "dictRehash",
+     "src/dict.c",
+     249
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached from the calls at networking.c:825 (pubsubUnsubscribeAllChannels(c,0) -> pubsubUnsubscribeChannel -> dictDelete/dictGenericDelete/_dictRehashStep/dictRehash) and networking.c:826 (pubsubUnsubscribeAllPatterns(c,0)), which execute before dictRelease(c->pubsub_channels) at networking.c:827 in the same freeClient call; after line 827 freeClient never calls them again. A second freeClient with the same client is impossible: freeClient(server.master) sets server.master = NULL (networking.c:860 -> replication.c:1765), unlinks the client (networking.c:837, unlinkClient at 746-766) and zfree's it (networking.c:876); the caching branch (networking.c:794-803) returns before 827 and also nulls server.master. Also, on the given free path clusterProcessPacket does clusterDelNode(link->node); return 0 (cluster.c:1706-1707) so clusterReadHandler returns at cluster.c:2072 and never loops back to freeClient. In addition, with notify = 0 the uses at pubsub.c:118, 169, 193 and 218 are inside 'if (notify)' blocks (pubsub.c:114, 165, 189, 213) and are not executed on this path at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 254,
+    "function": "dictRehash",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     97
+    ],
+    [
+     "dictDelete",
+     "src/dict.c",
+     450
+    ],
+    [
+     "dictGenericDelete",
+     "src/dict.c",
+     419
+    ],
+    [
+     "_dictRehashStep",
+     "src/dict.c",
+     318
+    ],
+    [
+     "dictRehash",
+     "src/dict.c",
+     254
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached from the calls at networking.c:825 (pubsubUnsubscribeAllChannels(c,0) -> pubsubUnsubscribeChannel -> dictDelete/dictGenericDelete/_dictRehashStep/dictRehash) and networking.c:826 (pubsubUnsubscribeAllPatterns(c,0)), which execute before dictRelease(c->pubsub_channels) at networking.c:827 in the same freeClient call; after line 827 freeClient never calls them again. A second freeClient with the same client is impossible: freeClient(server.master) sets server.master = NULL (networking.c:860 -> replication.c:1765), unlinks the client (networking.c:837, unlinkClient at 746-766) and zfree's it (networking.c:876); the caching branch (networking.c:794-803) returns before 827 and also nulls server.master. Also, on the given free path clusterProcessPacket does clusterDelNode(link->node); return 0 (cluster.c:1706-1707) so clusterReadHandler returns at cluster.c:2072 and never loops back to freeClient. In addition, with notify = 0 the uses at pubsub.c:118, 169, 193 and 218 are inside 'if (notify)' blocks (pubsub.c:114, 165, 189, 213) and are not executed on this path at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 255,
+    "function": "dictRehash",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     97
+    ],
+    [
+     "dictDelete",
+     "src/dict.c",
+     450
+    ],
+    [
+     "dictGenericDelete",
+     "src/dict.c",
+     419
+    ],
+    [
+     "_dictRehashStep",
+     "src/dict.c",
+     318
+    ],
+    [
+     "dictRehash",
+     "src/dict.c",
+     255
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached from the calls at networking.c:825 (pubsubUnsubscribeAllChannels(c,0) -> pubsubUnsubscribeChannel -> dictDelete/dictGenericDelete/_dictRehashStep/dictRehash) and networking.c:826 (pubsubUnsubscribeAllPatterns(c,0)), which execute before dictRelease(c->pubsub_channels) at networking.c:827 in the same freeClient call; after line 827 freeClient never calls them again. A second freeClient with the same client is impossible: freeClient(server.master) sets server.master = NULL (networking.c:860 -> replication.c:1765), unlinks the client (networking.c:837, unlinkClient at 746-766) and zfree's it (networking.c:876); the caching branch (networking.c:794-803) returns before 827 and also nulls server.master. Also, on the given free path clusterProcessPacket does clusterDelNode(link->node); return 0 (cluster.c:1706-1707) so clusterReadHandler returns at cluster.c:2072 and never loops back to freeClient. In addition, with notify = 0 the uses at pubsub.c:118, 169, 193 and 218 are inside 'if (notify)' blocks (pubsub.c:114, 165, 189, 213) and are not executed on this path at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 256,
+    "function": "dictRehash",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     97
+    ],
+    [
+     "dictDelete",
+     "src/dict.c",
+     450
+    ],
+    [
+     "dictGenericDelete",
+     "src/dict.c",
+     419
+    ],
+    [
+     "_dictRehashStep",
+     "src/dict.c",
+     318
+    ],
+    [
+     "dictRehash",
+     "src/dict.c",
+     256
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached from the calls at networking.c:825 (pubsubUnsubscribeAllChannels(c,0) -> pubsubUnsubscribeChannel -> dictDelete/dictGenericDelete/_dictRehashStep/dictRehash) and networking.c:826 (pubsubUnsubscribeAllPatterns(c,0)), which execute before dictRelease(c->pubsub_channels) at networking.c:827 in the same freeClient call; after line 827 freeClient never calls them again. A second freeClient with the same client is impossible: freeClient(server.master) sets server.master = NULL (networking.c:860 -> replication.c:1765), unlinks the client (networking.c:837, unlinkClient at 746-766) and zfree's it (networking.c:876); the caching branch (networking.c:794-803) returns before 827 and also nulls server.master. Also, on the given free path clusterProcessPacket does clusterDelNode(link->node); return 0 (cluster.c:1706-1707) so clusterReadHandler returns at cluster.c:2072 and never loops back to freeClient. In addition, with notify = 0 the uses at pubsub.c:118, 169, 193 and 218 are inside 'if (notify)' blocks (pubsub.c:114, 165, 189, 213) and are not executed on this path at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 318,
+    "function": "_dictRehashStep",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     97
+    ],
+    [
+     "dictDelete",
+     "src/dict.c",
+     450
+    ],
+    [
+     "dictGenericDelete",
+     "src/dict.c",
+     419
+    ],
+    [
+     "_dictRehashStep",
+     "src/dict.c",
+     318
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached from the calls at networking.c:825 (pubsubUnsubscribeAllChannels(c,0) -> pubsubUnsubscribeChannel -> dictDelete/dictGenericDelete/_dictRehashStep/dictRehash) and networking.c:826 (pubsubUnsubscribeAllPatterns(c,0)), which execute before dictRelease(c->pubsub_channels) at networking.c:827 in the same freeClient call; after line 827 freeClient never calls them again. A second freeClient with the same client is impossible: freeClient(server.master) sets server.master = NULL (networking.c:860 -> replication.c:1765), unlinks the client (networking.c:837, unlinkClient at 746-766) and zfree's it (networking.c:876); the caching branch (networking.c:794-803) returns before 827 and also nulls server.master. Also, on the given free path clusterProcessPacket does clusterDelNode(link->node); return 0 (cluster.c:1706-1707) so clusterReadHandler returns at cluster.c:2072 and never loops back to freeClient. In addition, with notify = 0 the uses at pubsub.c:118, 169, 193 and 218 are inside 'if (notify)' blocks (pubsub.c:114, 165, 189, 213) and are not executed on this path at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 418,
+    "function": "dictGenericDelete",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     97
+    ],
+    [
+     "dictDelete",
+     "src/dict.c",
+     450
+    ],
+    [
+     "dictGenericDelete",
+     "src/dict.c",
+     418
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached from the calls at networking.c:825 (pubsubUnsubscribeAllChannels(c,0) -> pubsubUnsubscribeChannel -> dictDelete/dictGenericDelete/_dictRehashStep/dictRehash) and networking.c:826 (pubsubUnsubscribeAllPatterns(c,0)), which execute before dictRelease(c->pubsub_channels) at networking.c:827 in the same freeClient call; after line 827 freeClient never calls them again. A second freeClient with the same client is impossible: freeClient(server.master) sets server.master = NULL (networking.c:860 -> replication.c:1765), unlinks the client (networking.c:837, unlinkClient at 746-766) and zfree's it (networking.c:876); the caching branch (networking.c:794-803) returns before 827 and also nulls server.master. Also, on the given free path clusterProcessPacket does clusterDelNode(link->node); return 0 (cluster.c:1706-1707) so clusterReadHandler returns at cluster.c:2072 and never loops back to freeClient. In addition, with notify = 0 the uses at pubsub.c:118, 169, 193 and 218 are inside 'if (notify)' blocks (pubsub.c:114, 165, 189, 213) and are not executed on this path at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 419,
+    "function": "dictGenericDelete",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     97
+    ],
+    [
+     "dictDelete",
+     "src/dict.c",
+     450
+    ],
+    [
+     "dictGenericDelete",
+     "src/dict.c",
+     419
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached from the calls at networking.c:825 (pubsubUnsubscribeAllChannels(c,0) -> pubsubUnsubscribeChannel -> dictDelete/dictGenericDelete/_dictRehashStep/dictRehash) and networking.c:826 (pubsubUnsubscribeAllPatterns(c,0)), which execute before dictRelease(c->pubsub_channels) at networking.c:827 in the same freeClient call; after line 827 freeClient never calls them again. A second freeClient with the same client is impossible: freeClient(server.master) sets server.master = NULL (networking.c:860 -> replication.c:1765), unlinks the client (networking.c:837, unlinkClient at 746-766) and zfree's it (networking.c:876); the caching branch (networking.c:794-803) returns before 827 and also nulls server.master. Also, on the given free path clusterProcessPacket does clusterDelNode(link->node); return 0 (cluster.c:1706-1707) so clusterReadHandler returns at cluster.c:2072 and never loops back to freeClient. In addition, with notify = 0 the uses at pubsub.c:118, 169, 193 and 218 are inside 'if (notify)' blocks (pubsub.c:114, 165, 189, 213) and are not executed on this path at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 420,
+    "function": "dictGenericDelete",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     97
+    ],
+    [
+     "dictDelete",
+     "src/dict.c",
+     450
+    ],
+    [
+     "dictGenericDelete",
+     "src/dict.c",
+     420
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached from the calls at networking.c:825 (pubsubUnsubscribeAllChannels(c,0) -> pubsubUnsubscribeChannel -> dictDelete/dictGenericDelete/_dictRehashStep/dictRehash) and networking.c:826 (pubsubUnsubscribeAllPatterns(c,0)), which execute before dictRelease(c->pubsub_channels) at networking.c:827 in the same freeClient call; after line 827 freeClient never calls them again. A second freeClient with the same client is impossible: freeClient(server.master) sets server.master = NULL (networking.c:860 -> replication.c:1765), unlinks the client (networking.c:837, unlinkClient at 746-766) and zfree's it (networking.c:876); the caching branch (networking.c:794-803) returns before 827 and also nulls server.master. Also, on the given free path clusterProcessPacket does clusterDelNode(link->node); return 0 (cluster.c:1706-1707) so clusterReadHandler returns at cluster.c:2072 and never loops back to freeClient. In addition, with notify = 0 the uses at pubsub.c:118, 169, 193 and 218 are inside 'if (notify)' blocks (pubsub.c:114, 165, 189, 213) and are not executed on this path at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 423,
+    "function": "dictGenericDelete",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     97
+    ],
+    [
+     "dictDelete",
+     "src/dict.c",
+     450
+    ],
+    [
+     "dictGenericDelete",
+     "src/dict.c",
+     423
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached from the calls at networking.c:825 (pubsubUnsubscribeAllChannels(c,0) -> pubsubUnsubscribeChannel -> dictDelete/dictGenericDelete/_dictRehashStep/dictRehash) and networking.c:826 (pubsubUnsubscribeAllPatterns(c,0)), which execute before dictRelease(c->pubsub_channels) at networking.c:827 in the same freeClient call; after line 827 freeClient never calls them again. A second freeClient with the same client is impossible: freeClient(server.master) sets server.master = NULL (networking.c:860 -> replication.c:1765), unlinks the client (networking.c:837, unlinkClient at 746-766) and zfree's it (networking.c:876); the caching branch (networking.c:794-803) returns before 827 and also nulls server.master. Also, on the given free path clusterProcessPacket does clusterDelNode(link->node); return 0 (cluster.c:1706-1707) so clusterReadHandler returns at cluster.c:2072 and never loops back to freeClient. In addition, with notify = 0 the uses at pubsub.c:118, 169, 193 and 218 are inside 'if (notify)' blocks (pubsub.c:114, 165, 189, 213) and are not executed on this path at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 424,
+    "function": "dictGenericDelete",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     97
+    ],
+    [
+     "dictDelete",
+     "src/dict.c",
+     450
+    ],
+    [
+     "dictGenericDelete",
+     "src/dict.c",
+     424
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached from the calls at networking.c:825 (pubsubUnsubscribeAllChannels(c,0) -> pubsubUnsubscribeChannel -> dictDelete/dictGenericDelete/_dictRehashStep/dictRehash) and networking.c:826 (pubsubUnsubscribeAllPatterns(c,0)), which execute before dictRelease(c->pubsub_channels) at networking.c:827 in the same freeClient call; after line 827 freeClient never calls them again. A second freeClient with the same client is impossible: freeClient(server.master) sets server.master = NULL (networking.c:860 -> replication.c:1765), unlinks the client (networking.c:837, unlinkClient at 746-766) and zfree's it (networking.c:876); the caching branch (networking.c:794-803) returns before 827 and also nulls server.master. Also, on the given free path clusterProcessPacket does clusterDelNode(link->node); return 0 (cluster.c:1706-1707) so clusterReadHandler returns at cluster.c:2072 and never loops back to freeClient. In addition, with notify = 0 the uses at pubsub.c:118, 169, 193 and 218 are inside 'if (notify)' blocks (pubsub.c:114, 165, 189, 213) and are not executed on this path at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 427,
+    "function": "dictGenericDelete",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     97
+    ],
+    [
+     "dictDelete",
+     "src/dict.c",
+     450
+    ],
+    [
+     "dictGenericDelete",
+     "src/dict.c",
+     427
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached from the calls at networking.c:825 (pubsubUnsubscribeAllChannels(c,0) -> pubsubUnsubscribeChannel -> dictDelete/dictGenericDelete/_dictRehashStep/dictRehash) and networking.c:826 (pubsubUnsubscribeAllPatterns(c,0)), which execute before dictRelease(c->pubsub_channels) at networking.c:827 in the same freeClient call; after line 827 freeClient never calls them again. A second freeClient with the same client is impossible: freeClient(server.master) sets server.master = NULL (networking.c:860 -> replication.c:1765), unlinks the client (networking.c:837, unlinkClient at 746-766) and zfree's it (networking.c:876); the caching branch (networking.c:794-803) returns before 827 and also nulls server.master. Also, on the given free path clusterProcessPacket does clusterDelNode(link->node); return 0 (cluster.c:1706-1707) so clusterReadHandler returns at cluster.c:2072 and never loops back to freeClient. In addition, with notify = 0 the uses at pubsub.c:118, 169, 193 and 218 are inside 'if (notify)' blocks (pubsub.c:114, 165, 189, 213) and are not executed on this path at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 432,
+    "function": "dictGenericDelete",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     97
+    ],
+    [
+     "dictDelete",
+     "src/dict.c",
+     450
+    ],
+    [
+     "dictGenericDelete",
+     "src/dict.c",
+     432
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached from the calls at networking.c:825 (pubsubUnsubscribeAllChannels(c,0) -> pubsubUnsubscribeChannel -> dictDelete/dictGenericDelete/_dictRehashStep/dictRehash) and networking.c:826 (pubsubUnsubscribeAllPatterns(c,0)), which execute before dictRelease(c->pubsub_channels) at networking.c:827 in the same freeClient call; after line 827 freeClient never calls them again. A second freeClient with the same client is impossible: freeClient(server.master) sets server.master = NULL (networking.c:860 -> replication.c:1765), unlinks the client (networking.c:837, unlinkClient at 746-766) and zfree's it (networking.c:876); the caching branch (networking.c:794-803) returns before 827 and also nulls server.master. Also, on the given free path clusterProcessPacket does clusterDelNode(link->node); return 0 (cluster.c:1706-1707) so clusterReadHandler returns at cluster.c:2072 and never loops back to freeClient. In addition, with notify = 0 the uses at pubsub.c:118, 169, 193 and 218 are inside 'if (notify)' blocks (pubsub.c:114, 165, 189, 213) and are not executed on this path at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 434,
+    "function": "dictGenericDelete",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     97
+    ],
+    [
+     "dictDelete",
+     "src/dict.c",
+     450
+    ],
+    [
+     "dictGenericDelete",
+     "src/dict.c",
+     434
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached from the calls at networking.c:825 (pubsubUnsubscribeAllChannels(c,0) -> pubsubUnsubscribeChannel -> dictDelete/dictGenericDelete/_dictRehashStep/dictRehash) and networking.c:826 (pubsubUnsubscribeAllPatterns(c,0)), which execute before dictRelease(c->pubsub_channels) at networking.c:827 in the same freeClient call; after line 827 freeClient never calls them again. A second freeClient with the same client is impossible: freeClient(server.master) sets server.master = NULL (networking.c:860 -> replication.c:1765), unlinks the client (networking.c:837, unlinkClient at 746-766) and zfree's it (networking.c:876); the caching branch (networking.c:794-803) returns before 827 and also nulls server.master. Also, on the given free path clusterProcessPacket does clusterDelNode(link->node); return 0 (cluster.c:1706-1707) so clusterReadHandler returns at cluster.c:2072 and never loops back to freeClient. In addition, with notify = 0 the uses at pubsub.c:118, 169, 193 and 218 are inside 'if (notify)' blocks (pubsub.c:114, 165, 189, 213) and are not executed on this path at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 435,
+    "function": "dictGenericDelete",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     97
+    ],
+    [
+     "dictDelete",
+     "src/dict.c",
+     450
+    ],
+    [
+     "dictGenericDelete",
+     "src/dict.c",
+     435
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached from the calls at networking.c:825 (pubsubUnsubscribeAllChannels(c,0) -> pubsubUnsubscribeChannel -> dictDelete/dictGenericDelete/_dictRehashStep/dictRehash) and networking.c:826 (pubsubUnsubscribeAllPatterns(c,0)), which execute before dictRelease(c->pubsub_channels) at networking.c:827 in the same freeClient call; after line 827 freeClient never calls them again. A second freeClient with the same client is impossible: freeClient(server.master) sets server.master = NULL (networking.c:860 -> replication.c:1765), unlinks the client (networking.c:837, unlinkClient at 746-766) and zfree's it (networking.c:876); the caching branch (networking.c:794-803) returns before 827 and also nulls server.master. Also, on the given free path clusterProcessPacket does clusterDelNode(link->node); return 0 (cluster.c:1706-1707) so clusterReadHandler returns at cluster.c:2072 and never loops back to freeClient. In addition, with notify = 0 the uses at pubsub.c:118, 169, 193 and 218 are inside 'if (notify)' blocks (pubsub.c:114, 165, 189, 213) and are not executed on this path at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 438,
+    "function": "dictGenericDelete",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     97
+    ],
+    [
+     "dictDelete",
+     "src/dict.c",
+     450
+    ],
+    [
+     "dictGenericDelete",
+     "src/dict.c",
+     438
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached from the calls at networking.c:825 (pubsubUnsubscribeAllChannels(c,0) -> pubsubUnsubscribeChannel -> dictDelete/dictGenericDelete/_dictRehashStep/dictRehash) and networking.c:826 (pubsubUnsubscribeAllPatterns(c,0)), which execute before dictRelease(c->pubsub_channels) at networking.c:827 in the same freeClient call; after line 827 freeClient never calls them again. A second freeClient with the same client is impossible: freeClient(server.master) sets server.master = NULL (networking.c:860 -> replication.c:1765), unlinks the client (networking.c:837, unlinkClient at 746-766) and zfree's it (networking.c:876); the caching branch (networking.c:794-803) returns before 827 and also nulls server.master. Also, on the given free path clusterProcessPacket does clusterDelNode(link->node); return 0 (cluster.c:1706-1707) so clusterReadHandler returns at cluster.c:2072 and never loops back to freeClient. In addition, with notify = 0 the uses at pubsub.c:118, 169, 193 and 218 are inside 'if (notify)' blocks (pubsub.c:114, 165, 189, 213) and are not executed on this path at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 444,
+    "function": "dictGenericDelete",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     97
+    ],
+    [
+     "dictDelete",
+     "src/dict.c",
+     450
+    ],
+    [
+     "dictGenericDelete",
+     "src/dict.c",
+     444
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached from the calls at networking.c:825 (pubsubUnsubscribeAllChannels(c,0) -> pubsubUnsubscribeChannel -> dictDelete/dictGenericDelete/_dictRehashStep/dictRehash) and networking.c:826 (pubsubUnsubscribeAllPatterns(c,0)), which execute before dictRelease(c->pubsub_channels) at networking.c:827 in the same freeClient call; after line 827 freeClient never calls them again. A second freeClient with the same client is impossible: freeClient(server.master) sets server.master = NULL (networking.c:860 -> replication.c:1765), unlinks the client (networking.c:837, unlinkClient at 746-766) and zfree's it (networking.c:876); the caching branch (networking.c:794-803) returns before 827 and also nulls server.master. Also, on the given free path clusterProcessPacket does clusterDelNode(link->node); return 0 (cluster.c:1706-1707) so clusterReadHandler returns at cluster.c:2072 and never loops back to freeClient. In addition, with notify = 0 the uses at pubsub.c:118, 169, 193 and 218 are inside 'if (notify)' blocks (pubsub.c:114, 165, 189, 213) and are not executed on this path at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 462,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     462
+    ]
+   ],
+   "id": "U22",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site is the wrapper call dictRelease(c->pubsub_channels) at networking.c:827 with c == server.master (replication.c:1730). These uses execute inside that same call: dictRelease() at dict.c:485-490 runs _dictClear(d,&d->ht[0]) and _dictClear(d,&d->ht[1]) and only then zfree(d) at dict.c:489. The uses at dict.c:161-164 (_dictReset) and dict.c:462-478 (_dictClear) are therefore executed before the block is released; on every path that reaches them the dict has not been freed yet, so they cannot be uses of released memory.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 465,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     465
+    ]
+   ],
+   "id": "U23",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site is the wrapper call dictRelease(c->pubsub_channels) at networking.c:827 with c == server.master (replication.c:1730). These uses execute inside that same call: dictRelease() at dict.c:485-490 runs _dictClear(d,&d->ht[0]) and _dictClear(d,&d->ht[1]) and only then zfree(d) at dict.c:489. The uses at dict.c:161-164 (_dictReset) and dict.c:462-478 (_dictClear) are therefore executed before the block is released; on every path that reaches them the dict has not been freed yet, so they cannot be uses of released memory.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 467,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     467
+    ]
+   ],
+   "id": "U24",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site is the wrapper call dictRelease(c->pubsub_channels) at networking.c:827 with c == server.master (replication.c:1730). These uses execute inside that same call: dictRelease() at dict.c:485-490 runs _dictClear(d,&d->ht[0]) and _dictClear(d,&d->ht[1]) and only then zfree(d) at dict.c:489. The uses at dict.c:161-164 (_dictReset) and dict.c:462-478 (_dictClear) are therefore executed before the block is released; on every path that reaches them the dict has not been freed yet, so they cannot be uses of released memory.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 470,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     470
+    ]
+   ],
+   "id": "U25",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site is the wrapper call dictRelease(c->pubsub_channels) at networking.c:827 with c == server.master (replication.c:1730). These uses execute inside that same call: dictRelease() at dict.c:485-490 runs _dictClear(d,&d->ht[0]) and _dictClear(d,&d->ht[1]) and only then zfree(d) at dict.c:489. The uses at dict.c:161-164 (_dictReset) and dict.c:462-478 (_dictClear) are therefore executed before the block is released; on every path that reaches them the dict has not been freed yet, so they cannot be uses of released memory.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 471,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     471
+    ]
+   ],
+   "id": "U26",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site is the wrapper call dictRelease(c->pubsub_channels) at networking.c:827 with c == server.master (replication.c:1730). These uses execute inside that same call: dictRelease() at dict.c:485-490 runs _dictClear(d,&d->ht[0]) and _dictClear(d,&d->ht[1]) and only then zfree(d) at dict.c:489. The uses at dict.c:161-164 (_dictReset) and dict.c:462-478 (_dictClear) are therefore executed before the block is released; on every path that reaches them the dict has not been freed yet, so they cannot be uses of released memory.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 473,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     473
+    ]
+   ],
+   "id": "U27",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site is the wrapper call dictRelease(c->pubsub_channels) at networking.c:827 with c == server.master (replication.c:1730). These uses execute inside that same call: dictRelease() at dict.c:485-490 runs _dictClear(d,&d->ht[0]) and _dictClear(d,&d->ht[1]) and only then zfree(d) at dict.c:489. The uses at dict.c:161-164 (_dictReset) and dict.c:462-478 (_dictClear) are therefore executed before the block is released; on every path that reaches them the dict has not been freed yet, so they cannot be uses of released memory.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 478,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     478
+    ]
+   ],
+   "id": "U28",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site is the wrapper call dictRelease(c->pubsub_channels) at networking.c:827 with c == server.master (replication.c:1730). These uses execute inside that same call: dictRelease() at dict.c:485-490 runs _dictClear(d,&d->ht[0]) and _dictClear(d,&d->ht[1]) and only then zfree(d) at dict.c:489. The uses at dict.c:161-164 (_dictReset) and dict.c:462-478 (_dictClear) are therefore executed before the block is released; on every path that reaches them the dict has not been freed yet, so they cannot be uses of released memory.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 827,
+    "function": "freeClient",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "id": "U29",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U29 is the same line as the free (dictRelease(c->pubsub_channels) at networking.c:827) and would be a second free of the dict, which requires freeClient to be entered twice with the same client. Within one call the dict is released only once, and after the free server.master is set to NULL (networking.c:860 -> replication.c:1765), the client is removed from server.clients (networking.c:837 with unlinkClient at 746-766) and freed (networking.c:876), so the location server.master->pubsub_channels no longer yields a live or stale pointer to that block. The free path in clusterProcessPacket returns 0 right after (cluster.c:1706-1707), so clusterReadHandler returns (cluster.c:2072) and no further freeClient(server.master) call follows, hence no double free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/pubsub.c",
+    "line": 118,
+    "function": "pubsubUnsubscribeChannel",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     186
+    ],
+    [
+     "pubsubUnsubscribeChannel",
+     "src/pubsub.c",
+     118
+    ]
+   ],
+   "id": "U30",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached from the calls at networking.c:825 (pubsubUnsubscribeAllChannels(c,0) -> pubsubUnsubscribeChannel -> dictDelete/dictGenericDelete/_dictRehashStep/dictRehash) and networking.c:826 (pubsubUnsubscribeAllPatterns(c,0)), which execute before dictRelease(c->pubsub_channels) at networking.c:827 in the same freeClient call; after line 827 freeClient never calls them again. A second freeClient with the same client is impossible: freeClient(server.master) sets server.master = NULL (networking.c:860 -> replication.c:1765), unlinks the client (networking.c:837, unlinkClient at 746-766) and zfree's it (networking.c:876); the caching branch (networking.c:794-803) returns before 827 and also nulls server.master. Also, on the given free path clusterProcessPacket does clusterDelNode(link->node); return 0 (cluster.c:1706-1707) so clusterReadHandler returns at cluster.c:2072 and never loops back to freeClient. In addition, with notify = 0 the uses at pubsub.c:118, 169, 193 and 218 are inside 'if (notify)' blocks (pubsub.c:114, 165, 189, 213) and are not executed on this path at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/pubsub.c",
+    "line": 169,
+    "function": "pubsubUnsubscribePattern",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     826
+    ],
+    [
+     "pubsubUnsubscribeAllPatterns",
+     "src/pubsub.c",
+     211
+    ],
+    [
+     "pubsubUnsubscribePattern",
+     "src/pubsub.c",
+     169
+    ]
+   ],
+   "id": "U31",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached from the calls at networking.c:825 (pubsubUnsubscribeAllChannels(c,0) -> pubsubUnsubscribeChannel -> dictDelete/dictGenericDelete/_dictRehashStep/dictRehash) and networking.c:826 (pubsubUnsubscribeAllPatterns(c,0)), which execute before dictRelease(c->pubsub_channels) at networking.c:827 in the same freeClient call; after line 827 freeClient never calls them again. A second freeClient with the same client is impossible: freeClient(server.master) sets server.master = NULL (networking.c:860 -> replication.c:1765), unlinks the client (networking.c:837, unlinkClient at 746-766) and zfree's it (networking.c:876); the caching branch (networking.c:794-803) returns before 827 and also nulls server.master. Also, on the given free path clusterProcessPacket does clusterDelNode(link->node); return 0 (cluster.c:1706-1707) so clusterReadHandler returns at cluster.c:2072 and never loops back to freeClient. In addition, with notify = 0 the uses at pubsub.c:118, 169, 193 and 218 are inside 'if (notify)' blocks (pubsub.c:114, 165, 189, 213) and are not executed on this path at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/pubsub.c",
+    "line": 193,
+    "function": "pubsubUnsubscribeAllChannels",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     825
+    ],
+    [
+     "pubsubUnsubscribeAllChannels",
+     "src/pubsub.c",
+     193
+    ]
+   ],
+   "id": "U32",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached from the calls at networking.c:825 (pubsubUnsubscribeAllChannels(c,0) -> pubsubUnsubscribeChannel -> dictDelete/dictGenericDelete/_dictRehashStep/dictRehash) and networking.c:826 (pubsubUnsubscribeAllPatterns(c,0)), which execute before dictRelease(c->pubsub_channels) at networking.c:827 in the same freeClient call; after line 827 freeClient never calls them again. A second freeClient with the same client is impossible: freeClient(server.master) sets server.master = NULL (networking.c:860 -> replication.c:1765), unlinks the client (networking.c:837, unlinkClient at 746-766) and zfree's it (networking.c:876); the caching branch (networking.c:794-803) returns before 827 and also nulls server.master. Also, on the given free path clusterProcessPacket does clusterDelNode(link->node); return 0 (cluster.c:1706-1707) so clusterReadHandler returns at cluster.c:2072 and never loops back to freeClient. In addition, with notify = 0 the uses at pubsub.c:118, 169, 193 and 218 are inside 'if (notify)' blocks (pubsub.c:114, 165, 189, 213) and are not executed on this path at all.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/pubsub.c",
+    "line": 218,
+    "function": "pubsubUnsubscribeAllPatterns",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     826
+    ],
+    [
+     "pubsubUnsubscribeAllPatterns",
+     "src/pubsub.c",
+     218
+    ]
+   ],
+   "id": "U33",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are reached from the calls at networking.c:825 (pubsubUnsubscribeAllChannels(c,0) -> pubsubUnsubscribeChannel -> dictDelete/dictGenericDelete/_dictRehashStep/dictRehash) and networking.c:826 (pubsubUnsubscribeAllPatterns(c,0)), which execute before dictRelease(c->pubsub_channels) at networking.c:827 in the same freeClient call; after line 827 freeClient never calls them again. A second freeClient with the same client is impossible: freeClient(server.master) sets server.master = NULL (networking.c:860 -> replication.c:1765), unlinks the client (networking.c:837, unlinkClient at 746-766) and zfree's it (networking.c:876); the caching branch (networking.c:794-803) returns before 827 and also nulls server.master. Also, on the given free path clusterProcessPacket does clusterDelNode(link->node); return 0 (cluster.c:1706-1707) so clusterReadHandler returns at cluster.c:2072 and never loops back to freeClient. In addition, with notify = 0 the uses at pubsub.c:118, 169, 193 and 218 are inside 'if (notify)' blocks (pubsub.c:114, 165, 189, 213) and are not executed on this path at all.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 1317.2
+}

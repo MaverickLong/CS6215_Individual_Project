@@ -1,0 +1,60 @@
+{
+ "id": "unit_149_c001",
+ "subject": "unit_149",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5188,
+  "completion_tokens": 531
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "func_1 assigns data = NULL (line 9) and mallocs it at line 12 (exiting on NULL at line 13). The store at line 18 is inside the initializing loop at lines 16-19, which is executed immediately before free(data) at line 22. The loop does not enclose the free, so after line 22 control never returns to line 18 in that call; the only later code is the GLOBAL_CONST_FALSE branch (lines 24-33) which touches nothing. A later call of func_1 re-initializes data to NULL and mallocs a fresh block, so the store cannot reach the freed block.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 337.8
+}

@@ -1,0 +1,306 @@
+{
+ "id": "c022",
+ "subject": "redis",
+ "free": {
+  "file": "src/cluster.c",
+  "line": 838,
+  "function": "freeClusterNode"
+ },
+ "common_caller": {
+  "function": "clusterReadHandler",
+  "file": "src/cluster.c"
+ },
+ "status": "submitted",
+ "turns": 14,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 413803,
+  "completion_tokens": 37449
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 63,
+    "function": "listRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*->struct.clusterNode#19*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     838
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     838
+    ],
+    [
+     "listRelease",
+     "src/adlist.c",
+     63
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The 'free' at src/cluster.c:838 is the call listRelease(n->fail_reports). The list is only released inside that callee at src/adlist.c:71 (zfree(list)). The uses U1/U2/U3 are the reads of the same list object at src/adlist.c:63 (list->head), 64 (list->len) and 67 (list->free), which all execute before line 71 in the very same listRelease invocation, so they cannot execute after the block is released. A later listRelease of the same list would require a second freeClusterNode on the same clusterNode, and that is unreachable from clusterReadHandler: the only route is cluster.c:2068 -> clusterProcessPacket:1706 -> clusterDelNode:889 -> freeClusterNode:838, and cluster.c:1707 returns 0 immediately after clusterDelNode(link->node), so clusterReadHandler leaves the while(1) loop and returns at cluster.c:2072 instead of iterating again. In addition freeClusterNode:837 frees the node's link (freeClusterLink deletes the fd events at cluster.c:562-564 and closes the fd) and clusterDelNode:833 removes the node from server.cluster->nodes, so no later packet can reach line 838 for the same node/list.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 64,
+    "function": "listRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*->struct.clusterNode#19*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     838
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     838
+    ],
+    [
+     "listRelease",
+     "src/adlist.c",
+     64
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The 'free' at src/cluster.c:838 is the call listRelease(n->fail_reports). The list is only released inside that callee at src/adlist.c:71 (zfree(list)). The uses U1/U2/U3 are the reads of the same list object at src/adlist.c:63 (list->head), 64 (list->len) and 67 (list->free), which all execute before line 71 in the very same listRelease invocation, so they cannot execute after the block is released. A later listRelease of the same list would require a second freeClusterNode on the same clusterNode, and that is unreachable from clusterReadHandler: the only route is cluster.c:2068 -> clusterProcessPacket:1706 -> clusterDelNode:889 -> freeClusterNode:838, and cluster.c:1707 returns 0 immediately after clusterDelNode(link->node), so clusterReadHandler leaves the while(1) loop and returns at cluster.c:2072 instead of iterating again. In addition freeClusterNode:837 frees the node's link (freeClusterLink deletes the fd events at cluster.c:562-564 and closes the fd) and clusterDelNode:833 removes the node from server.cluster->nodes, so no later packet can reach line 838 for the same node/list.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 67,
+    "function": "listRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*->struct.clusterNode#19*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     838
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     838
+    ],
+    [
+     "listRelease",
+     "src/adlist.c",
+     67
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The 'free' at src/cluster.c:838 is the call listRelease(n->fail_reports). The list is only released inside that callee at src/adlist.c:71 (zfree(list)). The uses U1/U2/U3 are the reads of the same list object at src/adlist.c:63 (list->head), 64 (list->len) and 67 (list->free), which all execute before line 71 in the very same listRelease invocation, so they cannot execute after the block is released. A later listRelease of the same list would require a second freeClusterNode on the same clusterNode, and that is unreachable from clusterReadHandler: the only route is cluster.c:2068 -> clusterProcessPacket:1706 -> clusterDelNode:889 -> freeClusterNode:838, and cluster.c:1707 returns 0 immediately after clusterDelNode(link->node), so clusterReadHandler leaves the while(1) loop and returns at cluster.c:2072 instead of iterating again. In addition freeClusterNode:837 frees the node's link (freeClusterLink deletes the fd events at cluster.c:562-564 and closes the fd) and clusterDelNode:833 removes the node from server.cluster->nodes, so no later packet can reach line 838 for the same node/list.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 838,
+    "function": "freeClusterNode",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*->struct.clusterNode#19*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     838
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     838
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "U4 asks for a second execution of the free at src/cluster.c:838 (listRelease of link->node->fail_reports). The only path from clusterReadHandler to that line is 2068 -> clusterProcessPacket:1706 -> clusterDelNode:889 -> freeClusterNode:838, i.e. clusterDelNode(link->node) in the handshake branch. That call is immediately followed by 'return 0;' at cluster.c:1707, so clusterProcessPacket reports the link as invalid and clusterReadHandler returns at cluster.c:2072 (the else branch of 'if (clusterProcessPacket(link))'); the while(1) loop at 2024 is not re-entered, so the free site cannot run a second time in that execution. Moreover freeClusterNode:837 frees n->link, which is exactly the link being processed (link->node and node->link are only ever set together, cluster.c:552 and cluster.c:3118-3119), and freeClusterLink removes the read/write events for its fd (cluster.c:562-564), while clusterDelNode:833 removes the node from the nodes dict and 869-876 clear it from the slot tables. Hence the node (and its fail_reports list) can never be deleted twice along any path starting at clusterReadHandler, and no double free exists.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 1100.8
+}

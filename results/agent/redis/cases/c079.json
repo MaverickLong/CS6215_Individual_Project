@@ -1,0 +1,305 @@
+{
+ "id": "c079",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-benchmark.c",
+  "line": 712,
+  "function": "main"
+ },
+ "common_caller": {
+  "function": "main",
+  "file": "src/redis-benchmark.c"
+ },
+ "status": "submitted",
+ "turns": 13,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 330878,
+  "completion_tokens": 34778
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     712
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     711
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "The free at src/redis-benchmark.c:712 (free(cmd)) runs at the end of each do-while iteration (with -l, config.loop=1, line 529), so the next iteration re-enters at line 710. redisFormatCommandArgv only sets *target after a successful malloc (deps/hiredis/hiredis.c:953-969); on allocation failure it returns -1 at line 955 without writing *target, so cmd keeps the value freed at 712 and len becomes -1. main:711 passes that dangling cmd to benchmark (line 468: createClient(cmd,(size_t)-1,NULL)), and createClient:369 calls sdscatlen(c->obuf,cmd,len). In deps/hiredis/sds.c sdscatlen, sdsMakeRoomFor(s,SIZE_MAX) wraps to newlen = SIZE_MAX+SDS_MAX_PREALLOC = 0xFFFFF (lines 206-210) and allocates a ~1MB buffer successfully, so line 381 memcpy(s+curlen,t,len) executes and reads the block freed at 712. (s_malloc is plain malloc, deps/hiredis/zmalloc.h:7.)",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 683,
+     "function": "main",
+     "kind": "call",
+     "callee": "parseOptions",
+     "note": "-l sets config.loop=1 (line 529), so the do-while at 709-713 repeats"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 702,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "argc > 0: the benchmark command is given in the remaining args"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 710,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommandArgv",
+     "note": "iteration 1: malloc succeeds, *target receives a fresh buffer A; cmd = A"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 711,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": "iteration 1: benchmark(title, A, len) uses the live buffer A"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 712,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "free(cmd) releases buffer A"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 713,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "while(config.loop) with config.loop==1: loop body runs again"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 710,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommandArgv",
+     "note": "iteration 2: malloc(totlen+1) fails, so the function returns -1 (hiredis.c:955) without writing *target; cmd still holds the freed A and len == -1"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 711,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": "benchmark(title, A, -1) is called with the dangling pointer A"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 468,
+     "function": "benchmark",
+     "kind": "call",
+     "callee": "createClient",
+     "note": "createClient(A, (size_t)-1, NULL)"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 369,
+     "function": "createClient",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": "from == NULL, so sdscatlen(c->obuf, A, (size_t)-1)"
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 381,
+     "function": "sdscatlen",
+     "kind": "use",
+     "callee": "",
+     "note": "memcpy(s+curlen, t, len) with t == A reads the block freed at redis-benchmark.c:712"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     712
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     711
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     381
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "The src/sds.c copy of sdscatlen (lines 376-385) is identical to the hiredis one: line 381 memcpy(s+curlen,t,len) reads t. The free at src/redis-benchmark.c:712 ends each iteration of the do-while at 709-713 (config.loop=1 via -l, line 529). In the next iteration line 710 redisFormatCommandArgv fails its malloc and returns -1 without writing *target (deps/hiredis/hiredis.c:953-955), so cmd is still the pointer freed at 712 and len==-1; main:711 -> benchmark:468 -> createClient:369 pass it as t to sdscatlen. sdsMakeRoomFor(s,SIZE_MAX) computes newlen = 0xFFFFF (src/sds.c:206-210) and succeeds, so line 381 executes and reads the freed block.",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 683,
+     "function": "main",
+     "kind": "call",
+     "callee": "parseOptions",
+     "note": "-l sets config.loop=1 (line 529)"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 702,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "argc > 0"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 710,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommandArgv",
+     "note": "iteration 1 succeeds: cmd = fresh buffer A"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 711,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": "iteration 1: uses live buffer A"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 712,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "free(cmd) releases A"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 713,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "config.loop==1, loop repeats"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 710,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommandArgv",
+     "note": "iteration 2: malloc fails, returns -1 without writing *target; cmd stays A (dangling), len == -1"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 711,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": "benchmark(title, A, -1)"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 468,
+     "function": "benchmark",
+     "kind": "call",
+     "callee": "createClient",
+     "note": "createClient(A, (size_t)-1, NULL)"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 369,
+     "function": "createClient",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": "sdscatlen(c->obuf, A, (size_t)-1)"
+    },
+    {
+     "file": "src/sds.c",
+     "line": 381,
+     "function": "sdscatlen",
+     "kind": "use",
+     "callee": "",
+     "note": "memcpy(s+curlen, t, len) with t == A reads the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 863.2
+}

@@ -1,0 +1,515 @@
+{
+ "id": "c006",
+ "subject": "redis",
+ "free": {
+  "file": "deps/hiredis/async.c",
+  "line": 491,
+  "function": "__redisAsyncHandleConnect"
+ },
+ "common_caller": {
+  "function": "redisAsyncHandleWrite",
+  "file": "deps/hiredis/async.c"
+ },
+ "status": "submitted",
+ "turns": 8,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 78367,
+  "completion_tokens": 6510
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 534,
+    "function": "redisAsyncHandleWrite",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleWrite",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleWrite",
+     "deps/hiredis/async.c",
+     531
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleWrite",
+     "deps/hiredis/async.c",
+     534
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free site is the call to __redisAsyncDisconnect(ac) at deps/hiredis/async.c:491, which does free the whole context block (__redisAsyncFree -> redisFree(c) at async.c:305 and hiredis.c:1010, c == ac since redisContext is the first member). Immediately after it, the function does 'return REDIS_ERR;' (async.c:492). In the common caller redisAsyncHandleWrite the guarded call is 'if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;' (async.c:531-532), so after the free the caller returns at line 532 and never reaches line 534 (U1), line 538/redisBufferWrite (U6-U11), line 539 (U2), 543 (U3), 545 (U4) or 548 (U5). __redisAsyncHandleConnect returns REDIS_OK only at lines 488 (errno == EINPROGRESS) and 498 (connect succeeded), and on neither of those paths is ac freed. There is no loop in redisAsyncHandleWrite and it is not called from itself (its only caller is redisAeWriteEvent, src/sentinel.c:282), so no second invocation of the common caller is reachable from the free inside the same call chain; all listed uses are unreachable after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 539,
+    "function": "redisAsyncHandleWrite",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleWrite",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleWrite",
+     "deps/hiredis/async.c",
+     531
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleWrite",
+     "deps/hiredis/async.c",
+     539
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free site is the call to __redisAsyncDisconnect(ac) at deps/hiredis/async.c:491, which does free the whole context block (__redisAsyncFree -> redisFree(c) at async.c:305 and hiredis.c:1010, c == ac since redisContext is the first member). Immediately after it, the function does 'return REDIS_ERR;' (async.c:492). In the common caller redisAsyncHandleWrite the guarded call is 'if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;' (async.c:531-532), so after the free the caller returns at line 532 and never reaches line 534 (U1), line 538/redisBufferWrite (U6-U11), line 539 (U2), 543 (U3), 545 (U4) or 548 (U5). __redisAsyncHandleConnect returns REDIS_OK only at lines 488 (errno == EINPROGRESS) and 498 (connect succeeded), and on neither of those paths is ac freed. There is no loop in redisAsyncHandleWrite and it is not called from itself (its only caller is redisAeWriteEvent, src/sentinel.c:282), so no second invocation of the common caller is reachable from the free inside the same call chain; all listed uses are unreachable after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 543,
+    "function": "redisAsyncHandleWrite",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleWrite",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleWrite",
+     "deps/hiredis/async.c",
+     531
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleWrite",
+     "deps/hiredis/async.c",
+     543
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free site is the call to __redisAsyncDisconnect(ac) at deps/hiredis/async.c:491, which does free the whole context block (__redisAsyncFree -> redisFree(c) at async.c:305 and hiredis.c:1010, c == ac since redisContext is the first member). Immediately after it, the function does 'return REDIS_ERR;' (async.c:492). In the common caller redisAsyncHandleWrite the guarded call is 'if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;' (async.c:531-532), so after the free the caller returns at line 532 and never reaches line 534 (U1), line 538/redisBufferWrite (U6-U11), line 539 (U2), 543 (U3), 545 (U4) or 548 (U5). __redisAsyncHandleConnect returns REDIS_OK only at lines 488 (errno == EINPROGRESS) and 498 (connect succeeded), and on neither of those paths is ac freed. There is no loop in redisAsyncHandleWrite and it is not called from itself (its only caller is redisAeWriteEvent, src/sentinel.c:282), so no second invocation of the common caller is reachable from the free inside the same call chain; all listed uses are unreachable after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 545,
+    "function": "redisAsyncHandleWrite",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleWrite",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleWrite",
+     "deps/hiredis/async.c",
+     531
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleWrite",
+     "deps/hiredis/async.c",
+     545
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free site is the call to __redisAsyncDisconnect(ac) at deps/hiredis/async.c:491, which does free the whole context block (__redisAsyncFree -> redisFree(c) at async.c:305 and hiredis.c:1010, c == ac since redisContext is the first member). Immediately after it, the function does 'return REDIS_ERR;' (async.c:492). In the common caller redisAsyncHandleWrite the guarded call is 'if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;' (async.c:531-532), so after the free the caller returns at line 532 and never reaches line 534 (U1), line 538/redisBufferWrite (U6-U11), line 539 (U2), 543 (U3), 545 (U4) or 548 (U5). __redisAsyncHandleConnect returns REDIS_OK only at lines 488 (errno == EINPROGRESS) and 498 (connect succeeded), and on neither of those paths is ac freed. There is no loop in redisAsyncHandleWrite and it is not called from itself (its only caller is redisAeWriteEvent, src/sentinel.c:282), so no second invocation of the common caller is reachable from the free inside the same call chain; all listed uses are unreachable after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 548,
+    "function": "redisAsyncHandleWrite",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleWrite",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleWrite",
+     "deps/hiredis/async.c",
+     531
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleWrite",
+     "deps/hiredis/async.c",
+     548
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free site is the call to __redisAsyncDisconnect(ac) at deps/hiredis/async.c:491, which does free the whole context block (__redisAsyncFree -> redisFree(c) at async.c:305 and hiredis.c:1010, c == ac since redisContext is the first member). Immediately after it, the function does 'return REDIS_ERR;' (async.c:492). In the common caller redisAsyncHandleWrite the guarded call is 'if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;' (async.c:531-532), so after the free the caller returns at line 532 and never reaches line 534 (U1), line 538/redisBufferWrite (U6-U11), line 539 (U2), 543 (U3), 545 (U4) or 548 (U5). __redisAsyncHandleConnect returns REDIS_OK only at lines 488 (errno == EINPROGRESS) and 498 (connect succeeded), and on neither of those paths is ac freed. There is no loop in redisAsyncHandleWrite and it is not called from itself (its only caller is redisAeWriteEvent, src/sentinel.c:282), so no second invocation of the common caller is reachable from the free inside the same call chain; all listed uses are unreachable after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1181,
+    "function": "redisBufferWrite",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleWrite",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleWrite",
+     "deps/hiredis/async.c",
+     531
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleWrite",
+     "deps/hiredis/async.c",
+     538
+    ],
+    [
+     "redisBufferWrite",
+     "deps/hiredis/hiredis.c",
+     1181
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free site is the call to __redisAsyncDisconnect(ac) at deps/hiredis/async.c:491, which does free the whole context block (__redisAsyncFree -> redisFree(c) at async.c:305 and hiredis.c:1010, c == ac since redisContext is the first member). Immediately after it, the function does 'return REDIS_ERR;' (async.c:492). In the common caller redisAsyncHandleWrite the guarded call is 'if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;' (async.c:531-532), so after the free the caller returns at line 532 and never reaches line 534 (U1), line 538/redisBufferWrite (U6-U11), line 539 (U2), 543 (U3), 545 (U4) or 548 (U5). __redisAsyncHandleConnect returns REDIS_OK only at lines 488 (errno == EINPROGRESS) and 498 (connect succeeded), and on neither of those paths is ac freed. There is no loop in redisAsyncHandleWrite and it is not called from itself (its only caller is redisAeWriteEvent, src/sentinel.c:282), so no second invocation of the common caller is reachable from the free inside the same call chain; all listed uses are unreachable after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1188,
+    "function": "redisBufferWrite",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleWrite",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleWrite",
+     "deps/hiredis/async.c",
+     531
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleWrite",
+     "deps/hiredis/async.c",
+     538
+    ],
+    [
+     "redisBufferWrite",
+     "deps/hiredis/hiredis.c",
+     1188
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free site is the call to __redisAsyncDisconnect(ac) at deps/hiredis/async.c:491, which does free the whole context block (__redisAsyncFree -> redisFree(c) at async.c:305 and hiredis.c:1010, c == ac since redisContext is the first member). Immediately after it, the function does 'return REDIS_ERR;' (async.c:492). In the common caller redisAsyncHandleWrite the guarded call is 'if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;' (async.c:531-532), so after the free the caller returns at line 532 and never reaches line 534 (U1), line 538/redisBufferWrite (U6-U11), line 539 (U2), 543 (U3), 545 (U4) or 548 (U5). __redisAsyncHandleConnect returns REDIS_OK only at lines 488 (errno == EINPROGRESS) and 498 (connect succeeded), and on neither of those paths is ac freed. There is no loop in redisAsyncHandleWrite and it is not called from itself (its only caller is redisAeWriteEvent, src/sentinel.c:282), so no second invocation of the common caller is reachable from the free inside the same call chain; all listed uses are unreachable after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1189,
+    "function": "redisBufferWrite",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleWrite",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleWrite",
+     "deps/hiredis/async.c",
+     531
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleWrite",
+     "deps/hiredis/async.c",
+     538
+    ],
+    [
+     "redisBufferWrite",
+     "deps/hiredis/hiredis.c",
+     1189
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free site is the call to __redisAsyncDisconnect(ac) at deps/hiredis/async.c:491, which does free the whole context block (__redisAsyncFree -> redisFree(c) at async.c:305 and hiredis.c:1010, c == ac since redisContext is the first member). Immediately after it, the function does 'return REDIS_ERR;' (async.c:492). In the common caller redisAsyncHandleWrite the guarded call is 'if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;' (async.c:531-532), so after the free the caller returns at line 532 and never reaches line 534 (U1), line 538/redisBufferWrite (U6-U11), line 539 (U2), 543 (U3), 545 (U4) or 548 (U5). __redisAsyncHandleConnect returns REDIS_OK only at lines 488 (errno == EINPROGRESS) and 498 (connect succeeded), and on neither of those paths is ac freed. There is no loop in redisAsyncHandleWrite and it is not called from itself (its only caller is redisAeWriteEvent, src/sentinel.c:282), so no second invocation of the common caller is reachable from the free inside the same call chain; all listed uses are unreachable after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1190,
+    "function": "redisBufferWrite",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleWrite",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleWrite",
+     "deps/hiredis/async.c",
+     531
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleWrite",
+     "deps/hiredis/async.c",
+     538
+    ],
+    [
+     "redisBufferWrite",
+     "deps/hiredis/hiredis.c",
+     1190
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free site is the call to __redisAsyncDisconnect(ac) at deps/hiredis/async.c:491, which does free the whole context block (__redisAsyncFree -> redisFree(c) at async.c:305 and hiredis.c:1010, c == ac since redisContext is the first member). Immediately after it, the function does 'return REDIS_ERR;' (async.c:492). In the common caller redisAsyncHandleWrite the guarded call is 'if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;' (async.c:531-532), so after the free the caller returns at line 532 and never reaches line 534 (U1), line 538/redisBufferWrite (U6-U11), line 539 (U2), 543 (U3), 545 (U4) or 548 (U5). __redisAsyncHandleConnect returns REDIS_OK only at lines 488 (errno == EINPROGRESS) and 498 (connect succeeded), and on neither of those paths is ac freed. There is no loop in redisAsyncHandleWrite and it is not called from itself (its only caller is redisAeWriteEvent, src/sentinel.c:282), so no second invocation of the common caller is reachable from the free inside the same call chain; all listed uses are unreachable after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1192,
+    "function": "redisBufferWrite",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleWrite",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleWrite",
+     "deps/hiredis/async.c",
+     531
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleWrite",
+     "deps/hiredis/async.c",
+     538
+    ],
+    [
+     "redisBufferWrite",
+     "deps/hiredis/hiredis.c",
+     1192
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free site is the call to __redisAsyncDisconnect(ac) at deps/hiredis/async.c:491, which does free the whole context block (__redisAsyncFree -> redisFree(c) at async.c:305 and hiredis.c:1010, c == ac since redisContext is the first member). Immediately after it, the function does 'return REDIS_ERR;' (async.c:492). In the common caller redisAsyncHandleWrite the guarded call is 'if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;' (async.c:531-532), so after the free the caller returns at line 532 and never reaches line 534 (U1), line 538/redisBufferWrite (U6-U11), line 539 (U2), 543 (U3), 545 (U4) or 548 (U5). __redisAsyncHandleConnect returns REDIS_OK only at lines 488 (errno == EINPROGRESS) and 498 (connect succeeded), and on neither of those paths is ac freed. There is no loop in redisAsyncHandleWrite and it is not called from itself (its only caller is redisAeWriteEvent, src/sentinel.c:282), so no second invocation of the common caller is reachable from the free inside the same call chain; all listed uses are unreachable after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1196,
+    "function": "redisBufferWrite",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleWrite",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleWrite",
+     "deps/hiredis/async.c",
+     531
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleWrite",
+     "deps/hiredis/async.c",
+     538
+    ],
+    [
+     "redisBufferWrite",
+     "deps/hiredis/hiredis.c",
+     1196
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free site is the call to __redisAsyncDisconnect(ac) at deps/hiredis/async.c:491, which does free the whole context block (__redisAsyncFree -> redisFree(c) at async.c:305 and hiredis.c:1010, c == ac since redisContext is the first member). Immediately after it, the function does 'return REDIS_ERR;' (async.c:492). In the common caller redisAsyncHandleWrite the guarded call is 'if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;' (async.c:531-532), so after the free the caller returns at line 532 and never reaches line 534 (U1), line 538/redisBufferWrite (U6-U11), line 539 (U2), 543 (U3), 545 (U4) or 548 (U5). __redisAsyncHandleConnect returns REDIS_OK only at lines 488 (errno == EINPROGRESS) and 498 (connect succeeded), and on neither of those paths is ac freed. There is no loop in redisAsyncHandleWrite and it is not called from itself (its only caller is redisAeWriteEvent, src/sentinel.c:282), so no second invocation of the common caller is reachable from the free inside the same call chain; all listed uses are unreachable after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 243.8
+}

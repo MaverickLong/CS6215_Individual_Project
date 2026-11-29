@@ -1,0 +1,146 @@
+{
+ "id": "unit_085_c001",
+ "subject": "unit_085",
+ "free": {
+  "file": "part_a.c",
+  "line": 24,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5121,
+  "completion_tokens": 906
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 20,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     20
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 (part_a.c:20) is the store inside the initialization loop at lines 18-21, which runs before free(data) at line 24. The loop has no back edge over the free, so no execution reaches line 20 after line 24.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 29,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     29
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "data is malloc'ed at line 14 (non-null checked at 15), filled, then freed at line 24. STATIC_CONST_FIVE is the constant 5, so the second if at line 26 is also taken and line 29 dereferences data[0] with data still holding the freed block; nothing reassigns data between lines 24 and 29.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "STATIC_CONST_FIVE==5 is true"
+    },
+    {
+     "file": "part_a.c",
+     "line": 14,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(long)); non-null checked at line 15"
+    },
+    {
+     "file": "part_a.c",
+     "line": 18,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "initialization loop lines 18-21 runs"
+    },
+    {
+     "file": "part_a.c",
+     "line": 24,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 26,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "STATIC_CONST_FIVE==5 is true again"
+    },
+    {
+     "file": "part_a.c",
+     "line": 29,
+     "function": "func_1",
+     "kind": "use",
+     "callee": "",
+     "note": "data[0] loads from the freed block; data was not reassigned"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 74.1
+}

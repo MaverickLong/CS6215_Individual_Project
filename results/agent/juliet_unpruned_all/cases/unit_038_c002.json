@@ -1,0 +1,97 @@
+{
+ "id": "unit_038_c002",
+ "subject": "unit_038",
+ "free": {
+  "file": "part_a.c",
+  "line": 43,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5374,
+  "completion_tokens": 453
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 40,
+    "function": "func_2",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     43
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     40
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the pointer data is allocated at line 38 and used at lines 40 (wmemset) and 41 (data[100-1] store) before it is freed at line 43. The block is straight-line with no loop and no jump back, so the only executions of the use sites precede the free of that same allocation; after line 43 the function only reaches the empty branch at lines 45-49. Since data is a fresh local re-assigned at line 38 on every call, the uses at 40/41 can never follow the free at 43.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 41,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     43
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     41
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the pointer data is allocated at line 38 and used at lines 40 (wmemset) and 41 (data[100-1] store) before it is freed at line 43. The block is straight-line with no loop and no jump back, so the only executions of the use sites precede the free of that same allocation; after line 43 the function only reaches the empty branch at lines 45-49. Since data is a fresh local re-assigned at line 38 on every call, the uses at 40/41 can never follow the free at 43.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 104.3
+}

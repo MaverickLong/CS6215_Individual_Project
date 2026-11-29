@@ -1,0 +1,60 @@
+{
+ "id": "unit_269_c001",
+ "subject": "unit_269",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8427,
+  "completion_tokens": 781
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the memory is allocated at part_a.c:13 and written in the inner loop at part_a.c:19; free(data) is at part_a.c:23, i.e. after the inner loop finishes. The enclosing for loop (part_a.c:11, `for(i = 0; i < 1; i++)`) runs its body exactly once, so after the free at line 23 the counter becomes 1, the loop condition fails and the function returns at line 30. data is neither reallocated nor freed again, and line 19 lies in the (single) loop body, so the store can never execute after the free. func_3 (part_a.c:61-62) only calls func_1 once before func_2; func_2 uses its own local data.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 83.5
+}

@@ -1,0 +1,60 @@
+{
+ "id": "unit_234_c001",
+ "subject": "unit_234",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12008,
+  "completion_tokens": 717
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the store data[i]=5L at part_a.c:18 is executed in the for loop at lines 16-19, which is strictly before free(data) at part_a.c:22 and completes before it. There is no goto, no loop back to line 18, and func_1 is called only once (part_a.c:121), so the store can never execute after the free releases the block.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 373.5
+}

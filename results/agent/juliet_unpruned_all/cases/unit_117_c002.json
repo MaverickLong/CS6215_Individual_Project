@@ -1,0 +1,60 @@
+{
+ "id": "unit_117_c002",
+ "subject": "unit_117",
+ "free": {
+  "file": "part_a.c",
+  "line": 55,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8871,
+  "completion_tokens": 667
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 51,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     55
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     51
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the store at part_a.c:51 is the loop body of the initialization loop for lines 49-52, which always executes before the free(data) at part_a.c:55 in the same invocation. Nothing after line 55 touches data (the if at 57-61 is empty), and any later call of func_2 starts by setting data = NULL (line 42) and malloc'ing a new block (line 45), so no execution reaches line 51 after the block was freed at line 55.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 88.6
+}

@@ -1,0 +1,97 @@
+{
+ "id": "unit_035_c002",
+ "subject": "unit_035",
+ "free": {
+  "file": "part_a.c",
+  "line": 43,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5403,
+  "completion_tokens": 459
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 40,
+    "function": "func_2",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     43
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     40
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 both uses (wmemset at line 40, store at line 41) are in the same straight-line block as the free at line 43 but precede it unconditionally. There is no loop, goto, or second call that reaches lines 40-41 after line 43; the code after the free (lines 45-49) only has an empty if body. Thus the uses cannot execute after the free in any execution.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 41,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     43
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     41
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 both uses (wmemset at line 40, store at line 41) are in the same straight-line block as the free at line 43 but precede it unconditionally. There is no loop, goto, or second call that reaches lines 40-41 after line 43; the code after the free (lines 45-49) only has an empty if body. Thus the uses cannot execute after the free in any execution.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 65.8
+}

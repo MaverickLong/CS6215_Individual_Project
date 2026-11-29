@@ -1,0 +1,60 @@
+{
+ "id": "unit_152_c002",
+ "subject": "unit_152",
+ "free": {
+  "file": "part_a.c",
+  "line": 36,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5348,
+  "completion_tokens": 498
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 32,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value2",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     36
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     32
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at part_a.c:36 is the last statement of the else branch. The store at part_a.c:32 is inside the initialization loop (lines 29-33) of the same else branch, i.e. it always runs before the free, never after it. The pointer is a fresh malloc at line 26, and nothing after line 36 dereferences data. No loop or repeated call revisits the function, so the use cannot follow the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 15.2
+}

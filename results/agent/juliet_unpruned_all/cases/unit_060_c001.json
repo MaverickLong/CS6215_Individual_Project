@@ -1,0 +1,97 @@
+{
+ "id": "unit_060_c001",
+ "subject": "unit_060",
+ "free": {
+  "file": "part_a.c",
+  "line": 29,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5162,
+  "completion_tokens": 399
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 26,
+    "function": "func_2",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     29
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     26
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the frees at part_a.c:29 comes after both uses: memset at line 26 and the store data[100-1]='\\0' at line 27, and the function returns right after the free (line 31-32), so neither use can execute after the free. Any later call of func_2 re-executes line 24, assigning a fresh malloc result to the local 'data', so the freed block is never touched again.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 27,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     29
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     27
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the frees at part_a.c:29 comes after both uses: memset at line 26 and the store data[100-1]='\\0' at line 27, and the function returns right after the free (line 31-32), so neither use can execute after the free. Any later call of func_2 re-executes line 24, assigning a fresh malloc result to the local 'data', so the freed block is never touched again.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 72.9
+}

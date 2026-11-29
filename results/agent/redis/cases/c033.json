@@ -1,0 +1,100 @@
+{
+ "id": "c033",
+ "subject": "redis",
+ "free": {
+  "file": "src/networking.c",
+  "line": 827,
+  "function": "freeClient"
+ },
+ "common_caller": {
+  "function": "replicationCron",
+  "file": "src/replication.c"
+ },
+ "status": "submitted",
+ "turns": 9,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 134408,
+  "completion_tokens": 12922
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 1458,
+    "function": "catClientInfoString",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*->struct.client#41*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     827
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1881
+    ],
+    [
+     "addReplyBulkCString",
+     "src/networking.c",
+     585
+    ],
+    [
+     "addReplyBulkCBuffer",
+     "src/networking.c",
+     568
+    ],
+    [
+     "addReplyString",
+     "src/networking.c",
+     382
+    ],
+    [
+     "_addReplyStringToList",
+     "src/networking.c",
+     321
+    ],
+    [
+     "asyncCloseClientOnOutputBufferLimitReached",
+     "src/networking.c",
+     1820
+    ],
+    [
+     "catClientInfoString",
+     "src/networking.c",
+     1458
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free is freeClient(server.master) at src/replication.c:2262, which releases c->pubsub_channels at src/networking.c:827 (and, on the real-free path, the client itself at src/networking.c:876). But the location the use re-reads, server.master, is overwritten with NULL before freeClient returns on every path: the master-caching early return (src/networking.c:801-802 -> replicationCacheMaster -> replicationHandleMasterDisconnection, src/replication.c:1928/1765) sets server.master = NULL and does not free the client at all, and the true-free path executes the 'if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection();' at src/networking.c:860 (which sets server.master = NULL at src/replication.c:1765) before zfree(c) at src/networking.c:876. server.master is only ever set at src/replication.c:969 (with CLIENT_MASTER set at line 970) or src/replication.c:1949 (cached master, whose CLIENT_MASTER flag is only cleared at src/replication.c:1937 immediately before it is freed), so the CLIENT_MASTER test at line 860 always holds for server.master. Consequently, after the free the guard at src/replication.c:2277 ('server.master && !(server.master->flags & CLIENT_PRE_PSYNC)') is false, so replicationSendAck (src/replication.c:2279) is not executed; connectWithMaster at line 2269 only registers the async syncWithMaster handler (src/replication.c:1654-1677) and creates no new master client (that happens later, src/replication.c:1145). Even if it ran, replicationSendAck re-reads server.master and guards 'if (c != NULL)' at src/replication.c:1876-1878, so catClientInfoString at src/networking.c:1458 is never reached with the freed client.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 367.9
+}

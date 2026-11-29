@@ -1,0 +1,60 @@
+{
+ "id": "unit_119_c001",
+ "subject": "unit_119",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5196,
+  "completion_tokens": 521
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the only execution reaching the store at part_a.c:19 is the loop i<100 in case 6 (lines 17-20), which immediately precedes free(data) at line 23; the switch(6) at line 10 deterministically selects case 6 and there is no loop or branch that returns to line 19 after line 23. After the free, control goes to the second switch (lines 30-40), which only breaks, and data is a local variable reinitialised to NULL at line 9 on every call, so no later call can reuse the freed block. Thus the store can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 63.9
+}

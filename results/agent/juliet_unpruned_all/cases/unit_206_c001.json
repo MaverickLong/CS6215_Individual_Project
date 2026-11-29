@@ -1,0 +1,97 @@
+{
+ "id": "unit_206_c001",
+ "subject": "unit_206",
+ "free": {
+  "file": "part_a.c",
+  "line": 26,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5321,
+  "completion_tokens": 381
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 21,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     26
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     21
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The stores at part_a.c:21-22 happen inside the for-loop at lines 19-23, which is fully executed before the single free(data) at part_a.c:26 in the same basic block sequence (malloc at 15, loop at 19-23, free at 26). After the free, control goes to the if(STATIC_CONST_FALSE) block at lines 28-37 and then the function returns; the loop is never re-entered and there is no goto/loop back to line 19. Hence the use sites can only execute before the free, never after it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     26
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The stores at part_a.c:21-22 happen inside the for-loop at lines 19-23, which is fully executed before the single free(data) at part_a.c:26 in the same basic block sequence (malloc at 15, loop at 19-23, free at 26). After the free, control goes to the if(STATIC_CONST_FALSE) block at lines 28-37 and then the function returns; the loop is never re-entered and there is no goto/loop back to line 19. Hence the use sites can only execute before the free, never after it.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 53.4
+}

@@ -1,0 +1,138 @@
+{
+ "id": "unit_231_c001",
+ "subject": "unit_231",
+ "free": {
+  "file": "part_a.c",
+  "line": 24,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8206,
+  "completion_tokens": 1037
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 20,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     20
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 (part_a.c:20) is the initialization loop data[i]=5, which lies before the free at part_a.c:24 in the same invocation of func_1. Control flow never returns from line 24 to the loop at line 20, and func_1 is not called recursively or again from within itself, so the store cannot execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 29,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     29
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "data is malloc'd at part_a.c:14, filled, and freed at part_a.c:24. The condition at line 26 is STATIC_CONST_FIVE==5 (line 5: constant 5), so execution always proceeds to line 29, which dereferences data[0] via printIntLine. data is never reassigned or nulled between the free and the use, so this reads the freed block.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 14,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(int)); non-null (line 15 exits on NULL)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "STATIC_CONST_FIVE==5 is true, block entered"
+    },
+    {
+     "file": "part_a.c",
+     "line": 24,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 26,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "STATIC_CONST_FIVE==5 is true; data not modified"
+    },
+    {
+     "file": "part_a.c",
+     "line": 29,
+     "function": "func_1",
+     "kind": "use",
+     "callee": "",
+     "note": "printIntLine(data[0]) loads freed data[0]"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 64.1
+}

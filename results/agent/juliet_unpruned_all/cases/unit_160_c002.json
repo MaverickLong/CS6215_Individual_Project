@@ -1,0 +1,60 @@
+{
+ "id": "unit_160_c002",
+ "subject": "unit_160",
+ "free": {
+  "file": "part_a.c",
+  "line": 53,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8803,
+  "completion_tokens": 630
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 49,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     53
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     49
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store at part_a.c:49 is inside the for loop (lines 47-50) that fills the malloc'ed buffer and executes before free(data) at line 53. After the free, execution exits the if block and only runs the empty if(GLOBAL_CONST_TRUE) at lines 55-59, then the function returns at line 60. No loop, goto or repeated call returns to line 49 after the free, so there is no path on which the use follows the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 151.7
+}

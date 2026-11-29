@@ -1,0 +1,196 @@
+{
+ "id": "unit_268_c001",
+ "subject": "unit_268",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9711,
+  "completion_tokens": 1565
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 16,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     16
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 is the memset at part_a.c:16, which runs inside the block that starts with the malloc at line 14 and ends with free(data) at line 19. It is executed before the free in straight-line code; nothing in func_1 loops back to line 16, and func_1 is the common caller, so a single invocation cannot reach line 16 after line 19. The frontend only matched the pointer value, not the order.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U2 is the store data[100-1]='\\0' at part_a.c:17, which executes before free(data) at part_a.c:19 in the same non-looping block of func_1. There is no path from line 19 back to line 17 within the invocation, so the store cannot follow the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "part_a.c:12 and 21 both test STATIC_CONST_FIVE==5, a const with value 5 (part_a.c:5), so both branches are taken: data is malloc'd at line 14 (exit(-1) guards against NULL), then freed at line 19, and data is never overwritten or set to NULL afterwards. printLine(data) at line 24 therefore passes the dangling pointer; in printLine the NULL check at io.c:13 passes and printf(\"%s\\n\", line) at io.c:15 reads the freed 100-byte block. No use precedes the free on this path.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "STATIC_CONST_FIVE==5 is always true"
+    },
+    {
+     "file": "part_a.c",
+     "line": 14,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 19,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 21,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "STATIC_CONST_FIVE==5 is always true; data is not reset"
+    },
+    {
+     "file": "part_a.c",
+     "line": 24,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printLine",
+     "note": "printLine(data) with dangling data"
+    },
+    {
+     "file": "io.c",
+     "line": 13,
+     "function": "printLine",
+     "kind": "condition",
+     "callee": "",
+     "note": "line != NULL holds"
+    },
+    {
+     "file": "io.c",
+     "line": 15,
+     "function": "printLine",
+     "kind": "use",
+     "callee": "",
+     "note": "printf reads the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 82.1
+}

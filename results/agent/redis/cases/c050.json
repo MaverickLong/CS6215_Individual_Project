@@ -1,0 +1,2185 @@
+{
+ "id": "c050",
+ "subject": "redis",
+ "free": {
+  "file": "src/object.c",
+  "line": 256,
+  "function": "freeSetObject"
+ },
+ "common_caller": {
+  "function": "luaRedisGenericCommand",
+  "file": "src/scripting.c"
+ },
+ "status": "submitted",
+ "turns": 11,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 407448,
+  "completion_tokens": 54000
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 157,
+    "function": "sdsfree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The nominal free site object.c:256 (dictRelease of o->ptr) requires o->type == OBJ_SET (decrRefCount object.c:307), but the object passed at scripting.c:612 is c->argv[j], and every argv element of the Lua client is an OBJ_STRING: it is built with createStringObject (scripting.c:416) or taken from the object cache (scripting.c:411), and the only other writers are tryObjectEncoding results (t_list.c:207, t_set.c:288/331/387, t_string.c:138-178/325/442, t_zset.c:1340, debug.c:334), which are still OBJ_STRING. So decrRefCount takes object.c:305 (OBJ_STRING), never 307. The sdsfree reached that way (object.c:239 -> sds.c:157) is part of the freeing of that same string: it reads s[-1] (sds.c:157) before calling s_free, so the sds block has not been released at the use. The SET/STRING branches of the same decrRefCount call are mutually exclusive anyway.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 161,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     161
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "These uses are inside the very release operation named as the free: freeSetObject (object.c:256) -> dictRelease (dict.c:486) -> _dictClear (dict.c:480) -> _dictReset (dict.c:158). _dictClear touches d->ht[i] and the table (dict.c:462-478) and _dictReset writes ht->table/size/sizemask/used (dict.c:161-164) while d is still allocated; the actual release of d is zfree(d) at dict.c:486, after both _dictClear calls return. So on every path the accesses precede the release of the block (they are part of the free, not after it). In addition, that free site is not even reachable from scripting.c:612, since c->argv[j] there is always an OBJ_STRING (scripting.c:416/411), so decrRefCount never enters the OBJ_SET branch (object.c:307).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 162,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     162
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "These uses are inside the very release operation named as the free: freeSetObject (object.c:256) -> dictRelease (dict.c:486) -> _dictClear (dict.c:480) -> _dictReset (dict.c:158). _dictClear touches d->ht[i] and the table (dict.c:462-478) and _dictReset writes ht->table/size/sizemask/used (dict.c:161-164) while d is still allocated; the actual release of d is zfree(d) at dict.c:486, after both _dictClear calls return. So on every path the accesses precede the release of the block (they are part of the free, not after it). In addition, that free site is not even reachable from scripting.c:612, since c->argv[j] there is always an OBJ_STRING (scripting.c:416/411), so decrRefCount never enters the OBJ_SET branch (object.c:307).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 163,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     163
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "These uses are inside the very release operation named as the free: freeSetObject (object.c:256) -> dictRelease (dict.c:486) -> _dictClear (dict.c:480) -> _dictReset (dict.c:158). _dictClear touches d->ht[i] and the table (dict.c:462-478) and _dictReset writes ht->table/size/sizemask/used (dict.c:161-164) while d is still allocated; the actual release of d is zfree(d) at dict.c:486, after both _dictClear calls return. So on every path the accesses precede the release of the block (they are part of the free, not after it). In addition, that free site is not even reachable from scripting.c:612, since c->argv[j] there is always an OBJ_STRING (scripting.c:416/411), so decrRefCount never enters the OBJ_SET branch (object.c:307).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 164,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     164
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "These uses are inside the very release operation named as the free: freeSetObject (object.c:256) -> dictRelease (dict.c:486) -> _dictClear (dict.c:480) -> _dictReset (dict.c:158). _dictClear touches d->ht[i] and the table (dict.c:462-478) and _dictReset writes ht->table/size/sizemask/used (dict.c:161-164) while d is still allocated; the actual release of d is zfree(d) at dict.c:486, after both _dictClear calls return. So on every path the accesses precede the release of the block (they are part of the free, not after it). In addition, that free site is not even reachable from scripting.c:612, since c->argv[j] there is always an OBJ_STRING (scripting.c:416/411), so decrRefCount never enters the OBJ_SET branch (object.c:307).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 462,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     462
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "These uses are inside the very release operation named as the free: freeSetObject (object.c:256) -> dictRelease (dict.c:486) -> _dictClear (dict.c:480) -> _dictReset (dict.c:158). _dictClear touches d->ht[i] and the table (dict.c:462-478) and _dictReset writes ht->table/size/sizemask/used (dict.c:161-164) while d is still allocated; the actual release of d is zfree(d) at dict.c:486, after both _dictClear calls return. So on every path the accesses precede the release of the block (they are part of the free, not after it). In addition, that free site is not even reachable from scripting.c:612, since c->argv[j] there is always an OBJ_STRING (scripting.c:416/411), so decrRefCount never enters the OBJ_SET branch (object.c:307).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 465,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     465
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "These uses are inside the very release operation named as the free: freeSetObject (object.c:256) -> dictRelease (dict.c:486) -> _dictClear (dict.c:480) -> _dictReset (dict.c:158). _dictClear touches d->ht[i] and the table (dict.c:462-478) and _dictReset writes ht->table/size/sizemask/used (dict.c:161-164) while d is still allocated; the actual release of d is zfree(d) at dict.c:486, after both _dictClear calls return. So on every path the accesses precede the release of the block (they are part of the free, not after it). In addition, that free site is not even reachable from scripting.c:612, since c->argv[j] there is always an OBJ_STRING (scripting.c:416/411), so decrRefCount never enters the OBJ_SET branch (object.c:307).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 467,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     467
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "These uses are inside the very release operation named as the free: freeSetObject (object.c:256) -> dictRelease (dict.c:486) -> _dictClear (dict.c:480) -> _dictReset (dict.c:158). _dictClear touches d->ht[i] and the table (dict.c:462-478) and _dictReset writes ht->table/size/sizemask/used (dict.c:161-164) while d is still allocated; the actual release of d is zfree(d) at dict.c:486, after both _dictClear calls return. So on every path the accesses precede the release of the block (they are part of the free, not after it). In addition, that free site is not even reachable from scripting.c:612, since c->argv[j] there is always an OBJ_STRING (scripting.c:416/411), so decrRefCount never enters the OBJ_SET branch (object.c:307).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 470,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     470
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "These uses are inside the very release operation named as the free: freeSetObject (object.c:256) -> dictRelease (dict.c:486) -> _dictClear (dict.c:480) -> _dictReset (dict.c:158). _dictClear touches d->ht[i] and the table (dict.c:462-478) and _dictReset writes ht->table/size/sizemask/used (dict.c:161-164) while d is still allocated; the actual release of d is zfree(d) at dict.c:486, after both _dictClear calls return. So on every path the accesses precede the release of the block (they are part of the free, not after it). In addition, that free site is not even reachable from scripting.c:612, since c->argv[j] there is always an OBJ_STRING (scripting.c:416/411), so decrRefCount never enters the OBJ_SET branch (object.c:307).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 471,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     471
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "These uses are inside the very release operation named as the free: freeSetObject (object.c:256) -> dictRelease (dict.c:486) -> _dictClear (dict.c:480) -> _dictReset (dict.c:158). _dictClear touches d->ht[i] and the table (dict.c:462-478) and _dictReset writes ht->table/size/sizemask/used (dict.c:161-164) while d is still allocated; the actual release of d is zfree(d) at dict.c:486, after both _dictClear calls return. So on every path the accesses precede the release of the block (they are part of the free, not after it). In addition, that free site is not even reachable from scripting.c:612, since c->argv[j] there is always an OBJ_STRING (scripting.c:416/411), so decrRefCount never enters the OBJ_SET branch (object.c:307).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 473,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     473
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "These uses are inside the very release operation named as the free: freeSetObject (object.c:256) -> dictRelease (dict.c:486) -> _dictClear (dict.c:480) -> _dictReset (dict.c:158). _dictClear touches d->ht[i] and the table (dict.c:462-478) and _dictReset writes ht->table/size/sizemask/used (dict.c:161-164) while d is still allocated; the actual release of d is zfree(d) at dict.c:486, after both _dictClear calls return. So on every path the accesses precede the release of the block (they are part of the free, not after it). In addition, that free site is not even reachable from scripting.c:612, since c->argv[j] there is always an OBJ_STRING (scripting.c:416/411), so decrRefCount never enters the OBJ_SET branch (object.c:307).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 478,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     478
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "These uses are inside the very release operation named as the free: freeSetObject (object.c:256) -> dictRelease (dict.c:486) -> _dictClear (dict.c:480) -> _dictReset (dict.c:158). _dictClear touches d->ht[i] and the table (dict.c:462-478) and _dictReset writes ht->table/size/sizemask/used (dict.c:161-164) while d is still allocated; the actual release of d is zfree(d) at dict.c:486, after both _dictClear calls return. So on every path the accesses precede the release of the block (they are part of the free, not after it). In addition, that free site is not even reachable from scripting.c:612, since c->argv[j] there is always an OBJ_STRING (scripting.c:416/411), so decrRefCount never enters the OBJ_SET branch (object.c:307).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 246,
+    "function": "freeListObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "These free sites are in other branches of the decrRefCount switch: freeListObject (object.c:306) for OBJ_LIST, freeZsetObject (object.c:308) for OBJ_ZSET and freeHashObject (object.c:309) for OBJ_HASH, freeing o->ptr as a quicklist/zset/hash. The case's free site freeSetObject:256 is the OBJ_SET/HT branch (object.c:307, object.c:255); one object has exactly one type, so the object whose block would be freed here is not the object freed at object.c:256 (a later loop iteration would have to involve a different argv element, i.e. a different object).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 256,
+    "function": "freeSetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "For these to be a second free of the same block, the same OBJ_SET object would have to be freed twice through freeSetObject (line 256 for HT, line 259 for INTSET). In the cleanup loop each index is visited once and the only decrRefCount calls are line 608 on cached_objects[j] and line 612 on c->argv[j]; the cache slot is emptied (scripting.c:411-412) whenever the object is moved into argv, so cached_objects[j] can never be the same object as c->argv[j], and line 608's result is immediately overwritten at line 609. Moreover argv elements are always OBJ_STRING (scripting.c:416/411), so the OBJ_SET branch at object.c:307 (and hence freeSetObject) is not taken at all from scripting.c:612.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 259,
+    "function": "freeSetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "For these to be a second free of the same block, the same OBJ_SET object would have to be freed twice through freeSetObject (line 256 for HT, line 259 for INTSET). In the cleanup loop each index is visited once and the only decrRefCount calls are line 608 on cached_objects[j] and line 612 on c->argv[j]; the cache slot is emptied (scripting.c:411-412) whenever the object is moved into argv, so cached_objects[j] can never be the same object as c->argv[j], and line 608's result is immediately overwritten at line 609. Moreover argv elements are always OBJ_STRING (scripting.c:416/411), so the OBJ_SET branch at object.c:307 (and hence freeSetObject) is not taken at all from scripting.c:612.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 271,
+    "function": "freeZsetObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     271
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "These free sites are in other branches of the decrRefCount switch: freeListObject (object.c:306) for OBJ_LIST, freeZsetObject (object.c:308) for OBJ_ZSET and freeHashObject (object.c:309) for OBJ_HASH, freeing o->ptr as a quicklist/zset/hash. The case's free site freeSetObject:256 is the OBJ_SET/HT branch (object.c:307, object.c:255); one object has exactly one type, so the object whose block would be freed here is not the object freed at object.c:256 (a later loop iteration would have to involve a different argv element, i.e. a different object).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 272,
+    "function": "freeZsetObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     272
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "These free sites are in other branches of the decrRefCount switch: freeListObject (object.c:306) for OBJ_LIST, freeZsetObject (object.c:308) for OBJ_ZSET and freeHashObject (object.c:309) for OBJ_HASH, freeing o->ptr as a quicklist/zset/hash. The case's free site freeSetObject:256 is the OBJ_SET/HT branch (object.c:307, object.c:255); one object has exactly one type, so the object whose block would be freed here is not the object freed at object.c:256 (a later loop iteration would have to involve a different argv element, i.e. a different object).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 273,
+    "function": "freeZsetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "These free sites are in other branches of the decrRefCount switch: freeListObject (object.c:306) for OBJ_LIST, freeZsetObject (object.c:308) for OBJ_ZSET and freeHashObject (object.c:309) for OBJ_HASH, freeing o->ptr as a quicklist/zset/hash. The case's free site freeSetObject:256 is the OBJ_SET/HT branch (object.c:307, object.c:255); one object has exactly one type, so the object whose block would be freed here is not the object freed at object.c:256 (a later loop iteration would have to involve a different argv element, i.e. a different object).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 276,
+    "function": "freeZsetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "These free sites are in other branches of the decrRefCount switch: freeListObject (object.c:306) for OBJ_LIST, freeZsetObject (object.c:308) for OBJ_ZSET and freeHashObject (object.c:309) for OBJ_HASH, freeing o->ptr as a quicklist/zset/hash. The case's free site freeSetObject:256 is the OBJ_SET/HT branch (object.c:307, object.c:255); one object has exactly one type, so the object whose block would be freed here is not the object freed at object.c:256 (a later loop iteration would have to involve a different argv element, i.e. a different object).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 286,
+    "function": "freeHashObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "These free sites are in other branches of the decrRefCount switch: freeListObject (object.c:306) for OBJ_LIST, freeZsetObject (object.c:308) for OBJ_ZSET and freeHashObject (object.c:309) for OBJ_HASH, freeing o->ptr as a quicklist/zset/hash. The case's free site freeSetObject:256 is the OBJ_SET/HT branch (object.c:307, object.c:255); one object has exactly one type, so the object whose block would be freed here is not the object freed at object.c:256 (a later loop iteration would have to involve a different argv element, i.e. a different object).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 289,
+    "function": "freeHashObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "These free sites are in other branches of the decrRefCount switch: freeListObject (object.c:306) for OBJ_LIST, freeZsetObject (object.c:308) for OBJ_ZSET and freeHashObject (object.c:309) for OBJ_HASH, freeing o->ptr as a quicklist/zset/hash. The case's free site freeSetObject:256 is the OBJ_SET/HT branch (object.c:307, object.c:255); one object has exactly one type, so the object whose block would be freed here is not the object freed at object.c:256 (a later loop iteration would have to involve a different argv element, i.e. a different object).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 159,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     159
+    ]
+   ],
+   "id": "U22",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "quicklistRelease is called from freeListObject (object.c:246), i.e. the OBJ_LIST branch of decrRefCount (object.c:306), and its body (quicklist.c:159-169) reads/writes quicklist->head/len/count and the nodes while the quicklist is still live; zfree(quicklist) is only at quicklist.c:169 after the loop. So these accesses occur before the block is released. Also, the free named in the case requires o->type == OBJ_SET (object.c:307), which is a different decrRefCount branch than OBJ_LIST (object.c:306), so it cannot be the same object.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 160,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     160
+    ]
+   ],
+   "id": "U23",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "quicklistRelease is called from freeListObject (object.c:246), i.e. the OBJ_LIST branch of decrRefCount (object.c:306), and its body (quicklist.c:159-169) reads/writes quicklist->head/len/count and the nodes while the quicklist is still live; zfree(quicklist) is only at quicklist.c:169 after the loop. So these accesses occur before the block is released. Also, the free named in the case requires o->type == OBJ_SET (object.c:307), which is a different decrRefCount branch than OBJ_LIST (object.c:306), so it cannot be the same object.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 165,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     165
+    ]
+   ],
+   "id": "U24",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "quicklistRelease is called from freeListObject (object.c:246), i.e. the OBJ_LIST branch of decrRefCount (object.c:306), and its body (quicklist.c:159-169) reads/writes quicklist->head/len/count and the nodes while the quicklist is still live; zfree(quicklist) is only at quicklist.c:169 after the loop. So these accesses occur before the block is released. Also, the free named in the case requires o->type == OBJ_SET (object.c:307), which is a different decrRefCount branch than OBJ_LIST (object.c:306), so it cannot be the same object.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 169,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     169
+    ]
+   ],
+   "id": "U25",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "quicklistRelease is called from freeListObject (object.c:246), i.e. the OBJ_LIST branch of decrRefCount (object.c:306), and its body (quicklist.c:159-169) reads/writes quicklist->head/len/count and the nodes while the quicklist is still live; zfree(quicklist) is only at quicklist.c:169 after the loop. So these accesses occur before the block is released. Also, the free named in the case requires o->type == OBJ_SET (object.c:307), which is a different decrRefCount branch than OBJ_LIST (object.c:306), so it cannot be the same object.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 157,
+    "function": "sdsfree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "id": "U26",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The nominal free site object.c:256 (dictRelease of o->ptr) requires o->type == OBJ_SET (decrRefCount object.c:307), but the object passed at scripting.c:612 is c->argv[j], and every argv element of the Lua client is an OBJ_STRING: it is built with createStringObject (scripting.c:416) or taken from the object cache (scripting.c:411), and the only other writers are tryObjectEncoding results (t_list.c:207, t_set.c:288/331/387, t_string.c:138-178/325/442, t_zset.c:1340, debug.c:334), which are still OBJ_STRING. So decrRefCount takes object.c:305 (OBJ_STRING), never 307. The sdsfree reached that way (object.c:239 -> sds.c:157) is part of the freeing of that same string: it reads s[-1] (sds.c:157) before calling s_free, so the sds block has not been released at the use. The SET/STRING branches of the same decrRefCount call are mutually exclusive anyway.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 87,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     87
+    ]
+   ],
+   "id": "U27",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "sdslen(o->ptr) at scripting.c:605 and sdsalloc(s) at scripting.c:610 are only evaluated when the object passes the tests at scripting.c:601-604, i.e. it is a non-shared SDS-encoded (RAW/EMBSTR) string that was created per argument index at scripting.c:416; such objects are never shared between two argv indices (shared ones are OBJ_ENCODING_INT, scripting.c:407-414 only moves a cached object into its own index and clears the slot). In the same loop iteration this if branch and the else branch at scripting.c:612 are mutually exclusive, and in a later iteration argv[j'] is a different object. The free site requires an OBJ_SET with HT encoding (object.c:255-256), which can never be the string object read here, so the freed dict block and the sds read at these lines are different objects.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 92,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     92
+    ]
+   ],
+   "id": "U28",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "sdslen(o->ptr) at scripting.c:605 and sdsalloc(s) at scripting.c:610 are only evaluated when the object passes the tests at scripting.c:601-604, i.e. it is a non-shared SDS-encoded (RAW/EMBSTR) string that was created per argument index at scripting.c:416; such objects are never shared between two argv indices (shared ones are OBJ_ENCODING_INT, scripting.c:407-414 only moves a cached object into its own index and clears the slot). In the same loop iteration this if branch and the else branch at scripting.c:612 are mutually exclusive, and in a later iteration argv[j'] is a different object. The free site requires an OBJ_SET with HT encoding (object.c:255-256), which can never be the string object read here, so the freed dict block and the sds read at these lines are different objects.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 94,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     94
+    ]
+   ],
+   "id": "U29",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "sdslen(o->ptr) at scripting.c:605 and sdsalloc(s) at scripting.c:610 are only evaluated when the object passes the tests at scripting.c:601-604, i.e. it is a non-shared SDS-encoded (RAW/EMBSTR) string that was created per argument index at scripting.c:416; such objects are never shared between two argv indices (shared ones are OBJ_ENCODING_INT, scripting.c:407-414 only moves a cached object into its own index and clears the slot). In the same loop iteration this if branch and the else branch at scripting.c:612 are mutually exclusive, and in a later iteration argv[j'] is a different object. The free site requires an OBJ_SET with HT encoding (object.c:255-256), which can never be the string object read here, so the freed dict block and the sds read at these lines are different objects.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 96,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     96
+    ]
+   ],
+   "id": "U30",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "sdslen(o->ptr) at scripting.c:605 and sdsalloc(s) at scripting.c:610 are only evaluated when the object passes the tests at scripting.c:601-604, i.e. it is a non-shared SDS-encoded (RAW/EMBSTR) string that was created per argument index at scripting.c:416; such objects are never shared between two argv indices (shared ones are OBJ_ENCODING_INT, scripting.c:407-414 only moves a cached object into its own index and clears the slot). In the same loop iteration this if branch and the else branch at scripting.c:612 are mutually exclusive, and in a later iteration argv[j'] is a different object. The free site requires an OBJ_SET with HT encoding (object.c:255-256), which can never be the string object read here, so the freed dict block and the sds read at these lines are different objects.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 98,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     98
+    ]
+   ],
+   "id": "U31",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "sdslen(o->ptr) at scripting.c:605 and sdsalloc(s) at scripting.c:610 are only evaluated when the object passes the tests at scripting.c:601-604, i.e. it is a non-shared SDS-encoded (RAW/EMBSTR) string that was created per argument index at scripting.c:416; such objects are never shared between two argv indices (shared ones are OBJ_ENCODING_INT, scripting.c:407-414 only moves a cached object into its own index and clears the slot). In the same loop iteration this if branch and the else branch at scripting.c:612 are mutually exclusive, and in a later iteration argv[j'] is a different object. The free site requires an OBJ_SET with HT encoding (object.c:255-256), which can never be the string object read here, so the freed dict block and the sds read at these lines are different objects.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 180,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     180
+    ]
+   ],
+   "id": "U32",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "sdslen(o->ptr) at scripting.c:605 and sdsalloc(s) at scripting.c:610 are only evaluated when the object passes the tests at scripting.c:601-604, i.e. it is a non-shared SDS-encoded (RAW/EMBSTR) string that was created per argument index at scripting.c:416; such objects are never shared between two argv indices (shared ones are OBJ_ENCODING_INT, scripting.c:407-414 only moves a cached object into its own index and clears the slot). In the same loop iteration this if branch and the else branch at scripting.c:612 are mutually exclusive, and in a later iteration argv[j'] is a different object. The free site requires an OBJ_SET with HT encoding (object.c:255-256), which can never be the string object read here, so the freed dict block and the sds read at these lines are different objects.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 185,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     185
+    ]
+   ],
+   "id": "U33",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "sdslen(o->ptr) at scripting.c:605 and sdsalloc(s) at scripting.c:610 are only evaluated when the object passes the tests at scripting.c:601-604, i.e. it is a non-shared SDS-encoded (RAW/EMBSTR) string that was created per argument index at scripting.c:416; such objects are never shared between two argv indices (shared ones are OBJ_ENCODING_INT, scripting.c:407-414 only moves a cached object into its own index and clears the slot). In the same loop iteration this if branch and the else branch at scripting.c:612 are mutually exclusive, and in a later iteration argv[j'] is a different object. The free site requires an OBJ_SET with HT encoding (object.c:255-256), which can never be the string object read here, so the freed dict block and the sds read at these lines are different objects.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 187,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     187
+    ]
+   ],
+   "id": "U34",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "sdslen(o->ptr) at scripting.c:605 and sdsalloc(s) at scripting.c:610 are only evaluated when the object passes the tests at scripting.c:601-604, i.e. it is a non-shared SDS-encoded (RAW/EMBSTR) string that was created per argument index at scripting.c:416; such objects are never shared between two argv indices (shared ones are OBJ_ENCODING_INT, scripting.c:407-414 only moves a cached object into its own index and clears the slot). In the same loop iteration this if branch and the else branch at scripting.c:612 are mutually exclusive, and in a later iteration argv[j'] is a different object. The free site requires an OBJ_SET with HT encoding (object.c:255-256), which can never be the string object read here, so the freed dict block and the sds read at these lines are different objects.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 189,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     189
+    ]
+   ],
+   "id": "U35",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "sdslen(o->ptr) at scripting.c:605 and sdsalloc(s) at scripting.c:610 are only evaluated when the object passes the tests at scripting.c:601-604, i.e. it is a non-shared SDS-encoded (RAW/EMBSTR) string that was created per argument index at scripting.c:416; such objects are never shared between two argv indices (shared ones are OBJ_ENCODING_INT, scripting.c:407-414 only moves a cached object into its own index and clears the slot). In the same loop iteration this if branch and the else branch at scripting.c:612 are mutually exclusive, and in a later iteration argv[j'] is a different object. The free site requires an OBJ_SET with HT encoding (object.c:255-256), which can never be the string object read here, so the freed dict block and the sds read at these lines are different objects.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 191,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     191
+    ]
+   ],
+   "id": "U36",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "sdslen(o->ptr) at scripting.c:605 and sdsalloc(s) at scripting.c:610 are only evaluated when the object passes the tests at scripting.c:601-604, i.e. it is a non-shared SDS-encoded (RAW/EMBSTR) string that was created per argument index at scripting.c:416; such objects are never shared between two argv indices (shared ones are OBJ_ENCODING_INT, scripting.c:407-414 only moves a cached object into its own index and clears the slot). In the same loop iteration this if branch and the else branch at scripting.c:612 are mutually exclusive, and in a later iteration argv[j'] is a different object. The free site requires an OBJ_SET with HT encoding (object.c:255-256), which can never be the string object read here, so the freed dict block and the sds read at these lines are different objects.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 1013.4
+}

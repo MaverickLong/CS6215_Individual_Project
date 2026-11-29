@@ -1,0 +1,97 @@
+{
+ "id": "unit_185_c002",
+ "subject": "unit_185",
+ "free": {
+  "file": "part_a.c",
+  "line": 43,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 13294,
+  "completion_tokens": 1144
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 40,
+    "function": "func_2",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     43
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     40
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "GLOBAL_CONST_FIVE is const 5 (io.c:168), so in func_2 the block at part_a.c:36-44 executes strictly in order: malloc at line 38, wmemset (use U1) at line 40, store data[100-1] (use U2) at line 41, and only then free(data) at line 43. Both uses precede the free in the same straight-line region; there is no loop, goto or re-entry, and func_2 is called only once (part_a.c:102). A later invocation of func_2 would malloc a fresh block at line 38, so lines 40/41 would not access the previously freed block. Hence the uses can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 41,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     43
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     41
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "GLOBAL_CONST_FIVE is const 5 (io.c:168), so in func_2 the block at part_a.c:36-44 executes strictly in order: malloc at line 38, wmemset (use U1) at line 40, store data[100-1] (use U2) at line 41, and only then free(data) at line 43. Both uses precede the free in the same straight-line region; there is no loop, goto or re-entry, and func_2 is called only once (part_a.c:102). A later invocation of func_2 would malloc a fresh block at line 38, so lines 40/41 would not access the previously freed block. Hence the uses can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 93.9
+}

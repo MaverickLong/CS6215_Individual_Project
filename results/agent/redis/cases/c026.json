@@ -1,0 +1,1940 @@
+{
+ "id": "c026",
+ "subject": "redis",
+ "free": {
+  "file": "src/cluster.c",
+  "line": 1731,
+  "function": "clusterProcessPacket"
+ },
+ "common_caller": {
+  "function": "clusterReadHandler",
+  "file": "src/cluster.c"
+ },
+ "status": "submitted",
+ "turns": 8,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 200431,
+  "completion_tokens": 29245
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 561,
+    "function": "freeClusterLink",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     561
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These dereferences (link->fd at 561-563, link->sndbuf/link->rcvbuf at 565) are inside freeClusterLink itself, i.e. inside the very free call at 1731 to which the free site is attributed. freeClusterLink releases the block only at zfree(link) (line 570), after these accesses; close(link->fd) at 569 also still uses it. So these uses execute before the release, and there is no execution in which they run on an already released block (the free path returns 0 at 1733 and clusterReadHandler:2072 returns, so freeClusterLink is never called again on this pointer).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 562,
+    "function": "freeClusterLink",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     562
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These dereferences (link->fd at 561-563, link->sndbuf/link->rcvbuf at 565) are inside freeClusterLink itself, i.e. inside the very free call at 1731 to which the free site is attributed. freeClusterLink releases the block only at zfree(link) (line 570), after these accesses; close(link->fd) at 569 also still uses it. So these uses execute before the release, and there is no execution in which they run on an already released block (the free path returns 0 at 1733 and clusterReadHandler:2072 returns, so freeClusterLink is never called again on this pointer).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 563,
+    "function": "freeClusterLink",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     563
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These dereferences (link->fd at 561-563, link->sndbuf/link->rcvbuf at 565) are inside freeClusterLink itself, i.e. inside the very free call at 1731 to which the free site is attributed. freeClusterLink releases the block only at zfree(link) (line 570), after these accesses; close(link->fd) at 569 also still uses it. So these uses execute before the release, and there is no execution in which they run on an already released block (the free path returns 0 at 1733 and clusterReadHandler:2072 returns, so freeClusterLink is never called again on this pointer).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 565,
+    "function": "freeClusterLink",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     565
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These dereferences (link->fd at 561-563, link->sndbuf/link->rcvbuf at 565) are inside freeClusterLink itself, i.e. inside the very free call at 1731 to which the free site is attributed. freeClusterLink releases the block only at zfree(link) (line 570), after these accesses; close(link->fd) at 569 also still uses it. So these uses execute before the release, and there is no execution in which they run on an already released block (the free path returns 0 at 1733 and clusterReadHandler:2072 returns, so freeClusterLink is never called again on this pointer).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1296,
+    "function": "clusterProcessGossipSection",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1678
+    ],
+    [
+     "clusterProcessGossipSection",
+     "src/cluster.c",
+     1296
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "clusterProcessGossipSection(hdr,link) at 1678 and nodeIp2String(node->ip,link) at 1668 are called before line 1731 in the same invocation of clusterProcessPacket, which has no loop or goto. After the free at 1731 the function unconditionally does return 0 (1733) and clusterReadHandler does return at 2072, so clusterProcessPacket is never re-entered with this pointer; freeClusterLink also sets link->node->link = NULL (567-568) and deletes the fd events, so no later path reaches these calls with the freed link.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1370,
+    "function": "nodeIp2String",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1668
+    ],
+    [
+     "nodeIp2String",
+     "src/cluster.c",
+     1370
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "clusterProcessGossipSection(hdr,link) at 1678 and nodeIp2String(node->ip,link) at 1668 are called before line 1731 in the same invocation of clusterProcessPacket, which has no loop or goto. After the free at 1731 the function unconditionally does return 0 (1733) and clusterReadHandler does return at 2072, so clusterProcessPacket is never re-entered with this pointer; freeClusterLink also sets link->node->link = NULL (567-568) and deletes the fd events, so no later path reaches these calls with the freed link.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1542,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1542
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are at lines 1542-1731, i.e. before (or at) the free in the same straight-line invocation of clusterProcessPacket. After freeClusterLink(link) at 1731 the code only calls clusterDoBeforeSleep (1732) and returns 0 (1733); clusterReadHandler then returns at 2072. The handler can only iterate the while(1) loop (2024) and call clusterProcessPacket again at 2068 if the previous call returned 1, which excludes the free path. Also freeClusterLink nulls link->node->link (567-568), closes the fd and deletes the fd events, so no second call on this pointer can occur. Therefore U26 is not a second free either.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1552,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1552
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are at lines 1542-1731, i.e. before (or at) the free in the same straight-line invocation of clusterProcessPacket. After freeClusterLink(link) at 1731 the code only calls clusterDoBeforeSleep (1732) and returns 0 (1733); clusterReadHandler then returns at 2072. The handler can only iterate the while(1) loop (2024) and call clusterProcessPacket again at 2068 if the previous call returned 1, which excludes the free path. Also freeClusterLink nulls link->node->link (567-568), closes the fd and deletes the fd events, so no second call on this pointer can occur. Therefore U26 is not a second free either.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1634,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1634
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are at lines 1542-1731, i.e. before (or at) the free in the same straight-line invocation of clusterProcessPacket. After freeClusterLink(link) at 1731 the code only calls clusterDoBeforeSleep (1732) and returns 0 (1733); clusterReadHandler then returns at 2072. The handler can only iterate the while(1) loop (2024) and call clusterProcessPacket again at 2068 if the previous call returned 1, which excludes the free path. Also freeClusterLink nulls link->node->link (567-568), closes the fd and deletes the fd events, so no second call on this pointer can occur. Therefore U26 is not a second free either.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1650,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1650
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are at lines 1542-1731, i.e. before (or at) the free in the same straight-line invocation of clusterProcessPacket. After freeClusterLink(link) at 1731 the code only calls clusterDoBeforeSleep (1732) and returns 0 (1733); clusterReadHandler then returns at 2072. The handler can only iterate the while(1) loop (2024) and call clusterProcessPacket again at 2068 if the previous call returned 1, which excludes the free path. Also freeClusterLink nulls link->node->link (567-568), closes the fd and deletes the fd events, so no second call on this pointer can occur. Therefore U26 is not a second free either.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1690,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1690
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are at lines 1542-1731, i.e. before (or at) the free in the same straight-line invocation of clusterProcessPacket. After freeClusterLink(link) at 1731 the code only calls clusterDoBeforeSleep (1732) and returns 0 (1733); clusterReadHandler then returns at 2072. The handler can only iterate the while(1) loop (2024) and call clusterProcessPacket again at 2068 if the previous call returned 1, which excludes the free path. Also freeClusterLink nulls link->node->link (567-568), closes the fd and deletes the fd events, so no second call on this pointer can occur. Therefore U26 is not a second free either.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1691,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1691
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are at lines 1542-1731, i.e. before (or at) the free in the same straight-line invocation of clusterProcessPacket. After freeClusterLink(link) at 1731 the code only calls clusterDoBeforeSleep (1732) and returns 0 (1733); clusterReadHandler then returns at 2072. The handler can only iterate the while(1) loop (2024) and call clusterProcessPacket again at 2068 if the previous call returned 1, which excludes the free path. Also freeClusterLink nulls link->node->link (567-568), closes the fd and deletes the fd events, so no second call on this pointer can occur. Therefore U26 is not a second free either.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1692,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1692
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are at lines 1542-1731, i.e. before (or at) the free in the same straight-line invocation of clusterProcessPacket. After freeClusterLink(link) at 1731 the code only calls clusterDoBeforeSleep (1732) and returns 0 (1733); clusterReadHandler then returns at 2072. The handler can only iterate the while(1) loop (2024) and call clusterProcessPacket again at 2068 if the previous call returned 1, which excludes the free path. Also freeClusterLink nulls link->node->link (567-568), closes the fd and deletes the fd events, so no second call on this pointer can occur. Therefore U26 is not a second free either.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1706,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are at lines 1542-1731, i.e. before (or at) the free in the same straight-line invocation of clusterProcessPacket. After freeClusterLink(link) at 1731 the code only calls clusterDoBeforeSleep (1732) and returns 0 (1733); clusterReadHandler then returns at 2072. The handler can only iterate the while(1) loop (2024) and call clusterProcessPacket again at 2068 if the previous call returned 1, which excludes the free path. Also freeClusterLink nulls link->node->link (567-568), closes the fd and deletes the fd events, so no second call on this pointer can occur. Therefore U26 is not a second free either.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1712,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1712
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are at lines 1542-1731, i.e. before (or at) the free in the same straight-line invocation of clusterProcessPacket. After freeClusterLink(link) at 1731 the code only calls clusterDoBeforeSleep (1732) and returns 0 (1733); clusterReadHandler then returns at 2072. The handler can only iterate the while(1) loop (2024) and call clusterProcessPacket again at 2068 if the previous call returned 1, which excludes the free path. Also freeClusterLink nulls link->node->link (567-568), closes the fd and deletes the fd events, so no second call on this pointer can occur. Therefore U26 is not a second free either.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1714,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1714
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are at lines 1542-1731, i.e. before (or at) the free in the same straight-line invocation of clusterProcessPacket. After freeClusterLink(link) at 1731 the code only calls clusterDoBeforeSleep (1732) and returns 0 (1733); clusterReadHandler then returns at 2072. The handler can only iterate the while(1) loop (2024) and call clusterProcessPacket again at 2068 if the previous call returned 1, which excludes the free path. Also freeClusterLink nulls link->node->link (567-568), closes the fd and deletes the fd events, so no second call on this pointer can occur. Therefore U26 is not a second free either.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1715,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1715
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are at lines 1542-1731, i.e. before (or at) the free in the same straight-line invocation of clusterProcessPacket. After freeClusterLink(link) at 1731 the code only calls clusterDoBeforeSleep (1732) and returns 0 (1733); clusterReadHandler then returns at 2072. The handler can only iterate the while(1) loop (2024) and call clusterProcessPacket again at 2068 if the previous call returned 1, which excludes the free path. Also freeClusterLink nulls link->node->link (567-568), closes the fd and deletes the fd events, so no second call on this pointer can occur. Therefore U26 is not a second free either.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1716,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1716
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are at lines 1542-1731, i.e. before (or at) the free in the same straight-line invocation of clusterProcessPacket. After freeClusterLink(link) at 1731 the code only calls clusterDoBeforeSleep (1732) and returns 0 (1733); clusterReadHandler then returns at 2072. The handler can only iterate the while(1) loop (2024) and call clusterProcessPacket again at 2068 if the previous call returned 1, which excludes the free path. Also freeClusterLink nulls link->node->link (567-568), closes the fd and deletes the fd events, so no second call on this pointer can occur. Therefore U26 is not a second free either.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1718,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1718
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are at lines 1542-1731, i.e. before (or at) the free in the same straight-line invocation of clusterProcessPacket. After freeClusterLink(link) at 1731 the code only calls clusterDoBeforeSleep (1732) and returns 0 (1733); clusterReadHandler then returns at 2072. The handler can only iterate the while(1) loop (2024) and call clusterProcessPacket again at 2068 if the previous call returned 1, which excludes the free path. Also freeClusterLink nulls link->node->link (567-568), closes the fd and deletes the fd events, so no second call on this pointer can occur. Therefore U26 is not a second free either.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1725,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1725
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are at lines 1542-1731, i.e. before (or at) the free in the same straight-line invocation of clusterProcessPacket. After freeClusterLink(link) at 1731 the code only calls clusterDoBeforeSleep (1732) and returns 0 (1733); clusterReadHandler then returns at 2072. The handler can only iterate the while(1) loop (2024) and call clusterProcessPacket again at 2068 if the previous call returned 1, which excludes the free path. Also freeClusterLink nulls link->node->link (567-568), closes the fd and deletes the fd events, so no second call on this pointer can occur. Therefore U26 is not a second free either.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1726,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1726
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are at lines 1542-1731, i.e. before (or at) the free in the same straight-line invocation of clusterProcessPacket. After freeClusterLink(link) at 1731 the code only calls clusterDoBeforeSleep (1732) and returns 0 (1733); clusterReadHandler then returns at 2072. The handler can only iterate the while(1) loop (2024) and call clusterProcessPacket again at 2068 if the previous call returned 1, which excludes the free path. Also freeClusterLink nulls link->node->link (567-568), closes the fd and deletes the fd events, so no second call on this pointer can occur. Therefore U26 is not a second free either.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1727,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1727
+    ]
+   ],
+   "id": "U22",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are at lines 1542-1731, i.e. before (or at) the free in the same straight-line invocation of clusterProcessPacket. After freeClusterLink(link) at 1731 the code only calls clusterDoBeforeSleep (1732) and returns 0 (1733); clusterReadHandler then returns at 2072. The handler can only iterate the while(1) loop (2024) and call clusterProcessPacket again at 2068 if the previous call returned 1, which excludes the free path. Also freeClusterLink nulls link->node->link (567-568), closes the fd and deletes the fd events, so no second call on this pointer can occur. Therefore U26 is not a second free either.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1728,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1728
+    ]
+   ],
+   "id": "U23",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are at lines 1542-1731, i.e. before (or at) the free in the same straight-line invocation of clusterProcessPacket. After freeClusterLink(link) at 1731 the code only calls clusterDoBeforeSleep (1732) and returns 0 (1733); clusterReadHandler then returns at 2072. The handler can only iterate the while(1) loop (2024) and call clusterProcessPacket again at 2068 if the previous call returned 1, which excludes the free path. Also freeClusterLink nulls link->node->link (567-568), closes the fd and deletes the fd events, so no second call on this pointer can occur. Therefore U26 is not a second free either.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1729,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1729
+    ]
+   ],
+   "id": "U24",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are at lines 1542-1731, i.e. before (or at) the free in the same straight-line invocation of clusterProcessPacket. After freeClusterLink(link) at 1731 the code only calls clusterDoBeforeSleep (1732) and returns 0 (1733); clusterReadHandler then returns at 2072. The handler can only iterate the while(1) loop (2024) and call clusterProcessPacket again at 2068 if the previous call returned 1, which excludes the free path. Also freeClusterLink nulls link->node->link (567-568), closes the fd and deletes the fd events, so no second call on this pointer can occur. Therefore U26 is not a second free either.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1730,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1730
+    ]
+   ],
+   "id": "U25",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are at lines 1542-1731, i.e. before (or at) the free in the same straight-line invocation of clusterProcessPacket. After freeClusterLink(link) at 1731 the code only calls clusterDoBeforeSleep (1732) and returns 0 (1733); clusterReadHandler then returns at 2072. The handler can only iterate the while(1) loop (2024) and call clusterProcessPacket again at 2068 if the previous call returned 1, which excludes the free path. Also freeClusterLink nulls link->node->link (567-568), closes the fd and deletes the fd events, so no second call on this pointer can occur. Therefore U26 is not a second free either.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1731,
+    "function": "clusterProcessPacket",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "id": "U26",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these uses are at lines 1542-1731, i.e. before (or at) the free in the same straight-line invocation of clusterProcessPacket. After freeClusterLink(link) at 1731 the code only calls clusterDoBeforeSleep (1732) and returns 0 (1733); clusterReadHandler then returns at 2072. The handler can only iterate the while(1) loop (2024) and call clusterProcessPacket again at 2068 if the previous call returned 1, which excludes the free path. Also freeClusterLink nulls link->node->link (567-568), closes the fd and deletes the fd events, so no second call on this pointer can occur. Therefore U26 is not a second free either.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1747,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1747
+    ]
+   ],
+   "id": "U27",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These lines (1747-1762) are textually after the free at 1731 but belong to the fall-through path of the surrounding if/else-if chain: they are executed only when the memcmp(link->node->name,hdr->sender,...) test at 1718 is false, i.e. when the free branch at 1721-1733 (which ends in return 0 at 1733) was not taken. Thus they never follow the release of the block, and no later invocation with the same pointer exists (return 0 makes clusterReadHandler return at 2072).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1748,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1748
+    ]
+   ],
+   "id": "U28",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These lines (1747-1762) are textually after the free at 1731 but belong to the fall-through path of the surrounding if/else-if chain: they are executed only when the memcmp(link->node->name,hdr->sender,...) test at 1718 is false, i.e. when the free branch at 1721-1733 (which ends in return 0 at 1733) was not taken. Thus they never follow the release of the block, and no later invocation with the same pointer exists (return 0 makes clusterReadHandler return at 2072).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1749,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1749
+    ]
+   ],
+   "id": "U29",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These lines (1747-1762) are textually after the free at 1731 but belong to the fall-through path of the surrounding if/else-if chain: they are executed only when the memcmp(link->node->name,hdr->sender,...) test at 1718 is false, i.e. when the free branch at 1721-1733 (which ends in return 0 at 1733) was not taken. Thus they never follow the release of the block, and no later invocation with the same pointer exists (return 0 makes clusterReadHandler return at 2072).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1757,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1757
+    ]
+   ],
+   "id": "U30",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These lines (1747-1762) are textually after the free at 1731 but belong to the fall-through path of the surrounding if/else-if chain: they are executed only when the memcmp(link->node->name,hdr->sender,...) test at 1718 is false, i.e. when the free branch at 1721-1733 (which ends in return 0 at 1733) was not taken. Thus they never follow the release of the block, and no later invocation with the same pointer exists (return 0 makes clusterReadHandler return at 2072).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1758,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1758
+    ]
+   ],
+   "id": "U31",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These lines (1747-1762) are textually after the free at 1731 but belong to the fall-through path of the surrounding if/else-if chain: they are executed only when the memcmp(link->node->name,hdr->sender,...) test at 1718 is false, i.e. when the free branch at 1721-1733 (which ends in return 0 at 1733) was not taken. Thus they never follow the release of the block, and no later invocation with the same pointer exists (return 0 makes clusterReadHandler return at 2072).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1761,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1761
+    ]
+   ],
+   "id": "U32",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These lines (1747-1762) are textually after the free at 1731 but belong to the fall-through path of the surrounding if/else-if chain: they are executed only when the memcmp(link->node->name,hdr->sender,...) test at 1718 is false, i.e. when the free branch at 1721-1733 (which ends in return 0 at 1733) was not taken. Thus they never follow the release of the block, and no later invocation with the same pointer exists (return 0 makes clusterReadHandler return at 2072).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1762,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1762
+    ]
+   ],
+   "id": "U33",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These lines (1747-1762) are textually after the free at 1731 but belong to the fall-through path of the surrounding if/else-if chain: they are executed only when the memcmp(link->node->name,hdr->sender,...) test at 1718 is false, i.e. when the free branch at 1721-1733 (which ends in return 0 at 1733) was not taken. Thus they never follow the release of the block, and no later invocation with the same pointer exists (return 0 makes clusterReadHandler return at 2072).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 2025,
+    "function": "clusterReadHandler",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2025
+    ]
+   ],
+   "id": "U34",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only path from the free at 1731 leaves clusterProcessPacket with 'return 0' (1733) and clusterReadHandler immediately executes 'return;' at 2072 (the 'else' branch of 'if (clusterProcessPacket(link))' at 2068). The loop-head uses at 2025/2032/2061/2062 and the post-call uses at 2069/2070 are reached only when clusterProcessPacket returns 1, i.e. only when the free branch was not taken; the loop can never be re-entered after the free because the handler has returned and freeClusterLink already deleted the fd events and closed the fd. Note also that sdsfree(link->rcvbuf) at 2069/handleLinkIOError(2057) only run on non-free paths.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 2032,
+    "function": "clusterReadHandler",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2032
+    ]
+   ],
+   "id": "U35",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only path from the free at 1731 leaves clusterProcessPacket with 'return 0' (1733) and clusterReadHandler immediately executes 'return;' at 2072 (the 'else' branch of 'if (clusterProcessPacket(link))' at 2068). The loop-head uses at 2025/2032/2061/2062 and the post-call uses at 2069/2070 are reached only when clusterProcessPacket returns 1, i.e. only when the free branch was not taken; the loop can never be re-entered after the free because the handler has returned and freeClusterLink already deleted the fd events and closed the fd. Note also that sdsfree(link->rcvbuf) at 2069/handleLinkIOError(2057) only run on non-free paths.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 2042,
+    "function": "clusterReadHandler",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2042
+    ]
+   ],
+   "id": "U36",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only path from the free at 1731 leaves clusterProcessPacket with 'return 0' (1733) and clusterReadHandler immediately executes 'return;' at 2072 (the 'else' branch of 'if (clusterProcessPacket(link))' at 2068). The loop-head uses at 2025/2032/2061/2062 and the post-call uses at 2069/2070 are reached only when clusterProcessPacket returns 1, i.e. only when the free branch was not taken; the loop can never be re-entered after the free because the handler has returned and freeClusterLink already deleted the fd events and closed the fd. Note also that sdsfree(link->rcvbuf) at 2069/handleLinkIOError(2057) only run on non-free paths.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 2057,
+    "function": "clusterReadHandler",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2057
+    ]
+   ],
+   "id": "U37",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only path from the free at 1731 leaves clusterProcessPacket with 'return 0' (1733) and clusterReadHandler immediately executes 'return;' at 2072 (the 'else' branch of 'if (clusterProcessPacket(link))' at 2068). The loop-head uses at 2025/2032/2061/2062 and the post-call uses at 2069/2070 are reached only when clusterProcessPacket returns 1, i.e. only when the free branch was not taken; the loop can never be re-entered after the free because the handler has returned and freeClusterLink already deleted the fd events and closed the fd. Note also that sdsfree(link->rcvbuf) at 2069/handleLinkIOError(2057) only run on non-free paths.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 2061,
+    "function": "clusterReadHandler",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2061
+    ]
+   ],
+   "id": "U38",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only path from the free at 1731 leaves clusterProcessPacket with 'return 0' (1733) and clusterReadHandler immediately executes 'return;' at 2072 (the 'else' branch of 'if (clusterProcessPacket(link))' at 2068). The loop-head uses at 2025/2032/2061/2062 and the post-call uses at 2069/2070 are reached only when clusterProcessPacket returns 1, i.e. only when the free branch was not taken; the loop can never be re-entered after the free because the handler has returned and freeClusterLink already deleted the fd events and closed the fd. Note also that sdsfree(link->rcvbuf) at 2069/handleLinkIOError(2057) only run on non-free paths.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 2062,
+    "function": "clusterReadHandler",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2062
+    ]
+   ],
+   "id": "U39",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only path from the free at 1731 leaves clusterProcessPacket with 'return 0' (1733) and clusterReadHandler immediately executes 'return;' at 2072 (the 'else' branch of 'if (clusterProcessPacket(link))' at 2068). The loop-head uses at 2025/2032/2061/2062 and the post-call uses at 2069/2070 are reached only when clusterProcessPacket returns 1, i.e. only when the free branch was not taken; the loop can never be re-entered after the free because the handler has returned and freeClusterLink already deleted the fd events and closed the fd. Note also that sdsfree(link->rcvbuf) at 2069/handleLinkIOError(2057) only run on non-free paths.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 2069,
+    "function": "clusterReadHandler",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2069
+    ]
+   ],
+   "id": "U40",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only path from the free at 1731 leaves clusterProcessPacket with 'return 0' (1733) and clusterReadHandler immediately executes 'return;' at 2072 (the 'else' branch of 'if (clusterProcessPacket(link))' at 2068). The loop-head uses at 2025/2032/2061/2062 and the post-call uses at 2069/2070 are reached only when clusterProcessPacket returns 1, i.e. only when the free branch was not taken; the loop can never be re-entered after the free because the handler has returned and freeClusterLink already deleted the fd events and closed the fd. Note also that sdsfree(link->rcvbuf) at 2069/handleLinkIOError(2057) only run on non-free paths.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 2070,
+    "function": "clusterReadHandler",
+    "kind": "store"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1731
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2070
+    ]
+   ],
+   "id": "U41",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only path from the free at 1731 leaves clusterProcessPacket with 'return 0' (1733) and clusterReadHandler immediately executes 'return;' at 2072 (the 'else' branch of 'if (clusterProcessPacket(link))' at 2068). The loop-head uses at 2025/2032/2061/2062 and the post-call uses at 2069/2070 are reached only when clusterProcessPacket returns 1, i.e. only when the free branch was not taken; the loop can never be re-entered after the free because the handler has returned and freeClusterLink already deleted the fd events and closed the fd. Note also that sdsfree(link->rcvbuf) at 2069/handleLinkIOError(2057) only run on non-free paths.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 696.6
+}

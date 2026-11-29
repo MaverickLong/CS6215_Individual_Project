@@ -1,0 +1,164 @@
+{
+ "id": "c007",
+ "subject": "redis",
+ "free": {
+  "file": "deps/hiredis/hiredis.c",
+  "line": 84,
+  "function": "freeReplyObject"
+ },
+ "common_caller": {
+  "function": "readHandler",
+  "file": "src/redis-benchmark.c"
+ },
+ "status": "submitted",
+ "turns": 10,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 107575,
+  "completion_tokens": 9104
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 82,
+    "function": "freeReplyObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local4*->struct.redisReply#5*",
+   "common_caller": {
+    "function": "readHandler",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "readHandler",
+     "src/redis-benchmark.c",
+     226
+    ],
+    [
+     "freeReplyObject",
+     "deps/hiredis/hiredis.c",
+     84
+    ]
+   ],
+   "use_chain": [
+    [
+     "readHandler",
+     "src/redis-benchmark.c",
+     226
+    ],
+    [
+     "freeReplyObject",
+     "deps/hiredis/hiredis.c",
+     82
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "U1 loads r->element[j] at hiredis.c:82 inside the loop at line 81, which is before (and not reachable from) the free at line 84 in the same invocation of freeReplyObject. The only later executions of line 82 are in an outer recursive frame after the call at line 83 returns, and those index that frame's own element vector, which is a distinct allocation: each array object allocates its own vector with calloc (hiredis.c:137) and every element is a separate object from createReplyObject (hiredis.c:62); a reply never appears inside its own element vector. From readHandler each call at line 226 gets a fresh reply (redisGetReply always overwrites reply, hiredis.c:1236; redisReaderGetReply hands off r->reply and nulls it, lines 661-662), so the vector freed at line 84 is never the one dereferenced at line 82.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 83,
+    "function": "freeReplyObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local4*->struct.redisReply#5*",
+   "common_caller": {
+    "function": "readHandler",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "readHandler",
+     "src/redis-benchmark.c",
+     226
+    ],
+    [
+     "freeReplyObject",
+     "deps/hiredis/hiredis.c",
+     84
+    ]
+   ],
+   "use_chain": [
+    [
+     "readHandler",
+     "src/redis-benchmark.c",
+     226
+    ],
+    [
+     "freeReplyObject",
+     "deps/hiredis/hiredis.c",
+     83
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The call at hiredis.c:83 passes r->element[j] from the loop at line 81, which executes before the free at line 84 of the same invocation. In an outer frame it can run again only after a nested call returns, and it dereferences that frame's own element vector, a separate calloc (hiredis.c:137) belonging to a different redisReply than the one whose vector was freed by the nested line 84; element objects never alias their parent or a sibling vector. readHandler passes a freshly parsed reply on each line-226 call, so no freed block is ever handed back.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 84,
+    "function": "freeReplyObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "local4*->struct.redisReply#5*",
+   "common_caller": {
+    "function": "readHandler",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "readHandler",
+     "src/redis-benchmark.c",
+     226
+    ],
+    [
+     "freeReplyObject",
+     "deps/hiredis/hiredis.c",
+     84
+    ]
+   ],
+   "use_chain": [
+    [
+     "readHandler",
+     "src/redis-benchmark.c",
+     226
+    ],
+    [
+     "freeReplyObject",
+     "deps/hiredis/hiredis.c",
+     84
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "A second execution of the free at hiredis.c:84 would need the same element vector freed twice. Each redisReply owns exactly one vector from calloc at hiredis.c:137 and it is released only in its own freeReplyObject invocation at line 84, followed by free(r) at line 94; parents never free a child's vector and children are distinct objects (hiredis.c:62, 124/149/166/181). Within readHandler the while(c->pending) loop calls redisGetReply at line 206 before each freeReplyObject at line 226, and redisGetReply always stores the newly produced reply (hiredis.c:1236, r->reply nulled at 661-662), so every execution of line 84 frees a different block.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 324.1
+}

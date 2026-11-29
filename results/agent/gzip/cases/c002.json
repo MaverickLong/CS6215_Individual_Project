@@ -1,0 +1,2165 @@
+{
+ "id": "c002",
+ "subject": "gzip",
+ "free": {
+  "file": "lib/printf-parse.c",
+  "line": 621,
+  "function": "printf_parse"
+ },
+ "common_caller": {
+  "function": "vasnprintf",
+  "file": "lib/vasnprintf.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 65753,
+  "completion_tokens": 12009
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 1791,
+    "function": "vasnprintf",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1791
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 1870,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1870
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 1872,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1872
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 1874,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1874
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 1897,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1897
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 1901,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1901
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 1910,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1910
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 1913,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1913
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 1915,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1915
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 1918,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1918
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 1921,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1921
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 1924,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1924
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 1927,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1927
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 1931,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1931
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 4606,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     4606
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 4607,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     4607
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 4794,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     4794
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 4796,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     4796
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 4801,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     4801
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 4815,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     4815
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 4817,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     4817
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 4822,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     4822
+    ]
+   ],
+   "id": "U22",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 4871,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     4871
+    ]
+   ],
+   "id": "U23",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 4910,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     4910
+    ]
+   ],
+   "id": "U24",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 4912,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     4912
+    ]
+   ],
+   "id": "U25",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 4914,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     4914
+    ]
+   ],
+   "id": "U26",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 4916,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     4916
+    ]
+   ],
+   "id": "U27",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 4918,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     4918
+    ]
+   ],
+   "id": "U28",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 4920,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     4920
+    ]
+   ],
+   "id": "U29",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5000,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5000
+    ]
+   ],
+   "id": "U30",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5006,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5006
+    ]
+   ],
+   "id": "U31",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5012,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5012
+    ]
+   ],
+   "id": "U32",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5018,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5018
+    ]
+   ],
+   "id": "U33",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5024,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5024
+    ]
+   ],
+   "id": "U34",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5030,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5030
+    ]
+   ],
+   "id": "U35",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5036,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5036
+    ]
+   ],
+   "id": "U36",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5042,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5042
+    ]
+   ],
+   "id": "U37",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5049,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5049
+    ]
+   ],
+   "id": "U38",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5055,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5055
+    ]
+   ],
+   "id": "U39",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5062,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5062
+    ]
+   ],
+   "id": "U40",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5068,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5068
+    ]
+   ],
+   "id": "U41",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5074,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5074
+    ]
+   ],
+   "id": "U42",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5081,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5081
+    ]
+   ],
+   "id": "U43",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5088,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5088
+    ]
+   ],
+   "id": "U44",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5095,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5095
+    ]
+   ],
+   "id": "U45",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5102,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5102
+    ]
+   ],
+   "id": "U46",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5199,
+    "function": "vasnprintf",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5199
+    ]
+   ],
+   "id": "U47",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5203,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5203
+    ]
+   ],
+   "id": "U48",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5563,
+    "function": "vasnprintf",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5563
+    ]
+   ],
+   "id": "U49",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5577,
+    "function": "vasnprintf",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5577
+    ]
+   ],
+   "id": "U50",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5588,
+    "function": "vasnprintf",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "local4->struct.char_directives#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     621
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5588
+    ]
+   ],
+   "id": "U51",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at lib/printf-parse.c:621 (and the duplicate at 629) is on printf_parse's failure paths only: after freeing d->dir the function sets errno and returns -1 (printf-parse.c:617-631). The only caller of printf_parse is vasnprintf at lib/vasnprintf.c:1779, and it immediately checks the result: `if (PRINTF_PARSE (format, &d, &a) < 0) return NULL;` (vasnprintf.c:1779-1781). Therefore, whenever the free at 621 executes, vasnprintf returns NULL at 1781 and never reaches any later statement. All listed uses (the CLEANUP() frees at 1791, 5199, 5563, 5577, 5588 and the loads via dp = &d.dir[0] in the loop at 1870-5545, e.g. 1872, 1897, 1915, 4606, 4801, 5000, 5102) are only reachable when PRINTF_PARSE returned 0; on that success path printf_parse returns at line 615 before reaching the free at 621, so d.dir was not freed by printf_parse (and d.dir is re-initialized to direct_alloc_dir at printf-parse.c:94 on every parse). There is no loop or second parse call in vasnprintf that could mix a failed parse's free with a later use of the same d. Hence no feasible execution has the free followed by any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 292.3
+}

@@ -1,0 +1,97 @@
+{
+ "id": "unit_055_c001",
+ "subject": "unit_055",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5300,
+  "completion_tokens": 503
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the pointer is allocated at line 12 and written through in the loop at lines 16-20 (data[i].intOne at line 18, data[i].intTwo at line 19). Only afterwards is it freed at line 23. The loop body has no path back to itself that reaches beyond the free (the loop bound i<100 ends at line 20), and after free(data) at line 23 control goes to goto sink (line 24) and the function returns, with no further use of data. There is no second call of func_1 that could reach the writes again with the same object after the free, so the stores at lines 18 and 19 can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the pointer is allocated at line 12 and written through in the loop at lines 16-20 (data[i].intOne at line 18, data[i].intTwo at line 19). Only afterwards is it freed at line 23. The loop body has no path back to itself that reaches beyond the free (the loop bound i<100 ends at line 20), and after free(data) at line 23 control goes to goto sink (line 24) and the function returns, with no further use of data. There is no second call of func_1 that could reach the writes again with the same object after the free, so the stores at lines 18 and 19 can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 106.3
+}

@@ -1,0 +1,674 @@
+{
+ "id": "c113",
+ "subject": "redis",
+ "free": {
+  "file": "src/slowlog.c",
+  "line": 119,
+  "function": "slowlogPushEntryIfNeeded"
+ },
+ "common_caller": {
+  "function": "processUnblockedClients",
+  "file": "src/blocked.c"
+ },
+ "status": "submitted",
+ "turns": 6,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 69174,
+  "completion_tokens": 10156
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 161,
+    "function": "listDelNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#67*->struct.list#1*",
+   "common_caller": {
+    "function": "processUnblockedClients",
+    "file": "src/blocked.c"
+   },
+   "free_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2529
+    ],
+    [
+     "call",
+     "src/server.c",
+     2276
+    ],
+    [
+     "slowlogPushEntryIfNeeded",
+     "src/slowlog.c",
+     119
+    ]
+   ],
+   "use_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2529
+    ],
+    [
+     "call",
+     "src/server.c",
+     2276
+    ],
+    [
+     "slowlogPushEntryIfNeeded",
+     "src/slowlog.c",
+     119
+    ],
+    [
+     "listDelNode",
+     "src/adlist.c",
+     161
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The 'free' at src/slowlog.c:119 is the call listDelNode(server.slowlog, listLast(server.slowlog)). listDelNode (src/adlist.c:159-172) only unlinks the node (adlist.c:161-168), calls list->free on the node's value (adlist.c:169) and frees the node itself with zfree(node) (adlist.c:170); it never frees the list object. The pointer the frontend tracks (the list obtained from server.slowlog) is created once in slowlogInit (src/slowlog.c:104, listCreate) and there is no listRelease(server.slowlog) anywhere in the program (grep of listRelease shows only other lists: aof.c:72,604-605, networking.c:602,822-831, db.c:665, cluster.c:838), and slowlogReset (slowlog.c:123-126) only deletes nodes too. So the memory accessed by listDelNode at adlist.c:161-169 is never released on any path from blocked.c:126 -> processInputBuffer (networking.c:1297) -> processCommand (server.c:2529) -> call (server.c:2276) -> slowlogPushEntryIfNeeded (slowlog.c:119). Even under the reading where the freed block is the tail listNode: the accesses at adlist.c:161-169 belong to the very same listDelNode invocation and all occur before zfree(node) at adlist.c:170, and in the next while-loop iteration (slowlog.c:118) listLast() returns list->tail, which listDelNode has just set to node->prev (adlist.c:168), i.e. a different, still-live node.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 162,
+    "function": "listDelNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#67*->struct.list#1*",
+   "common_caller": {
+    "function": "processUnblockedClients",
+    "file": "src/blocked.c"
+   },
+   "free_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2529
+    ],
+    [
+     "call",
+     "src/server.c",
+     2276
+    ],
+    [
+     "slowlogPushEntryIfNeeded",
+     "src/slowlog.c",
+     119
+    ]
+   ],
+   "use_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2529
+    ],
+    [
+     "call",
+     "src/server.c",
+     2276
+    ],
+    [
+     "slowlogPushEntryIfNeeded",
+     "src/slowlog.c",
+     119
+    ],
+    [
+     "listDelNode",
+     "src/adlist.c",
+     162
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The 'free' at src/slowlog.c:119 is the call listDelNode(server.slowlog, listLast(server.slowlog)). listDelNode (src/adlist.c:159-172) only unlinks the node (adlist.c:161-168), calls list->free on the node's value (adlist.c:169) and frees the node itself with zfree(node) (adlist.c:170); it never frees the list object. The pointer the frontend tracks (the list obtained from server.slowlog) is created once in slowlogInit (src/slowlog.c:104, listCreate) and there is no listRelease(server.slowlog) anywhere in the program (grep of listRelease shows only other lists: aof.c:72,604-605, networking.c:602,822-831, db.c:665, cluster.c:838), and slowlogReset (slowlog.c:123-126) only deletes nodes too. So the memory accessed by listDelNode at adlist.c:161-169 is never released on any path from blocked.c:126 -> processInputBuffer (networking.c:1297) -> processCommand (server.c:2529) -> call (server.c:2276) -> slowlogPushEntryIfNeeded (slowlog.c:119). Even under the reading where the freed block is the tail listNode: the accesses at adlist.c:161-169 belong to the very same listDelNode invocation and all occur before zfree(node) at adlist.c:170, and in the next while-loop iteration (slowlog.c:118) listLast() returns list->tail, which listDelNode has just set to node->prev (adlist.c:168), i.e. a different, still-live node.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 164,
+    "function": "listDelNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#67*->struct.list#1*",
+   "common_caller": {
+    "function": "processUnblockedClients",
+    "file": "src/blocked.c"
+   },
+   "free_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2529
+    ],
+    [
+     "call",
+     "src/server.c",
+     2276
+    ],
+    [
+     "slowlogPushEntryIfNeeded",
+     "src/slowlog.c",
+     119
+    ]
+   ],
+   "use_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2529
+    ],
+    [
+     "call",
+     "src/server.c",
+     2276
+    ],
+    [
+     "slowlogPushEntryIfNeeded",
+     "src/slowlog.c",
+     119
+    ],
+    [
+     "listDelNode",
+     "src/adlist.c",
+     164
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The 'free' at src/slowlog.c:119 is the call listDelNode(server.slowlog, listLast(server.slowlog)). listDelNode (src/adlist.c:159-172) only unlinks the node (adlist.c:161-168), calls list->free on the node's value (adlist.c:169) and frees the node itself with zfree(node) (adlist.c:170); it never frees the list object. The pointer the frontend tracks (the list obtained from server.slowlog) is created once in slowlogInit (src/slowlog.c:104, listCreate) and there is no listRelease(server.slowlog) anywhere in the program (grep of listRelease shows only other lists: aof.c:72,604-605, networking.c:602,822-831, db.c:665, cluster.c:838), and slowlogReset (slowlog.c:123-126) only deletes nodes too. So the memory accessed by listDelNode at adlist.c:161-169 is never released on any path from blocked.c:126 -> processInputBuffer (networking.c:1297) -> processCommand (server.c:2529) -> call (server.c:2276) -> slowlogPushEntryIfNeeded (slowlog.c:119). Even under the reading where the freed block is the tail listNode: the accesses at adlist.c:161-169 belong to the very same listDelNode invocation and all occur before zfree(node) at adlist.c:170, and in the next while-loop iteration (slowlog.c:118) listLast() returns list->tail, which listDelNode has just set to node->prev (adlist.c:168), i.e. a different, still-live node.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 165,
+    "function": "listDelNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#67*->struct.list#1*",
+   "common_caller": {
+    "function": "processUnblockedClients",
+    "file": "src/blocked.c"
+   },
+   "free_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2529
+    ],
+    [
+     "call",
+     "src/server.c",
+     2276
+    ],
+    [
+     "slowlogPushEntryIfNeeded",
+     "src/slowlog.c",
+     119
+    ]
+   ],
+   "use_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2529
+    ],
+    [
+     "call",
+     "src/server.c",
+     2276
+    ],
+    [
+     "slowlogPushEntryIfNeeded",
+     "src/slowlog.c",
+     119
+    ],
+    [
+     "listDelNode",
+     "src/adlist.c",
+     165
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The 'free' at src/slowlog.c:119 is the call listDelNode(server.slowlog, listLast(server.slowlog)). listDelNode (src/adlist.c:159-172) only unlinks the node (adlist.c:161-168), calls list->free on the node's value (adlist.c:169) and frees the node itself with zfree(node) (adlist.c:170); it never frees the list object. The pointer the frontend tracks (the list obtained from server.slowlog) is created once in slowlogInit (src/slowlog.c:104, listCreate) and there is no listRelease(server.slowlog) anywhere in the program (grep of listRelease shows only other lists: aof.c:72,604-605, networking.c:602,822-831, db.c:665, cluster.c:838), and slowlogReset (slowlog.c:123-126) only deletes nodes too. So the memory accessed by listDelNode at adlist.c:161-169 is never released on any path from blocked.c:126 -> processInputBuffer (networking.c:1297) -> processCommand (server.c:2529) -> call (server.c:2276) -> slowlogPushEntryIfNeeded (slowlog.c:119). Even under the reading where the freed block is the tail listNode: the accesses at adlist.c:161-169 belong to the very same listDelNode invocation and all occur before zfree(node) at adlist.c:170, and in the next while-loop iteration (slowlog.c:118) listLast() returns list->tail, which listDelNode has just set to node->prev (adlist.c:168), i.e. a different, still-live node.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 166,
+    "function": "listDelNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#67*->struct.list#1*",
+   "common_caller": {
+    "function": "processUnblockedClients",
+    "file": "src/blocked.c"
+   },
+   "free_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2529
+    ],
+    [
+     "call",
+     "src/server.c",
+     2276
+    ],
+    [
+     "slowlogPushEntryIfNeeded",
+     "src/slowlog.c",
+     119
+    ]
+   ],
+   "use_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2529
+    ],
+    [
+     "call",
+     "src/server.c",
+     2276
+    ],
+    [
+     "slowlogPushEntryIfNeeded",
+     "src/slowlog.c",
+     119
+    ],
+    [
+     "listDelNode",
+     "src/adlist.c",
+     166
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The 'free' at src/slowlog.c:119 is the call listDelNode(server.slowlog, listLast(server.slowlog)). listDelNode (src/adlist.c:159-172) only unlinks the node (adlist.c:161-168), calls list->free on the node's value (adlist.c:169) and frees the node itself with zfree(node) (adlist.c:170); it never frees the list object. The pointer the frontend tracks (the list obtained from server.slowlog) is created once in slowlogInit (src/slowlog.c:104, listCreate) and there is no listRelease(server.slowlog) anywhere in the program (grep of listRelease shows only other lists: aof.c:72,604-605, networking.c:602,822-831, db.c:665, cluster.c:838), and slowlogReset (slowlog.c:123-126) only deletes nodes too. So the memory accessed by listDelNode at adlist.c:161-169 is never released on any path from blocked.c:126 -> processInputBuffer (networking.c:1297) -> processCommand (server.c:2529) -> call (server.c:2276) -> slowlogPushEntryIfNeeded (slowlog.c:119). Even under the reading where the freed block is the tail listNode: the accesses at adlist.c:161-169 belong to the very same listDelNode invocation and all occur before zfree(node) at adlist.c:170, and in the next while-loop iteration (slowlog.c:118) listLast() returns list->tail, which listDelNode has just set to node->prev (adlist.c:168), i.e. a different, still-live node.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 168,
+    "function": "listDelNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#67*->struct.list#1*",
+   "common_caller": {
+    "function": "processUnblockedClients",
+    "file": "src/blocked.c"
+   },
+   "free_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2529
+    ],
+    [
+     "call",
+     "src/server.c",
+     2276
+    ],
+    [
+     "slowlogPushEntryIfNeeded",
+     "src/slowlog.c",
+     119
+    ]
+   ],
+   "use_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2529
+    ],
+    [
+     "call",
+     "src/server.c",
+     2276
+    ],
+    [
+     "slowlogPushEntryIfNeeded",
+     "src/slowlog.c",
+     119
+    ],
+    [
+     "listDelNode",
+     "src/adlist.c",
+     168
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The 'free' at src/slowlog.c:119 is the call listDelNode(server.slowlog, listLast(server.slowlog)). listDelNode (src/adlist.c:159-172) only unlinks the node (adlist.c:161-168), calls list->free on the node's value (adlist.c:169) and frees the node itself with zfree(node) (adlist.c:170); it never frees the list object. The pointer the frontend tracks (the list obtained from server.slowlog) is created once in slowlogInit (src/slowlog.c:104, listCreate) and there is no listRelease(server.slowlog) anywhere in the program (grep of listRelease shows only other lists: aof.c:72,604-605, networking.c:602,822-831, db.c:665, cluster.c:838), and slowlogReset (slowlog.c:123-126) only deletes nodes too. So the memory accessed by listDelNode at adlist.c:161-169 is never released on any path from blocked.c:126 -> processInputBuffer (networking.c:1297) -> processCommand (server.c:2529) -> call (server.c:2276) -> slowlogPushEntryIfNeeded (slowlog.c:119). Even under the reading where the freed block is the tail listNode: the accesses at adlist.c:161-169 belong to the very same listDelNode invocation and all occur before zfree(node) at adlist.c:170, and in the next while-loop iteration (slowlog.c:118) listLast() returns list->tail, which listDelNode has just set to node->prev (adlist.c:168), i.e. a different, still-live node.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 169,
+    "function": "listDelNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#67*->struct.list#1*",
+   "common_caller": {
+    "function": "processUnblockedClients",
+    "file": "src/blocked.c"
+   },
+   "free_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2529
+    ],
+    [
+     "call",
+     "src/server.c",
+     2276
+    ],
+    [
+     "slowlogPushEntryIfNeeded",
+     "src/slowlog.c",
+     119
+    ]
+   ],
+   "use_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2529
+    ],
+    [
+     "call",
+     "src/server.c",
+     2276
+    ],
+    [
+     "slowlogPushEntryIfNeeded",
+     "src/slowlog.c",
+     119
+    ],
+    [
+     "listDelNode",
+     "src/adlist.c",
+     169
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The 'free' at src/slowlog.c:119 is the call listDelNode(server.slowlog, listLast(server.slowlog)). listDelNode (src/adlist.c:159-172) only unlinks the node (adlist.c:161-168), calls list->free on the node's value (adlist.c:169) and frees the node itself with zfree(node) (adlist.c:170); it never frees the list object. The pointer the frontend tracks (the list obtained from server.slowlog) is created once in slowlogInit (src/slowlog.c:104, listCreate) and there is no listRelease(server.slowlog) anywhere in the program (grep of listRelease shows only other lists: aof.c:72,604-605, networking.c:602,822-831, db.c:665, cluster.c:838), and slowlogReset (slowlog.c:123-126) only deletes nodes too. So the memory accessed by listDelNode at adlist.c:161-169 is never released on any path from blocked.c:126 -> processInputBuffer (networking.c:1297) -> processCommand (server.c:2529) -> call (server.c:2276) -> slowlogPushEntryIfNeeded (slowlog.c:119). Even under the reading where the freed block is the tail listNode: the accesses at adlist.c:161-169 belong to the very same listDelNode invocation and all occur before zfree(node) at adlist.c:170, and in the next while-loop iteration (slowlog.c:118) listLast() returns list->tail, which listDelNode has just set to node->prev (adlist.c:168), i.e. a different, still-live node.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/slowlog.c",
+    "line": 119,
+    "function": "slowlogPushEntryIfNeeded",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#67*->struct.list#1*",
+   "common_caller": {
+    "function": "processUnblockedClients",
+    "file": "src/blocked.c"
+   },
+   "free_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2529
+    ],
+    [
+     "call",
+     "src/server.c",
+     2276
+    ],
+    [
+     "slowlogPushEntryIfNeeded",
+     "src/slowlog.c",
+     119
+    ]
+   ],
+   "use_chain": [
+    [
+     "processUnblockedClients",
+     "src/blocked.c",
+     126
+    ],
+    [
+     "processInputBuffer",
+     "src/networking.c",
+     1297
+    ],
+    [
+     "processCommand",
+     "src/server.c",
+     2529
+    ],
+    [
+     "call",
+     "src/server.c",
+     2276
+    ],
+    [
+     "slowlogPushEntryIfNeeded",
+     "src/slowlog.c",
+     119
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "U8 claims the call at src/slowlog.c:119 frees the same block twice. The while loop at slowlog.c:118-119 calls listDelNode(server.slowlog, listLast(server.slowlog)); listLast reads server.slowlog->tail, and listDelNode maintains the list invariants: for the tail node (node->next == NULL) it sets list->tail = node->prev (adlist.c:165-168) and decrements len (adlist.c:171). The next iteration therefore obtains a different, live node, and the loop terminates when the length reaches slowlog_max_len, so no node is ever handed to listDelNode twice. The list object server.slowlog itself is not freed by listDelNode at all (it is created in slowlogInit, slowlog.c:104, and never listRelease()d anywhere in the program). Hence the second execution of line 119 operates on a different block, not a double free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 833.9
+}

@@ -1,0 +1,188 @@
+{
+ "id": "unit_100_c001",
+ "subject": "unit_100",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 18833,
+  "completion_tokens": 2372
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 14,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     14
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "In func_1 the use at part_a.c:14 (memset) is reached only after data = malloc(...) at line 12 (or line 21 in the else branch). Every invocation overwrites the local pointer 'data' with a fresh block before line 14, so the block accessed there is never the block freed at line 17 of a previous invocation; within one invocation line 14 also precedes the free at line 17, and after the free the pointer is never used at line 14 again.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The store data[100-1]='\\0' at part_a.c:15 happens only after data = malloc(...) at line 12 (or 21), which overwrites the local pointer 'data' with a freshly allocated block on every call. The free at line 17 executes afterwards in the same invocation, so no execution reaches line 15 with 'data' still pointing to a previously freed block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     30
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "Take the first branch (line 10 true): data = malloc at part_a.c:12 (exit(-1) at line 13 only on failure), memset/data[99] at 14-15, then free(data) at line 17 which releases the block without clearing the pointer. Afterwards the second check at line 27 can be true, so printLine(data) at line 30 passes the dangling pointer, and io.c:15 printf(\"%s\\n\", line) dereferences the freed block. Both conditions are just rand()%2 (io.c:158-161), so this path is feasible.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 10,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "globalReturnsTrueOrFalse() returns true, taking the branch with the free"
+    },
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100); non-null (line 13 exit(-1) not taken)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 17,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block, 'data' still holds the address"
+    },
+    {
+     "file": "part_a.c",
+     "line": 27,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "globalReturnsTrueOrFalse() returns true again"
+    },
+    {
+     "file": "part_a.c",
+     "line": 30,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printLine",
+     "note": "printLine(data) with the dangling pointer, not null and not reassigned"
+    },
+    {
+     "file": "io.c",
+     "line": 15,
+     "function": "printLine",
+     "kind": "use",
+     "callee": "",
+     "note": "printf(\"%s\\n\", line) dereferences the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 231.2
+}

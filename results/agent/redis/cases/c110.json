@@ -1,0 +1,147 @@
+{
+ "id": "c110",
+ "subject": "redis",
+ "free": {
+  "file": "src/sds.c",
+  "line": 230,
+  "function": "sdsMakeRoomFor"
+ },
+ "common_caller": {
+  "function": "redisReaderFeed",
+  "file": "deps/hiredis/hiredis.c"
+ },
+ "status": "submitted",
+ "turns": 6,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 67119,
+  "completion_tokens": 10628
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 157,
+    "function": "sdsfree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisReaderFeed",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     606
+    ],
+    [
+     "__redisReaderSetErrorOOM",
+     "deps/hiredis/hiredis.c",
+     246
+    ],
+    [
+     "__redisReaderSetError",
+     "deps/hiredis/hiredis.c",
+     196
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at sdsMakeRoomFor:230 (debs/hiredis/sds.c:230 identical) is the s_free(sh) in the oldtype!=type branch, and it only runs after s_malloc succeeded (deps/hiredis/sds.c:227-228 returns NULL before the free). So on any execution of that free, sdsMakeRoomFor returns the fresh non-NULL sds (line 236), and sdscatlen returns it too (deps/hiredis/sds.c:380 returns NULL only if sdsMakeRoomFor returned NULL). Hence in redisReaderFeed the test at hiredis.c:605 is false on that path, __redisReaderSetErrorOOM (606) cannot run, and the use sdsfree(r->buf) at hiredis.c:196 is not reached; instead r->buf is replaced with the new block at line 610. When the OOM path 606 IS reached, sdsMakeRoomFor returned NULL without freeing anything (realloc/malloc failure at deps/hiredis/sds.c:222/228), so r->buf still points at a live block and sdsfree(r->buf) at 196 frees it validly (and resets it to NULL at 197).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 157,
+    "function": "sdsfree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisReaderFeed",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     606
+    ],
+    [
+     "__redisReaderSetErrorOOM",
+     "deps/hiredis/hiredis.c",
+     246
+    ],
+    [
+     "__redisReaderSetError",
+     "deps/hiredis/hiredis.c",
+     196
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Same argument for the src/sds.c copy (identical code): src/sds.c:227-228 return NULL before the s_free at 230, so the free is only executed together with a successful, non-NULL return from sdsMakeRoomFor; sdscatlen (src/sds.c:379-380) then returns non-NULL, so redisReaderFeed does not take the line 605-606 OOM path that leads to sdsfree. On the OOM path the free at 230 did not run (allocation failed before it), so the sdsfree at hiredis.c:196 frees a still-live block and sets r->buf=NULL (197). Also hiredis.c is compiled against its own deps/hiredis/sds.c (hiredis.c:42 includes that sds.h), which is byte-for-byte the same logic, so either way no path frees the block and then uses r->buf afterwards.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 395.8
+}

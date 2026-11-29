@@ -1,0 +1,2678 @@
+{
+ "id": "c001",
+ "subject": "gzip",
+ "free": {
+  "file": "lib/printf-parse.c",
+  "line": 619,
+  "function": "printf_parse"
+ },
+ "common_caller": {
+  "function": "vasnprintf",
+  "file": "lib/vasnprintf.c"
+ },
+ "status": "submitted",
+ "turns": 8,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 167258,
+  "completion_tokens": 25022
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 42,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     42
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 45,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     45
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 48,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     48
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 51,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     51
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 54,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     54
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 57,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     57
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 60,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     60
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 63,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     63
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 66,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     66
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 70,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     70
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 73,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     73
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 77,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     77
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 80,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     80
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 83,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     83
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 90,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     90
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 97,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     97
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 101,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     101
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 102,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     102
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 106,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     106
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 110,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     110
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 119,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     119
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 124,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     124
+    ]
+   ],
+   "id": "U22",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 127,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     127
+    ]
+   ],
+   "id": "U23",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 130,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     130
+    ]
+   ],
+   "id": "U24",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 133,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     133
+    ]
+   ],
+   "id": "U25",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 136,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     136
+    ]
+   ],
+   "id": "U26",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/printf-args.c",
+    "line": 140,
+    "function": "printf_fetchargs",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1789
+    ],
+    [
+     "printf_fetchargs",
+     "lib/printf-args.c",
+     140
+    ]
+   ],
+   "id": "U27",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free of a->arg at printf-parse.c:619 is in the `error:` block, which continues with `return -1` (line 623); likewise the free at 627 returns -1 (line 631). A successful parse (lines 611-615, `return 0`) never frees a->arg. In the common caller, vasnprintf.c:1779 tests `PRINTF_PARSE (format, &d, &a) < 0` and returns NULL at 1781 without touching `a`. Hence the call at vasnprintf.c:1789 (and the printf-args.c uses reached through it) can only execute when the parse returned 0, i.e. when a.arg was not freed. No execution reaches printf_fetchargs after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 1791,
+    "function": "vasnprintf",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1791
+    ]
+   ],
+   "id": "U28",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 1915,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1915
+    ]
+   ],
+   "id": "U29",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 1918,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1918
+    ]
+   ],
+   "id": "U30",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 1921,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1921
+    ]
+   ],
+   "id": "U31",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 1924,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1924
+    ]
+   ],
+   "id": "U32",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 1927,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1927
+    ]
+   ],
+   "id": "U33",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 1931,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1931
+    ]
+   ],
+   "id": "U34",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 4606,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     4606
+    ]
+   ],
+   "id": "U35",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 4912,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     4912
+    ]
+   ],
+   "id": "U36",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 4914,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     4914
+    ]
+   ],
+   "id": "U37",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 4918,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     4918
+    ]
+   ],
+   "id": "U38",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 4920,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     4920
+    ]
+   ],
+   "id": "U39",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5000,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5000
+    ]
+   ],
+   "id": "U40",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5006,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5006
+    ]
+   ],
+   "id": "U41",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5012,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5012
+    ]
+   ],
+   "id": "U42",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5018,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5018
+    ]
+   ],
+   "id": "U43",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5024,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5024
+    ]
+   ],
+   "id": "U44",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5030,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5030
+    ]
+   ],
+   "id": "U45",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5036,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5036
+    ]
+   ],
+   "id": "U46",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5042,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5042
+    ]
+   ],
+   "id": "U47",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5049,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5049
+    ]
+   ],
+   "id": "U48",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5055,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5055
+    ]
+   ],
+   "id": "U49",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5062,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5062
+    ]
+   ],
+   "id": "U50",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5068,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5068
+    ]
+   ],
+   "id": "U51",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5074,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5074
+    ]
+   ],
+   "id": "U52",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5081,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5081
+    ]
+   ],
+   "id": "U53",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5088,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5088
+    ]
+   ],
+   "id": "U54",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5095,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5095
+    ]
+   ],
+   "id": "U55",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5102,
+    "function": "vasnprintf",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5102
+    ]
+   ],
+   "id": "U56",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "printf-parse.c:617-623 frees a->arg (line 619) only on the `error:` path and then does `return -1`; the same holds for `out_of_memory:` at 625-631, and the success return at 611-615 frees nothing. vasnprintf.c:1779-1781 returns NULL immediately when that result is < 0, so the code after it - the CLEANUP() at 1791 and the reads of a.arg at 1915-1931, 4606, 4912-5102 - is reachable only after a successful parse, in which case a.arg was never freed (so no use after free and no double free at 1791).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5199,
+    "function": "vasnprintf",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5199
+    ]
+   ],
+   "id": "U57",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The frees at vasnprintf.c:5199, 5563, 5577 and 5588 all execute `CLEANUP ()` (free of a.arg) only on paths that immediately return (5206, 5569, 5579, 5590), and they are reached only if PRINTF_PARSE succeeded at 1779. Since the only frees of a->arg inside printf_parse are the two error returns at printf-parse.c:619/627 (both `return -1`), a.arg is still live when these CLEANUP calls happen; the failure branch at vasnprintf.c:1781 returns NULL before any of them, so these are not second frees of the block freed at printf-parse.c:619.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5563,
+    "function": "vasnprintf",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5563
+    ]
+   ],
+   "id": "U58",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The frees at vasnprintf.c:5199, 5563, 5577 and 5588 all execute `CLEANUP ()` (free of a.arg) only on paths that immediately return (5206, 5569, 5579, 5590), and they are reached only if PRINTF_PARSE succeeded at 1779. Since the only frees of a->arg inside printf_parse are the two error returns at printf-parse.c:619/627 (both `return -1`), a.arg is still live when these CLEANUP calls happen; the failure branch at vasnprintf.c:1781 returns NULL before any of them, so these are not second frees of the block freed at printf-parse.c:619.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5577,
+    "function": "vasnprintf",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5577
+    ]
+   ],
+   "id": "U59",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The frees at vasnprintf.c:5199, 5563, 5577 and 5588 all execute `CLEANUP ()` (free of a.arg) only on paths that immediately return (5206, 5569, 5579, 5590), and they are reached only if PRINTF_PARSE succeeded at 1779. Since the only frees of a->arg inside printf_parse are the two error returns at printf-parse.c:619/627 (both `return -1`), a.arg is still live when these CLEANUP calls happen; the failure branch at vasnprintf.c:1781 returns NULL before any of them, so these are not second frees of the block freed at printf-parse.c:619.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/vasnprintf.c",
+    "line": 5588,
+    "function": "vasnprintf",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "local5->struct.arguments#1*",
+   "common_caller": {
+    "function": "vasnprintf",
+    "file": "lib/vasnprintf.c"
+   },
+   "free_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     1779
+    ],
+    [
+     "printf_parse",
+     "lib/printf-parse.c",
+     619
+    ]
+   ],
+   "use_chain": [
+    [
+     "vasnprintf",
+     "lib/vasnprintf.c",
+     5588
+    ]
+   ],
+   "id": "U60",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The frees at vasnprintf.c:5199, 5563, 5577 and 5588 all execute `CLEANUP ()` (free of a.arg) only on paths that immediately return (5206, 5569, 5579, 5590), and they are reached only if PRINTF_PARSE succeeded at 1779. Since the only frees of a->arg inside printf_parse are the two error returns at printf-parse.c:619/627 (both `return -1`), a.arg is still live when these CLEANUP calls happen; the failure branch at vasnprintf.c:1781 returns NULL before any of them, so these are not second frees of the block freed at printf-parse.c:619.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 635.1
+}

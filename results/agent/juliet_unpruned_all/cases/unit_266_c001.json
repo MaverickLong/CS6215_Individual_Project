@@ -1,0 +1,185 @@
+{
+ "id": "unit_266_c001",
+ "subject": "unit_266",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 16642,
+  "completion_tokens": 1966
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The stores data[i].intOne = 1 (part_a.c:18) and data[i].intTwo = 2 (part_a.c:19) are inside the for loop at lines 16-20, which terminates before free(data) at part_a.c:23. func_2 has no loop that returns to lines 18/19 after the free, and each invocation re-mallocs data at line 12 (fresh object), so the stores can never execute on the freed block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     19
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The stores data[i].intOne = 1 (part_a.c:18) and data[i].intTwo = 2 (part_a.c:19) are inside the for loop at lines 16-20, which terminates before free(data) at part_a.c:23. func_2 has no loop that returns to lines 18/19 after the free, and each invocation re-mallocs data at line 12 (fresh object), so the stores can never execute on the freed block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     24
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     12
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "func_2 mallocs data at line 12 (exit if NULL at line 13), fills it in the loop at 16-20, then frees it at part_a.c:23. Line 24 then passes &data to func_1; func_1 (part_b.c:10) reloads the dangling pointer from *dataPtr and passes &data[0] to printStructLine (part_b.c:12), which dereferences the freed block at io.c:89. The pointer is never nulled or reassigned after the free.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_2",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(twoIntsStruct)); non-NULL (exit(-1) at line 13 otherwise)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 23,
+     "function": "func_2",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the malloc'd block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 24,
+     "function": "func_2",
+     "kind": "call",
+     "callee": "func_1",
+     "note": "func_1(&data) passes the address of the freed pointer"
+    },
+    {
+     "file": "part_b.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printStructLine",
+     "note": "data was reloaded as (*dataPtr) at line 10, still the freed pointer; &data[0] is passed"
+    },
+    {
+     "file": "io.c",
+     "line": 89,
+     "function": "printStructLine",
+     "kind": "use",
+     "callee": "",
+     "note": "structTwoIntsStruct->intOne / ->intTwo dereference the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 97.2
+}

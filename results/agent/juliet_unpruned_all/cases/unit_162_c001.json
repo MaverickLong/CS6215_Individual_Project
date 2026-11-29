@@ -1,0 +1,188 @@
+{
+ "id": "unit_162_c001",
+ "subject": "unit_162",
+ "free": {
+  "file": "part_a.c",
+  "line": 25,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 6103,
+  "completion_tokens": 1500
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 20,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     25
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     20
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The stores data[i].intOne = 1 and data[i].intTwo = 2 at part_a.c:20-21 are inside the for loop of lines 18-22, which writes the freshly malloc'ed buffer. The free at part_a.c:25 lies outside that loop, so the loop body can never execute after the free in this (single) call of func_1; there is no path from line 25 back to lines 20/21.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 21,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     25
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     21
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The stores data[i].intOne = 1 and data[i].intTwo = 2 at part_a.c:20-21 are inside the for loop of lines 18-22, which writes the freshly malloc'ed buffer. The free at part_a.c:25 lies outside that loop, so the loop body can never execute after the free in this (single) call of func_1; there is no path from line 25 back to lines 20/21.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     25
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     30
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "data is malloc'ed at part_a.c:14, freed at part_a.c:25 and never set to NULL or reallocated. Since STATIC_CONST_FIVE is the constant 5, the block at line 27 always runs and passes &data[0] to printStructLine at line 30, which dereferences the freed block at io.c:89 (structTwoIntsStruct->intOne/intTwo).",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "STATIC_CONST_FIVE==5 is constant true, so the malloc-and-free block is entered"
+    },
+    {
+     "file": "part_a.c",
+     "line": 14,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(twoIntsStruct))"
+    },
+    {
+     "file": "part_a.c",
+     "line": 25,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data); data still holds the freed address"
+    },
+    {
+     "file": "part_a.c",
+     "line": 27,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "STATIC_CONST_FIVE==5 is again true, so the second block executes"
+    },
+    {
+     "file": "part_a.c",
+     "line": 30,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printStructLine",
+     "note": "passes &data[0], the freed block"
+    },
+    {
+     "file": "io.c",
+     "line": 89,
+     "function": "printStructLine",
+     "kind": "use",
+     "callee": "",
+     "note": "dereferences structTwoIntsStruct->intOne and ->intTwo"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 101.5
+}

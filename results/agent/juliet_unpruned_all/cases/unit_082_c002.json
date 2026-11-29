@@ -1,0 +1,60 @@
+{
+ "id": "unit_082_c002",
+ "subject": "unit_082",
+ "free": {
+  "file": "part_a.c",
+  "line": 53,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5315,
+  "completion_tokens": 519
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 49,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     53
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     49
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the store at part_a.c:49 is inside the loop for(i=0;i<100;i++) spanning lines 47-50, which is executed entirely before free(data) at part_a.c:53. After the free, execution continues at the if(GLOBAL_CONST_TRUE) block at lines 55-59, whose body is just an empty statement, and the function then returns at line 60. There is no loop back to line 49 and no second call that could re-execute the store, so the store at line 49 can never follow the free; the block is only used while still allocated.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 61.2
+}

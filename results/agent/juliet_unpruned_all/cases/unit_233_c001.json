@@ -1,0 +1,180 @@
+{
+ "id": "unit_233_c001",
+ "subject": "unit_233",
+ "free": {
+  "file": "part_a.c",
+  "line": 24,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5864,
+  "completion_tokens": 927
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Lines 19-20 are stores into the buffer inside the inner loop (part_a.c:17-21), which is executed only within the single iteration of the outer loop (i<1) before the only free at part_a.c:24. After the free the outer loop exits and execution continues only with the j loop (part_a.c:26-31), which contains no store to data's elements, so lines 19/20 can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 20,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     20
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Lines 19-20 are stores into the buffer inside the inner loop (part_a.c:17-21), which is executed only within the single iteration of the outer loop (i<1) before the only free at part_a.c:24. After the free the outer loop exits and execution continues only with the j loop (part_a.c:26-31), which contains no store to data's elements, so lines 19/20 can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     29
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "data is malloc'd at part_a.c:13 and freed at part_a.c:24; afterwards, without any reassignment of data, the second loop calls printStructLine(&data[0]) at part_a.c:29, which dereferences the freed block at io.c:89 (printf of structTwoIntsStruct->intOne/intTwo).",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 13,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(...); null checked at line 14"
+    },
+    {
+     "file": "part_a.c",
+     "line": 24,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 26,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "loop j<1 runs after the free; data is never reassigned"
+    },
+    {
+     "file": "part_a.c",
+     "line": 29,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printStructLine",
+     "note": "printStructLine(&data[0]) with dangling data"
+    },
+    {
+     "file": "io.c",
+     "line": 89,
+     "function": "printStructLine",
+     "kind": "use",
+     "callee": "",
+     "note": "dereferences structTwoIntsStruct->intOne/intTwo in printf"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 49.0
+}

@@ -1,0 +1,105 @@
+{
+ "id": "c072",
+ "subject": "redis",
+ "free": {
+  "file": "src/object.c",
+  "line": 289,
+  "function": "freeHashObject"
+ },
+ "common_caller": {
+  "function": "zremrangeGenericCommand",
+  "file": "src/t_zset.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 44831,
+  "completion_tokens": 5443
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 497,
+    "function": "compareStringObjectsWithFlags",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35->struct.zlexrangespec#0*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "zremrangeGenericCommand",
+    "file": "src/t_zset.c"
+   },
+   "free_chain": [
+    [
+     "zremrangeGenericCommand",
+     "src/t_zset.c",
+     1495
+    ],
+    [
+     "zslParseLexRange",
+     "src/t_zset.c",
+     524
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "zremrangeGenericCommand",
+     "src/t_zset.c",
+     1531
+    ],
+    [
+     "zzlDeleteRangeByLex",
+     "src/t_zset.c",
+     1047
+    ],
+    [
+     "zzlFirstInLexRange",
+     "src/t_zset.c",
+     868
+    ],
+    [
+     "zzlIsInLexRange",
+     "src/t_zset.c",
+     844
+    ],
+    [
+     "compareStringObjectsForLexRange",
+     "src/t_zset.c",
+     547
+    ],
+    [
+     "compareStringObjects",
+     "src/object.c",
+     505
+    ],
+    [
+     "compareStringObjectsWithFlags",
+     "src/object.c",
+     497
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site object.c:289 (zfree(o->ptr) in freeHashObject) is only reached when decrRefCount's type switch selects case OBJ_HASH (object.c:309). In the path F1, decrRefCount is called on spec->min / spec->max of the lexrange (t_zset.c:524-525), and those objects are always OBJ_STRING: they come either from createStringObject() in zslParseLexRangeItem (t_zset.c:499 and t_zset.c:503) or from shared.minstring/shared.maxstring, which are created with createStringObject() in server.c:1445-1446. Hence decrRefCount takes case OBJ_STRING (object.c:305, freeStringObject), and freeHashObject/object.c:289 never executes, so the block that the use at object.c:497 reads (a->ptr of spec->min/spec->max, compared at t_zset.c:844-845 -> compareStringObjectsForLexRange -> compareStringObjects -> compareStringObjectsWithFlags) is never freed by that site. Moreover, even the free that actually does occur on the range-parse failure (decrRefCount of spec->min at t_zset.c:524) is immediately followed by 'return C_ERR' and the caller's 'return' at t_zset.c:1497, so control never reaches the use path starting at zzlDeleteRangeByLex (t_zset.c:1531); on the success path spec->min/max are still alive and are only released afterwards in zslFreeLexRange at the cleanup label (t_zset.c:1572). There is no loop or second invocation that could reuse the same lexrange between the free and the use.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 290.6
+}

@@ -1,0 +1,60 @@
+{
+ "id": "unit_218_c002",
+ "subject": "unit_218",
+ "free": {
+  "file": "part_a.c",
+  "line": 53,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5401,
+  "completion_tokens": 706
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 49,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     53
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     49
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The use at part_a.c:49 is the store data[i]=5LL inside the loop at lines 47-50, which lies entirely before the free(data) at line 53 within the same if-block (lines 41-54). func_2 has no loop or goto that could re-enter that block after line 53, so the store can never execute after the free in the same call. Any later call of func_2 resets data to NULL (line 40) and mallocs a fresh block (line 43) before reaching line 49, so the store would then write to the new object, not the freed one.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 40.5
+}

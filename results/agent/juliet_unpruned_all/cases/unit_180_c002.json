@@ -1,0 +1,119 @@
+{
+ "id": "unit_180_c002",
+ "subject": "unit_180",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_3",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5900,
+  "completion_tokens": 1033
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_3",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_3",
+     "part_a.c",
+     58
+    ],
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_3",
+     "part_a.c",
+     59
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "func_1 (part_a.c:19) frees the malloc'ed buffer and then returns the dangling pointer at line 20. func_3 stores this returned value in the local reversedString at line 58 and passes it unchanged to printLine at line 59. printLine's non-NULL check (io.c:13) passes because the pointer value is non-null but freed, so printf(\"%s\\n\", line) at io.c:15 dereferences released memory. No reassignment happens between the free and the use.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 54,
+     "function": "func_3",
+     "kind": "condition",
+     "callee": "",
+     "note": "globalReturnsTrueOrFalse() returns true, taking the branch that calls func_1"
+    },
+    {
+     "file": "part_a.c",
+     "line": 58,
+     "function": "func_3",
+     "kind": "call",
+     "callee": "func_1",
+     "note": "reversedString = func_1(\"text\")"
+    },
+    {
+     "file": "part_a.c",
+     "line": 19,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(reversedString) releases the block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 20,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "returns the freed pointer to the caller"
+    },
+    {
+     "file": "part_a.c",
+     "line": 59,
+     "function": "func_3",
+     "kind": "call",
+     "callee": "printLine",
+     "note": "passes the dangling pointer to printLine"
+    },
+    {
+     "file": "io.c",
+     "line": 15,
+     "function": "printLine",
+     "kind": "use",
+     "callee": "",
+     "note": "printf(\"%s\\n\", line) dereferences the freed buffer"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 371.4
+}

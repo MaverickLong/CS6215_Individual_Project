@@ -1,0 +1,60 @@
+{
+ "id": "unit_097_c002",
+ "subject": "unit_097",
+ "free": {
+  "file": "part_a.c",
+  "line": 36,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5327,
+  "completion_tokens": 523
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 32,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value2",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     36
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     32
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the else branch allocates data at part_a.c:26, fills it in the loop at part_a.c:30-33 (the store at line 32), and only then frees it at part_a.c:36. The store at line 32 is textually and control-flow-wise before the free in the same single execution of the block; there is no loop, goto or repeated call of func_1 that could run line 32 again after the free at line 36. Hence the use never executes after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 68.8
+}

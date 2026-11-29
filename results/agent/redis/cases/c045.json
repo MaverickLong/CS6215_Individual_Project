@@ -1,0 +1,191 @@
+{
+ "id": "c045",
+ "subject": "redis",
+ "free": {
+  "file": "src/networking.c",
+  "line": 939,
+  "function": "writeToClient"
+ },
+ "common_caller": {
+  "function": "writeToClient",
+  "file": "src/networking.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 38518,
+  "completion_tokens": 5433
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 66,
+    "function": "listRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "arg1->struct.client#14*->struct.list#0*",
+   "common_caller": {
+    "function": "writeToClient",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "writeToClient",
+     "src/networking.c",
+     939
+    ]
+   ],
+   "use_chain": [
+    [
+     "writeToClient",
+     "src/networking.c",
+     963
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ],
+    [
+     "listRelease",
+     "src/adlist.c",
+     66
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site networking.c:939 is listDelNode(c->reply,listFirst(c->reply)). listDelNode (adlist.c:159-172) only unlinks the given node, calls the list free method on node->value and zfree(node) at adlist.c:170; it never frees the list object passed as first argument. So the block reachable through c->reply (client field 14, the list created at networking.c:110) is not released at line 939. On the use path writeToClient:963 -> freeClient:831 -> listRelease, listRelease(c->reply) operates on a still-live list: adlist.c:63-67 read list->head/list->len/list->free of a valid list, and the list is only released afterwards at adlist.c:71. Thus no use after free of the c->reply block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 67,
+    "function": "listRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "arg1->struct.client#14*->struct.list#0*",
+   "common_caller": {
+    "function": "writeToClient",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "writeToClient",
+     "src/networking.c",
+     939
+    ]
+   ],
+   "use_chain": [
+    [
+     "writeToClient",
+     "src/networking.c",
+     963
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ],
+    [
+     "listRelease",
+     "src/adlist.c",
+     67
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free site networking.c:939 is listDelNode(c->reply,listFirst(c->reply)). listDelNode (adlist.c:159-172) only unlinks the given node, calls the list free method on node->value and zfree(node) at adlist.c:170; it never frees the list object passed as first argument. So the block reachable through c->reply (client field 14, the list created at networking.c:110) is not released at line 939. On the use path writeToClient:963 -> freeClient:831 -> listRelease, listRelease(c->reply) operates on a still-live list: adlist.c:63-67 read list->head/list->len/list->free of a valid list, and the list is only released afterwards at adlist.c:71. Thus no use after free of the c->reply block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 922,
+    "function": "writeToClient",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "arg1->struct.client#14*->struct.list#0*",
+   "common_caller": {
+    "function": "writeToClient",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "writeToClient",
+     "src/networking.c",
+     939
+    ]
+   ],
+   "use_chain": [
+    [
+     "writeToClient",
+     "src/networking.c",
+     922
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "The free at networking.c:939 listDelNode(c->reply,listFirst(c->reply)) frees the list *node* and its value object, not the list object c->reply (adlist.c:169-171). Therefore the head-of-loop load at networking.c:922 o = listNodeValue(listFirst(c->reply)) dereferences a still-live list. If the list were emptied, listFirst would simply be NULL and the loop would exit at line 908, and the freed node is a different object from the list c->reply anyway.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 927,
+    "function": "writeToClient",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "arg1->struct.client#14*->struct.list#0*",
+   "common_caller": {
+    "function": "writeToClient",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "writeToClient",
+     "src/networking.c",
+     939
+    ]
+   ],
+   "use_chain": [
+    [
+     "writeToClient",
+     "src/networking.c",
+     927
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "high",
+   "explanation": "U4 is networking.c:927's listDelNode(c->reply,listFirst(c->reply)), a second call on the same list object c->reply. Line 939 only removed and freed the previous head node, never the list itself (see listDelNode, adlist.c:159-172). Reaching line 927 again after line 939 requires clientHasPendingReplies(c) (line 908) to still be true, so c->reply is non-empty and listFirst returns the next, distinct node; hence neither the list nor the same node is freed twice. The list block is only released later at networking.c:831.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 326.6
+}

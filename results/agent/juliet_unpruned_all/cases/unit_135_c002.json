@@ -1,0 +1,97 @@
+{
+ "id": "unit_135_c002",
+ "subject": "unit_135",
+ "free": {
+  "file": "part_a.c",
+  "line": 55,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5661,
+  "completion_tokens": 601
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 50,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     55
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     50
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2, both stores (part_a.c:50 data[i].intOne=1 and part_a.c:51 data[i].intTwo=2) are inside the initialization loop for(i=0;i<100;i++) spanning lines 48-52. The only free is part_a.c:55, which lies after that loop and after the malloc block, directly inside the if(globalTrue) body. After the free the function just falls through to the dummy if(globalTrue){;} at lines 57-61 and returns; there is no loop, goto, or second call of func_2 within one call that would re-execute the loop body. Hence no execution reaches lines 50/51 after line 55, and the pointer data is never used again after it is freed.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 51,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     55
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     51
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2, both stores (part_a.c:50 data[i].intOne=1 and part_a.c:51 data[i].intTwo=2) are inside the initialization loop for(i=0;i<100;i++) spanning lines 48-52. The only free is part_a.c:55, which lies after that loop and after the malloc block, directly inside the if(globalTrue) body. After the free the function just falls through to the dummy if(globalTrue){;} at lines 57-61 and returns; there is no loop, goto, or second call of func_2 within one call that would re-execute the loop body. Hence no execution reaches lines 50/51 after line 55, and the pointer data is never used again after it is freed.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 9.9
+}

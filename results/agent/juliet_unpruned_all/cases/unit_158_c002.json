@@ -1,0 +1,60 @@
+{
+ "id": "unit_158_c002",
+ "subject": "unit_158",
+ "free": {
+  "file": "part_a.c",
+  "line": 53,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12214,
+  "completion_tokens": 858
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 49,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     53
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     49
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store data[i] = 5LL at part_a.c:49 lies in the loop at lines 47-50, which always finishes before the free at part_a.c:53 in the same call. After the free, func_2 only evaluates if(globalTrue) at line 55 and returns, without touching data. data is a local re-initialized to NULL at line 40 and freshly malloc'd at line 43 in each invocation, and func_2 is called once from func_5 (part_a.c:122) with no loop, so the store can never execute on the block freed at line 53.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 137.6
+}

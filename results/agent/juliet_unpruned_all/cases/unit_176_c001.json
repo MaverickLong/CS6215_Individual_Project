@@ -1,0 +1,97 @@
+{
+ "id": "unit_176_c001",
+ "subject": "unit_176",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5266,
+  "completion_tokens": 543
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 14,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     14
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "func_1's while(1) loop body runs exactly once: malloc at line 12, wmemset at line 14, store at line 15, free at line 17, then the unconditional break at line 18 exits the loop. There is no back edge to the loop head, so lines 14 and 15 can only execute before the free. The second while(1) loop (lines 20-25) does not touch data. Hence no execution reaches either use after the free; additionally, a hypothetical second iteration would reassign data at line 12 anyway.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "func_1's while(1) loop body runs exactly once: malloc at line 12, wmemset at line 14, store at line 15, free at line 17, then the unconditional break at line 18 exits the loop. There is no back edge to the loop head, so lines 14 and 15 can only execute before the free. The second while(1) loop (lines 20-25) does not touch data. Hence no execution reaches either use after the free; additionally, a hypothetical second iteration would reassign data at line 12 anyway.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 70.9
+}

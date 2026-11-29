@@ -1,0 +1,812 @@
+{
+ "id": "c082",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-benchmark.c",
+  "line": 742,
+  "function": "main"
+ },
+ "common_caller": {
+  "function": "main",
+  "file": "src/redis-benchmark.c"
+ },
+ "status": "submitted",
+ "turns": 9,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 178362,
+  "completion_tokens": 37597
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Same code path as U17, with the other compiled copy of sdscatlen (deps/hiredis/sds.c). main:742 frees cmd; a later loop iteration's redisFormatCommand(&cmd,\"PING\") at line 728 fails and leaves cmd untouched (hiredis.c:897-910), so cmd still points at the freed block; benchmark at 729 passes len = -1 to createClient, which calls sdscatlen(c->obuf,cmd,(size_t)-1) at line 369; sdsMakeRoomFor has no overflow check (deps/hiredis/sds.c:200-215), so the memcpy at deps/hiredis/sds.c:381 reads the freed buffer.",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 742,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "free(cmd) releases the buffer installed at line 740"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 836,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "-l sets config.loop, loop back to line 720"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 728,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "redisFormatCommand(&cmd,\"PING\") fails, *target not written -> cmd still dangling"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 729,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": "len == -1"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 468,
+     "function": "benchmark",
+     "kind": "call",
+     "callee": "createClient",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 369,
+     "function": "createClient",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": ""
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 381,
+     "function": "sdscatlen",
+     "kind": "use",
+     "callee": "",
+     "note": "memcpy reads the block freed at main:742"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 730,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Each of the frees at lines 730, 736, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820 and 832 is preceded in its own if-block by redisFormatCommand(&cmd,...) / redisFormatCommandArgv(&cmd,...) (lines 728, 734, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which stores a freshly malloc'ed buffer into cmd (deps/hiredis/hiredis.c:894) - so the later free releases a different object than the block freed at line 742. The only way cmd still holds the block freed at 742 at those sites is an allocation failure inside the formatter (hiredis.c:897-910 returns -1 without assigning *target); but then len == -1 and the intervening benchmark(title,cmd,len) call (lines 729, 735, 747, ...) reaches sdscatlen(c->obuf,cmd,(size_t)-1) at redis-benchmark.c:369, whose huge memcpy at sds.c:381 faults, so execution never continues to the free at lines 730/736/748/... Therefore the double free is not reachable; the freed block is never freed again on a path that reaches those lines.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 736,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Each of the frees at lines 730, 736, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820 and 832 is preceded in its own if-block by redisFormatCommand(&cmd,...) / redisFormatCommandArgv(&cmd,...) (lines 728, 734, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which stores a freshly malloc'ed buffer into cmd (deps/hiredis/hiredis.c:894) - so the later free releases a different object than the block freed at line 742. The only way cmd still holds the block freed at 742 at those sites is an allocation failure inside the formatter (hiredis.c:897-910 returns -1 without assigning *target); but then len == -1 and the intervening benchmark(title,cmd,len) call (lines 729, 735, 747, ...) reaches sdscatlen(c->obuf,cmd,(size_t)-1) at redis-benchmark.c:369, whose huge memcpy at sds.c:381 faults, so execution never continues to the free at lines 730/736/748/... Therefore the double free is not reachable; the freed block is never freed again on a path that reaches those lines.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 748,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Each of the frees at lines 730, 736, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820 and 832 is preceded in its own if-block by redisFormatCommand(&cmd,...) / redisFormatCommandArgv(&cmd,...) (lines 728, 734, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which stores a freshly malloc'ed buffer into cmd (deps/hiredis/hiredis.c:894) - so the later free releases a different object than the block freed at line 742. The only way cmd still holds the block freed at 742 at those sites is an allocation failure inside the formatter (hiredis.c:897-910 returns -1 without assigning *target); but then len == -1 and the intervening benchmark(title,cmd,len) call (lines 729, 735, 747, ...) reaches sdscatlen(c->obuf,cmd,(size_t)-1) at redis-benchmark.c:369, whose huge memcpy at sds.c:381 faults, so execution never continues to the free at lines 730/736/748/... Therefore the double free is not reachable; the freed block is never freed again on a path that reaches those lines.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 754,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     754
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Each of the frees at lines 730, 736, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820 and 832 is preceded in its own if-block by redisFormatCommand(&cmd,...) / redisFormatCommandArgv(&cmd,...) (lines 728, 734, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which stores a freshly malloc'ed buffer into cmd (deps/hiredis/hiredis.c:894) - so the later free releases a different object than the block freed at line 742. The only way cmd still holds the block freed at 742 at those sites is an allocation failure inside the formatter (hiredis.c:897-910 returns -1 without assigning *target); but then len == -1 and the intervening benchmark(title,cmd,len) call (lines 729, 735, 747, ...) reaches sdscatlen(c->obuf,cmd,(size_t)-1) at redis-benchmark.c:369, whose huge memcpy at sds.c:381 faults, so execution never continues to the free at lines 730/736/748/... Therefore the double free is not reachable; the freed block is never freed again on a path that reaches those lines.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 760,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Each of the frees at lines 730, 736, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820 and 832 is preceded in its own if-block by redisFormatCommand(&cmd,...) / redisFormatCommandArgv(&cmd,...) (lines 728, 734, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which stores a freshly malloc'ed buffer into cmd (deps/hiredis/hiredis.c:894) - so the later free releases a different object than the block freed at line 742. The only way cmd still holds the block freed at 742 at those sites is an allocation failure inside the formatter (hiredis.c:897-910 returns -1 without assigning *target); but then len == -1 and the intervening benchmark(title,cmd,len) call (lines 729, 735, 747, ...) reaches sdscatlen(c->obuf,cmd,(size_t)-1) at redis-benchmark.c:369, whose huge memcpy at sds.c:381 faults, so execution never continues to the free at lines 730/736/748/... Therefore the double free is not reachable; the freed block is never freed again on a path that reaches those lines.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 766,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     766
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Each of the frees at lines 730, 736, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820 and 832 is preceded in its own if-block by redisFormatCommand(&cmd,...) / redisFormatCommandArgv(&cmd,...) (lines 728, 734, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which stores a freshly malloc'ed buffer into cmd (deps/hiredis/hiredis.c:894) - so the later free releases a different object than the block freed at line 742. The only way cmd still holds the block freed at 742 at those sites is an allocation failure inside the formatter (hiredis.c:897-910 returns -1 without assigning *target); but then len == -1 and the intervening benchmark(title,cmd,len) call (lines 729, 735, 747, ...) reaches sdscatlen(c->obuf,cmd,(size_t)-1) at redis-benchmark.c:369, whose huge memcpy at sds.c:381 faults, so execution never continues to the free at lines 730/736/748/... Therefore the double free is not reachable; the freed block is never freed again on a path that reaches those lines.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 772,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Each of the frees at lines 730, 736, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820 and 832 is preceded in its own if-block by redisFormatCommand(&cmd,...) / redisFormatCommandArgv(&cmd,...) (lines 728, 734, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which stores a freshly malloc'ed buffer into cmd (deps/hiredis/hiredis.c:894) - so the later free releases a different object than the block freed at line 742. The only way cmd still holds the block freed at 742 at those sites is an allocation failure inside the formatter (hiredis.c:897-910 returns -1 without assigning *target); but then len == -1 and the intervening benchmark(title,cmd,len) call (lines 729, 735, 747, ...) reaches sdscatlen(c->obuf,cmd,(size_t)-1) at redis-benchmark.c:369, whose huge memcpy at sds.c:381 faults, so execution never continues to the free at lines 730/736/748/... Therefore the double free is not reachable; the freed block is never freed again on a path that reaches those lines.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 779,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Each of the frees at lines 730, 736, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820 and 832 is preceded in its own if-block by redisFormatCommand(&cmd,...) / redisFormatCommandArgv(&cmd,...) (lines 728, 734, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which stores a freshly malloc'ed buffer into cmd (deps/hiredis/hiredis.c:894) - so the later free releases a different object than the block freed at line 742. The only way cmd still holds the block freed at 742 at those sites is an allocation failure inside the formatter (hiredis.c:897-910 returns -1 without assigning *target); but then len == -1 and the intervening benchmark(title,cmd,len) call (lines 729, 735, 747, ...) reaches sdscatlen(c->obuf,cmd,(size_t)-1) at redis-benchmark.c:369, whose huge memcpy at sds.c:381 faults, so execution never continues to the free at lines 730/736/748/... Therefore the double free is not reachable; the freed block is never freed again on a path that reaches those lines.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 785,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     785
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Each of the frees at lines 730, 736, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820 and 832 is preceded in its own if-block by redisFormatCommand(&cmd,...) / redisFormatCommandArgv(&cmd,...) (lines 728, 734, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which stores a freshly malloc'ed buffer into cmd (deps/hiredis/hiredis.c:894) - so the later free releases a different object than the block freed at line 742. The only way cmd still holds the block freed at 742 at those sites is an allocation failure inside the formatter (hiredis.c:897-910 returns -1 without assigning *target); but then len == -1 and the intervening benchmark(title,cmd,len) call (lines 729, 735, 747, ...) reaches sdscatlen(c->obuf,cmd,(size_t)-1) at redis-benchmark.c:369, whose huge memcpy at sds.c:381 faults, so execution never continues to the free at lines 730/736/748/... Therefore the double free is not reachable; the freed block is never freed again on a path that reaches those lines.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 796,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     796
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Each of the frees at lines 730, 736, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820 and 832 is preceded in its own if-block by redisFormatCommand(&cmd,...) / redisFormatCommandArgv(&cmd,...) (lines 728, 734, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which stores a freshly malloc'ed buffer into cmd (deps/hiredis/hiredis.c:894) - so the later free releases a different object than the block freed at line 742. The only way cmd still holds the block freed at 742 at those sites is an allocation failure inside the formatter (hiredis.c:897-910 returns -1 without assigning *target); but then len == -1 and the intervening benchmark(title,cmd,len) call (lines 729, 735, 747, ...) reaches sdscatlen(c->obuf,cmd,(size_t)-1) at redis-benchmark.c:369, whose huge memcpy at sds.c:381 faults, so execution never continues to the free at lines 730/736/748/... Therefore the double free is not reachable; the freed block is never freed again on a path that reaches those lines.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 802,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Each of the frees at lines 730, 736, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820 and 832 is preceded in its own if-block by redisFormatCommand(&cmd,...) / redisFormatCommandArgv(&cmd,...) (lines 728, 734, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which stores a freshly malloc'ed buffer into cmd (deps/hiredis/hiredis.c:894) - so the later free releases a different object than the block freed at line 742. The only way cmd still holds the block freed at 742 at those sites is an allocation failure inside the formatter (hiredis.c:897-910 returns -1 without assigning *target); but then len == -1 and the intervening benchmark(title,cmd,len) call (lines 729, 735, 747, ...) reaches sdscatlen(c->obuf,cmd,(size_t)-1) at redis-benchmark.c:369, whose huge memcpy at sds.c:381 faults, so execution never continues to the free at lines 730/736/748/... Therefore the double free is not reachable; the freed block is never freed again on a path that reaches those lines.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 808,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Each of the frees at lines 730, 736, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820 and 832 is preceded in its own if-block by redisFormatCommand(&cmd,...) / redisFormatCommandArgv(&cmd,...) (lines 728, 734, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which stores a freshly malloc'ed buffer into cmd (deps/hiredis/hiredis.c:894) - so the later free releases a different object than the block freed at line 742. The only way cmd still holds the block freed at 742 at those sites is an allocation failure inside the formatter (hiredis.c:897-910 returns -1 without assigning *target); but then len == -1 and the intervening benchmark(title,cmd,len) call (lines 729, 735, 747, ...) reaches sdscatlen(c->obuf,cmd,(size_t)-1) at redis-benchmark.c:369, whose huge memcpy at sds.c:381 faults, so execution never continues to the free at lines 730/736/748/... Therefore the double free is not reachable; the freed block is never freed again on a path that reaches those lines.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 814,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Each of the frees at lines 730, 736, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820 and 832 is preceded in its own if-block by redisFormatCommand(&cmd,...) / redisFormatCommandArgv(&cmd,...) (lines 728, 734, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which stores a freshly malloc'ed buffer into cmd (deps/hiredis/hiredis.c:894) - so the later free releases a different object than the block freed at line 742. The only way cmd still holds the block freed at 742 at those sites is an allocation failure inside the formatter (hiredis.c:897-910 returns -1 without assigning *target); but then len == -1 and the intervening benchmark(title,cmd,len) call (lines 729, 735, 747, ...) reaches sdscatlen(c->obuf,cmd,(size_t)-1) at redis-benchmark.c:369, whose huge memcpy at sds.c:381 faults, so execution never continues to the free at lines 730/736/748/... Therefore the double free is not reachable; the freed block is never freed again on a path that reaches those lines.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 820,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Each of the frees at lines 730, 736, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820 and 832 is preceded in its own if-block by redisFormatCommand(&cmd,...) / redisFormatCommandArgv(&cmd,...) (lines 728, 734, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which stores a freshly malloc'ed buffer into cmd (deps/hiredis/hiredis.c:894) - so the later free releases a different object than the block freed at line 742. The only way cmd still holds the block freed at 742 at those sites is an allocation failure inside the formatter (hiredis.c:897-910 returns -1 without assigning *target); but then len == -1 and the intervening benchmark(title,cmd,len) call (lines 729, 735, 747, ...) reaches sdscatlen(c->obuf,cmd,(size_t)-1) at redis-benchmark.c:369, whose huge memcpy at sds.c:381 faults, so execution never continues to the free at lines 730/736/748/... Therefore the double free is not reachable; the freed block is never freed again on a path that reaches those lines.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 832,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "Each of the frees at lines 730, 736, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820 and 832 is preceded in its own if-block by redisFormatCommand(&cmd,...) / redisFormatCommandArgv(&cmd,...) (lines 728, 734, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818, 830), which stores a freshly malloc'ed buffer into cmd (deps/hiredis/hiredis.c:894) - so the later free releases a different object than the block freed at line 742. The only way cmd still holds the block freed at 742 at those sites is an allocation failure inside the formatter (hiredis.c:897-910 returns -1 without assigning *target); but then len == -1 and the intervening benchmark(title,cmd,len) call (lines 729, 735, 747, ...) reaches sdscatlen(c->obuf,cmd,(size_t)-1) at redis-benchmark.c:369, whose huge memcpy at sds.c:381 faults, so execution never continues to the free at lines 730/736/748/... Therefore the double free is not reachable; the freed block is never freed again on a path that reaches those lines.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     381
+    ]
+   ],
+   "id": "U17",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "main:742 free(cmd) releases the buffer built at line 740. On a looping run (-l, line 709/836) the next iteration reaches line 728 redisFormatCommand(&cmd,\"PING\"), which on an allocation failure returns -1 without storing into *target (deps/hiredis/hiredis.c:894 is only reached on success; the err label at 897-910 returns -1 and leaves *target untouched). cmd therefore still points at the block freed at 742. benchmark(\"PING_BULK\",cmd,len) at line 729 passes len = -1, so createClient(cmd,(size_t)-1,NULL) executes sdscatlen(c->obuf,cmd,(size_t)-1) at line 369: sdsMakeRoomFor wraps len+SIZE_MAX into a small size (src/sds.c:196-210, no overflow check) and succeeds, so the memcpy at src/sds.c:381 really reads the freed buffer -> use after free.",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 740,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "redisFormatCommand(&cmd,\"GET key:__rand_int__\") succeeds and installs a fresh buffer in cmd"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 742,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "free(cmd) releases that buffer; cmd is not cleared"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 836,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "config.loop is set (-l), so execution loops back to line 720"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 727,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "ping / ping_mbulk selected -> block entered"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 728,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "redisFormatCommand(&cmd,\"PING\") fails (allocation failure) and returns -1 without writing cmd (hiredis.c:897-910); cmd still holds the freed block"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 729,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": "benchmark(\"PING_BULK\",cmd,len) with len == -1"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 468,
+     "function": "benchmark",
+     "kind": "call",
+     "callee": "createClient",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 369,
+     "function": "createClient",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": "sdscatlen(c->obuf,cmd,(size_t)-1)"
+    },
+    {
+     "file": "src/sds.c",
+     "line": 381,
+     "function": "sdscatlen",
+     "kind": "use",
+     "callee": "",
+     "note": "memcpy(s+curlen,t,len) reads the buffer freed at main:742"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 793.4
+}

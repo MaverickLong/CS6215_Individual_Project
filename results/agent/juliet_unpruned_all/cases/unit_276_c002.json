@@ -1,0 +1,60 @@
+{
+ "id": "unit_276_c002",
+ "subject": "unit_276",
+ "free": {
+  "file": "part_a.c",
+  "line": 55,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12295,
+  "completion_tokens": 938
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 51,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     55
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     51
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the store at part_a.c:51 is inside the for-loop at lines 49-52, which runs immediately after the allocation at part_a.c:45 and always before the free at part_a.c:55. After the free, control only reaches the empty branch at part_a.c:57-61, which does not touch data; there is no loop back to line 51. func_2 is called only once (from func_5 at part_a.c:124), and any repeat invocation would re-assign data with a fresh malloc at part_a.c:45 before the store. Hence the use can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 89.0
+}

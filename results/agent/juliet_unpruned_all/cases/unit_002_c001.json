@@ -1,0 +1,97 @@
+{
+ "id": "unit_002_c001",
+ "subject": "unit_002",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12616,
+  "completion_tokens": 1370
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the buffer is allocated at part_a.c:11 and the stores to it are at part_a.c:15 (inside the for loop at 13-16) and part_a.c:17. The free is at part_a.c:19, after that loop, and the function immediately returns at part_a.c:20, so no control flow goes from the free back to lines 15 or 17 within a call. A later call of func_1 (its only caller is func_2 at part_a.c:34) allocates a brand-new block with malloc at part_a.c:11, so lines 15/17 in that call write to a fresh object, not to the block freed in the earlier call. Hence the uses cannot execute on the freed block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the buffer is allocated at part_a.c:11 and the stores to it are at part_a.c:15 (inside the for loop at 13-16) and part_a.c:17. The free is at part_a.c:19, after that loop, and the function immediately returns at part_a.c:20, so no control flow goes from the free back to lines 15 or 17 within a call. A later call of func_1 (its only caller is func_2 at part_a.c:34) allocates a brand-new block with malloc at part_a.c:11, so lines 15/17 in that call write to a fresh object, not to the block freed in the earlier call. Hence the uses cannot execute on the freed block.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 186.5
+}

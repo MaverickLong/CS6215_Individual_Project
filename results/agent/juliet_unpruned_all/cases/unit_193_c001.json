@@ -1,0 +1,60 @@
+{
+ "id": "unit_193_c001",
+ "subject": "unit_193",
+ "free": {
+  "file": "part_a.c",
+  "line": 25,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5211,
+  "completion_tokens": 455
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 21,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     25
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     21
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the pointer data is allocated at part_a.c:15. The store data[i] = 5 at part_a.c:21 is inside the for loop of lines 19-22, which entirely precedes the free(data) at part_a.c:25. After the free the function only executes the unconditional if(STATIC_CONST_FALSE)/else block (lines 27-36), which touches nothing, and returns; there is no back edge from line 25 to the loop at line 19-22. Hence the store at line 21 can never execute after the free, and data is not used afterwards.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 70.5
+}

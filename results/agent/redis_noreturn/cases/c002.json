@@ -1,0 +1,1430 @@
+{
+ "id": "c002",
+ "subject": "redis",
+ "free": {
+  "file": "deps/lua/src/strbuf.c",
+  "line": 113,
+  "function": "strbuf_free"
+ },
+ "common_caller": {
+  "function": "json_append_data",
+  "file": "deps/lua/src/lua_cjson.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 64093,
+  "completion_tokens": 6483
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.c",
+    "line": 145,
+    "function": "calculate_new_size",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg3",
+   "common_caller": {
+    "function": "json_append_data",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     683
+    ],
+    [
+     "json_append_array",
+     "deps/lua/src/lua_cjson.c",
+     571
+    ],
+    [
+     "strbuf_append_char",
+     "deps/lua/src/strbuf.h",
+     118
+    ],
+    [
+     "strbuf_ensure_empty_length",
+     "deps/lua/src/strbuf.h",
+     98
+    ],
+    [
+     "strbuf_resize",
+     "deps/lua/src/strbuf.c",
+     168
+    ],
+    [
+     "calculate_new_size",
+     "deps/lua/src/strbuf.c",
+     145
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only reaching call of the free site is json_cjson.c:552-553 (json_check_encode_depth), guarded by !cfg->encode_keep_buffer, and the very next statement is luaL_error (json_cjson.c:555). luaL_error -> lua_error (lapi.c:964) -> luaG_errormsg (ldebug.c:618) -> luaD_throw (ldo.c:94) longjmps/exits and never returns, so no statement after the free executes; the uses in json_append_data / json_append_array / json_append_string / json_append_number / strbuf_resize / strbuf_append_* are all on the normal path, entered only when json_check_encode_depth returns at json_cjson.c:550, i.e. when no free took place. Additionally, with encode_keep_buffer false json_encode uses the stack-local local_encode_buf (json_cjson.c:713-716) that strbuf_init marks dynamic = 0 (strbuf.c:57), so free(s) at strbuf.c:113 does not even release the struct on this path (only s->buf is freed at strbuf.c:109 and immediately set to NULL at strbuf.c:110).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.c",
+    "line": 148,
+    "function": "calculate_new_size",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg3",
+   "common_caller": {
+    "function": "json_append_data",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     683
+    ],
+    [
+     "json_append_array",
+     "deps/lua/src/lua_cjson.c",
+     571
+    ],
+    [
+     "strbuf_append_char",
+     "deps/lua/src/strbuf.h",
+     118
+    ],
+    [
+     "strbuf_ensure_empty_length",
+     "deps/lua/src/strbuf.h",
+     98
+    ],
+    [
+     "strbuf_resize",
+     "deps/lua/src/strbuf.c",
+     168
+    ],
+    [
+     "calculate_new_size",
+     "deps/lua/src/strbuf.c",
+     148
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only reaching call of the free site is json_cjson.c:552-553 (json_check_encode_depth), guarded by !cfg->encode_keep_buffer, and the very next statement is luaL_error (json_cjson.c:555). luaL_error -> lua_error (lapi.c:964) -> luaG_errormsg (ldebug.c:618) -> luaD_throw (ldo.c:94) longjmps/exits and never returns, so no statement after the free executes; the uses in json_append_data / json_append_array / json_append_string / json_append_number / strbuf_resize / strbuf_append_* are all on the normal path, entered only when json_check_encode_depth returns at json_cjson.c:550, i.e. when no free took place. Additionally, with encode_keep_buffer false json_encode uses the stack-local local_encode_buf (json_cjson.c:713-716) that strbuf_init marks dynamic = 0 (strbuf.c:57), so free(s) at strbuf.c:113 does not even release the struct on this path (only s->buf is freed at strbuf.c:109 and immediately set to NULL at strbuf.c:110).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.c",
+    "line": 149,
+    "function": "calculate_new_size",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg3",
+   "common_caller": {
+    "function": "json_append_data",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     683
+    ],
+    [
+     "json_append_array",
+     "deps/lua/src/lua_cjson.c",
+     571
+    ],
+    [
+     "strbuf_append_char",
+     "deps/lua/src/strbuf.h",
+     118
+    ],
+    [
+     "strbuf_ensure_empty_length",
+     "deps/lua/src/strbuf.h",
+     98
+    ],
+    [
+     "strbuf_resize",
+     "deps/lua/src/strbuf.c",
+     168
+    ],
+    [
+     "calculate_new_size",
+     "deps/lua/src/strbuf.c",
+     149
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only reaching call of the free site is json_cjson.c:552-553 (json_check_encode_depth), guarded by !cfg->encode_keep_buffer, and the very next statement is luaL_error (json_cjson.c:555). luaL_error -> lua_error (lapi.c:964) -> luaG_errormsg (ldebug.c:618) -> luaD_throw (ldo.c:94) longjmps/exits and never returns, so no statement after the free executes; the uses in json_append_data / json_append_array / json_append_string / json_append_number / strbuf_resize / strbuf_append_* are all on the normal path, entered only when json_check_encode_depth returns at json_cjson.c:550, i.e. when no free took place. Additionally, with encode_keep_buffer false json_encode uses the stack-local local_encode_buf (json_cjson.c:713-716) that strbuf_init marks dynamic = 0 (strbuf.c:57), so free(s) at strbuf.c:113 does not even release the struct on this path (only s->buf is freed at strbuf.c:109 and immediately set to NULL at strbuf.c:110).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.c",
+    "line": 152,
+    "function": "calculate_new_size",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg3",
+   "common_caller": {
+    "function": "json_append_data",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     683
+    ],
+    [
+     "json_append_array",
+     "deps/lua/src/lua_cjson.c",
+     571
+    ],
+    [
+     "strbuf_append_char",
+     "deps/lua/src/strbuf.h",
+     118
+    ],
+    [
+     "strbuf_ensure_empty_length",
+     "deps/lua/src/strbuf.h",
+     98
+    ],
+    [
+     "strbuf_resize",
+     "deps/lua/src/strbuf.c",
+     168
+    ],
+    [
+     "calculate_new_size",
+     "deps/lua/src/strbuf.c",
+     152
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only reaching call of the free site is json_cjson.c:552-553 (json_check_encode_depth), guarded by !cfg->encode_keep_buffer, and the very next statement is luaL_error (json_cjson.c:555). luaL_error -> lua_error (lapi.c:964) -> luaG_errormsg (ldebug.c:618) -> luaD_throw (ldo.c:94) longjmps/exits and never returns, so no statement after the free executes; the uses in json_append_data / json_append_array / json_append_string / json_append_number / strbuf_resize / strbuf_append_* are all on the normal path, entered only when json_check_encode_depth returns at json_cjson.c:550, i.e. when no free took place. Additionally, with encode_keep_buffer false json_encode uses the stack-local local_encode_buf (json_cjson.c:713-716) that strbuf_init marks dynamic = 0 (strbuf.c:57), so free(s) at strbuf.c:113 does not even release the struct on this path (only s->buf is freed at strbuf.c:109 and immediately set to NULL at strbuf.c:110).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.c",
+    "line": 155,
+    "function": "calculate_new_size",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg3",
+   "common_caller": {
+    "function": "json_append_data",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     683
+    ],
+    [
+     "json_append_array",
+     "deps/lua/src/lua_cjson.c",
+     571
+    ],
+    [
+     "strbuf_append_char",
+     "deps/lua/src/strbuf.h",
+     118
+    ],
+    [
+     "strbuf_ensure_empty_length",
+     "deps/lua/src/strbuf.h",
+     98
+    ],
+    [
+     "strbuf_resize",
+     "deps/lua/src/strbuf.c",
+     168
+    ],
+    [
+     "calculate_new_size",
+     "deps/lua/src/strbuf.c",
+     155
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only reaching call of the free site is json_cjson.c:552-553 (json_check_encode_depth), guarded by !cfg->encode_keep_buffer, and the very next statement is luaL_error (json_cjson.c:555). luaL_error -> lua_error (lapi.c:964) -> luaG_errormsg (ldebug.c:618) -> luaD_throw (ldo.c:94) longjmps/exits and never returns, so no statement after the free executes; the uses in json_append_data / json_append_array / json_append_string / json_append_number / strbuf_resize / strbuf_append_* are all on the normal path, entered only when json_check_encode_depth returns at json_cjson.c:550, i.e. when no free took place. Additionally, with encode_keep_buffer false json_encode uses the stack-local local_encode_buf (json_cjson.c:713-716) that strbuf_init marks dynamic = 0 (strbuf.c:57), so free(s) at strbuf.c:113 does not even release the struct on this path (only s->buf is freed at strbuf.c:109 and immediately set to NULL at strbuf.c:110).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.c",
+    "line": 170,
+    "function": "strbuf_resize",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg3",
+   "common_caller": {
+    "function": "json_append_data",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     683
+    ],
+    [
+     "json_append_array",
+     "deps/lua/src/lua_cjson.c",
+     571
+    ],
+    [
+     "strbuf_append_char",
+     "deps/lua/src/strbuf.h",
+     118
+    ],
+    [
+     "strbuf_ensure_empty_length",
+     "deps/lua/src/strbuf.h",
+     98
+    ],
+    [
+     "strbuf_resize",
+     "deps/lua/src/strbuf.c",
+     170
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only reaching call of the free site is json_cjson.c:552-553 (json_check_encode_depth), guarded by !cfg->encode_keep_buffer, and the very next statement is luaL_error (json_cjson.c:555). luaL_error -> lua_error (lapi.c:964) -> luaG_errormsg (ldebug.c:618) -> luaD_throw (ldo.c:94) longjmps/exits and never returns, so no statement after the free executes; the uses in json_append_data / json_append_array / json_append_string / json_append_number / strbuf_resize / strbuf_append_* are all on the normal path, entered only when json_check_encode_depth returns at json_cjson.c:550, i.e. when no free took place. Additionally, with encode_keep_buffer false json_encode uses the stack-local local_encode_buf (json_cjson.c:713-716) that strbuf_init marks dynamic = 0 (strbuf.c:57), so free(s) at strbuf.c:113 does not even release the struct on this path (only s->buf is freed at strbuf.c:109 and immediately set to NULL at strbuf.c:110).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.c",
+    "line": 172,
+    "function": "strbuf_resize",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg3",
+   "common_caller": {
+    "function": "json_append_data",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     683
+    ],
+    [
+     "json_append_array",
+     "deps/lua/src/lua_cjson.c",
+     571
+    ],
+    [
+     "strbuf_append_char",
+     "deps/lua/src/strbuf.h",
+     118
+    ],
+    [
+     "strbuf_ensure_empty_length",
+     "deps/lua/src/strbuf.h",
+     98
+    ],
+    [
+     "strbuf_resize",
+     "deps/lua/src/strbuf.c",
+     172
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only reaching call of the free site is json_cjson.c:552-553 (json_check_encode_depth), guarded by !cfg->encode_keep_buffer, and the very next statement is luaL_error (json_cjson.c:555). luaL_error -> lua_error (lapi.c:964) -> luaG_errormsg (ldebug.c:618) -> luaD_throw (ldo.c:94) longjmps/exits and never returns, so no statement after the free executes; the uses in json_append_data / json_append_array / json_append_string / json_append_number / strbuf_resize / strbuf_append_* are all on the normal path, entered only when json_check_encode_depth returns at json_cjson.c:550, i.e. when no free took place. Additionally, with encode_keep_buffer false json_encode uses the stack-local local_encode_buf (json_cjson.c:713-716) that strbuf_init marks dynamic = 0 (strbuf.c:57), so free(s) at strbuf.c:113 does not even release the struct on this path (only s->buf is freed at strbuf.c:109 and immediately set to NULL at strbuf.c:110).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.c",
+    "line": 175,
+    "function": "strbuf_resize",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg3",
+   "common_caller": {
+    "function": "json_append_data",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     683
+    ],
+    [
+     "json_append_array",
+     "deps/lua/src/lua_cjson.c",
+     571
+    ],
+    [
+     "strbuf_append_char",
+     "deps/lua/src/strbuf.h",
+     118
+    ],
+    [
+     "strbuf_ensure_empty_length",
+     "deps/lua/src/strbuf.h",
+     98
+    ],
+    [
+     "strbuf_resize",
+     "deps/lua/src/strbuf.c",
+     175
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only reaching call of the free site is json_cjson.c:552-553 (json_check_encode_depth), guarded by !cfg->encode_keep_buffer, and the very next statement is luaL_error (json_cjson.c:555). luaL_error -> lua_error (lapi.c:964) -> luaG_errormsg (ldebug.c:618) -> luaD_throw (ldo.c:94) longjmps/exits and never returns, so no statement after the free executes; the uses in json_append_data / json_append_array / json_append_string / json_append_number / strbuf_resize / strbuf_append_* are all on the normal path, entered only when json_check_encode_depth returns at json_cjson.c:550, i.e. when no free took place. Additionally, with encode_keep_buffer false json_encode uses the stack-local local_encode_buf (json_cjson.c:713-716) that strbuf_init marks dynamic = 0 (strbuf.c:57), so free(s) at strbuf.c:113 does not even release the struct on this path (only s->buf is freed at strbuf.c:109 and immediately set to NULL at strbuf.c:110).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.c",
+    "line": 176,
+    "function": "strbuf_resize",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg3",
+   "common_caller": {
+    "function": "json_append_data",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     683
+    ],
+    [
+     "json_append_array",
+     "deps/lua/src/lua_cjson.c",
+     571
+    ],
+    [
+     "strbuf_append_char",
+     "deps/lua/src/strbuf.h",
+     118
+    ],
+    [
+     "strbuf_ensure_empty_length",
+     "deps/lua/src/strbuf.h",
+     98
+    ],
+    [
+     "strbuf_resize",
+     "deps/lua/src/strbuf.c",
+     176
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only reaching call of the free site is json_cjson.c:552-553 (json_check_encode_depth), guarded by !cfg->encode_keep_buffer, and the very next statement is luaL_error (json_cjson.c:555). luaL_error -> lua_error (lapi.c:964) -> luaG_errormsg (ldebug.c:618) -> luaD_throw (ldo.c:94) longjmps/exits and never returns, so no statement after the free executes; the uses in json_append_data / json_append_array / json_append_string / json_append_number / strbuf_resize / strbuf_append_* are all on the normal path, entered only when json_check_encode_depth returns at json_cjson.c:550, i.e. when no free took place. Additionally, with encode_keep_buffer false json_encode uses the stack-local local_encode_buf (json_cjson.c:713-716) that strbuf_init marks dynamic = 0 (strbuf.c:57), so free(s) at strbuf.c:113 does not even release the struct on this path (only s->buf is freed at strbuf.c:109 and immediately set to NULL at strbuf.c:110).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.c",
+    "line": 177,
+    "function": "strbuf_resize",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg3",
+   "common_caller": {
+    "function": "json_append_data",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     683
+    ],
+    [
+     "json_append_array",
+     "deps/lua/src/lua_cjson.c",
+     571
+    ],
+    [
+     "strbuf_append_char",
+     "deps/lua/src/strbuf.h",
+     118
+    ],
+    [
+     "strbuf_ensure_empty_length",
+     "deps/lua/src/strbuf.h",
+     98
+    ],
+    [
+     "strbuf_resize",
+     "deps/lua/src/strbuf.c",
+     177
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only reaching call of the free site is json_cjson.c:552-553 (json_check_encode_depth), guarded by !cfg->encode_keep_buffer, and the very next statement is luaL_error (json_cjson.c:555). luaL_error -> lua_error (lapi.c:964) -> luaG_errormsg (ldebug.c:618) -> luaD_throw (ldo.c:94) longjmps/exits and never returns, so no statement after the free executes; the uses in json_append_data / json_append_array / json_append_string / json_append_number / strbuf_resize / strbuf_append_* are all on the normal path, entered only when json_check_encode_depth returns at json_cjson.c:550, i.e. when no free took place. Additionally, with encode_keep_buffer false json_encode uses the stack-local local_encode_buf (json_cjson.c:713-716) that strbuf_init marks dynamic = 0 (strbuf.c:57), so free(s) at strbuf.c:113 does not even release the struct on this path (only s->buf is freed at strbuf.c:109 and immediately set to NULL at strbuf.c:110).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.c",
+    "line": 179,
+    "function": "strbuf_resize",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg3",
+   "common_caller": {
+    "function": "json_append_data",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     683
+    ],
+    [
+     "json_append_array",
+     "deps/lua/src/lua_cjson.c",
+     571
+    ],
+    [
+     "strbuf_append_char",
+     "deps/lua/src/strbuf.h",
+     118
+    ],
+    [
+     "strbuf_ensure_empty_length",
+     "deps/lua/src/strbuf.h",
+     98
+    ],
+    [
+     "strbuf_resize",
+     "deps/lua/src/strbuf.c",
+     179
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only reaching call of the free site is json_cjson.c:552-553 (json_check_encode_depth), guarded by !cfg->encode_keep_buffer, and the very next statement is luaL_error (json_cjson.c:555). luaL_error -> lua_error (lapi.c:964) -> luaG_errormsg (ldebug.c:618) -> luaD_throw (ldo.c:94) longjmps/exits and never returns, so no statement after the free executes; the uses in json_append_data / json_append_array / json_append_string / json_append_number / strbuf_resize / strbuf_append_* are all on the normal path, entered only when json_check_encode_depth returns at json_cjson.c:550, i.e. when no free took place. Additionally, with encode_keep_buffer false json_encode uses the stack-local local_encode_buf (json_cjson.c:713-716) that strbuf_init marks dynamic = 0 (strbuf.c:57), so free(s) at strbuf.c:113 does not even release the struct on this path (only s->buf is freed at strbuf.c:109 and immediately set to NULL at strbuf.c:110).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.c",
+    "line": 190,
+    "function": "strbuf_append_string",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg3",
+   "common_caller": {
+    "function": "json_append_data",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     683
+    ],
+    [
+     "json_append_array",
+     "deps/lua/src/lua_cjson.c",
+     581
+    ],
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     667
+    ],
+    [
+     "json_append_string",
+     "deps/lua/src/lua_cjson.c",
+     482
+    ],
+    [
+     "strbuf_append_string",
+     "deps/lua/src/strbuf.c",
+     190
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only reaching call of the free site is json_cjson.c:552-553 (json_check_encode_depth), guarded by !cfg->encode_keep_buffer, and the very next statement is luaL_error (json_cjson.c:555). luaL_error -> lua_error (lapi.c:964) -> luaG_errormsg (ldebug.c:618) -> luaD_throw (ldo.c:94) longjmps/exits and never returns, so no statement after the free executes; the uses in json_append_data / json_append_array / json_append_string / json_append_number / strbuf_resize / strbuf_append_* are all on the normal path, entered only when json_check_encode_depth returns at json_cjson.c:550, i.e. when no free took place. Additionally, with encode_keep_buffer false json_encode uses the stack-local local_encode_buf (json_cjson.c:713-716) that strbuf_init marks dynamic = 0 (strbuf.c:57), so free(s) at strbuf.c:113 does not even release the struct on this path (only s->buf is freed at strbuf.c:109 and immediately set to NULL at strbuf.c:110).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.c",
+    "line": 194,
+    "function": "strbuf_append_string",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg3",
+   "common_caller": {
+    "function": "json_append_data",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     683
+    ],
+    [
+     "json_append_array",
+     "deps/lua/src/lua_cjson.c",
+     581
+    ],
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     667
+    ],
+    [
+     "json_append_string",
+     "deps/lua/src/lua_cjson.c",
+     482
+    ],
+    [
+     "strbuf_append_string",
+     "deps/lua/src/strbuf.c",
+     194
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only reaching call of the free site is json_cjson.c:552-553 (json_check_encode_depth), guarded by !cfg->encode_keep_buffer, and the very next statement is luaL_error (json_cjson.c:555). luaL_error -> lua_error (lapi.c:964) -> luaG_errormsg (ldebug.c:618) -> luaD_throw (ldo.c:94) longjmps/exits and never returns, so no statement after the free executes; the uses in json_append_data / json_append_array / json_append_string / json_append_number / strbuf_resize / strbuf_append_* are all on the normal path, entered only when json_check_encode_depth returns at json_cjson.c:550, i.e. when no free took place. Additionally, with encode_keep_buffer false json_encode uses the stack-local local_encode_buf (json_cjson.c:713-716) that strbuf_init marks dynamic = 0 (strbuf.c:57), so free(s) at strbuf.c:113 does not even release the struct on this path (only s->buf is freed at strbuf.c:109 and immediately set to NULL at strbuf.c:110).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.c",
+    "line": 195,
+    "function": "strbuf_append_string",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg3",
+   "common_caller": {
+    "function": "json_append_data",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     683
+    ],
+    [
+     "json_append_array",
+     "deps/lua/src/lua_cjson.c",
+     581
+    ],
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     667
+    ],
+    [
+     "json_append_string",
+     "deps/lua/src/lua_cjson.c",
+     482
+    ],
+    [
+     "strbuf_append_string",
+     "deps/lua/src/strbuf.c",
+     195
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only reaching call of the free site is json_cjson.c:552-553 (json_check_encode_depth), guarded by !cfg->encode_keep_buffer, and the very next statement is luaL_error (json_cjson.c:555). luaL_error -> lua_error (lapi.c:964) -> luaG_errormsg (ldebug.c:618) -> luaD_throw (ldo.c:94) longjmps/exits and never returns, so no statement after the free executes; the uses in json_append_data / json_append_array / json_append_string / json_append_number / strbuf_resize / strbuf_append_* are all on the normal path, entered only when json_check_encode_depth returns at json_cjson.c:550, i.e. when no free took place. Additionally, with encode_keep_buffer false json_encode uses the stack-local local_encode_buf (json_cjson.c:713-716) that strbuf_init marks dynamic = 0 (strbuf.c:57), so free(s) at strbuf.c:113 does not even release the struct on this path (only s->buf is freed at strbuf.c:109 and immediately set to NULL at strbuf.c:110).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.h",
+    "line": 92,
+    "function": "strbuf_empty_length",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg3",
+   "common_caller": {
+    "function": "json_append_data",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     683
+    ],
+    [
+     "json_append_array",
+     "deps/lua/src/lua_cjson.c",
+     571
+    ],
+    [
+     "strbuf_append_char",
+     "deps/lua/src/strbuf.h",
+     118
+    ],
+    [
+     "strbuf_ensure_empty_length",
+     "deps/lua/src/strbuf.h",
+     97
+    ],
+    [
+     "strbuf_empty_length",
+     "deps/lua/src/strbuf.h",
+     92
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only reaching call of the free site is json_cjson.c:552-553 (json_check_encode_depth), guarded by !cfg->encode_keep_buffer, and the very next statement is luaL_error (json_cjson.c:555). luaL_error -> lua_error (lapi.c:964) -> luaG_errormsg (ldebug.c:618) -> luaD_throw (ldo.c:94) longjmps/exits and never returns, so no statement after the free executes; the uses in json_append_data / json_append_array / json_append_string / json_append_number / strbuf_resize / strbuf_append_* are all on the normal path, entered only when json_check_encode_depth returns at json_cjson.c:550, i.e. when no free took place. Additionally, with encode_keep_buffer false json_encode uses the stack-local local_encode_buf (json_cjson.c:713-716) that strbuf_init marks dynamic = 0 (strbuf.c:57), so free(s) at strbuf.c:113 does not even release the struct on this path (only s->buf is freed at strbuf.c:109 and immediately set to NULL at strbuf.c:110).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.h",
+    "line": 98,
+    "function": "strbuf_ensure_empty_length",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg3",
+   "common_caller": {
+    "function": "json_append_data",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     683
+    ],
+    [
+     "json_append_array",
+     "deps/lua/src/lua_cjson.c",
+     571
+    ],
+    [
+     "strbuf_append_char",
+     "deps/lua/src/strbuf.h",
+     118
+    ],
+    [
+     "strbuf_ensure_empty_length",
+     "deps/lua/src/strbuf.h",
+     98
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only reaching call of the free site is json_cjson.c:552-553 (json_check_encode_depth), guarded by !cfg->encode_keep_buffer, and the very next statement is luaL_error (json_cjson.c:555). luaL_error -> lua_error (lapi.c:964) -> luaG_errormsg (ldebug.c:618) -> luaD_throw (ldo.c:94) longjmps/exits and never returns, so no statement after the free executes; the uses in json_append_data / json_append_array / json_append_string / json_append_number / strbuf_resize / strbuf_append_* are all on the normal path, entered only when json_check_encode_depth returns at json_cjson.c:550, i.e. when no free took place. Additionally, with encode_keep_buffer false json_encode uses the stack-local local_encode_buf (json_cjson.c:713-716) that strbuf_init marks dynamic = 0 (strbuf.c:57), so free(s) at strbuf.c:113 does not even release the struct on this path (only s->buf is freed at strbuf.c:109 and immediately set to NULL at strbuf.c:110).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.h",
+    "line": 103,
+    "function": "strbuf_empty_ptr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg3",
+   "common_caller": {
+    "function": "json_append_data",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     683
+    ],
+    [
+     "json_append_array",
+     "deps/lua/src/lua_cjson.c",
+     581
+    ],
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     670
+    ],
+    [
+     "json_append_number",
+     "deps/lua/src/lua_cjson.c",
+     614
+    ],
+    [
+     "strbuf_empty_ptr",
+     "deps/lua/src/strbuf.h",
+     103
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only reaching call of the free site is json_cjson.c:552-553 (json_check_encode_depth), guarded by !cfg->encode_keep_buffer, and the very next statement is luaL_error (json_cjson.c:555). luaL_error -> lua_error (lapi.c:964) -> luaG_errormsg (ldebug.c:618) -> luaD_throw (ldo.c:94) longjmps/exits and never returns, so no statement after the free executes; the uses in json_append_data / json_append_array / json_append_string / json_append_number / strbuf_resize / strbuf_append_* are all on the normal path, entered only when json_check_encode_depth returns at json_cjson.c:550, i.e. when no free took place. Additionally, with encode_keep_buffer false json_encode uses the stack-local local_encode_buf (json_cjson.c:713-716) that strbuf_init marks dynamic = 0 (strbuf.c:57), so free(s) at strbuf.c:113 does not even release the struct on this path (only s->buf is freed at strbuf.c:109 and immediately set to NULL at strbuf.c:110).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.h",
+    "line": 108,
+    "function": "strbuf_extend_length",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg3",
+   "common_caller": {
+    "function": "json_append_data",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     683
+    ],
+    [
+     "json_append_array",
+     "deps/lua/src/lua_cjson.c",
+     581
+    ],
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     670
+    ],
+    [
+     "json_append_number",
+     "deps/lua/src/lua_cjson.c",
+     615
+    ],
+    [
+     "strbuf_extend_length",
+     "deps/lua/src/strbuf.h",
+     108
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only reaching call of the free site is json_cjson.c:552-553 (json_check_encode_depth), guarded by !cfg->encode_keep_buffer, and the very next statement is luaL_error (json_cjson.c:555). luaL_error -> lua_error (lapi.c:964) -> luaG_errormsg (ldebug.c:618) -> luaD_throw (ldo.c:94) longjmps/exits and never returns, so no statement after the free executes; the uses in json_append_data / json_append_array / json_append_string / json_append_number / strbuf_resize / strbuf_append_* are all on the normal path, entered only when json_check_encode_depth returns at json_cjson.c:550, i.e. when no free took place. Additionally, with encode_keep_buffer false json_encode uses the stack-local local_encode_buf (json_cjson.c:713-716) that strbuf_init marks dynamic = 0 (strbuf.c:57), so free(s) at strbuf.c:113 does not even release the struct on this path (only s->buf is freed at strbuf.c:109 and immediately set to NULL at strbuf.c:110).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.h",
+    "line": 119,
+    "function": "strbuf_append_char",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg3",
+   "common_caller": {
+    "function": "json_append_data",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     683
+    ],
+    [
+     "json_append_array",
+     "deps/lua/src/lua_cjson.c",
+     571
+    ],
+    [
+     "strbuf_append_char",
+     "deps/lua/src/strbuf.h",
+     119
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only reaching call of the free site is json_cjson.c:552-553 (json_check_encode_depth), guarded by !cfg->encode_keep_buffer, and the very next statement is luaL_error (json_cjson.c:555). luaL_error -> lua_error (lapi.c:964) -> luaG_errormsg (ldebug.c:618) -> luaD_throw (ldo.c:94) longjmps/exits and never returns, so no statement after the free executes; the uses in json_append_data / json_append_array / json_append_string / json_append_number / strbuf_resize / strbuf_append_* are all on the normal path, entered only when json_check_encode_depth returns at json_cjson.c:550, i.e. when no free took place. Additionally, with encode_keep_buffer false json_encode uses the stack-local local_encode_buf (json_cjson.c:713-716) that strbuf_init marks dynamic = 0 (strbuf.c:57), so free(s) at strbuf.c:113 does not even release the struct on this path (only s->buf is freed at strbuf.c:109 and immediately set to NULL at strbuf.c:110).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.h",
+    "line": 130,
+    "function": "strbuf_append_mem",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg3",
+   "common_caller": {
+    "function": "json_append_data",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     683
+    ],
+    [
+     "json_append_array",
+     "deps/lua/src/lua_cjson.c",
+     581
+    ],
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     674
+    ],
+    [
+     "strbuf_append_mem",
+     "deps/lua/src/strbuf.h",
+     130
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only reaching call of the free site is json_cjson.c:552-553 (json_check_encode_depth), guarded by !cfg->encode_keep_buffer, and the very next statement is luaL_error (json_cjson.c:555). luaL_error -> lua_error (lapi.c:964) -> luaG_errormsg (ldebug.c:618) -> luaD_throw (ldo.c:94) longjmps/exits and never returns, so no statement after the free executes; the uses in json_append_data / json_append_array / json_append_string / json_append_number / strbuf_resize / strbuf_append_* are all on the normal path, entered only when json_check_encode_depth returns at json_cjson.c:550, i.e. when no free took place. Additionally, with encode_keep_buffer false json_encode uses the stack-local local_encode_buf (json_cjson.c:713-716) that strbuf_init marks dynamic = 0 (strbuf.c:57), so free(s) at strbuf.c:113 does not even release the struct on this path (only s->buf is freed at strbuf.c:109 and immediately set to NULL at strbuf.c:110).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/lua/src/strbuf.h",
+    "line": 131,
+    "function": "strbuf_append_mem",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg3",
+   "common_caller": {
+    "function": "json_append_data",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     680
+    ],
+    [
+     "json_check_encode_depth",
+     "deps/lua/src/lua_cjson.c",
+     553
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     683
+    ],
+    [
+     "json_append_array",
+     "deps/lua/src/lua_cjson.c",
+     581
+    ],
+    [
+     "json_append_data",
+     "deps/lua/src/lua_cjson.c",
+     674
+    ],
+    [
+     "strbuf_append_mem",
+     "deps/lua/src/strbuf.h",
+     131
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only reaching call of the free site is json_cjson.c:552-553 (json_check_encode_depth), guarded by !cfg->encode_keep_buffer, and the very next statement is luaL_error (json_cjson.c:555). luaL_error -> lua_error (lapi.c:964) -> luaG_errormsg (ldebug.c:618) -> luaD_throw (ldo.c:94) longjmps/exits and never returns, so no statement after the free executes; the uses in json_append_data / json_append_array / json_append_string / json_append_number / strbuf_resize / strbuf_append_* are all on the normal path, entered only when json_check_encode_depth returns at json_cjson.c:550, i.e. when no free took place. Additionally, with encode_keep_buffer false json_encode uses the stack-local local_encode_buf (json_cjson.c:713-716) that strbuf_init marks dynamic = 0 (strbuf.c:57), so free(s) at strbuf.c:113 does not even release the struct on this path (only s->buf is freed at strbuf.c:109 and immediately set to NULL at strbuf.c:110).",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 280.7
+}

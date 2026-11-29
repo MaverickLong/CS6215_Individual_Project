@@ -1,0 +1,135 @@
+{
+ "id": "unit_131_c001",
+ "subject": "unit_131",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5729,
+  "completion_tokens": 1118
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     18
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     9
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "part_a.c:12 allocates data, part_a.c:17 frees it and never clears the variable. part_a.c:18 calls func_1(&data); part_b.c:7 reloads the same freed pointer from the location and part_b.c:9 passes it to printLine, where io.c:13's NULL check passes (the dangling pointer is non-NULL) and io.c:15's printf dereferences the released block. The pointer is never reassigned between free and use.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_2",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 13,
+     "function": "func_2",
+     "kind": "condition",
+     "callee": "",
+     "note": "data == NULL check fails, so data is a non-null allocated block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 17,
+     "function": "func_2",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data): block released, data not set to NULL"
+    },
+    {
+     "file": "part_a.c",
+     "line": 18,
+     "function": "func_2",
+     "kind": "call",
+     "callee": "func_1",
+     "note": "pointer to the dangling variable is passed on"
+    },
+    {
+     "file": "part_b.c",
+     "line": 7,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = *dataPtr, still the freed pointer value"
+    },
+    {
+     "file": "part_b.c",
+     "line": 9,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printLine",
+     "note": ""
+    },
+    {
+     "file": "io.c",
+     "line": 13,
+     "function": "printLine",
+     "kind": "condition",
+     "callee": "",
+     "note": "line != NULL holds since the dangling pointer is not NULL"
+    },
+    {
+     "file": "io.c",
+     "line": 15,
+     "function": "printLine",
+     "kind": "use",
+     "callee": "",
+     "note": "printf(\"%s\\n\", line) dereferences the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 28.1
+}

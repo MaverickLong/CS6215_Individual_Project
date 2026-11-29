@@ -1,0 +1,60 @@
+{
+ "id": "unit_137_c002",
+ "subject": "unit_137",
+ "free": {
+  "file": "part_a.c",
+  "line": 56,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5353,
+  "completion_tokens": 476
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 52,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     56
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     52
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2, `data` is malloc'ed at part_a.c:46, then the loop at lines 50-53 stores into data[i] (the use at line 52), and only afterwards is free(data) called at line 56. The free is reached strictly after the store loop and there is no loop or repeated call that would re-execute line 52 after line 56; the code after the free (lines 58-62) only contains an empty statement. So the store at line 52 can only run before the free, never after it.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 5.8
+}

@@ -1,0 +1,196 @@
+{
+ "id": "unit_140_c001",
+ "subject": "unit_140",
+ "free": {
+  "file": "part_a.c",
+  "line": 20,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 1,
+ "usage": {
+  "prompt_tokens": 10026,
+  "completion_tokens": 2400
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     20
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 (part_a.c:17 memset) and U2 (part_a.c:18 store data[100-1]='\\0') are inside the first `if(STATIC_CONST_TRUE)` block, executed at lines 15-18 immediately after malloc. The free is at line 20, after both of them, in the same straight-line block with no loop or backward branch in func_1 (lines 13-27), so there is no execution in which the free at line 20 precedes lines 17/18.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     20
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 (part_a.c:17 memset) and U2 (part_a.c:18 store data[100-1]='\\0') are inside the first `if(STATIC_CONST_TRUE)` block, executed at lines 15-18 immediately after malloc. The free is at line 20, after both of them, in the same straight-line block with no loop or backward branch in func_1 (lines 13-27), so there is no execution in which the free at line 20 precedes lines 17/18.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     20
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     25
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "data is malloc'd at part_a.c:15, freed at part_a.c:20 and never set to NULL afterwards. The second `if(STATIC_CONST_TRUE)` at line 22 is the constant 1, so control always reaches line 25, which passes the still-dangling non-NULL pointer to printLine. printLine's `if(line != NULL)` guard at io.c:13 does not help because the freed pointer is not NULL, so printf at io.c:15 dereferences the released block.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 13,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "STATIC_CONST_TRUE == 1, first block entered"
+    },
+    {
+     "file": "part_a.c",
+     "line": 15,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(char)); non-NULL so exit(-1) on line 16 is not reached"
+    },
+    {
+     "file": "part_a.c",
+     "line": 20,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data); data is not set to NULL afterwards"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "STATIC_CONST_TRUE == 1, branch taken"
+    },
+    {
+     "file": "part_a.c",
+     "line": 25,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printLine",
+     "note": "printLine(data) with the dangling pointer"
+    },
+    {
+     "file": "io.c",
+     "line": 13,
+     "function": "printLine",
+     "kind": "condition",
+     "callee": "",
+     "note": "line != NULL holds for the freed but non-nulled pointer"
+    },
+    {
+     "file": "io.c",
+     "line": 15,
+     "function": "printLine",
+     "kind": "use",
+     "callee": "",
+     "note": "printf(\"%s\\n\", line) dereferences the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 37.5
+}

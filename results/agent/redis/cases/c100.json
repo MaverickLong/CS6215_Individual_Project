@@ -1,0 +1,197 @@
+{
+ "id": "c100",
+ "subject": "redis",
+ "free": {
+  "file": "src/replication.c",
+  "line": 1699,
+  "function": "replicationAbortSyncTransfer"
+ },
+ "common_caller": {
+  "function": "clusterReadHandler",
+  "file": "src/cluster.c"
+ },
+ "status": "submitted",
+ "turns": 8,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 146839,
+  "completion_tokens": 27770
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/replication.c",
+    "line": 1698,
+    "function": "replicationAbortSyncTransfer",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#168*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1735
+    ],
+    [
+     "cancelReplicationHandshake",
+     "src/replication.c",
+     1712
+    ],
+    [
+     "replicationAbortSyncTransfer",
+     "src/replication.c",
+     1699
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1735
+    ],
+    [
+     "cancelReplicationHandshake",
+     "src/replication.c",
+     1712
+    ],
+    [
+     "replicationAbortSyncTransfer",
+     "src/replication.c",
+     1698
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Line 1699 zfree(server.repl_transfer_tmpfile) does leave the field dangling (zfree is a plain function, src/zmalloc.h:71), but the field is always overwritten before lines 1698/1699 can run again. Within one invocation line 1698 unlink() runs strictly before the free at 1699, so a same-call use is impossible; any later call means a later invocation of replicationAbortSyncTransfer, whose only call site is replication.c:1712, guarded by 'server.repl_state == REPL_STATE_TRANSFER' (1711), and which sets repl_state = REPL_STATE_CONNECT at 1713. The only place in the tree that sets REPL_STATE_TRANSFER is replication.c:1632 in syncWithMaster, and it is followed in the same straight-line block (no call or branch in between) by replication.c:1638 'server.repl_transfer_tmpfile = zstrdup(tmpfile);'. Hence whenever lines 1698/1699 execute after the free, the location holds a freshly allocated string, not the block freed at 1699; there is no path from the free back to a use of the released block (the only remaining possibility, malloc reusing the same address, is a new live block, not a use-after-free).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/replication.c",
+    "line": 1699,
+    "function": "replicationAbortSyncTransfer",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#168*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1735
+    ],
+    [
+     "cancelReplicationHandshake",
+     "src/replication.c",
+     1712
+    ],
+    [
+     "replicationAbortSyncTransfer",
+     "src/replication.c",
+     1699
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1699
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1735
+    ],
+    [
+     "cancelReplicationHandshake",
+     "src/replication.c",
+     1712
+    ],
+    [
+     "replicationAbortSyncTransfer",
+     "src/replication.c",
+     1699
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Line 1699 zfree(server.repl_transfer_tmpfile) does leave the field dangling (zfree is a plain function, src/zmalloc.h:71), but the field is always overwritten before lines 1698/1699 can run again. Within one invocation line 1698 unlink() runs strictly before the free at 1699, so a same-call use is impossible; any later call means a later invocation of replicationAbortSyncTransfer, whose only call site is replication.c:1712, guarded by 'server.repl_state == REPL_STATE_TRANSFER' (1711), and which sets repl_state = REPL_STATE_CONNECT at 1713. The only place in the tree that sets REPL_STATE_TRANSFER is replication.c:1632 in syncWithMaster, and it is followed in the same straight-line block (no call or branch in between) by replication.c:1638 'server.repl_transfer_tmpfile = zstrdup(tmpfile);'. Hence whenever lines 1698/1699 execute after the free, the location holds a freshly allocated string, not the block freed at 1699; there is no path from the free back to a use of the released block (the only remaining possibility, malloc reusing the same address, is a new live block, not a use-after-free).",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 793.8
+}

@@ -1,0 +1,60 @@
+{
+ "id": "unit_230_c002",
+ "subject": "unit_230",
+ "free": {
+  "file": "part_a.c",
+  "line": 56,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5399,
+  "completion_tokens": 364
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 52,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     56
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     52
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the store data[i] = 5LL at part_a.c:52 is inside the for loop (lines 50-53) that fills the freshly malloc'ed buffer at line 46; the free(data) at line 56 runs only after that loop has finished. There is no loop or second call that re-enters func_2, so line 52 can never execute after line 56 \u2014 the use always precedes the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 34.8
+}

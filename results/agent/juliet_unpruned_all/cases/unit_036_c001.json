@@ -1,0 +1,97 @@
+{
+ "id": "unit_036_c001",
+ "subject": "unit_036",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5260,
+  "completion_tokens": 318
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 14,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     14
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the buffer is allocated at line 12 (null checked with exit at 13) and used at lines 14 (memset) and 15 (data[100-1]='\\0'), and only then freed at line 17. The code between the branches (lines 19-28) does nothing and never revisits the uses, and there is no loop. Therefore the uses at part_a.c:14 and part_a.c:15 can only execute before the free at part_a.c:17, never after it, so no use-after-free execution exists.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the buffer is allocated at line 12 (null checked with exit at 13) and used at lines 14 (memset) and 15 (data[100-1]='\\0'), and only then freed at line 17. The code between the branches (lines 19-28) does nothing and never revisits the uses, and there is no loop. Therefore the uses at part_a.c:14 and part_a.c:15 can only execute before the free at part_a.c:17, never after it, so no use-after-free execution exists.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 67.0
+}

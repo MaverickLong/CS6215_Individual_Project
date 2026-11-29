@@ -1,0 +1,119 @@
+{
+ "id": "unit_265_c001",
+ "subject": "unit_265",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5772,
+  "completion_tokens": 992
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     18
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     12
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "In func_2, `data` is allocated (part_a.c:12) and verified non-NULL (part_a.c:13), then freed at part_a.c:17. Immediately afterwards func_1(&data) is called (part_a.c:18) without clearing the local. func_1 loads the stale pointer from that location (part_b.c:10: `wchar_t * data = (*dataPtr);`) and passes it to printWLine (part_b.c:12). In printWLine the pointer is still non-NULL, so the NULL check at io.c:21 passes and wprintf dereferences the freed block at io.c:23. The location is never overwritten between the free and the use, so it is the same object.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 17,
+     "function": "func_2",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 18,
+     "function": "func_2",
+     "kind": "call",
+     "callee": "func_1",
+     "note": "&data passed; data still holds the freed address"
+    },
+    {
+     "file": "part_b.c",
+     "line": 10,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "stale pointer reloaded from *dataPtr; location not overwritten"
+    },
+    {
+     "file": "part_b.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printWLine",
+     "note": "stale pointer passed on"
+    },
+    {
+     "file": "io.c",
+     "line": 21,
+     "function": "printWLine",
+     "kind": "condition",
+     "callee": "",
+     "note": "line != NULL holds, so the body is entered"
+    },
+    {
+     "file": "io.c",
+     "line": 23,
+     "function": "printWLine",
+     "kind": "use",
+     "callee": "",
+     "note": "wprintf dereferences the freed wchar_t buffer"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 52.9
+}

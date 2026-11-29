@@ -1,0 +1,60 @@
+{
+ "id": "unit_150_c002",
+ "subject": "unit_150",
+ "free": {
+  "file": "part_a.c",
+  "line": 53,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5502,
+  "completion_tokens": 577
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 49,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     53
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     49
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the only store through 'data' is the initialization loop at part_a.c:47-50 (data[i] = 5, line 49), which lies inside the if(globalFive==5) block *before* the free(data) at part_a.c:53. The loop is bounded (i < 100) and there is no goto or outer loop in func_2 (part_a.c:36-60), so control reaches line 49 only before line 53; after the free the function just falls through to the empty if at line 55-59 and returns. Hence the store can never execute after the block has been released.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 388.3
+}

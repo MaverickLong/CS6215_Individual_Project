@@ -1,0 +1,122 @@
+{
+ "id": "unit_049_c001",
+ "subject": "unit_049",
+ "free": {
+  "file": "part_a.c",
+  "line": 20,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 10936,
+  "completion_tokens": 923
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 16,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     20
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     16
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 at part_a.c:16 is the store data[i] = 5 inside the loop of lines 14-17. data is non-null (checked at line 11 with exit(-1) on failure), so the loop terminates at i == 100 and line 20's free(data) is only reached afterwards. The store can therefore never execute after the free in the same call of func_1, and func_1 is the whole program (no caller re-enters it after the free).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     20
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "free(data) at part_a.c:20 releases the malloc'ed block from line 10; data is not reallocated or nulled in between, so the very next statement, printIntLine(data[0]) at line 22, loads data[0] from the freed block. Classic use after free.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 10,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(int)); non-null checked at line 11"
+    },
+    {
+     "file": "part_a.c",
+     "line": 20,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_1",
+     "kind": "use",
+     "callee": "",
+     "note": "data[0] is loaded, i.e. the freed block is dereferenced (callee printIntLine at io.c:27 receives the loaded value)"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 185.2
+}

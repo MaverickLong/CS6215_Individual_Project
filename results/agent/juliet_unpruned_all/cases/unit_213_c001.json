@@ -1,0 +1,60 @@
+{
+ "id": "unit_213_c001",
+ "subject": "unit_213",
+ "free": {
+  "file": "part_a.c",
+  "line": 42,
+  "function": "func_4"
+ },
+ "common_caller": {
+  "function": "func_4",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8423,
+  "completion_tokens": 720
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 38,
+    "function": "func_4",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_4",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     42
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     38
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_4 the store data[i] = 5L at part_a.c:38 is inside the initialization loop (lines 36-39) and runs before free(data) at part_a.c:42; that loop no longer runs after the free, and func_3 (part_b.c:13, called at part_a.c:43) never re-enters func_4, so the use cannot execute after the free. Each call of func_4 also allocates fresh memory at line 32.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 17.7
+}

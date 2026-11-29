@@ -1,0 +1,6 @@
+subject,tier1_pairs,tier2_pairs,tier2_free_sites,agent_cases,agent_kept_pairs,agent_kept_free_sites,agent_rejected_pairs,agent_unverified_pairs,agent_unresolved_pairs,reported_pairs,reported_free_sites,reported_sites_real,reported_sites_false,reported_sites_unchecked,real_sites_dropped,cred_candidate_pairs,cred_warnings,cred_bugs
+ed,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,34,2,0
+sed,1,49,5,5,41,3,8,0,0,42,4,4,0,0,0,2258,29,26
+gzip,0,223,5,5,1,1,222,0,0,1,1,1,0,0,0,382,1,1
+redis,0,1715,67,116,113,13,1602,0,0,113,13,13,0,0,6,11019,20,16
+phptrace,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,268,1,1

@@ -1,0 +1,1811 @@
+{
+ "id": "c091",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-benchmark.c",
+  "line": 802,
+  "function": "main"
+ },
+ "common_caller": {
+  "function": "main",
+  "file": "src/redis-benchmark.c"
+ },
+ "status": "submitted",
+ "turns": 8,
+ "rejections": 1,
+ "usage": {
+  "prompt_tokens": 158368,
+  "completion_tokens": 38984
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "cmd is a local (redis-benchmark.c:649). At 800 redisFormatCommand(&cmd,\"LRANGE mylist 0 99\") sets cmd=B and 802 frees B (cmd left dangling). With -l (line 529 sets config.loop) the do-while at 720/836 repeats; in the second pass line 728 redisFormatCommand(&cmd,\"PING\") can fail: hiredis.c:878 malloc / sdscatvprintf / realloc failure jumps to err (hiredis.c:897) and returns -1 WITHOUT writing *target (only store is line 894), so cmd still holds B, freed at 802. benchmark() (729 -> 468) passes it to createClient (369) which does sdscatlen(c->obuf,cmd,len) with len=-1 i.e. (size_t)-1, and sdscatlen's memcpy at sds.c:381 reads the freed block B.",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 720,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "enter do-while body, first pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 799,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "lrange/lrange_100 selected (config.tests NULL selects all)"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 800,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "succeeds, cmd = fresh block B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 802,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "free(cmd) releases B; cmd still holds B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 836,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "while(config.loop) true (-l): second pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 727,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "ping/ping_mbulk selected"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 728,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "allocation fails -> returns -1, *target not written, cmd stays B (freed)"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 729,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 468,
+     "function": "benchmark",
+     "kind": "call",
+     "callee": "createClient",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 369,
+     "function": "createClient",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": "len = (size_t)-1, cmd = freed B"
+    },
+    {
+     "file": "src/sds.c",
+     "line": 381,
+     "function": "sdscatlen",
+     "kind": "use",
+     "callee": "",
+     "note": "memcpy(s+curlen, t, SIZE_MAX) reads the freed block B"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 730,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Same root cause: free(cmd) at 802 leaves cmd pointing at the released block. In the next loop pass the re-formatting call at 728 can fail (hiredis err path, hiredis.c:897-910, never stores *target), so cmd is not overwritten and free(cmd) at 730 frees the same block a second time (the benchmark call at 729 only reads it, sdscatlen sds.c:381).",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 720,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "first loop pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 800,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "cmd = fresh block B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 802,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "B released"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 836,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "config.loop true -> second pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 727,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "ping/ping_mbulk selected"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 728,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "fails, *target untouched, cmd still B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 729,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 730,
+     "function": "main",
+     "kind": "use",
+     "callee": "",
+     "note": "free(cmd) frees B again: double free"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 736,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "free(cmd) at 802 releases cmd's block; in the next loop pass redisFormatCommand(&cmd,\"SET ...\") at 734 can fail and leave *target unwritten (hiredis.c:878-910), so free(cmd) at 736 is a second free of the same block.",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 720,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "first loop pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 800,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "cmd = fresh block B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 802,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "B released"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 836,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "config.loop true -> second pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 733,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "set selected"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 734,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "fails, cmd still B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 735,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 736,
+     "function": "main",
+     "kind": "use",
+     "callee": "",
+     "note": "double free of B"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 742,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "id": "U4",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "free(cmd) at 802 releases cmd's block; in the next loop pass redisFormatCommand at 740 can fail leaving *target unwritten, so free(cmd) at 742 double frees.",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 720,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "first loop pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 800,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "cmd = fresh block B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 802,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "B released"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 836,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "config.loop true -> second pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 739,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "get selected"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 740,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "fails, cmd still B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 741,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 742,
+     "function": "main",
+     "kind": "use",
+     "callee": "",
+     "note": "double free of B"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 748,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "id": "U5",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "free(cmd) at 802 releases cmd's block; next pass redisFormatCommand at 746 can fail leaving *target unwritten, so free(cmd) at 748 double frees.",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 720,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "first loop pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 800,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "cmd = fresh block B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 802,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "B released"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 836,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "config.loop true -> second pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 745,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "incr selected"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 746,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "fails, cmd still B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 747,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 748,
+     "function": "main",
+     "kind": "use",
+     "callee": "",
+     "note": "double free of B"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 754,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     754
+    ]
+   ],
+   "id": "U6",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "free(cmd) at 802 releases cmd's block; next pass redisFormatCommand at 752 can fail leaving *target unwritten, so free(cmd) at 754 double frees.",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 720,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "first loop pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 800,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "cmd = fresh block B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 802,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "B released"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 836,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "config.loop true -> second pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 751,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "lpush selected"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 752,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "fails, cmd still B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 753,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 754,
+     "function": "main",
+     "kind": "use",
+     "callee": "",
+     "note": "double free of B"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 760,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "id": "U7",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "free(cmd) at 802 releases cmd's block; next pass redisFormatCommand at 758 can fail leaving *target unwritten, so free(cmd) at 760 double frees.",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 720,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "first loop pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 800,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "cmd = fresh block B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 802,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "B released"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 836,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "config.loop true -> second pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 757,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "rpush selected"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 758,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "fails, cmd still B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 759,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 760,
+     "function": "main",
+     "kind": "use",
+     "callee": "",
+     "note": "double free of B"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 766,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     766
+    ]
+   ],
+   "id": "U8",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "free(cmd) at 802 releases cmd's block; next pass redisFormatCommand at 764 can fail leaving *target unwritten, so free(cmd) at 766 double frees.",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 720,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "first loop pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 800,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "cmd = fresh block B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 802,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "B released"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 836,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "config.loop true -> second pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 763,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "lpop selected"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 764,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "fails, cmd still B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 765,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 766,
+     "function": "main",
+     "kind": "use",
+     "callee": "",
+     "note": "double free of B"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 772,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "id": "U9",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "free(cmd) at 802 releases cmd's block; next pass redisFormatCommand at 770 can fail leaving *target unwritten, so free(cmd) at 772 double frees.",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 720,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "first loop pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 800,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "cmd = fresh block B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 802,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "B released"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 836,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "config.loop true -> second pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 769,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "rpop selected"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 770,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "fails, cmd still B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 771,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 772,
+     "function": "main",
+     "kind": "use",
+     "callee": "",
+     "note": "double free of B"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 779,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "id": "U10",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "free(cmd) at 802 releases cmd's block; next pass redisFormatCommand at 776 can fail leaving *target unwritten, so free(cmd) at 779 double frees.",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 720,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "first loop pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 800,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "cmd = fresh block B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 802,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "B released"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 836,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "config.loop true -> second pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 775,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "sadd selected"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 776,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "fails, cmd still B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 778,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 779,
+     "function": "main",
+     "kind": "use",
+     "callee": "",
+     "note": "double free of B"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 785,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     785
+    ]
+   ],
+   "id": "U11",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "free(cmd) at 802 releases cmd's block; next pass redisFormatCommand at 783 can fail leaving *target unwritten, so free(cmd) at 785 double frees.",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 720,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "first loop pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 800,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "cmd = fresh block B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 802,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "B released"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 836,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "config.loop true -> second pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 782,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "spop selected"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 783,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "fails, cmd still B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 784,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 785,
+     "function": "main",
+     "kind": "use",
+     "callee": "",
+     "note": "double free of B"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 796,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     796
+    ]
+   ],
+   "id": "U12",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "free(cmd) at 802 releases cmd's block; next pass redisFormatCommand at 794 can fail leaving *target unwritten, so free(cmd) at 796 double frees.",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 720,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "first loop pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 800,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "cmd = fresh block B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 802,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "B released"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 836,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "config.loop true -> second pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 788,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "lrange* selected"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 794,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "fails, cmd still B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 795,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 796,
+     "function": "main",
+     "kind": "use",
+     "callee": "",
+     "note": "double free of B"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 808,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "id": "U13",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Same iteration: cmd is set by redisFormatCommand at 800 and freed at 802 (block B), cmd still holds B. If the redisFormatCommand at 806 fails (malloc in redisvFormatCommand, hiredis.c:878, jumps to err at 897 and returns -1 without storing *target at line 894) cmd is not overwritten, so benchmark at 807 reads freed memory through sdscatlen (createClient 369 -> sds.c:381) and free(cmd) at 808 frees B a second time.",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 720,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "enter do-while body"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 799,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "lrange/lrange_100 selected"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 800,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "succeeds, cmd = block B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 802,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "free(cmd) releases B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 805,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "lrange/lrange_300 selected"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 806,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "allocation fails -> -1, *target untouched, cmd still B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 807,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 808,
+     "function": "main",
+     "kind": "use",
+     "callee": "",
+     "note": "second free of B"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 814,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "id": "U14",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "free(cmd) at 802 releases block B and cmd keeps B; if redisFormatCommand at 812 fails (hiredis error path returns -1 without writing *target, hiredis.c:878-910), free(cmd) at 814 frees B again (benchmark at 813 already reads it via sdscatlen).",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 720,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "enter do-while body"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 800,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "cmd = block B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 802,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "B released"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 811,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "lrange/lrange_500 selected"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 812,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "fails, cmd still B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 813,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 814,
+     "function": "main",
+     "kind": "use",
+     "callee": "",
+     "note": "second free of B"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 820,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "id": "U15",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "free(cmd) at 802 releases block B, cmd keeps B; a failing redisFormatCommand at 818 leaves *target unwritten, so free(cmd) at 820 double frees B.",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 720,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "enter do-while body"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 800,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "cmd = block B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 802,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "B released"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 817,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "lrange/lrange_600 selected"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 818,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "fails, cmd still B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 819,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 820,
+     "function": "main",
+     "kind": "use",
+     "callee": "",
+     "note": "second free of B"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 832,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "id": "U16",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "free(cmd) at 802 releases block B; redisFormatCommandArgv at 830 returns -1 on malloc failure (hiredis.c:953-955) without storing *target, so cmd still points to B and free(cmd) at 832 double frees it (benchmark at 831 reads it through sdscatlen).",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 720,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "enter do-while body"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 800,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "cmd = block B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 802,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "B released"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 823,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "mset selected"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 830,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommandArgv",
+     "note": "malloc fails -> -1, *target untouched, cmd still B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 831,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 832,
+     "function": "main",
+     "kind": "use",
+     "callee": "",
+     "note": "second free of B"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     381
+    ]
+   ],
+   "id": "U17",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "cmd is a local (redis-benchmark.c:649). At 800 redisFormatCommand(&cmd,\"LRANGE mylist 0 99\") sets cmd=B and 802 frees B (cmd left dangling). With -l (line 529 sets config.loop) the do-while at 720/836 repeats; in the second pass line 728 redisFormatCommand(&cmd,\"PING\") can fail: hiredis.c:878 malloc / sdscatvprintf / realloc failure jumps to err (hiredis.c:897) and returns -1 WITHOUT writing *target (only store is line 894), so cmd still holds B, freed at 802. benchmark() (729 -> 468) passes it to createClient (369) which does sdscatlen(c->obuf,cmd,len) with len=-1 i.e. (size_t)-1, and sdscatlen's memcpy at sds.c:381 reads the freed block B.",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 720,
+     "function": "main",
+     "kind": "other",
+     "callee": "",
+     "note": "enter do-while body, first pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 799,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "lrange/lrange_100 selected (config.tests NULL selects all)"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 800,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "succeeds, cmd = fresh block B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 802,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "free(cmd) releases B; cmd still holds B"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 836,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "while(config.loop) true (-l): second pass"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 727,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "ping/ping_mbulk selected"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 728,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "allocation fails -> returns -1, *target not written, cmd stays B (freed)"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 729,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 468,
+     "function": "benchmark",
+     "kind": "call",
+     "callee": "createClient",
+     "note": ""
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 369,
+     "function": "createClient",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": "len = (size_t)-1, cmd = freed B"
+    },
+    {
+     "file": "src/sds.c",
+     "line": 381,
+     "function": "sdscatlen",
+     "kind": "use",
+     "callee": "",
+     "note": "memcpy(s+curlen, t, SIZE_MAX) reads the freed block B"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 1285.3
+}

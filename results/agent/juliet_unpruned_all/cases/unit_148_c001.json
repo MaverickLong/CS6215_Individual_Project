@@ -1,0 +1,188 @@
+{
+ "id": "unit_148_c001",
+ "subject": "unit_148",
+ "free": {
+  "file": "part_a.c",
+  "line": 33,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 10258,
+  "completion_tokens": 1598
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 28,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     33
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     28
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The stores at part_a.c:28-29 are inside the for-loop i<100 (lines 26-30) that runs before the free at part_a.c:33; after the loop the free happens and control never re-enters the loop body, so lines 28/29 cannot execute after the free. A later call of func_1 would reinitialize data = NULL (line 19) and malloc a fresh block (line 22), so the stored-to pointer is never the freed block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 29,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     33
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     29
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The stores at part_a.c:28-29 are inside the for-loop i<100 (lines 26-30) that runs before the free at part_a.c:33; after the loop the free happens and control never re-enters the loop body, so lines 28/29 cannot execute after the free. A later call of func_1 would reinitialize data = NULL (line 19) and malloc a fresh block (line 22), so the stored-to pointer is never the freed block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     33
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     38
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "In func_1, data = malloc(...) at part_a.c:22 is non-NULL (exit(-1) otherwise), freed at part_a.c:33. Afterwards data is not reassigned or nulled; the second if(staticReturnsTrue()) at line 35 is taken and printStructLine(&data[0]) is called at line 38, which dereferences the freed block at io.c:89 (structTwoIntsStruct->intOne / ->intTwo).",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 20,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "staticReturnsTrue() returns 1, so the block is entered"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(twoIntsStruct)); data != NULL because line 23 exits otherwise"
+    },
+    {
+     "file": "part_a.c",
+     "line": 33,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 35,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "staticReturnsTrue() returns 1 again, second block entered; data still holds the freed pointer"
+    },
+    {
+     "file": "part_a.c",
+     "line": 38,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printStructLine",
+     "note": "printStructLine(&data[0]) with the dangling pointer"
+    },
+    {
+     "file": "io.c",
+     "line": 89,
+     "function": "printStructLine",
+     "kind": "use",
+     "callee": "",
+     "note": "structTwoIntsStruct->intOne / ->intTwo dereference the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 439.9
+}

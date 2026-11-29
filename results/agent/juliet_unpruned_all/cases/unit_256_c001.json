@@ -1,0 +1,97 @@
+{
+ "id": "unit_256_c001",
+ "subject": "unit_256",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8180,
+  "completion_tokens": 925
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed pointer is the malloc'ed block assigned to reversedString at part_a.c:11. Both uses are stores into that block: U1 at line 15 in the loop body and U2 at line 17 right after the loop. The free at line 19 comes after both, and the function then returns at line 20, so control never goes back to lines 15 or 17 in the same call (the loop at line 13 exits when j == i, before line 17/19). The only call site of func_1 is part_a.c:34, which calls it once, so a later invocation would work on a different malloc'ed block; there is no ordering in which line 15 or 17 executes after the free of the same block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed pointer is the malloc'ed block assigned to reversedString at part_a.c:11. Both uses are stores into that block: U1 at line 15 in the loop body and U2 at line 17 right after the loop. The free at line 19 comes after both, and the function then returns at line 20, so control never goes back to lines 15 or 17 in the same call (the loop at line 13 exits when j == i, before line 17/19). The only call site of func_1 is part_a.c:34, which calls it once, so a later invocation would work on a different malloc'ed block; there is no ordering in which line 15 or 17 executes after the free of the same block.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 387.8
+}

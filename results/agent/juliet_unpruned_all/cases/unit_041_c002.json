@@ -1,0 +1,97 @@
+{
+ "id": "unit_041_c002",
+ "subject": "unit_041",
+ "free": {
+  "file": "part_a.c",
+  "line": 43,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5381,
+  "completion_tokens": 466
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 40,
+    "function": "func_2",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     43
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     40
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the pointer data is allocated at line 38 and used at line 40 (memset) and line 41 (data[100-1]='\\0'), and only then freed at line 43. There is no loop or backward edge in func_2 (lines 31-50), so from the free at line 43 control simply falls through to the empty if at 45-49 and the function returns; it can never reach lines 40 or 41 again. Any later call of func_2 gets a fresh allocation in its own stack variable, a different object. Thus no feasible execution has the uses after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 41,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     43
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     41
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the pointer data is allocated at line 38 and used at line 40 (memset) and line 41 (data[100-1]='\\0'), and only then freed at line 43. There is no loop or backward edge in func_2 (lines 31-50), so from the free at line 43 control simply falls through to the empty if at 45-49 and the function returns; it can never reach lines 40 or 41 again. Any later call of func_2 gets a fresh allocation in its own stack variable, a different object. Thus no feasible execution has the uses after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 78.3
+}

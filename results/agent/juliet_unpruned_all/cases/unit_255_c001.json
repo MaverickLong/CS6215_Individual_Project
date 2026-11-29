@@ -1,0 +1,138 @@
+{
+ "id": "unit_255_c001",
+ "subject": "unit_255",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 11789,
+  "completion_tokens": 1846
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "part_a.c:18 stores into data only inside the block opened at line 10/11, before the free at part_a.c:22; data is a function-local pointer set to NULL at line 9 and freshly malloc'ed at line 12 on each call of func_1, so the store at line 18 can only run before that call's free and never after it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 27,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     27
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "globalReturnsTrue() always returns 1 (io.c:148-151), so the block at part_a.c:11-23 runs: data = malloc(...) at line 12 (the NULL check at line 13 is not taken when malloc succeeds), free(data) at line 22. Then the block at line 24 is entered again (globalReturnsTrue() == 1) and part_a.c:27 loads data[0] from the block freed at line 22. Nothing between line 22 and line 27 assigns to data, so the pointer still refers to the released block: use after free.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 10,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "globalReturnsTrue() returns 1 (io.c:148-151), so the block containing malloc/free is entered"
+    },
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "malloc succeeds and data points to a fresh 100-int block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 24,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "globalReturnsTrue() again returns 1, so the following block executes"
+    },
+    {
+     "file": "part_a.c",
+     "line": 27,
+     "function": "func_1",
+     "kind": "use",
+     "callee": "",
+     "note": "data[0] loads an int from the block freed at line 22"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 375.5
+}

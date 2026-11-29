@@ -1,0 +1,97 @@
+{
+ "id": "unit_267_c001",
+ "subject": "unit_267",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5198,
+  "completion_tokens": 612
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the buffer is allocated at part_a.c:11 and only freed at part_a.c:19, which is after the loop at lines 13-16 and after the terminating store at line 17. The stores reversedString[j] (line 15) and reversedString[i] (line 17) always execute before line 19 on every path; the free is not inside the loop, and the function returns immediately after the free (line 20), so control never comes back to lines 15/17 after the free. Hence there is no execution in which either store follows the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the buffer is allocated at part_a.c:11 and only freed at part_a.c:19, which is after the loop at lines 13-16 and after the terminating store at line 17. The stores reversedString[j] (line 15) and reversedString[i] (line 17) always execute before line 19 on every path; the free is not inside the loop, and the function returns immediately after the free (line 20), so control never comes back to lines 15/17 after the free. Hence there is no execution in which either store follows the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 47.2
+}

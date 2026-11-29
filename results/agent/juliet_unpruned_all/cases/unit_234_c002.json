@@ -1,0 +1,60 @@
+{
+ "id": "unit_234_c002",
+ "subject": "unit_234",
+ "free": {
+  "file": "part_a.c",
+  "line": 53,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5404,
+  "completion_tokens": 516
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 49,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     53
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     49
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the only store to data (line 49) is inside the initialization loop `for(i = 0; i < 100; i++)` that ends at line 51; the free of data happens afterwards at line 53. The loop is not re-entered after the free and func_2 does nothing else after line 54 (lines 55-59 only contain an empty statement). So the use at line 49 can never execute after the free at line 53.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 47.3
+}

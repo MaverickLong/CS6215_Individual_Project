@@ -1,0 +1,682 @@
+{
+ "id": "c085",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-benchmark.c",
+  "line": 760,
+  "function": "main"
+ },
+ "common_caller": {
+  "function": "main",
+  "file": "src/redis-benchmark.c"
+ },
+ "status": "submitted",
+ "turns": 11,
+ "rejections": 1,
+ "usage": {
+  "prompt_tokens": 261826,
+  "completion_tokens": 33236
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "cmd reaches sdscatlen only as the 'cmd' argument of a benchmark() call (src/redis-benchmark.c:711/729/735/741/747/753/759/765/771/778/784/795/801/807/813/819/831), and each such call is in the same if-block, after the redisFormatCommand(&cmd,...)/redisFormatCommandArgv(&cmd,...) that stores a fresh malloc'ed buffer into cmd (deps/hiredis/hiredis.c:894, :969). After the free at src/redis-benchmark.c:760 the only route to such a call is through the block entry (line 764 before 765, or the next iteration's line 728 before 729), so cmd has been overwritten with a new block and the read in sdscatlen (deps/hiredis/sds.c:381 / src/sds.c:381, memcpy of t=cmd) does not touch the block freed at line 760.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 730,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these later free(cmd) calls sits in the same if-block as the call that refills cmd: 728/730, 734/736, 740/742, 746/748, 752/754, 764/766, 770/772, 776/779, 783/785, 794/796, 800/802, 806/808, 812/814, 818/820, 830/832. redisFormatCommand/redisFormatCommandArgv store the freshly malloc'ed buffer through the first argument (deps/hiredis/hiredis.c:894 and :969 '*target = cmd;'), so whenever such a free executes, cmd in that block was just overwritten with a new block and no longer holds the buffer released at src/redis-benchmark.c:760. The uses earlier in the text (730..754) are only reachable through the loop back-edge at line 836, and re-entry always passes their own format call first (e.g. line 728 before line 730).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 736,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these later free(cmd) calls sits in the same if-block as the call that refills cmd: 728/730, 734/736, 740/742, 746/748, 752/754, 764/766, 770/772, 776/779, 783/785, 794/796, 800/802, 806/808, 812/814, 818/820, 830/832. redisFormatCommand/redisFormatCommandArgv store the freshly malloc'ed buffer through the first argument (deps/hiredis/hiredis.c:894 and :969 '*target = cmd;'), so whenever such a free executes, cmd in that block was just overwritten with a new block and no longer holds the buffer released at src/redis-benchmark.c:760. The uses earlier in the text (730..754) are only reachable through the loop back-edge at line 836, and re-entry always passes their own format call first (e.g. line 728 before line 730).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 742,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these later free(cmd) calls sits in the same if-block as the call that refills cmd: 728/730, 734/736, 740/742, 746/748, 752/754, 764/766, 770/772, 776/779, 783/785, 794/796, 800/802, 806/808, 812/814, 818/820, 830/832. redisFormatCommand/redisFormatCommandArgv store the freshly malloc'ed buffer through the first argument (deps/hiredis/hiredis.c:894 and :969 '*target = cmd;'), so whenever such a free executes, cmd in that block was just overwritten with a new block and no longer holds the buffer released at src/redis-benchmark.c:760. The uses earlier in the text (730..754) are only reachable through the loop back-edge at line 836, and re-entry always passes their own format call first (e.g. line 728 before line 730).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 748,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these later free(cmd) calls sits in the same if-block as the call that refills cmd: 728/730, 734/736, 740/742, 746/748, 752/754, 764/766, 770/772, 776/779, 783/785, 794/796, 800/802, 806/808, 812/814, 818/820, 830/832. redisFormatCommand/redisFormatCommandArgv store the freshly malloc'ed buffer through the first argument (deps/hiredis/hiredis.c:894 and :969 '*target = cmd;'), so whenever such a free executes, cmd in that block was just overwritten with a new block and no longer holds the buffer released at src/redis-benchmark.c:760. The uses earlier in the text (730..754) are only reachable through the loop back-edge at line 836, and re-entry always passes their own format call first (e.g. line 728 before line 730).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 754,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     754
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these later free(cmd) calls sits in the same if-block as the call that refills cmd: 728/730, 734/736, 740/742, 746/748, 752/754, 764/766, 770/772, 776/779, 783/785, 794/796, 800/802, 806/808, 812/814, 818/820, 830/832. redisFormatCommand/redisFormatCommandArgv store the freshly malloc'ed buffer through the first argument (deps/hiredis/hiredis.c:894 and :969 '*target = cmd;'), so whenever such a free executes, cmd in that block was just overwritten with a new block and no longer holds the buffer released at src/redis-benchmark.c:760. The uses earlier in the text (730..754) are only reachable through the loop back-edge at line 836, and re-entry always passes their own format call first (e.g. line 728 before line 730).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 766,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     766
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these later free(cmd) calls sits in the same if-block as the call that refills cmd: 728/730, 734/736, 740/742, 746/748, 752/754, 764/766, 770/772, 776/779, 783/785, 794/796, 800/802, 806/808, 812/814, 818/820, 830/832. redisFormatCommand/redisFormatCommandArgv store the freshly malloc'ed buffer through the first argument (deps/hiredis/hiredis.c:894 and :969 '*target = cmd;'), so whenever such a free executes, cmd in that block was just overwritten with a new block and no longer holds the buffer released at src/redis-benchmark.c:760. The uses earlier in the text (730..754) are only reachable through the loop back-edge at line 836, and re-entry always passes their own format call first (e.g. line 728 before line 730).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 772,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these later free(cmd) calls sits in the same if-block as the call that refills cmd: 728/730, 734/736, 740/742, 746/748, 752/754, 764/766, 770/772, 776/779, 783/785, 794/796, 800/802, 806/808, 812/814, 818/820, 830/832. redisFormatCommand/redisFormatCommandArgv store the freshly malloc'ed buffer through the first argument (deps/hiredis/hiredis.c:894 and :969 '*target = cmd;'), so whenever such a free executes, cmd in that block was just overwritten with a new block and no longer holds the buffer released at src/redis-benchmark.c:760. The uses earlier in the text (730..754) are only reachable through the loop back-edge at line 836, and re-entry always passes their own format call first (e.g. line 728 before line 730).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 779,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these later free(cmd) calls sits in the same if-block as the call that refills cmd: 728/730, 734/736, 740/742, 746/748, 752/754, 764/766, 770/772, 776/779, 783/785, 794/796, 800/802, 806/808, 812/814, 818/820, 830/832. redisFormatCommand/redisFormatCommandArgv store the freshly malloc'ed buffer through the first argument (deps/hiredis/hiredis.c:894 and :969 '*target = cmd;'), so whenever such a free executes, cmd in that block was just overwritten with a new block and no longer holds the buffer released at src/redis-benchmark.c:760. The uses earlier in the text (730..754) are only reachable through the loop back-edge at line 836, and re-entry always passes their own format call first (e.g. line 728 before line 730).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 785,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     785
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these later free(cmd) calls sits in the same if-block as the call that refills cmd: 728/730, 734/736, 740/742, 746/748, 752/754, 764/766, 770/772, 776/779, 783/785, 794/796, 800/802, 806/808, 812/814, 818/820, 830/832. redisFormatCommand/redisFormatCommandArgv store the freshly malloc'ed buffer through the first argument (deps/hiredis/hiredis.c:894 and :969 '*target = cmd;'), so whenever such a free executes, cmd in that block was just overwritten with a new block and no longer holds the buffer released at src/redis-benchmark.c:760. The uses earlier in the text (730..754) are only reachable through the loop back-edge at line 836, and re-entry always passes their own format call first (e.g. line 728 before line 730).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 796,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     796
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these later free(cmd) calls sits in the same if-block as the call that refills cmd: 728/730, 734/736, 740/742, 746/748, 752/754, 764/766, 770/772, 776/779, 783/785, 794/796, 800/802, 806/808, 812/814, 818/820, 830/832. redisFormatCommand/redisFormatCommandArgv store the freshly malloc'ed buffer through the first argument (deps/hiredis/hiredis.c:894 and :969 '*target = cmd;'), so whenever such a free executes, cmd in that block was just overwritten with a new block and no longer holds the buffer released at src/redis-benchmark.c:760. The uses earlier in the text (730..754) are only reachable through the loop back-edge at line 836, and re-entry always passes their own format call first (e.g. line 728 before line 730).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 802,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these later free(cmd) calls sits in the same if-block as the call that refills cmd: 728/730, 734/736, 740/742, 746/748, 752/754, 764/766, 770/772, 776/779, 783/785, 794/796, 800/802, 806/808, 812/814, 818/820, 830/832. redisFormatCommand/redisFormatCommandArgv store the freshly malloc'ed buffer through the first argument (deps/hiredis/hiredis.c:894 and :969 '*target = cmd;'), so whenever such a free executes, cmd in that block was just overwritten with a new block and no longer holds the buffer released at src/redis-benchmark.c:760. The uses earlier in the text (730..754) are only reachable through the loop back-edge at line 836, and re-entry always passes their own format call first (e.g. line 728 before line 730).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 808,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these later free(cmd) calls sits in the same if-block as the call that refills cmd: 728/730, 734/736, 740/742, 746/748, 752/754, 764/766, 770/772, 776/779, 783/785, 794/796, 800/802, 806/808, 812/814, 818/820, 830/832. redisFormatCommand/redisFormatCommandArgv store the freshly malloc'ed buffer through the first argument (deps/hiredis/hiredis.c:894 and :969 '*target = cmd;'), so whenever such a free executes, cmd in that block was just overwritten with a new block and no longer holds the buffer released at src/redis-benchmark.c:760. The uses earlier in the text (730..754) are only reachable through the loop back-edge at line 836, and re-entry always passes their own format call first (e.g. line 728 before line 730).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 814,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these later free(cmd) calls sits in the same if-block as the call that refills cmd: 728/730, 734/736, 740/742, 746/748, 752/754, 764/766, 770/772, 776/779, 783/785, 794/796, 800/802, 806/808, 812/814, 818/820, 830/832. redisFormatCommand/redisFormatCommandArgv store the freshly malloc'ed buffer through the first argument (deps/hiredis/hiredis.c:894 and :969 '*target = cmd;'), so whenever such a free executes, cmd in that block was just overwritten with a new block and no longer holds the buffer released at src/redis-benchmark.c:760. The uses earlier in the text (730..754) are only reachable through the loop back-edge at line 836, and re-entry always passes their own format call first (e.g. line 728 before line 730).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 820,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these later free(cmd) calls sits in the same if-block as the call that refills cmd: 728/730, 734/736, 740/742, 746/748, 752/754, 764/766, 770/772, 776/779, 783/785, 794/796, 800/802, 806/808, 812/814, 818/820, 830/832. redisFormatCommand/redisFormatCommandArgv store the freshly malloc'ed buffer through the first argument (deps/hiredis/hiredis.c:894 and :969 '*target = cmd;'), so whenever such a free executes, cmd in that block was just overwritten with a new block and no longer holds the buffer released at src/redis-benchmark.c:760. The uses earlier in the text (730..754) are only reachable through the loop back-edge at line 836, and re-entry always passes their own format call first (e.g. line 728 before line 730).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 832,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Each of these later free(cmd) calls sits in the same if-block as the call that refills cmd: 728/730, 734/736, 740/742, 746/748, 752/754, 764/766, 770/772, 776/779, 783/785, 794/796, 800/802, 806/808, 812/814, 818/820, 830/832. redisFormatCommand/redisFormatCommandArgv store the freshly malloc'ed buffer through the first argument (deps/hiredis/hiredis.c:894 and :969 '*target = cmd;'), so whenever such a free executes, cmd in that block was just overwritten with a new block and no longer holds the buffer released at src/redis-benchmark.c:760. The uses earlier in the text (730..754) are only reachable through the loop back-edge at line 836, and re-entry always passes their own format call first (e.g. line 728 before line 730).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     381
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "cmd reaches sdscatlen only as the 'cmd' argument of a benchmark() call (src/redis-benchmark.c:711/729/735/741/747/753/759/765/771/778/784/795/801/807/813/819/831), and each such call is in the same if-block, after the redisFormatCommand(&cmd,...)/redisFormatCommandArgv(&cmd,...) that stores a fresh malloc'ed buffer into cmd (deps/hiredis/hiredis.c:894, :969). After the free at src/redis-benchmark.c:760 the only route to such a call is through the block entry (line 764 before 765, or the next iteration's line 728 before 729), so cmd has been overwritten with a new block and the read in sdscatlen (deps/hiredis/sds.c:381 / src/sds.c:381, memcpy of t=cmd) does not touch the block freed at line 760.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 773.8
+}

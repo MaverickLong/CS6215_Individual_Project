@@ -1,0 +1,138 @@
+{
+ "id": "unit_226_c001",
+ "subject": "unit_226",
+ "free": {
+  "file": "part_a.c",
+  "line": 22,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8428,
+  "completion_tokens": 980
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 (part_a.c:18) stores into data[i] inside the loop at lines 16-19, which is executed before the free at part_a.c:22 in the same branch of the if at line 10. There is no loop or call that returns to line 18 after line 22, so the store can never follow the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 40,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     40
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "In the true branch of the if at part_a.c:10 the buffer is allocated at line 12, filled, and freed at line 22. The local data is not overwritten or nulled between line 22 and the second if at line 37; globalReturnsTrueOrFalse() can return true again, taking line 40, which dereferences data[0] from the already freed block.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 10,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "globalReturnsTrueOrFalse() returns true, so the branch that frees is taken"
+    },
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(...); never reassigned or set to NULL afterwards"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block; data still points at it"
+    },
+    {
+     "file": "part_a.c",
+     "line": 37,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "globalReturnsTrueOrFalse() again returns true, so the print branch is taken"
+    },
+    {
+     "file": "part_a.c",
+     "line": 40,
+     "function": "func_1",
+     "kind": "use",
+     "callee": "",
+     "note": "data[0] is loaded from the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 73.0
+}

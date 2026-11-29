@@ -1,0 +1,519 @@
+{
+ "id": "c069",
+ "subject": "redis",
+ "free": {
+  "file": "src/object.c",
+  "line": 286,
+  "function": "freeHashObject"
+ },
+ "common_caller": {
+  "function": "sinterGenericCommand",
+  "file": "src/t_set.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 56651,
+  "completion_tokens": 13414
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 344,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     344
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:860 (decrRefCount -> object.c:309 -> freeHashObject object.c:286) executes only inside the OBJ_ENCODING_INTSET branch of sinterGenericCommand (line 848), on the temporary object created at line 858 by createStringObjectFromLongLong. All uses at src/t_set.c:876 (setTypeIsMember -> t_set.c:112 -> isObjectRepresentableAsLongLong object.c:356 -> string2ll) execute only inside the mutually exclusive 'else if (encoding == OBJ_ENCODING_HT)' branch at line 865: 'encoding' is the value returned by setTypeNext (t_set.c:169), i.e. si->encoding, which is fixed once in setTypeInitIterator (t_set.c:124) from sets[0]->encoding and never changes during the iteration, so the INTSET branch (free) and the HT branch (use) can never both run in one call, not even in different loop iterations. In addition, (a) the object passed to decrRefCount at line 860 is an OBJ_STRING (object.c:103/107), so decrRefCount dispatches to freeStringObject (object.c:305) and the stated free site freeHashObject (object.c:286, OBJ_HASH case) is never reached, and (b) in the HT branch eleobj is the dict key returned by setTypeNext/dictGetKey (t_set.c:160) and is reloaded at line 845 every iteration, so the used pointer is a different, live object owned by sets[0]'s dictionary, never the temporary freed at line 860.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 349,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     349
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:860 (decrRefCount -> object.c:309 -> freeHashObject object.c:286) executes only inside the OBJ_ENCODING_INTSET branch of sinterGenericCommand (line 848), on the temporary object created at line 858 by createStringObjectFromLongLong. All uses at src/t_set.c:876 (setTypeIsMember -> t_set.c:112 -> isObjectRepresentableAsLongLong object.c:356 -> string2ll) execute only inside the mutually exclusive 'else if (encoding == OBJ_ENCODING_HT)' branch at line 865: 'encoding' is the value returned by setTypeNext (t_set.c:169), i.e. si->encoding, which is fixed once in setTypeInitIterator (t_set.c:124) from sets[0]->encoding and never changes during the iteration, so the INTSET branch (free) and the HT branch (use) can never both run in one call, not even in different loop iterations. In addition, (a) the object passed to decrRefCount at line 860 is an OBJ_STRING (object.c:103/107), so decrRefCount dispatches to freeStringObject (object.c:305) and the stated free site freeHashObject (object.c:286, OBJ_HASH case) is never reached, and (b) in the HT branch eleobj is the dict key returned by setTypeNext/dictGetKey (t_set.c:160) and is reloaded at line 845 every iteration, so the used pointer is a different, live object owned by sets[0]'s dictionary, never the temporary freed at line 860.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 359,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     359
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:860 (decrRefCount -> object.c:309 -> freeHashObject object.c:286) executes only inside the OBJ_ENCODING_INTSET branch of sinterGenericCommand (line 848), on the temporary object created at line 858 by createStringObjectFromLongLong. All uses at src/t_set.c:876 (setTypeIsMember -> t_set.c:112 -> isObjectRepresentableAsLongLong object.c:356 -> string2ll) execute only inside the mutually exclusive 'else if (encoding == OBJ_ENCODING_HT)' branch at line 865: 'encoding' is the value returned by setTypeNext (t_set.c:169), i.e. si->encoding, which is fixed once in setTypeInitIterator (t_set.c:124) from sets[0]->encoding and never changes during the iteration, so the INTSET branch (free) and the HT branch (use) can never both run in one call, not even in different loop iterations. In addition, (a) the object passed to decrRefCount at line 860 is an OBJ_STRING (object.c:103/107), so decrRefCount dispatches to freeStringObject (object.c:305) and the stated free site freeHashObject (object.c:286, OBJ_HASH case) is never reached, and (b) in the HT branch eleobj is the dict key returned by setTypeNext/dictGetKey (t_set.c:160) and is reloaded at line 845 every iteration, so the used pointer is a different, live object owned by sets[0]'s dictionary, never the temporary freed at line 860.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 360,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     360
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:860 (decrRefCount -> object.c:309 -> freeHashObject object.c:286) executes only inside the OBJ_ENCODING_INTSET branch of sinterGenericCommand (line 848), on the temporary object created at line 858 by createStringObjectFromLongLong. All uses at src/t_set.c:876 (setTypeIsMember -> t_set.c:112 -> isObjectRepresentableAsLongLong object.c:356 -> string2ll) execute only inside the mutually exclusive 'else if (encoding == OBJ_ENCODING_HT)' branch at line 865: 'encoding' is the value returned by setTypeNext (t_set.c:169), i.e. si->encoding, which is fixed once in setTypeInitIterator (t_set.c:124) from sets[0]->encoding and never changes during the iteration, so the INTSET branch (free) and the HT branch (use) can never both run in one call, not even in different loop iterations. In addition, (a) the object passed to decrRefCount at line 860 is an OBJ_STRING (object.c:103/107), so decrRefCount dispatches to freeStringObject (object.c:305) and the stated free site freeHashObject (object.c:286, OBJ_HASH case) is never reached, and (b) in the HT branch eleobj is the dict key returned by setTypeNext/dictGetKey (t_set.c:160) and is reloaded at line 845 every iteration, so the used pointer is a different, live object owned by sets[0]'s dictionary, never the temporary freed at line 860.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 362,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     362
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:860 (decrRefCount -> object.c:309 -> freeHashObject object.c:286) executes only inside the OBJ_ENCODING_INTSET branch of sinterGenericCommand (line 848), on the temporary object created at line 858 by createStringObjectFromLongLong. All uses at src/t_set.c:876 (setTypeIsMember -> t_set.c:112 -> isObjectRepresentableAsLongLong object.c:356 -> string2ll) execute only inside the mutually exclusive 'else if (encoding == OBJ_ENCODING_HT)' branch at line 865: 'encoding' is the value returned by setTypeNext (t_set.c:169), i.e. si->encoding, which is fixed once in setTypeInitIterator (t_set.c:124) from sets[0]->encoding and never changes during the iteration, so the INTSET branch (free) and the HT branch (use) can never both run in one call, not even in different loop iterations. In addition, (a) the object passed to decrRefCount at line 860 is an OBJ_STRING (object.c:103/107), so decrRefCount dispatches to freeStringObject (object.c:305) and the stated free site freeHashObject (object.c:286, OBJ_HASH case) is never reached, and (b) in the HT branch eleobj is the dict key returned by setTypeNext/dictGetKey (t_set.c:160) and is reloaded at line 845 every iteration, so the used pointer is a different, live object owned by sets[0]'s dictionary, never the temporary freed at line 860.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 369,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     369
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:860 (decrRefCount -> object.c:309 -> freeHashObject object.c:286) executes only inside the OBJ_ENCODING_INTSET branch of sinterGenericCommand (line 848), on the temporary object created at line 858 by createStringObjectFromLongLong. All uses at src/t_set.c:876 (setTypeIsMember -> t_set.c:112 -> isObjectRepresentableAsLongLong object.c:356 -> string2ll) execute only inside the mutually exclusive 'else if (encoding == OBJ_ENCODING_HT)' branch at line 865: 'encoding' is the value returned by setTypeNext (t_set.c:169), i.e. si->encoding, which is fixed once in setTypeInitIterator (t_set.c:124) from sets[0]->encoding and never changes during the iteration, so the INTSET branch (free) and the HT branch (use) can never both run in one call, not even in different loop iterations. In addition, (a) the object passed to decrRefCount at line 860 is an OBJ_STRING (object.c:103/107), so decrRefCount dispatches to freeStringObject (object.c:305) and the stated free site freeHashObject (object.c:286, OBJ_HASH case) is never reached, and (b) in the HT branch eleobj is the dict key returned by setTypeNext/dictGetKey (t_set.c:160) and is reloaded at line 845 every iteration, so the used pointer is a different, live object owned by sets[0]'s dictionary, never the temporary freed at line 860.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 374,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     374
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:860 (decrRefCount -> object.c:309 -> freeHashObject object.c:286) executes only inside the OBJ_ENCODING_INTSET branch of sinterGenericCommand (line 848), on the temporary object created at line 858 by createStringObjectFromLongLong. All uses at src/t_set.c:876 (setTypeIsMember -> t_set.c:112 -> isObjectRepresentableAsLongLong object.c:356 -> string2ll) execute only inside the mutually exclusive 'else if (encoding == OBJ_ENCODING_HT)' branch at line 865: 'encoding' is the value returned by setTypeNext (t_set.c:169), i.e. si->encoding, which is fixed once in setTypeInitIterator (t_set.c:124) from sets[0]->encoding and never changes during the iteration, so the INTSET branch (free) and the HT branch (use) can never both run in one call, not even in different loop iterations. In addition, (a) the object passed to decrRefCount at line 860 is an OBJ_STRING (object.c:103/107), so decrRefCount dispatches to freeStringObject (object.c:305) and the stated free site freeHashObject (object.c:286, OBJ_HASH case) is never reached, and (b) in the HT branch eleobj is the dict key returned by setTypeNext/dictGetKey (t_set.c:160) and is reloaded at line 845 every iteration, so the used pointer is a different, live object owned by sets[0]'s dictionary, never the temporary freed at line 860.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 376,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     376
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:860 (decrRefCount -> object.c:309 -> freeHashObject object.c:286) executes only inside the OBJ_ENCODING_INTSET branch of sinterGenericCommand (line 848), on the temporary object created at line 858 by createStringObjectFromLongLong. All uses at src/t_set.c:876 (setTypeIsMember -> t_set.c:112 -> isObjectRepresentableAsLongLong object.c:356 -> string2ll) execute only inside the mutually exclusive 'else if (encoding == OBJ_ENCODING_HT)' branch at line 865: 'encoding' is the value returned by setTypeNext (t_set.c:169), i.e. si->encoding, which is fixed once in setTypeInitIterator (t_set.c:124) from sets[0]->encoding and never changes during the iteration, so the INTSET branch (free) and the HT branch (use) can never both run in one call, not even in different loop iterations. In addition, (a) the object passed to decrRefCount at line 860 is an OBJ_STRING (object.c:103/107), so decrRefCount dispatches to freeStringObject (object.c:305) and the stated free site freeHashObject (object.c:286, OBJ_HASH case) is never reached, and (b) in the HT branch eleobj is the dict key returned by setTypeNext/dictGetKey (t_set.c:160) and is reloaded at line 845 every iteration, so the used pointer is a different, live object owned by sets[0]'s dictionary, never the temporary freed at line 860.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 370.8
+}

@@ -1,0 +1,2467 @@
+{
+ "id": "c014",
+ "subject": "redis",
+ "free": {
+  "file": "deps/hiredis/sds.c",
+  "line": 157,
+  "function": "sdsfree"
+ },
+ "common_caller": {
+  "function": "spopWithCountCommand",
+  "file": "src/t_set.c"
+ },
+ "status": "submitted",
+ "turns": 9,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 290949,
+  "completion_tokens": 45218
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 286,
+    "function": "sdsAllocPtr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     49
+    ],
+    [
+     "sdsZmallocSize",
+     "src/networking.c",
+     40
+    ],
+    [
+     "sdsAllocPtr",
+     "deps/hiredis/sds.c",
+     286
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:523 (decrRefCount -> object.c:305 freeStringObject -> object.c:239 sdsfree) destroys the sds of the random element fetched at src/t_set.c:514 and removed from `set` at src/t_set.c:522. Every use at src/t_set.c:539 is reached only after `objele` (the variable the freed sds is read from) has been overwritten: setTypeNext(si,&objele,&llele) at src/t_set.c:533 writes a dict key of `set` (t_set.c:160) or NULL (t_set.c:165), and the intset case replaces it with a brand-new object at src/t_set.c:535. Because the element freed at 523 was deleted from `set` by setTypeRemove (t_set.c:88-94) at line 522, the iterator at 533 can never return it. Therefore the o->ptr read at 539 through addReplyBulk -> addReply -> _addReplyToBuffer (networking.c:340, memcpy networking.c:225), getStringObjectSdsUsedMemory/sdsZmallocSize/sdsAllocPtr (networking.c:49 -> sds.c:286) and sdscatlen (networking.c:249 -> sds.c:381) is the sds of a different, live object; the block freed at 523 is never touched again.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     249
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:523 (decrRefCount -> object.c:305 freeStringObject -> object.c:239 sdsfree) destroys the sds of the random element fetched at src/t_set.c:514 and removed from `set` at src/t_set.c:522. Every use at src/t_set.c:539 is reached only after `objele` (the variable the freed sds is read from) has been overwritten: setTypeNext(si,&objele,&llele) at src/t_set.c:533 writes a dict key of `set` (t_set.c:160) or NULL (t_set.c:165), and the intset case replaces it with a brand-new object at src/t_set.c:535. Because the element freed at 523 was deleted from `set` by setTypeRemove (t_set.c:88-94) at line 522, the iterator at 533 can never return it. Therefore the o->ptr read at 539 through addReplyBulk -> addReply -> _addReplyToBuffer (networking.c:340, memcpy networking.c:225), getStringObjectSdsUsedMemory/sdsZmallocSize/sdsAllocPtr (networking.c:49 -> sds.c:286) and sdscatlen (networking.c:249 -> sds.c:381) is the sds of a different, live object; the block freed at 523 is never touched again.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 861,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "deps/hiredis/sds.c",
+     861
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these sites live inside _serverAssertPrintObject/serverLogObjectDebugInfo, which is reached only from getStringObjectSdsUsedMemory's serverAssertWithInfo(NULL,o,o->type == OBJ_STRING) at src/networking.c:47. serverAssertWithInfo is the macro of src/server.h:449: _serverAssertWithInfo (debug.c:624) runs only when the condition is false, followed by _exit(1). So serverLogObjectDebugInfo executes only with o->type != OBJ_STRING; but the sdscatrepr uses need o->type == OBJ_STRING (debug.c:598), and U8/U9/U11/U19-U27 need o to be a list/set/hash/zset (debug.c:605-614), while o is a member of a set, which is always an OBJ_STRING object (saddCommand src/t_set.c:287-289, setTypeConvert src/t_set.c:258). The object passed here is the live element just fetched at src/t_set.c:533/537, so the assertion never fires and these debug sites are never reached. Even if they were, o->ptr there belongs to the fresh element from line 533, not to the object freed at src/t_set.c:523.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 864,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "deps/hiredis/sds.c",
+     864
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these sites live inside _serverAssertPrintObject/serverLogObjectDebugInfo, which is reached only from getStringObjectSdsUsedMemory's serverAssertWithInfo(NULL,o,o->type == OBJ_STRING) at src/networking.c:47. serverAssertWithInfo is the macro of src/server.h:449: _serverAssertWithInfo (debug.c:624) runs only when the condition is false, followed by _exit(1). So serverLogObjectDebugInfo executes only with o->type != OBJ_STRING; but the sdscatrepr uses need o->type == OBJ_STRING (debug.c:598), and U8/U9/U11/U19-U27 need o to be a list/set/hash/zset (debug.c:605-614), while o is a member of a set, which is always an OBJ_STRING object (saddCommand src/t_set.c:287-289, setTypeConvert src/t_set.c:258). The object passed here is the live element just fetched at src/t_set.c:533/537, so the assertion never fires and these debug sites are never reached. Even if they were, o->ptr there belongs to the fresh element from line 533, not to the object freed at src/t_set.c:523.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 872,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "deps/hiredis/sds.c",
+     872
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these sites live inside _serverAssertPrintObject/serverLogObjectDebugInfo, which is reached only from getStringObjectSdsUsedMemory's serverAssertWithInfo(NULL,o,o->type == OBJ_STRING) at src/networking.c:47. serverAssertWithInfo is the macro of src/server.h:449: _serverAssertWithInfo (debug.c:624) runs only when the condition is false, followed by _exit(1). So serverLogObjectDebugInfo executes only with o->type != OBJ_STRING; but the sdscatrepr uses need o->type == OBJ_STRING (debug.c:598), and U8/U9/U11/U19-U27 need o to be a list/set/hash/zset (debug.c:605-614), while o is a member of a set, which is always an OBJ_STRING object (saddCommand src/t_set.c:287-289, setTypeConvert src/t_set.c:258). The object passed here is the live element just fetched at src/t_set.c:533/537, so the assertion never fires and these debug sites are never reached. Even if they were, o->ptr there belongs to the fresh element from line 533, not to the object freed at src/t_set.c:523.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 873,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "deps/hiredis/sds.c",
+     873
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these sites live inside _serverAssertPrintObject/serverLogObjectDebugInfo, which is reached only from getStringObjectSdsUsedMemory's serverAssertWithInfo(NULL,o,o->type == OBJ_STRING) at src/networking.c:47. serverAssertWithInfo is the macro of src/server.h:449: _serverAssertWithInfo (debug.c:624) runs only when the condition is false, followed by _exit(1). So serverLogObjectDebugInfo executes only with o->type != OBJ_STRING; but the sdscatrepr uses need o->type == OBJ_STRING (debug.c:598), and U8/U9/U11/U19-U27 need o to be a list/set/hash/zset (debug.c:605-614), while o is a member of a set, which is always an OBJ_STRING object (saddCommand src/t_set.c:287-289, setTypeConvert src/t_set.c:258). The object passed here is the live element just fetched at src/t_set.c:533/537, so the assertion never fires and these debug sites are never reached. Even if they were, o->ptr there belongs to the fresh element from line 533, not to the object freed at src/t_set.c:523.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 875,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "deps/hiredis/sds.c",
+     875
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these sites live inside _serverAssertPrintObject/serverLogObjectDebugInfo, which is reached only from getStringObjectSdsUsedMemory's serverAssertWithInfo(NULL,o,o->type == OBJ_STRING) at src/networking.c:47. serverAssertWithInfo is the macro of src/server.h:449: _serverAssertWithInfo (debug.c:624) runs only when the condition is false, followed by _exit(1). So serverLogObjectDebugInfo executes only with o->type != OBJ_STRING; but the sdscatrepr uses need o->type == OBJ_STRING (debug.c:598), and U8/U9/U11/U19-U27 need o to be a list/set/hash/zset (debug.c:605-614), while o is a member of a set, which is always an OBJ_STRING object (saddCommand src/t_set.c:287-289, setTypeConvert src/t_set.c:258). The object passed here is the live element just fetched at src/t_set.c:533/537, so the assertion never fires and these debug sites are never reached. Even if they were, o->ptr there belongs to the fresh element from line 533, not to the object freed at src/t_set.c:523.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/debug.c",
+    "line": 614,
+    "function": "serverLogObjectDebugInfo",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     614
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these sites live inside _serverAssertPrintObject/serverLogObjectDebugInfo, which is reached only from getStringObjectSdsUsedMemory's serverAssertWithInfo(NULL,o,o->type == OBJ_STRING) at src/networking.c:47. serverAssertWithInfo is the macro of src/server.h:449: _serverAssertWithInfo (debug.c:624) runs only when the condition is false, followed by _exit(1). So serverLogObjectDebugInfo executes only with o->type != OBJ_STRING; but the sdscatrepr uses need o->type == OBJ_STRING (debug.c:598), and U8/U9/U11/U19-U27 need o to be a list/set/hash/zset (debug.c:605-614), while o is a member of a set, which is always an OBJ_STRING object (saddCommand src/t_set.c:287-289, setTypeConvert src/t_set.c:258). The object passed here is the live element just fetched at src/t_set.c:533/537, so the assertion never fires and these debug sites are never reached. Even if they were, o->ptr there belongs to the fresh element from line 533, not to the object freed at src/t_set.c:523.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/intset.c",
+    "line": 276,
+    "function": "intsetLen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     608
+    ],
+    [
+     "setTypeSize",
+     "src/t_set.c",
+     233
+    ],
+    [
+     "intsetLen",
+     "src/intset.c",
+     276
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these sites live inside _serverAssertPrintObject/serverLogObjectDebugInfo, which is reached only from getStringObjectSdsUsedMemory's serverAssertWithInfo(NULL,o,o->type == OBJ_STRING) at src/networking.c:47. serverAssertWithInfo is the macro of src/server.h:449: _serverAssertWithInfo (debug.c:624) runs only when the condition is false, followed by _exit(1). So serverLogObjectDebugInfo executes only with o->type != OBJ_STRING; but the sdscatrepr uses need o->type == OBJ_STRING (debug.c:598), and U8/U9/U11/U19-U27 need o to be a list/set/hash/zset (debug.c:605-614), while o is a member of a set, which is always an OBJ_STRING object (saddCommand src/t_set.c:287-289, setTypeConvert src/t_set.c:258). The object passed here is the live element just fetched at src/t_set.c:533/537, so the assertion never fires and these debug sites are never reached. Even if they were, o->ptr there belongs to the fresh element from line 533, not to the object freed at src/t_set.c:523.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 225,
+    "function": "_addReplyToBuffer",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     340
+    ],
+    [
+     "_addReplyToBuffer",
+     "src/networking.c",
+     225
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:523 (decrRefCount -> object.c:305 freeStringObject -> object.c:239 sdsfree) destroys the sds of the random element fetched at src/t_set.c:514 and removed from `set` at src/t_set.c:522. Every use at src/t_set.c:539 is reached only after `objele` (the variable the freed sds is read from) has been overwritten: setTypeNext(si,&objele,&llele) at src/t_set.c:533 writes a dict key of `set` (t_set.c:160) or NULL (t_set.c:165), and the intset case replaces it with a brand-new object at src/t_set.c:535. Because the element freed at 523 was deleted from `set` by setTypeRemove (t_set.c:88-94) at line 522, the iterator at 533 can never return it. Therefore the o->ptr read at 539 through addReplyBulk -> addReply -> _addReplyToBuffer (networking.c:340, memcpy networking.c:225), getStringObjectSdsUsedMemory/sdsZmallocSize/sdsAllocPtr (networking.c:49 -> sds.c:286) and sdscatlen (networking.c:249 -> sds.c:381) is the sds of a different, live object; the block freed at 523 is never touched again.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 152,
+    "function": "quicklistCount",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     606
+    ],
+    [
+     "listTypeLength",
+     "src/t_list.c",
+     76
+    ],
+    [
+     "quicklistCount",
+     "src/quicklist.c",
+     152
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these sites live inside _serverAssertPrintObject/serverLogObjectDebugInfo, which is reached only from getStringObjectSdsUsedMemory's serverAssertWithInfo(NULL,o,o->type == OBJ_STRING) at src/networking.c:47. serverAssertWithInfo is the macro of src/server.h:449: _serverAssertWithInfo (debug.c:624) runs only when the condition is false, followed by _exit(1). So serverLogObjectDebugInfo executes only with o->type != OBJ_STRING; but the sdscatrepr uses need o->type == OBJ_STRING (debug.c:598), and U8/U9/U11/U19-U27 need o to be a list/set/hash/zset (debug.c:605-614), while o is a member of a set, which is always an OBJ_STRING object (saddCommand src/t_set.c:287-289, setTypeConvert src/t_set.c:258). The object passed here is the live element just fetched at src/t_set.c:533/537, so the assertion never fires and these debug sites are never reached. Even if they were, o->ptr there belongs to the fresh element from line 533, not to the object freed at src/t_set.c:523.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 286,
+    "function": "sdsAllocPtr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     49
+    ],
+    [
+     "sdsZmallocSize",
+     "src/networking.c",
+     40
+    ],
+    [
+     "sdsAllocPtr",
+     "src/sds.c",
+     286
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:523 (decrRefCount -> object.c:305 freeStringObject -> object.c:239 sdsfree) destroys the sds of the random element fetched at src/t_set.c:514 and removed from `set` at src/t_set.c:522. Every use at src/t_set.c:539 is reached only after `objele` (the variable the freed sds is read from) has been overwritten: setTypeNext(si,&objele,&llele) at src/t_set.c:533 writes a dict key of `set` (t_set.c:160) or NULL (t_set.c:165), and the intset case replaces it with a brand-new object at src/t_set.c:535. Because the element freed at 523 was deleted from `set` by setTypeRemove (t_set.c:88-94) at line 522, the iterator at 533 can never return it. Therefore the o->ptr read at 539 through addReplyBulk -> addReply -> _addReplyToBuffer (networking.c:340, memcpy networking.c:225), getStringObjectSdsUsedMemory/sdsZmallocSize/sdsAllocPtr (networking.c:49 -> sds.c:286) and sdscatlen (networking.c:249 -> sds.c:381) is the sds of a different, live object; the block freed at 523 is never touched again.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     249
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     381
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at src/t_set.c:523 (decrRefCount -> object.c:305 freeStringObject -> object.c:239 sdsfree) destroys the sds of the random element fetched at src/t_set.c:514 and removed from `set` at src/t_set.c:522. Every use at src/t_set.c:539 is reached only after `objele` (the variable the freed sds is read from) has been overwritten: setTypeNext(si,&objele,&llele) at src/t_set.c:533 writes a dict key of `set` (t_set.c:160) or NULL (t_set.c:165), and the intset case replaces it with a brand-new object at src/t_set.c:535. Because the element freed at 523 was deleted from `set` by setTypeRemove (t_set.c:88-94) at line 522, the iterator at 533 can never return it. Therefore the o->ptr read at 539 through addReplyBulk -> addReply -> _addReplyToBuffer (networking.c:340, memcpy networking.c:225), getStringObjectSdsUsedMemory/sdsZmallocSize/sdsAllocPtr (networking.c:49 -> sds.c:286) and sdscatlen (networking.c:249 -> sds.c:381) is the sds of a different, live object; the block freed at 523 is never touched again.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 861,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "src/sds.c",
+     861
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these sites live inside _serverAssertPrintObject/serverLogObjectDebugInfo, which is reached only from getStringObjectSdsUsedMemory's serverAssertWithInfo(NULL,o,o->type == OBJ_STRING) at src/networking.c:47. serverAssertWithInfo is the macro of src/server.h:449: _serverAssertWithInfo (debug.c:624) runs only when the condition is false, followed by _exit(1). So serverLogObjectDebugInfo executes only with o->type != OBJ_STRING; but the sdscatrepr uses need o->type == OBJ_STRING (debug.c:598), and U8/U9/U11/U19-U27 need o to be a list/set/hash/zset (debug.c:605-614), while o is a member of a set, which is always an OBJ_STRING object (saddCommand src/t_set.c:287-289, setTypeConvert src/t_set.c:258). The object passed here is the live element just fetched at src/t_set.c:533/537, so the assertion never fires and these debug sites are never reached. Even if they were, o->ptr there belongs to the fresh element from line 533, not to the object freed at src/t_set.c:523.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 864,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "src/sds.c",
+     864
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these sites live inside _serverAssertPrintObject/serverLogObjectDebugInfo, which is reached only from getStringObjectSdsUsedMemory's serverAssertWithInfo(NULL,o,o->type == OBJ_STRING) at src/networking.c:47. serverAssertWithInfo is the macro of src/server.h:449: _serverAssertWithInfo (debug.c:624) runs only when the condition is false, followed by _exit(1). So serverLogObjectDebugInfo executes only with o->type != OBJ_STRING; but the sdscatrepr uses need o->type == OBJ_STRING (debug.c:598), and U8/U9/U11/U19-U27 need o to be a list/set/hash/zset (debug.c:605-614), while o is a member of a set, which is always an OBJ_STRING object (saddCommand src/t_set.c:287-289, setTypeConvert src/t_set.c:258). The object passed here is the live element just fetched at src/t_set.c:533/537, so the assertion never fires and these debug sites are never reached. Even if they were, o->ptr there belongs to the fresh element from line 533, not to the object freed at src/t_set.c:523.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 872,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "src/sds.c",
+     872
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these sites live inside _serverAssertPrintObject/serverLogObjectDebugInfo, which is reached only from getStringObjectSdsUsedMemory's serverAssertWithInfo(NULL,o,o->type == OBJ_STRING) at src/networking.c:47. serverAssertWithInfo is the macro of src/server.h:449: _serverAssertWithInfo (debug.c:624) runs only when the condition is false, followed by _exit(1). So serverLogObjectDebugInfo executes only with o->type != OBJ_STRING; but the sdscatrepr uses need o->type == OBJ_STRING (debug.c:598), and U8/U9/U11/U19-U27 need o to be a list/set/hash/zset (debug.c:605-614), while o is a member of a set, which is always an OBJ_STRING object (saddCommand src/t_set.c:287-289, setTypeConvert src/t_set.c:258). The object passed here is the live element just fetched at src/t_set.c:533/537, so the assertion never fires and these debug sites are never reached. Even if they were, o->ptr there belongs to the fresh element from line 533, not to the object freed at src/t_set.c:523.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 873,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "src/sds.c",
+     873
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these sites live inside _serverAssertPrintObject/serverLogObjectDebugInfo, which is reached only from getStringObjectSdsUsedMemory's serverAssertWithInfo(NULL,o,o->type == OBJ_STRING) at src/networking.c:47. serverAssertWithInfo is the macro of src/server.h:449: _serverAssertWithInfo (debug.c:624) runs only when the condition is false, followed by _exit(1). So serverLogObjectDebugInfo executes only with o->type != OBJ_STRING; but the sdscatrepr uses need o->type == OBJ_STRING (debug.c:598), and U8/U9/U11/U19-U27 need o to be a list/set/hash/zset (debug.c:605-614), while o is a member of a set, which is always an OBJ_STRING object (saddCommand src/t_set.c:287-289, setTypeConvert src/t_set.c:258). The object passed here is the live element just fetched at src/t_set.c:533/537, so the assertion never fires and these debug sites are never reached. Even if they were, o->ptr there belongs to the fresh element from line 533, not to the object freed at src/t_set.c:523.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 875,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "src/sds.c",
+     875
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these sites live inside _serverAssertPrintObject/serverLogObjectDebugInfo, which is reached only from getStringObjectSdsUsedMemory's serverAssertWithInfo(NULL,o,o->type == OBJ_STRING) at src/networking.c:47. serverAssertWithInfo is the macro of src/server.h:449: _serverAssertWithInfo (debug.c:624) runs only when the condition is false, followed by _exit(1). So serverLogObjectDebugInfo executes only with o->type != OBJ_STRING; but the sdscatrepr uses need o->type == OBJ_STRING (debug.c:598), and U8/U9/U11/U19-U27 need o to be a list/set/hash/zset (debug.c:605-614), while o is a member of a set, which is always an OBJ_STRING object (saddCommand src/t_set.c:287-289, setTypeConvert src/t_set.c:258). The object passed here is the live element just fetched at src/t_set.c:533/537, so the assertion never fires and these debug sites are never reached. Even if they were, o->ptr there belongs to the fresh element from line 533, not to the object freed at src/t_set.c:523.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_hash.c",
+    "line": 290,
+    "function": "hashTypeLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     290
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these sites live inside _serverAssertPrintObject/serverLogObjectDebugInfo, which is reached only from getStringObjectSdsUsedMemory's serverAssertWithInfo(NULL,o,o->type == OBJ_STRING) at src/networking.c:47. serverAssertWithInfo is the macro of src/server.h:449: _serverAssertWithInfo (debug.c:624) runs only when the condition is false, followed by _exit(1). So serverLogObjectDebugInfo executes only with o->type != OBJ_STRING; but the sdscatrepr uses need o->type == OBJ_STRING (debug.c:598), and U8/U9/U11/U19-U27 need o to be a list/set/hash/zset (debug.c:605-614), while o is a member of a set, which is always an OBJ_STRING object (saddCommand src/t_set.c:287-289, setTypeConvert src/t_set.c:258). The object passed here is the live element just fetched at src/t_set.c:533/537, so the assertion never fires and these debug sites are never reached. Even if they were, o->ptr there belongs to the fresh element from line 533, not to the object freed at src/t_set.c:523.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_set.c",
+    "line": 231,
+    "function": "setTypeSize",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     608
+    ],
+    [
+     "setTypeSize",
+     "src/t_set.c",
+     231
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these sites live inside _serverAssertPrintObject/serverLogObjectDebugInfo, which is reached only from getStringObjectSdsUsedMemory's serverAssertWithInfo(NULL,o,o->type == OBJ_STRING) at src/networking.c:47. serverAssertWithInfo is the macro of src/server.h:449: _serverAssertWithInfo (debug.c:624) runs only when the condition is false, followed by _exit(1). So serverLogObjectDebugInfo executes only with o->type != OBJ_STRING; but the sdscatrepr uses need o->type == OBJ_STRING (debug.c:598), and U8/U9/U11/U19-U27 need o to be a list/set/hash/zset (debug.c:605-614), while o is a member of a set, which is always an OBJ_STRING object (saddCommand src/t_set.c:287-289, setTypeConvert src/t_set.c:258). The object passed here is the live element just fetched at src/t_set.c:533/537, so the assertion never fires and these debug sites are never reached. Even if they were, o->ptr there belongs to the fresh element from line 533, not to the object freed at src/t_set.c:523.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_zset.c",
+    "line": 1086,
+    "function": "zsetLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     612
+    ],
+    [
+     "zsetLength",
+     "src/t_zset.c",
+     1086
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these sites live inside _serverAssertPrintObject/serverLogObjectDebugInfo, which is reached only from getStringObjectSdsUsedMemory's serverAssertWithInfo(NULL,o,o->type == OBJ_STRING) at src/networking.c:47. serverAssertWithInfo is the macro of src/server.h:449: _serverAssertWithInfo (debug.c:624) runs only when the condition is false, followed by _exit(1). So serverLogObjectDebugInfo executes only with o->type != OBJ_STRING; but the sdscatrepr uses need o->type == OBJ_STRING (debug.c:598), and U8/U9/U11/U19-U27 need o to be a list/set/hash/zset (debug.c:605-614), while o is a member of a set, which is always an OBJ_STRING object (saddCommand src/t_set.c:287-289, setTypeConvert src/t_set.c:258). The object passed here is the live element just fetched at src/t_set.c:533/537, so the assertion never fires and these debug sites are never reached. Even if they were, o->ptr there belongs to the fresh element from line 533, not to the object freed at src/t_set.c:523.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 321,
+    "function": "zipRawEntryLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1010
+    ],
+    [
+     "zipRawEntryLength",
+     "src/ziplist.c",
+     321
+    ]
+   ],
+   "id": "U22",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these sites live inside _serverAssertPrintObject/serverLogObjectDebugInfo, which is reached only from getStringObjectSdsUsedMemory's serverAssertWithInfo(NULL,o,o->type == OBJ_STRING) at src/networking.c:47. serverAssertWithInfo is the macro of src/server.h:449: _serverAssertWithInfo (debug.c:624) runs only when the condition is false, followed by _exit(1). So serverLogObjectDebugInfo executes only with o->type != OBJ_STRING; but the sdscatrepr uses need o->type == OBJ_STRING (debug.c:598), and U8/U9/U11/U19-U27 need o to be a list/set/hash/zset (debug.c:605-614), while o is a member of a set, which is always an OBJ_STRING object (saddCommand src/t_set.c:287-289, setTypeConvert src/t_set.c:258). The object passed here is the live element just fetched at src/t_set.c:533/537, so the assertion never fires and these debug sites are never reached. Even if they were, o->ptr there belongs to the fresh element from line 533, not to the object freed at src/t_set.c:523.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 322,
+    "function": "zipRawEntryLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1010
+    ],
+    [
+     "zipRawEntryLength",
+     "src/ziplist.c",
+     322
+    ]
+   ],
+   "id": "U23",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these sites live inside _serverAssertPrintObject/serverLogObjectDebugInfo, which is reached only from getStringObjectSdsUsedMemory's serverAssertWithInfo(NULL,o,o->type == OBJ_STRING) at src/networking.c:47. serverAssertWithInfo is the macro of src/server.h:449: _serverAssertWithInfo (debug.c:624) runs only when the condition is false, followed by _exit(1). So serverLogObjectDebugInfo executes only with o->type != OBJ_STRING; but the sdscatrepr uses need o->type == OBJ_STRING (debug.c:598), and U8/U9/U11/U19-U27 need o to be a list/set/hash/zset (debug.c:605-614), while o is a member of a set, which is always an OBJ_STRING object (saddCommand src/t_set.c:287-289, setTypeConvert src/t_set.c:258). The object passed here is the live element just fetched at src/t_set.c:533/537, so the assertion never fires and these debug sites are never reached. Even if they were, o->ptr there belongs to the fresh element from line 533, not to the object freed at src/t_set.c:523.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 1005,
+    "function": "ziplistLen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1005
+    ]
+   ],
+   "id": "U24",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these sites live inside _serverAssertPrintObject/serverLogObjectDebugInfo, which is reached only from getStringObjectSdsUsedMemory's serverAssertWithInfo(NULL,o,o->type == OBJ_STRING) at src/networking.c:47. serverAssertWithInfo is the macro of src/server.h:449: _serverAssertWithInfo (debug.c:624) runs only when the condition is false, followed by _exit(1). So serverLogObjectDebugInfo executes only with o->type != OBJ_STRING; but the sdscatrepr uses need o->type == OBJ_STRING (debug.c:598), and U8/U9/U11/U19-U27 need o to be a list/set/hash/zset (debug.c:605-614), while o is a member of a set, which is always an OBJ_STRING object (saddCommand src/t_set.c:287-289, setTypeConvert src/t_set.c:258). The object passed here is the live element just fetched at src/t_set.c:533/537, so the assertion never fires and these debug sites are never reached. Even if they were, o->ptr there belongs to the fresh element from line 533, not to the object freed at src/t_set.c:523.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 1006,
+    "function": "ziplistLen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1006
+    ]
+   ],
+   "id": "U25",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these sites live inside _serverAssertPrintObject/serverLogObjectDebugInfo, which is reached only from getStringObjectSdsUsedMemory's serverAssertWithInfo(NULL,o,o->type == OBJ_STRING) at src/networking.c:47. serverAssertWithInfo is the macro of src/server.h:449: _serverAssertWithInfo (debug.c:624) runs only when the condition is false, followed by _exit(1). So serverLogObjectDebugInfo executes only with o->type != OBJ_STRING; but the sdscatrepr uses need o->type == OBJ_STRING (debug.c:598), and U8/U9/U11/U19-U27 need o to be a list/set/hash/zset (debug.c:605-614), while o is a member of a set, which is always an OBJ_STRING object (saddCommand src/t_set.c:287-289, setTypeConvert src/t_set.c:258). The object passed here is the live element just fetched at src/t_set.c:533/537, so the assertion never fires and these debug sites are never reached. Even if they were, o->ptr there belongs to the fresh element from line 533, not to the object freed at src/t_set.c:523.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 1009,
+    "function": "ziplistLen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1009
+    ]
+   ],
+   "id": "U26",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these sites live inside _serverAssertPrintObject/serverLogObjectDebugInfo, which is reached only from getStringObjectSdsUsedMemory's serverAssertWithInfo(NULL,o,o->type == OBJ_STRING) at src/networking.c:47. serverAssertWithInfo is the macro of src/server.h:449: _serverAssertWithInfo (debug.c:624) runs only when the condition is false, followed by _exit(1). So serverLogObjectDebugInfo executes only with o->type != OBJ_STRING; but the sdscatrepr uses need o->type == OBJ_STRING (debug.c:598), and U8/U9/U11/U19-U27 need o to be a list/set/hash/zset (debug.c:605-614), while o is a member of a set, which is always an OBJ_STRING object (saddCommand src/t_set.c:287-289, setTypeConvert src/t_set.c:258). The object passed here is the live element just fetched at src/t_set.c:533/537, so the assertion never fires and these debug sites are never reached. Even if they were, o->ptr there belongs to the fresh element from line 533, not to the object freed at src/t_set.c:523.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 1015,
+    "function": "ziplistLen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1015
+    ]
+   ],
+   "id": "U27",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "All these sites live inside _serverAssertPrintObject/serverLogObjectDebugInfo, which is reached only from getStringObjectSdsUsedMemory's serverAssertWithInfo(NULL,o,o->type == OBJ_STRING) at src/networking.c:47. serverAssertWithInfo is the macro of src/server.h:449: _serverAssertWithInfo (debug.c:624) runs only when the condition is false, followed by _exit(1). So serverLogObjectDebugInfo executes only with o->type != OBJ_STRING; but the sdscatrepr uses need o->type == OBJ_STRING (debug.c:598), and U8/U9/U11/U19-U27 need o to be a list/set/hash/zset (debug.c:605-614), while o is a member of a set, which is always an OBJ_STRING object (saddCommand src/t_set.c:287-289, setTypeConvert src/t_set.c:258). The object passed here is the live element just fetched at src/t_set.c:533/537, so the assertion never fires and these debug sites are never reached. Even if they were, o->ptr there belongs to the fresh element from line 533, not to the object freed at src/t_set.c:523.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 980.5
+}

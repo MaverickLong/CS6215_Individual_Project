@@ -1,0 +1,16 @@
+ed       tier 1 0, tier 2 0 pairs at 0 free sites; agent kept 0 pairs at 0 free sites, rejected 0, unverified 0, unresolved 0; reported 0 pairs at 0 free sites, by hand 0 real, 0 false, 0 unchecked, 0 real ones dropped; CRED 2 warnings, 0 bugs
+sed      tier 1 1, tier 2 49 pairs at 5 free sites; agent kept 41 pairs at 3 free sites, rejected 8, unverified 0, unresolved 0; reported 42 pairs at 4 free sites, by hand 4 real, 0 false, 0 unchecked, 0 real ones dropped; CRED 29 warnings, 26 bugs
+gzip     tier 1 0, tier 2 223 pairs at 5 free sites; agent kept 1 pairs at 1 free sites, rejected 222, unverified 0, unresolved 0; reported 1 pairs at 1 free sites, by hand 1 real, 0 false, 0 unchecked, 0 real ones dropped; CRED 1 warnings, 1 bugs
+redis    tier 1 0, tier 2 1715 pairs at 67 free sites; agent kept 113 pairs at 13 free sites, rejected 1602, unverified 0, unresolved 0; reported 113 pairs at 13 free sites, by hand 13 real, 0 false, 0 unchecked, 6 real ones dropped; CRED 20 warnings, 16 bugs
+phptrace tier 1 0, tier 2 0 pairs at 0 free sites; agent kept 0 pairs at 0 free sites, rejected 0, unverified 0, unresolved 0; reported 0 pairs at 0 free sites, by hand 0 real, 0 false, 0 unchecked, 0 real ones dropped; CRED 1 warnings, 1 bugs
+sed      paper figure 12a regexec.c:4282 -> regexec.c:4292  frontend tier 2, reported, kept by the agent
+sed      paper figure 12a regexec.c:4282 -> regexec.c:4294  frontend tier 2, reported, kept by the agent
+sed      paper figure 12a regexec.c:4282 -> regexec.c:4295  frontend tier 2, reported, kept by the agent
+redis    paper figure 12b strbuf.c:113 -> strbuf.h:119  frontend no, pruned by the frontend. In the probe the agent says: rejected
+sed      baseline warning execute.c:780 -> execute.c:775  frontend tier 2, rejected by the agent
+sed      baseline warning execute.c:780 -> execute.c:779  frontend tier 2, rejected by the agent
+sed      baseline warning utils.c:501 -> utils.c:112  frontend no, not a candidate
+sed      baseline warning utils.c:470 -> utils.c:366  frontend no, not a candidate
+sed      baseline warning utils.c:470 -> utils.c:391  frontend no, not a candidate
+gzip     baseline warning vasnprintf.c:5199 -> vasnprintf.c:5203  frontend tier 2, reported, kept by the agent
+phptrace baseline warning trace_count.c:208 -> trace_count.c:207  frontend no, not a candidate

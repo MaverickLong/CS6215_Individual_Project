@@ -1,0 +1,254 @@
+{
+ "id": "c077",
+ "subject": "redis",
+ "free": {
+  "file": "src/object.c",
+  "line": 312,
+  "function": "decrRefCount"
+ },
+ "common_caller": {
+  "function": "zremrangeGenericCommand",
+  "file": "src/t_zset.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 44942,
+  "completion_tokens": 7627
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 477,
+    "function": "compareStringObjectsWithFlags",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35->struct.zlexrangespec#0*",
+   "common_caller": {
+    "function": "zremrangeGenericCommand",
+    "file": "src/t_zset.c"
+   },
+   "free_chain": [
+    [
+     "zremrangeGenericCommand",
+     "src/t_zset.c",
+     1495
+    ],
+    [
+     "zslParseLexRange",
+     "src/t_zset.c",
+     524
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "zremrangeGenericCommand",
+     "src/t_zset.c",
+     1531
+    ],
+    [
+     "zzlDeleteRangeByLex",
+     "src/t_zset.c",
+     1047
+    ],
+    [
+     "zzlFirstInLexRange",
+     "src/t_zset.c",
+     868
+    ],
+    [
+     "zzlIsInLexRange",
+     "src/t_zset.c",
+     844
+    ],
+    [
+     "compareStringObjectsForLexRange",
+     "src/t_zset.c",
+     547
+    ],
+    [
+     "compareStringObjects",
+     "src/object.c",
+     505
+    ],
+    [
+     "compareStringObjectsWithFlags",
+     "src/object.c",
+     477
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at src/object.c:312 can only come from src/t_zset.c:524 (`if (spec->min) decrRefCount(spec->min);`) in the error branch of zslParseLexRange (lines 522-526). zslParseLexRangeItem only stores into *dest on success (lines 484-507), so that free releases a freshly created string object (refcount 1) only when spec->min parsed OK and spec->max failed; in exactly that case zslParseLexRange returns C_ERR at line 526 and zremrangeGenericCommand responds with addReplyError and returns at src/t_zset.c:1496-1497. The use path (zremrangeGenericCommand:1531 -> zzlDeleteRangeByLex -> zzlFirstInLexRange -> zzlIsInLexRange -> compareStringObjectsForLexRange -> compareStringObjects:505 -> compareStringObjectsWithFlags:477/478/481) is reachable only with zslParseLexRange returning C_OK, where lexrange.min is still a live object that is released later, at the cleanup label (src/t_zset.c:1572, zslFreeLexRange -> decrRefCount at src/t_zset.c:535), not by the listed free site. There is no loop or re-entry of zremrangeGenericCommand, and line 521 (`spec->min = spec->max = NULL;`) re-initializes lexrange at the start of every call, so no stale freed pointer can reach line 1531. Hence the use cannot execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 478,
+    "function": "compareStringObjectsWithFlags",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35->struct.zlexrangespec#0*",
+   "common_caller": {
+    "function": "zremrangeGenericCommand",
+    "file": "src/t_zset.c"
+   },
+   "free_chain": [
+    [
+     "zremrangeGenericCommand",
+     "src/t_zset.c",
+     1495
+    ],
+    [
+     "zslParseLexRange",
+     "src/t_zset.c",
+     524
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "zremrangeGenericCommand",
+     "src/t_zset.c",
+     1531
+    ],
+    [
+     "zzlDeleteRangeByLex",
+     "src/t_zset.c",
+     1047
+    ],
+    [
+     "zzlFirstInLexRange",
+     "src/t_zset.c",
+     868
+    ],
+    [
+     "zzlIsInLexRange",
+     "src/t_zset.c",
+     844
+    ],
+    [
+     "compareStringObjectsForLexRange",
+     "src/t_zset.c",
+     547
+    ],
+    [
+     "compareStringObjects",
+     "src/object.c",
+     505
+    ],
+    [
+     "compareStringObjectsWithFlags",
+     "src/object.c",
+     478
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at src/object.c:312 can only come from src/t_zset.c:524 (`if (spec->min) decrRefCount(spec->min);`) in the error branch of zslParseLexRange (lines 522-526). zslParseLexRangeItem only stores into *dest on success (lines 484-507), so that free releases a freshly created string object (refcount 1) only when spec->min parsed OK and spec->max failed; in exactly that case zslParseLexRange returns C_ERR at line 526 and zremrangeGenericCommand responds with addReplyError and returns at src/t_zset.c:1496-1497. The use path (zremrangeGenericCommand:1531 -> zzlDeleteRangeByLex -> zzlFirstInLexRange -> zzlIsInLexRange -> compareStringObjectsForLexRange -> compareStringObjects:505 -> compareStringObjectsWithFlags:477/478/481) is reachable only with zslParseLexRange returning C_OK, where lexrange.min is still a live object that is released later, at the cleanup label (src/t_zset.c:1572, zslFreeLexRange -> decrRefCount at src/t_zset.c:535), not by the listed free site. There is no loop or re-entry of zremrangeGenericCommand, and line 521 (`spec->min = spec->max = NULL;`) re-initializes lexrange at the start of every call, so no stale freed pointer can reach line 1531. Hence the use cannot execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 481,
+    "function": "compareStringObjectsWithFlags",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35->struct.zlexrangespec#0*",
+   "common_caller": {
+    "function": "zremrangeGenericCommand",
+    "file": "src/t_zset.c"
+   },
+   "free_chain": [
+    [
+     "zremrangeGenericCommand",
+     "src/t_zset.c",
+     1495
+    ],
+    [
+     "zslParseLexRange",
+     "src/t_zset.c",
+     524
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "zremrangeGenericCommand",
+     "src/t_zset.c",
+     1531
+    ],
+    [
+     "zzlDeleteRangeByLex",
+     "src/t_zset.c",
+     1047
+    ],
+    [
+     "zzlFirstInLexRange",
+     "src/t_zset.c",
+     868
+    ],
+    [
+     "zzlIsInLexRange",
+     "src/t_zset.c",
+     844
+    ],
+    [
+     "compareStringObjectsForLexRange",
+     "src/t_zset.c",
+     547
+    ],
+    [
+     "compareStringObjects",
+     "src/object.c",
+     505
+    ],
+    [
+     "compareStringObjectsWithFlags",
+     "src/object.c",
+     481
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at src/object.c:312 can only come from src/t_zset.c:524 (`if (spec->min) decrRefCount(spec->min);`) in the error branch of zslParseLexRange (lines 522-526). zslParseLexRangeItem only stores into *dest on success (lines 484-507), so that free releases a freshly created string object (refcount 1) only when spec->min parsed OK and spec->max failed; in exactly that case zslParseLexRange returns C_ERR at line 526 and zremrangeGenericCommand responds with addReplyError and returns at src/t_zset.c:1496-1497. The use path (zremrangeGenericCommand:1531 -> zzlDeleteRangeByLex -> zzlFirstInLexRange -> zzlIsInLexRange -> compareStringObjectsForLexRange -> compareStringObjects:505 -> compareStringObjectsWithFlags:477/478/481) is reachable only with zslParseLexRange returning C_OK, where lexrange.min is still a live object that is released later, at the cleanup label (src/t_zset.c:1572, zslFreeLexRange -> decrRefCount at src/t_zset.c:535), not by the listed free site. There is no loop or re-entry of zremrangeGenericCommand, and line 521 (`spec->min = spec->max = NULL;`) re-initializes lexrange at the start of every call, so no stale freed pointer can reach line 1531. Hence the use cannot execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 346.0
+}

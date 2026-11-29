@@ -1,0 +1,107 @@
+{
+ "id": "c114",
+ "subject": "redis",
+ "free": {
+  "file": "src/t_list.c",
+  "line": 864,
+  "function": "handleClientsBlockedOnLists"
+ },
+ "common_caller": {
+  "function": "handleClientsBlockedOnLists",
+  "file": "src/t_list.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 40548,
+  "completion_tokens": 9106
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 66,
+    "function": "listRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "@server->struct.redisServer#190*->struct.list#0*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     864
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     866
+    ],
+    [
+     "listRelease",
+     "src/adlist.c",
+     66
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free site src/t_list.c:864 is listDelNode(l,ln), which only unlinks and frees the listNode ln (zfree(node) at src/adlist.c:170); the list header l is a separate allocation. l is the old server.ready_keys saved at src/t_list.c:797, and server.ready_keys is replaced by a fresh list at line 798. That list header is released exactly once, by listRelease(l) at src/t_list.c:866 itself, so at the use sites src/adlist.c:66 (current = l->head; next = current->next) and src/adlist.c:67 (list->free) the list header and its nodes are still live. No path frees the block dereferenced by listRelease before that call, and the inner loop at src/t_list.c:800 leaves l empty (head NULL, len 0) before line 866, so no freed node is traversed either.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/adlist.c",
+    "line": 67,
+    "function": "listRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "@server->struct.redisServer#190*->struct.list#0*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     864
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     866
+    ],
+    [
+     "listRelease",
+     "src/adlist.c",
+     67
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free site src/t_list.c:864 is listDelNode(l,ln), which only unlinks and frees the listNode ln (zfree(node) at src/adlist.c:170); the list header l is a separate allocation. l is the old server.ready_keys saved at src/t_list.c:797, and server.ready_keys is replaced by a fresh list at line 798. That list header is released exactly once, by listRelease(l) at src/t_list.c:866 itself, so at the use sites src/adlist.c:66 (current = l->head; next = current->next) and src/adlist.c:67 (list->free) the list header and its nodes are still live. No path frees the block dereferenced by listRelease before that call, and the inner loop at src/t_list.c:800 leaves l empty (head NULL, len 0) before line 866, so no freed node is traversed either.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 788.8
+}

@@ -1,0 +1,97 @@
+{
+ "id": "unit_034_c001",
+ "subject": "unit_034",
+ "free": {
+  "file": "part_a.c",
+  "line": 41,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5262,
+  "completion_tokens": 569
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 36,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     41
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     36
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free is at part_a.c:41, at the end of func_2 after the initialization loop. Uses U1 (part_a.c:36) and U2 (part_a.c:37) are the stores data[i].intOne/intTwo inside the loop at lines 34-38, which precedes the free and has no edge back from line 41; func_2 ends at line 44 right after the free. Each fresh call of func_2 re-allocates data at line 30 (null-checked at line 31), so the stores can never touch memory freed at line 41. Hence the uses cannot execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 37,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     41
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     37
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free is at part_a.c:41, at the end of func_2 after the initialization loop. Uses U1 (part_a.c:36) and U2 (part_a.c:37) are the stores data[i].intOne/intTwo inside the loop at lines 34-38, which precedes the free and has no edge back from line 41; func_2 ends at line 44 right after the free. Each fresh call of func_2 re-allocates data at line 30 (null-checked at line 31), so the stores can never touch memory freed at line 41. Hence the uses cannot execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 80.5
+}

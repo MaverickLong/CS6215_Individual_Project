@@ -1,0 +1,193 @@
+{
+ "id": "unit_012_c001",
+ "subject": "unit_012",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9705,
+  "completion_tokens": 1676
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 14,
+    "function": "func_2",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     14
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 is the wmemset at part_a.c:14. In func_2 the allocation is at line 12 and the free at line 17; the only freeze path F1 (part_a.c:17) is in the same straight-line body of func_2, so line 14 always executes before line 17 in a given call. There is no loop or backward edge in func_2, and on any later call line 12 reassigns data with a fresh malloc block, so the memory touched at line 14 is never the block freed at line 17.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U2 is the store data[100-1] at part_a.c:15, which precedes free(data) at part_a.c:17 in the straight-line body of func_2. Nothing loops back from line 17 to line 15, and func_2 has no callers, so the store can never run after the free of the same block; a second call of func_2 would re-malloc at line 12 first.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 23,
+    "function": "printWLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     18
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     9
+    ],
+    [
+     "printWLine",
+     "io.c",
+     23
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "data is malloc'd at part_a.c:12, freed at part_a.c:17, and never set to NULL afterwards. Line 18 passes &data to func_1, which loads the still-dangling pointer at part_b.c:7 and passes it to printWLine at part_b.c:9; the NULL check at io.c:21 succeeds because the stale pointer is non-NULL, so wprintf at io.c:23 dereferences the freed block.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_2",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(wchar_t)); non-NULL due to exit(-1) check at line 13"
+    },
+    {
+     "file": "part_a.c",
+     "line": 17,
+     "function": "func_2",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data); data is not set to NULL"
+    },
+    {
+     "file": "part_a.c",
+     "line": 18,
+     "function": "func_2",
+     "kind": "call",
+     "callee": "func_1",
+     "note": "func_1(&data) with data still holding the freed address"
+    },
+    {
+     "file": "part_b.c",
+     "line": 9,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printWLine",
+     "note": "local data = *dataPtr (line 7) is the freed pointer; passed to printWLine"
+    },
+    {
+     "file": "io.c",
+     "line": 21,
+     "function": "printWLine",
+     "kind": "condition",
+     "callee": "",
+     "note": "line != NULL is true for the dangling non-NULL pointer"
+    },
+    {
+     "file": "io.c",
+     "line": 23,
+     "function": "printWLine",
+     "kind": "use",
+     "callee": "",
+     "note": "wprintf(L\"%ls\\n\", line) reads the freed wchar_t block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 108.6
+}

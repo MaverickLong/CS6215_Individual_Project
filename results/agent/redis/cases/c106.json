@@ -1,0 +1,110 @@
+{
+ "id": "c106",
+ "subject": "redis",
+ "free": {
+  "file": "src/sds.c",
+  "line": 157,
+  "function": "sdsfree"
+ },
+ "common_caller": {
+  "function": "zremrangeGenericCommand",
+  "file": "src/t_zset.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 38533,
+  "completion_tokens": 9543
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 497,
+    "function": "compareStringObjectsWithFlags",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35->struct.zlexrangespec#0*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "zremrangeGenericCommand",
+    "file": "src/t_zset.c"
+   },
+   "free_chain": [
+    [
+     "zremrangeGenericCommand",
+     "src/t_zset.c",
+     1495
+    ],
+    [
+     "zslParseLexRange",
+     "src/t_zset.c",
+     524
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "use_chain": [
+    [
+     "zremrangeGenericCommand",
+     "src/t_zset.c",
+     1531
+    ],
+    [
+     "zzlDeleteRangeByLex",
+     "src/t_zset.c",
+     1047
+    ],
+    [
+     "zzlFirstInLexRange",
+     "src/t_zset.c",
+     868
+    ],
+    [
+     "zzlIsInLexRange",
+     "src/t_zset.c",
+     844
+    ],
+    [
+     "compareStringObjectsForLexRange",
+     "src/t_zset.c",
+     547
+    ],
+    [
+     "compareStringObjects",
+     "src/object.c",
+     505
+    ],
+    [
+     "compareStringObjectsWithFlags",
+     "src/object.c",
+     497
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free in path F1 is the decrRefCount of spec->min/spec->max inside zslParseLexRange (src/t_zset.c:524-525), which runs only in the C_ERR branch of that function. The caller zremrangeGenericCommand (src/t_zset.c:1495-1498) immediately does addReplyError(...) and 'return;' when zslParseLexRange returns C_ERR, so the use at src/t_zset.c:1531 (zzlDeleteRangeByLex -> zzlFirstInLexRange -> zzlIsInLexRange -> compareStringObjectsForLexRange -> compareStringObjectsWithFlags at src/object.c:497) can only execute when zslParseLexRange returned C_OK, i.e. when nothing was freed. On the C_OK path the range objects stay alive until zslFreeLexRange at src/t_zset.c:1572, which is after the use. In addition, when spec->min/spec->max is shared.minstring/shared.maxstring, zslParseLexRangeItem had already incremented the refcount (src/t_zset.c:489/495), so decrRefCount (frees only at refcount==1, src/object.c:303) does not release it. Hence there is no feasible execution in which the free precedes the use.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 130.5
+}

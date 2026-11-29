@@ -1,0 +1,60 @@
+{
+ "id": "unit_114_c001",
+ "subject": "unit_114",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5242,
+  "completion_tokens": 358
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the only free is at part_a.c:23, inside the loop `for(i = 0; i < 1; i++)` which executes exactly once. The use at part_a.c:19 (loop `for(i = 0; i < 100; i++) data[i] = 5LL`) happens in the same iteration, before the free. After the free at line 23 the loop counter i becomes 1, the condition i < 1 fails, and the loop body (and thus line 19) is never re-entered. So no execution reaches line 19 after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 48.2
+}

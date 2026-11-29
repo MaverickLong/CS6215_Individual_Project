@@ -1,0 +1,889 @@
+{
+ "id": "c003",
+ "subject": "redis",
+ "free": {
+  "file": "deps/hiredis/async.c",
+  "line": 289,
+  "function": "__redisAsyncFree"
+ },
+ "common_caller": {
+  "function": "redisAsyncHandleRead",
+  "file": "deps/hiredis/async.c"
+ },
+ "status": "submitted",
+ "turns": 10,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 264863,
+  "completion_tokens": 37340
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 289,
+    "function": "__redisAsyncFree",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#8->struct.anon#2*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     517
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     289
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 would be a second free of ac->sub.patterns at async.c:289. __redisAsyncFree has no early exit: after dictRelease(ac->sub.patterns) (289) it removes the event handlers (_EL_CLEANUP, 292) and frees the entire async context with redisFree(c) (305), which frees the very block that holds ac->sub.patterns (redisContext is the first member of redisAsyncContext; hiredis.c:1003-1011). The only way back to line 289 is through __redisAsyncDisconnect (337), redisProcessCallbacks:462 or redisAsyncFree, and every one of those callers returns immediately when __redisAsyncDisconnect/__redisAsyncFree frees the context: async.c:350-351, 411-412, 447-448, 462-464, 476-477, 491-492, 517-518. In particular on path F1, __redisAsyncHandleConnect returns REDIS_ERR after 491, so redisAsyncHandleRead returns at line 510 and never reaches the else-branch again. Because redisAeCleanup (sentinel.c:329-334, via _EL_CLEANUP at 292) deletes the read/write events (aeDeleteFileEvent clears the mask immediately, src/ae.c:155-162) and frees the redisAeEvents, and Sentinel's callbacks clear link->cc/link->pc (sentinel.c:490, 1094-1108), there is no feasible execution in which the freed context is passed to redisAsyncHandleRead a second time. So line 289 cannot execute a second time on the released dict.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/dict.c",
+    "line": 186,
+    "function": "dictDelete",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#8->struct.anon#2*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     453
+    ],
+    [
+     "__redisGetSubscribeCallback",
+     "deps/hiredis/async.c",
+     383
+    ],
+    [
+     "dictDelete",
+     "deps/hiredis/dict.c",
+     186
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These uses are dictFind/dictDelete on ac->sub.patterns inside __redisGetSubscribeCallback, which is reached only from redisProcessCallbacks:453 (and 377/383). That can only happen on a live context with a live patterns dict. The free at async.c:289 is unconditional within __redisAsyncFree, which then runs _EL_CLEANUP (292) and redisFree(c) (305), destroying the whole async context; dictRelease also frees the dict itself. Every caller returns right after that call: __redisAsyncDisconnect (337) returns to its callers, which then return at 350-351, 411-412, 447-448, 476-477, 491-492 (and __redisAsyncHandleConnect returns REDIS_ERR to line 509, so redisAsyncHandleRead returns at 510) or 517-518. redisProcessCallbacks also returns immediately after __redisAsyncFree (461-464), so its reply loop cannot run another iteration over the freed context. The given free path F1 takes the branch at 507-514 (which returns), not the else-branch at 516-521, in the same call, and redisAsyncHandleRead contains no loop. A later invocation on the same context is impossible because _EL_CLEANUP at 292 has already deleted the ae read/write events and freed the per-context redisAeEvents (sentinel.c:329-334; src/ae.c:155-162 clears the mask at once), and Sentinel clears link->cc/link->pc in sentinelLinkEstablishedCallback/instanceLinkConnectionError (sentinel.c:490, 1094-1108). Hence the dictionary is never used again after it is released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/dict.c",
+    "line": 188,
+    "function": "dictDelete",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#8->struct.anon#2*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     453
+    ],
+    [
+     "__redisGetSubscribeCallback",
+     "deps/hiredis/async.c",
+     383
+    ],
+    [
+     "dictDelete",
+     "deps/hiredis/dict.c",
+     188
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These uses are dictFind/dictDelete on ac->sub.patterns inside __redisGetSubscribeCallback, which is reached only from redisProcessCallbacks:453 (and 377/383). That can only happen on a live context with a live patterns dict. The free at async.c:289 is unconditional within __redisAsyncFree, which then runs _EL_CLEANUP (292) and redisFree(c) (305), destroying the whole async context; dictRelease also frees the dict itself. Every caller returns right after that call: __redisAsyncDisconnect (337) returns to its callers, which then return at 350-351, 411-412, 447-448, 476-477, 491-492 (and __redisAsyncHandleConnect returns REDIS_ERR to line 509, so redisAsyncHandleRead returns at 510) or 517-518. redisProcessCallbacks also returns immediately after __redisAsyncFree (461-464), so its reply loop cannot run another iteration over the freed context. The given free path F1 takes the branch at 507-514 (which returns), not the else-branch at 516-521, in the same call, and redisAsyncHandleRead contains no loop. A later invocation on the same context is impossible because _EL_CLEANUP at 292 has already deleted the ae read/write events and freed the per-context redisAeEvents (sentinel.c:329-334; src/ae.c:155-162 clears the mask at once), and Sentinel clears link->cc/link->pc in sentinelLinkEstablishedCallback/instanceLinkConnectionError (sentinel.c:490, 1094-1108). Hence the dictionary is never used again after it is released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/dict.c",
+    "line": 189,
+    "function": "dictDelete",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#8->struct.anon#2*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     453
+    ],
+    [
+     "__redisGetSubscribeCallback",
+     "deps/hiredis/async.c",
+     383
+    ],
+    [
+     "dictDelete",
+     "deps/hiredis/dict.c",
+     189
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These uses are dictFind/dictDelete on ac->sub.patterns inside __redisGetSubscribeCallback, which is reached only from redisProcessCallbacks:453 (and 377/383). That can only happen on a live context with a live patterns dict. The free at async.c:289 is unconditional within __redisAsyncFree, which then runs _EL_CLEANUP (292) and redisFree(c) (305), destroying the whole async context; dictRelease also frees the dict itself. Every caller returns right after that call: __redisAsyncDisconnect (337) returns to its callers, which then return at 350-351, 411-412, 447-448, 476-477, 491-492 (and __redisAsyncHandleConnect returns REDIS_ERR to line 509, so redisAsyncHandleRead returns at 510) or 517-518. redisProcessCallbacks also returns immediately after __redisAsyncFree (461-464), so its reply loop cannot run another iteration over the freed context. The given free path F1 takes the branch at 507-514 (which returns), not the else-branch at 516-521, in the same call, and redisAsyncHandleRead contains no loop. A later invocation on the same context is impossible because _EL_CLEANUP at 292 has already deleted the ae read/write events and freed the per-context redisAeEvents (sentinel.c:329-334; src/ae.c:155-162 clears the mask at once), and Sentinel clears link->cc/link->pc in sentinelLinkEstablishedCallback/instanceLinkConnectionError (sentinel.c:490, 1094-1108). Hence the dictionary is never used again after it is released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/dict.c",
+    "line": 193,
+    "function": "dictDelete",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#8->struct.anon#2*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     453
+    ],
+    [
+     "__redisGetSubscribeCallback",
+     "deps/hiredis/async.c",
+     383
+    ],
+    [
+     "dictDelete",
+     "deps/hiredis/dict.c",
+     193
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These uses are dictFind/dictDelete on ac->sub.patterns inside __redisGetSubscribeCallback, which is reached only from redisProcessCallbacks:453 (and 377/383). That can only happen on a live context with a live patterns dict. The free at async.c:289 is unconditional within __redisAsyncFree, which then runs _EL_CLEANUP (292) and redisFree(c) (305), destroying the whole async context; dictRelease also frees the dict itself. Every caller returns right after that call: __redisAsyncDisconnect (337) returns to its callers, which then return at 350-351, 411-412, 447-448, 476-477, 491-492 (and __redisAsyncHandleConnect returns REDIS_ERR to line 509, so redisAsyncHandleRead returns at 510) or 517-518. redisProcessCallbacks also returns immediately after __redisAsyncFree (461-464), so its reply loop cannot run another iteration over the freed context. The given free path F1 takes the branch at 507-514 (which returns), not the else-branch at 516-521, in the same call, and redisAsyncHandleRead contains no loop. A later invocation on the same context is impossible because _EL_CLEANUP at 292 has already deleted the ae read/write events and freed the per-context redisAeEvents (sentinel.c:329-334; src/ae.c:155-162 clears the mask at once), and Sentinel clears link->cc/link->pc in sentinelLinkEstablishedCallback/instanceLinkConnectionError (sentinel.c:490, 1094-1108). Hence the dictionary is never used again after it is released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/dict.c",
+    "line": 198,
+    "function": "dictDelete",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#8->struct.anon#2*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     453
+    ],
+    [
+     "__redisGetSubscribeCallback",
+     "deps/hiredis/async.c",
+     383
+    ],
+    [
+     "dictDelete",
+     "deps/hiredis/dict.c",
+     198
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These uses are dictFind/dictDelete on ac->sub.patterns inside __redisGetSubscribeCallback, which is reached only from redisProcessCallbacks:453 (and 377/383). That can only happen on a live context with a live patterns dict. The free at async.c:289 is unconditional within __redisAsyncFree, which then runs _EL_CLEANUP (292) and redisFree(c) (305), destroying the whole async context; dictRelease also frees the dict itself. Every caller returns right after that call: __redisAsyncDisconnect (337) returns to its callers, which then return at 350-351, 411-412, 447-448, 476-477, 491-492 (and __redisAsyncHandleConnect returns REDIS_ERR to line 509, so redisAsyncHandleRead returns at 510) or 517-518. redisProcessCallbacks also returns immediately after __redisAsyncFree (461-464), so its reply loop cannot run another iteration over the freed context. The given free path F1 takes the branch at 507-514 (which returns), not the else-branch at 516-521, in the same call, and redisAsyncHandleRead contains no loop. A later invocation on the same context is impossible because _EL_CLEANUP at 292 has already deleted the ae read/write events and freed the per-context redisAeEvents (sentinel.c:329-334; src/ae.c:155-162 clears the mask at once), and Sentinel clears link->cc/link->pc in sentinelLinkEstablishedCallback/instanceLinkConnectionError (sentinel.c:490, 1094-1108). Hence the dictionary is never used again after it is released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/dict.c",
+    "line": 200,
+    "function": "dictDelete",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#8->struct.anon#2*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     453
+    ],
+    [
+     "__redisGetSubscribeCallback",
+     "deps/hiredis/async.c",
+     383
+    ],
+    [
+     "dictDelete",
+     "deps/hiredis/dict.c",
+     200
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These uses are dictFind/dictDelete on ac->sub.patterns inside __redisGetSubscribeCallback, which is reached only from redisProcessCallbacks:453 (and 377/383). That can only happen on a live context with a live patterns dict. The free at async.c:289 is unconditional within __redisAsyncFree, which then runs _EL_CLEANUP (292) and redisFree(c) (305), destroying the whole async context; dictRelease also frees the dict itself. Every caller returns right after that call: __redisAsyncDisconnect (337) returns to its callers, which then return at 350-351, 411-412, 447-448, 476-477, 491-492 (and __redisAsyncHandleConnect returns REDIS_ERR to line 509, so redisAsyncHandleRead returns at 510) or 517-518. redisProcessCallbacks also returns immediately after __redisAsyncFree (461-464), so its reply loop cannot run another iteration over the freed context. The given free path F1 takes the branch at 507-514 (which returns), not the else-branch at 516-521, in the same call, and redisAsyncHandleRead contains no loop. A later invocation on the same context is impossible because _EL_CLEANUP at 292 has already deleted the ae read/write events and freed the per-context redisAeEvents (sentinel.c:329-334; src/ae.c:155-162 clears the mask at once), and Sentinel clears link->cc/link->pc in sentinelLinkEstablishedCallback/instanceLinkConnectionError (sentinel.c:490, 1094-1108). Hence the dictionary is never used again after it is released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/dict.c",
+    "line": 201,
+    "function": "dictDelete",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#8->struct.anon#2*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     453
+    ],
+    [
+     "__redisGetSubscribeCallback",
+     "deps/hiredis/async.c",
+     383
+    ],
+    [
+     "dictDelete",
+     "deps/hiredis/dict.c",
+     201
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These uses are dictFind/dictDelete on ac->sub.patterns inside __redisGetSubscribeCallback, which is reached only from redisProcessCallbacks:453 (and 377/383). That can only happen on a live context with a live patterns dict. The free at async.c:289 is unconditional within __redisAsyncFree, which then runs _EL_CLEANUP (292) and redisFree(c) (305), destroying the whole async context; dictRelease also frees the dict itself. Every caller returns right after that call: __redisAsyncDisconnect (337) returns to its callers, which then return at 350-351, 411-412, 447-448, 476-477, 491-492 (and __redisAsyncHandleConnect returns REDIS_ERR to line 509, so redisAsyncHandleRead returns at 510) or 517-518. redisProcessCallbacks also returns immediately after __redisAsyncFree (461-464), so its reply loop cannot run another iteration over the freed context. The given free path F1 takes the branch at 507-514 (which returns), not the else-branch at 516-521, in the same call, and redisAsyncHandleRead contains no loop. A later invocation on the same context is impossible because _EL_CLEANUP at 292 has already deleted the ae read/write events and freed the per-context redisAeEvents (sentinel.c:329-334; src/ae.c:155-162 clears the mask at once), and Sentinel clears link->cc/link->pc in sentinelLinkEstablishedCallback/instanceLinkConnectionError (sentinel.c:490, 1094-1108). Hence the dictionary is never used again after it is released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/dict.c",
+    "line": 203,
+    "function": "dictDelete",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#8->struct.anon#2*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     453
+    ],
+    [
+     "__redisGetSubscribeCallback",
+     "deps/hiredis/async.c",
+     383
+    ],
+    [
+     "dictDelete",
+     "deps/hiredis/dict.c",
+     203
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These uses are dictFind/dictDelete on ac->sub.patterns inside __redisGetSubscribeCallback, which is reached only from redisProcessCallbacks:453 (and 377/383). That can only happen on a live context with a live patterns dict. The free at async.c:289 is unconditional within __redisAsyncFree, which then runs _EL_CLEANUP (292) and redisFree(c) (305), destroying the whole async context; dictRelease also frees the dict itself. Every caller returns right after that call: __redisAsyncDisconnect (337) returns to its callers, which then return at 350-351, 411-412, 447-448, 476-477, 491-492 (and __redisAsyncHandleConnect returns REDIS_ERR to line 509, so redisAsyncHandleRead returns at 510) or 517-518. redisProcessCallbacks also returns immediately after __redisAsyncFree (461-464), so its reply loop cannot run another iteration over the freed context. The given free path F1 takes the branch at 507-514 (which returns), not the else-branch at 516-521, in the same call, and redisAsyncHandleRead contains no loop. A later invocation on the same context is impossible because _EL_CLEANUP at 292 has already deleted the ae read/write events and freed the per-context redisAeEvents (sentinel.c:329-334; src/ae.c:155-162 clears the mask at once), and Sentinel clears link->cc/link->pc in sentinelLinkEstablishedCallback/instanceLinkConnectionError (sentinel.c:490, 1094-1108). Hence the dictionary is never used again after it is released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/dict.c",
+    "line": 247,
+    "function": "dictFind",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#8->struct.anon#2*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     453
+    ],
+    [
+     "__redisGetSubscribeCallback",
+     "deps/hiredis/async.c",
+     377
+    ],
+    [
+     "dictFind",
+     "deps/hiredis/dict.c",
+     247
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These uses are dictFind/dictDelete on ac->sub.patterns inside __redisGetSubscribeCallback, which is reached only from redisProcessCallbacks:453 (and 377/383). That can only happen on a live context with a live patterns dict. The free at async.c:289 is unconditional within __redisAsyncFree, which then runs _EL_CLEANUP (292) and redisFree(c) (305), destroying the whole async context; dictRelease also frees the dict itself. Every caller returns right after that call: __redisAsyncDisconnect (337) returns to its callers, which then return at 350-351, 411-412, 447-448, 476-477, 491-492 (and __redisAsyncHandleConnect returns REDIS_ERR to line 509, so redisAsyncHandleRead returns at 510) or 517-518. redisProcessCallbacks also returns immediately after __redisAsyncFree (461-464), so its reply loop cannot run another iteration over the freed context. The given free path F1 takes the branch at 507-514 (which returns), not the else-branch at 516-521, in the same call, and redisAsyncHandleRead contains no loop. A later invocation on the same context is impossible because _EL_CLEANUP at 292 has already deleted the ae read/write events and freed the per-context redisAeEvents (sentinel.c:329-334; src/ae.c:155-162 clears the mask at once), and Sentinel clears link->cc/link->pc in sentinelLinkEstablishedCallback/instanceLinkConnectionError (sentinel.c:490, 1094-1108). Hence the dictionary is never used again after it is released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/dict.c",
+    "line": 248,
+    "function": "dictFind",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#8->struct.anon#2*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     453
+    ],
+    [
+     "__redisGetSubscribeCallback",
+     "deps/hiredis/async.c",
+     377
+    ],
+    [
+     "dictFind",
+     "deps/hiredis/dict.c",
+     248
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These uses are dictFind/dictDelete on ac->sub.patterns inside __redisGetSubscribeCallback, which is reached only from redisProcessCallbacks:453 (and 377/383). That can only happen on a live context with a live patterns dict. The free at async.c:289 is unconditional within __redisAsyncFree, which then runs _EL_CLEANUP (292) and redisFree(c) (305), destroying the whole async context; dictRelease also frees the dict itself. Every caller returns right after that call: __redisAsyncDisconnect (337) returns to its callers, which then return at 350-351, 411-412, 447-448, 476-477, 491-492 (and __redisAsyncHandleConnect returns REDIS_ERR to line 509, so redisAsyncHandleRead returns at 510) or 517-518. redisProcessCallbacks also returns immediately after __redisAsyncFree (461-464), so its reply loop cannot run another iteration over the freed context. The given free path F1 takes the branch at 507-514 (which returns), not the else-branch at 516-521, in the same call, and redisAsyncHandleRead contains no loop. A later invocation on the same context is impossible because _EL_CLEANUP at 292 has already deleted the ae read/write events and freed the per-context redisAeEvents (sentinel.c:329-334; src/ae.c:155-162 clears the mask at once), and Sentinel clears link->cc/link->pc in sentinelLinkEstablishedCallback/instanceLinkConnectionError (sentinel.c:490, 1094-1108). Hence the dictionary is never used again after it is released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/dict.c",
+    "line": 249,
+    "function": "dictFind",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#8->struct.anon#2*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     453
+    ],
+    [
+     "__redisGetSubscribeCallback",
+     "deps/hiredis/async.c",
+     377
+    ],
+    [
+     "dictFind",
+     "deps/hiredis/dict.c",
+     249
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These uses are dictFind/dictDelete on ac->sub.patterns inside __redisGetSubscribeCallback, which is reached only from redisProcessCallbacks:453 (and 377/383). That can only happen on a live context with a live patterns dict. The free at async.c:289 is unconditional within __redisAsyncFree, which then runs _EL_CLEANUP (292) and redisFree(c) (305), destroying the whole async context; dictRelease also frees the dict itself. Every caller returns right after that call: __redisAsyncDisconnect (337) returns to its callers, which then return at 350-351, 411-412, 447-448, 476-477, 491-492 (and __redisAsyncHandleConnect returns REDIS_ERR to line 509, so redisAsyncHandleRead returns at 510) or 517-518. redisProcessCallbacks also returns immediately after __redisAsyncFree (461-464), so its reply loop cannot run another iteration over the freed context. The given free path F1 takes the branch at 507-514 (which returns), not the else-branch at 516-521, in the same call, and redisAsyncHandleRead contains no loop. A later invocation on the same context is impossible because _EL_CLEANUP at 292 has already deleted the ae read/write events and freed the per-context redisAeEvents (sentinel.c:329-334; src/ae.c:155-162 clears the mask at once), and Sentinel clears link->cc/link->pc in sentinelLinkEstablishedCallback/instanceLinkConnectionError (sentinel.c:490, 1094-1108). Hence the dictionary is never used again after it is released.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/dict.c",
+    "line": 251,
+    "function": "dictFind",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#8->struct.anon#2*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     289
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     453
+    ],
+    [
+     "__redisGetSubscribeCallback",
+     "deps/hiredis/async.c",
+     377
+    ],
+    [
+     "dictFind",
+     "deps/hiredis/dict.c",
+     251
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These uses are dictFind/dictDelete on ac->sub.patterns inside __redisGetSubscribeCallback, which is reached only from redisProcessCallbacks:453 (and 377/383). That can only happen on a live context with a live patterns dict. The free at async.c:289 is unconditional within __redisAsyncFree, which then runs _EL_CLEANUP (292) and redisFree(c) (305), destroying the whole async context; dictRelease also frees the dict itself. Every caller returns right after that call: __redisAsyncDisconnect (337) returns to its callers, which then return at 350-351, 411-412, 447-448, 476-477, 491-492 (and __redisAsyncHandleConnect returns REDIS_ERR to line 509, so redisAsyncHandleRead returns at 510) or 517-518. redisProcessCallbacks also returns immediately after __redisAsyncFree (461-464), so its reply loop cannot run another iteration over the freed context. The given free path F1 takes the branch at 507-514 (which returns), not the else-branch at 516-521, in the same call, and redisAsyncHandleRead contains no loop. A later invocation on the same context is impossible because _EL_CLEANUP at 292 has already deleted the ae read/write events and freed the per-context redisAeEvents (sentinel.c:329-334; src/ae.c:155-162 clears the mask at once), and Sentinel clears link->cc/link->pc in sentinelLinkEstablishedCallback/instanceLinkConnectionError (sentinel.c:490, 1094-1108). Hence the dictionary is never used again after it is released.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 699.1
+}

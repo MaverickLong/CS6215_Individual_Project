@@ -1,0 +1,97 @@
+{
+ "id": "c078",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-benchmark.c",
+  "line": 226,
+  "function": "readHandler"
+ },
+ "common_caller": {
+  "function": "readHandler",
+  "file": "src/redis-benchmark.c"
+ },
+ "status": "submitted",
+ "turns": 6,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 34288,
+  "completion_tokens": 4692
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 220,
+    "function": "readHandler",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "local4*",
+   "common_caller": {
+    "function": "readHandler",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "readHandler",
+     "src/redis-benchmark.c",
+     226
+    ]
+   ],
+   "use_chain": [
+    [
+     "readHandler",
+     "src/redis-benchmark.c",
+     220
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The uses at src/redis-benchmark.c:220 (`r->type`) and :222 (`r->str`) are textually before the free at :226 (`freeReplyObject(reply)`), so they can only follow the free via the loop back-edge at :241/:205. That back-edge always goes through the call at :206 `redisGetReply(c->context,&reply)`, which unconditionally stores into the caller's `reply` local on success (deps/hiredis/hiredis.c:1236 `if (reply != NULL) *reply = aux;`) \u2014 `aux` being a newly parsed reply object or NULL \u2014 and exits the process at :208 on failure. Line 219 also re-runs `redisReply *r = reply;` in each iteration, rebinding `r`. Thus when control reaches :220/:222 again, `reply`/`r` point to a fresh object (or are NULL, in which case the :210 guard breaks the loop and the uses are not reached). The freed block from :226 is never the object dereferenced by U1/U2.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 222,
+    "function": "readHandler",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "local4*",
+   "common_caller": {
+    "function": "readHandler",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "readHandler",
+     "src/redis-benchmark.c",
+     226
+    ]
+   ],
+   "use_chain": [
+    [
+     "readHandler",
+     "src/redis-benchmark.c",
+     222
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The uses at src/redis-benchmark.c:220 (`r->type`) and :222 (`r->str`) are textually before the free at :226 (`freeReplyObject(reply)`), so they can only follow the free via the loop back-edge at :241/:205. That back-edge always goes through the call at :206 `redisGetReply(c->context,&reply)`, which unconditionally stores into the caller's `reply` local on success (deps/hiredis/hiredis.c:1236 `if (reply != NULL) *reply = aux;`) \u2014 `aux` being a newly parsed reply object or NULL \u2014 and exits the process at :208 on failure. Line 219 also re-runs `redisReply *r = reply;` in each iteration, rebinding `r`. Thus when control reaches :220/:222 again, `reply`/`r` point to a fresh object (or are NULL, in which case the :210 guard breaks the loop and the uses are not reached). The freed block from :226 is never the object dereferenced by U1/U2.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 265.4
+}

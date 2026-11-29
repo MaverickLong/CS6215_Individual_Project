@@ -1,0 +1,90 @@
+{
+ "id": "c042",
+ "subject": "redis",
+ "free": {
+  "file": "src/networking.c",
+  "line": 876,
+  "function": "freeClient"
+ },
+ "common_caller": {
+  "function": "clusterProcessPacket",
+  "file": "src/cluster.c"
+ },
+ "status": "submitted",
+ "turns": 11,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 188952,
+  "completion_tokens": 17255
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/replication.c",
+    "line": 2220,
+    "function": "replicationGetSlaveOffset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterProcessPacket",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1740
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1408
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1860
+    ],
+    [
+     "clusterSendUpdate",
+     "src/cluster.c",
+     2396
+    ],
+    [
+     "clusterBuildMessageHdr",
+     "src/cluster.c",
+     2151
+    ],
+    [
+     "replicationGetSlaveOffset",
+     "src/replication.c",
+     2220
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The freed block is the client that was server.master, passed to freeClient at replication.c:1730. Every client stored in server.master carries CLIENT_MASTER (replication.c:969-970; retained when cached/resurrected). In freeClient there is only one early return: the caching path at networking.c:794-803, which calls replicationCacheMaster; that sets server.cached_master = c (replication.c:1917) and then immediately sets server.master = NULL via replicationHandleMasterDisconnection (replication.c:1928 -> 1765), and the block is only later freed by replicationDiscardCachedMaster (replication.c:1938), which nulls server.cached_master at 1939. On all other paths freeClient reaches networking.c:860, where 'if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection()' sets server.master = NULL (replication.c:1765) before zfree(c) at networking.c:876. Hence by the time the use at replication.c:2218-2220 reloads @server.master (and server.cached_master), those locations are NULL, never the freed block, and the dereference at 2220 is guarded. The freed pointer's location is overwritten before every use.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 635.4
+}

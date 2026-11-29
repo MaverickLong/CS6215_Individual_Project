@@ -1,0 +1,3153 @@
+{
+ "id": "c074",
+ "subject": "redis",
+ "free": {
+  "file": "src/object.c",
+  "line": 312,
+  "function": "decrRefCount"
+ },
+ "common_caller": {
+  "function": "handleClientsBlockedOnLists",
+  "file": "src/t_list.c"
+ },
+ "status": "submitted",
+ "turns": 11,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 323583,
+  "completion_tokens": 32734
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/db.c",
+    "line": 48,
+    "function": "lookupKey",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     138
+    ],
+    [
+     "lookupKey",
+     "src/db.c",
+     48
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/db.c",
+    "line": 229,
+    "function": "dbDelete",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     929
+    ],
+    [
+     "dbDelete",
+     "src/db.c",
+     229
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/db.c",
+    "line": 230,
+    "function": "dbDelete",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     929
+    ],
+    [
+     "dbDelete",
+     "src/db.c",
+     230
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/db.c",
+    "line": 864,
+    "function": "getExpire",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     897
+    ],
+    [
+     "getExpire",
+     "src/db.c",
+     864
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/db.c",
+    "line": 868,
+    "function": "getExpire",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     897
+    ],
+    [
+     "getExpire",
+     "src/db.c",
+     868
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/db.c",
+    "line": 1248,
+    "function": "slotToKeyDel",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     929
+    ],
+    [
+     "dbDelete",
+     "src/db.c",
+     231
+    ],
+    [
+     "slotToKeyDel",
+     "src/db.c",
+     1248
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/debug.c",
+    "line": 595,
+    "function": "serverLogObjectDebugInfo",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     897
+    ],
+    [
+     "getExpire",
+     "src/db.c",
+     868
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     595
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/debug.c",
+    "line": 596,
+    "function": "serverLogObjectDebugInfo",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     897
+    ],
+    [
+     "getExpire",
+     "src/db.c",
+     868
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     596
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/debug.c",
+    "line": 597,
+    "function": "serverLogObjectDebugInfo",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     897
+    ],
+    [
+     "getExpire",
+     "src/db.c",
+     868
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     597
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/debug.c",
+    "line": 598,
+    "function": "serverLogObjectDebugInfo",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     897
+    ],
+    [
+     "getExpire",
+     "src/db.c",
+     868
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     598
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/debug.c",
+    "line": 599,
+    "function": "serverLogObjectDebugInfo",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     897
+    ],
+    [
+     "getExpire",
+     "src/db.c",
+     868
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     599
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/debug.c",
+    "line": 600,
+    "function": "serverLogObjectDebugInfo",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     897
+    ],
+    [
+     "getExpire",
+     "src/db.c",
+     868
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     600
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/debug.c",
+    "line": 601,
+    "function": "serverLogObjectDebugInfo",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     897
+    ],
+    [
+     "getExpire",
+     "src/db.c",
+     868
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/debug.c",
+    "line": 605,
+    "function": "serverLogObjectDebugInfo",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     897
+    ],
+    [
+     "getExpire",
+     "src/db.c",
+     868
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     605
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/debug.c",
+    "line": 607,
+    "function": "serverLogObjectDebugInfo",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     897
+    ],
+    [
+     "getExpire",
+     "src/db.c",
+     868
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     607
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/debug.c",
+    "line": 609,
+    "function": "serverLogObjectDebugInfo",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     897
+    ],
+    [
+     "getExpire",
+     "src/db.c",
+     868
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     609
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/debug.c",
+    "line": 611,
+    "function": "serverLogObjectDebugInfo",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     897
+    ],
+    [
+     "getExpire",
+     "src/db.c",
+     868
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     611
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/debug.c",
+    "line": 613,
+    "function": "serverLogObjectDebugInfo",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     897
+    ],
+    [
+     "getExpire",
+     "src/db.c",
+     868
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     613
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/debug.c",
+    "line": 614,
+    "function": "serverLogObjectDebugInfo",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     897
+    ],
+    [
+     "getExpire",
+     "src/db.c",
+     868
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     614
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 47,
+    "function": "getStringObjectSdsUsedMemory",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     927
+    ],
+    [
+     "notifyKeyspaceEvent",
+     "src/notify.c",
+     126
+    ],
+    [
+     "pubsubPublishMessage",
+     "src/pubsub.c",
+     245
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 48,
+    "function": "getStringObjectSdsUsedMemory",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     927
+    ],
+    [
+     "notifyKeyspaceEvent",
+     "src/notify.c",
+     126
+    ],
+    [
+     "pubsubPublishMessage",
+     "src/pubsub.c",
+     245
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     48
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 49,
+    "function": "getStringObjectSdsUsedMemory",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     927
+    ],
+    [
+     "notifyKeyspaceEvent",
+     "src/notify.c",
+     126
+    ],
+    [
+     "pubsubPublishMessage",
+     "src/pubsub.c",
+     245
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     49
+    ]
+   ],
+   "id": "U22",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 245,
+    "function": "_addReplyObjectToList",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     927
+    ],
+    [
+     "notifyKeyspaceEvent",
+     "src/notify.c",
+     126
+    ],
+    [
+     "pubsubPublishMessage",
+     "src/pubsub.c",
+     245
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     245
+    ]
+   ],
+   "id": "U23",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 249,
+    "function": "_addReplyObjectToList",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     927
+    ],
+    [
+     "notifyKeyspaceEvent",
+     "src/notify.c",
+     126
+    ],
+    [
+     "pubsubPublishMessage",
+     "src/pubsub.c",
+     245
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     249
+    ]
+   ],
+   "id": "U24",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 339,
+    "function": "addReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     927
+    ],
+    [
+     "notifyKeyspaceEvent",
+     "src/notify.c",
+     126
+    ],
+    [
+     "pubsubPublishMessage",
+     "src/pubsub.c",
+     245
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     339
+    ]
+   ],
+   "id": "U25",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 340,
+    "function": "addReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     927
+    ],
+    [
+     "notifyKeyspaceEvent",
+     "src/notify.c",
+     126
+    ],
+    [
+     "pubsubPublishMessage",
+     "src/pubsub.c",
+     245
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     340
+    ]
+   ],
+   "id": "U26",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 342,
+    "function": "addReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     927
+    ],
+    [
+     "notifyKeyspaceEvent",
+     "src/notify.c",
+     126
+    ],
+    [
+     "pubsubPublishMessage",
+     "src/pubsub.c",
+     245
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     342
+    ]
+   ],
+   "id": "U27",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 350,
+    "function": "addReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     927
+    ],
+    [
+     "notifyKeyspaceEvent",
+     "src/notify.c",
+     126
+    ],
+    [
+     "pubsubPublishMessage",
+     "src/pubsub.c",
+     245
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     350
+    ]
+   ],
+   "id": "U28",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 536,
+    "function": "addReplyBulkLen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     927
+    ],
+    [
+     "notifyKeyspaceEvent",
+     "src/notify.c",
+     126
+    ],
+    [
+     "pubsubPublishMessage",
+     "src/pubsub.c",
+     245
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     560
+    ],
+    [
+     "addReplyBulkLen",
+     "src/networking.c",
+     536
+    ]
+   ],
+   "id": "U29",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 537,
+    "function": "addReplyBulkLen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     927
+    ],
+    [
+     "notifyKeyspaceEvent",
+     "src/notify.c",
+     126
+    ],
+    [
+     "pubsubPublishMessage",
+     "src/pubsub.c",
+     245
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     560
+    ],
+    [
+     "addReplyBulkLen",
+     "src/networking.c",
+     537
+    ]
+   ],
+   "id": "U30",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 539,
+    "function": "addReplyBulkLen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     927
+    ],
+    [
+     "notifyKeyspaceEvent",
+     "src/notify.c",
+     126
+    ],
+    [
+     "pubsubPublishMessage",
+     "src/pubsub.c",
+     245
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     560
+    ],
+    [
+     "addReplyBulkLen",
+     "src/networking.c",
+     539
+    ]
+   ],
+   "id": "U31",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/notify.c",
+    "line": 112,
+    "function": "notifyKeyspaceEvent",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     810
+    ],
+    [
+     "lookupKeyWrite",
+     "src/db.c",
+     137
+    ],
+    [
+     "expireIfNeeded",
+     "src/db.c",
+     927
+    ],
+    [
+     "notifyKeyspaceEvent",
+     "src/notify.c",
+     112
+    ]
+   ],
+   "id": "U32",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 298,
+    "function": "incrRefCount",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     837
+    ],
+    [
+     "serveClientBlockedOnList",
+     "src/t_list.c",
+     744
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     236
+    ],
+    [
+     "incrRefCount",
+     "src/object.c",
+     298
+    ]
+   ],
+   "id": "U33",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 445,
+    "function": "getDecodedObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     837
+    ],
+    [
+     "serveClientBlockedOnList",
+     "src/t_list.c",
+     744
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     356
+    ],
+    [
+     "getDecodedObject",
+     "src/object.c",
+     445
+    ]
+   ],
+   "id": "U34",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 449,
+    "function": "getDecodedObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     837
+    ],
+    [
+     "serveClientBlockedOnList",
+     "src/t_list.c",
+     744
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     356
+    ],
+    [
+     "getDecodedObject",
+     "src/object.c",
+     449
+    ]
+   ],
+   "id": "U35",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 452,
+    "function": "getDecodedObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     837
+    ],
+    [
+     "serveClientBlockedOnList",
+     "src/t_list.c",
+     744
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     356
+    ],
+    [
+     "getDecodedObject",
+     "src/object.c",
+     452
+    ]
+   ],
+   "id": "U36",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 472,
+    "function": "compareStringObjectsWithFlags",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     855
+    ],
+    [
+     "dbDelete",
+     "src/db.c",
+     231
+    ],
+    [
+     "slotToKeyDel",
+     "src/db.c",
+     1250
+    ],
+    [
+     "zslDelete",
+     "src/t_zset.c",
+     197
+    ],
+    [
+     "compareStringObjects",
+     "src/object.c",
+     505
+    ],
+    [
+     "compareStringObjectsWithFlags",
+     "src/object.c",
+     472
+    ]
+   ],
+   "id": "U37",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 484,
+    "function": "compareStringObjectsWithFlags",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     855
+    ],
+    [
+     "dbDelete",
+     "src/db.c",
+     231
+    ],
+    [
+     "slotToKeyDel",
+     "src/db.c",
+     1250
+    ],
+    [
+     "zslDelete",
+     "src/t_zset.c",
+     197
+    ],
+    [
+     "compareStringObjects",
+     "src/object.c",
+     505
+    ],
+    [
+     "compareStringObjectsWithFlags",
+     "src/object.c",
+     484
+    ]
+   ],
+   "id": "U38",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 485,
+    "function": "compareStringObjectsWithFlags",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     855
+    ],
+    [
+     "dbDelete",
+     "src/db.c",
+     231
+    ],
+    [
+     "slotToKeyDel",
+     "src/db.c",
+     1250
+    ],
+    [
+     "zslDelete",
+     "src/t_zset.c",
+     197
+    ],
+    [
+     "compareStringObjects",
+     "src/object.c",
+     505
+    ],
+    [
+     "compareStringObjectsWithFlags",
+     "src/object.c",
+     485
+    ]
+   ],
+   "id": "U39",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 488,
+    "function": "compareStringObjectsWithFlags",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     855
+    ],
+    [
+     "dbDelete",
+     "src/db.c",
+     231
+    ],
+    [
+     "slotToKeyDel",
+     "src/db.c",
+     1250
+    ],
+    [
+     "zslDelete",
+     "src/t_zset.c",
+     197
+    ],
+    [
+     "compareStringObjects",
+     "src/object.c",
+     505
+    ],
+    [
+     "compareStringObjectsWithFlags",
+     "src/object.c",
+     488
+    ]
+   ],
+   "id": "U40",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 519,
+    "function": "equalStringObjects",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     855
+    ],
+    [
+     "dbDelete",
+     "src/db.c",
+     231
+    ],
+    [
+     "slotToKeyDel",
+     "src/db.c",
+     1250
+    ],
+    [
+     "zslDelete",
+     "src/t_zset.c",
+     204
+    ],
+    [
+     "equalStringObjects",
+     "src/object.c",
+     519
+    ]
+   ],
+   "id": "U41",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 522,
+    "function": "equalStringObjects",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     855
+    ],
+    [
+     "dbDelete",
+     "src/db.c",
+     231
+    ],
+    [
+     "slotToKeyDel",
+     "src/db.c",
+     1250
+    ],
+    [
+     "zslDelete",
+     "src/t_zset.c",
+     204
+    ],
+    [
+     "equalStringObjects",
+     "src/object.c",
+     522
+    ]
+   ],
+   "id": "U42",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_list.c",
+    "line": 75,
+    "function": "listTypeLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     837
+    ],
+    [
+     "serveClientBlockedOnList",
+     "src/t_list.c",
+     744
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     606
+    ],
+    [
+     "listTypeLength",
+     "src/t_list.c",
+     75
+    ]
+   ],
+   "id": "U43",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_list.c",
+    "line": 76,
+    "function": "listTypeLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     837
+    ],
+    [
+     "serveClientBlockedOnList",
+     "src/t_list.c",
+     744
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     606
+    ],
+    [
+     "listTypeLength",
+     "src/t_list.c",
+     76
+    ]
+   ],
+   "id": "U44",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/zmalloc.c",
+    "line": 187,
+    "function": "zmalloc_size",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value9*->struct.readyList#1*",
+   "common_caller": {
+    "function": "handleClientsBlockedOnLists",
+    "file": "src/t_list.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     862
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     312
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsBlockedOnLists",
+     "src/t_list.c",
+     837
+    ],
+    [
+     "serveClientBlockedOnList",
+     "src/t_list.c",
+     744
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     50
+    ],
+    [
+     "zmalloc_size",
+     "src/zmalloc.c",
+     187
+    ]
+   ],
+   "id": "U45",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free is src/t_list.c:862 decrRefCount(rl->key), which only releases the block when the refcount drops to 1 -> 0 (src/object.c:303-312). All listed use paths start at src/t_list.c:810 (lookupKeyWrite(rl->db,rl->key)), 837 (serveClientBlockedOnList(receiver, rl->key, ...)) or 855 (dbDelete(rl->db, rl->key)). Those three lines lie inside the loop body (src/t_list.c:800-864) and always execute BEFORE line 862 in the same iteration, so the free-then-use order the frontend claims needs a further iteration of the while loops at 790/800. Each iteration takes a fresh node (ln = listFirst(l); rl = ln->value, lines 801-802) and removes it after use (zfree(rl); listDelNode(l,ln), lines 863-864), so the next iteration's rl is another readyList struct whose rl->key field holds a different robj. A readyList entry is created only by signalListAsReady (src/t_list.c:697-701, with the two refs taken at 700 and 706) and duplicates for the same db are suppressed by the dictFind(db->ready_keys,key) check at line 694; the released object cannot be registered again because decrRefCount frees it only when no owned reference is left (the refs at 700/706 are both dropped, at line 806 via dictObjectDestructor in setDictType and at line 862, and the pushing command's argv ref is gone). No non-owning robj* alias survives either: dbAdd stores an sds copy as the db->dict key (src/db.c:158-159), and db->blocking_keys / c->bpop.keys hold the blocked clients' own key objects (src/t_list.c:628-639), not the pusher's. Hence every dereference at the listed use sites (e.g. src/db.c:48, src/db.c:229-230, src/db.c:868, src/notify.c:112, src/networking.c:47-49, src/object.c:298, src/object.c:472, src/t_list.c:75) is applied to a different key object, not to the block released at t_list.c:862.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 830.1
+}

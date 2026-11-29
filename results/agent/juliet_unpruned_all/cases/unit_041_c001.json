@@ -1,0 +1,97 @@
+{
+ "id": "unit_041_c001",
+ "subject": "unit_041",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5176,
+  "completion_tokens": 573
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 14,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     14
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1, data is allocated at part_a.c:12, used at line 14 (memset) and line 15 (data[100-1]='\\0'), and only then freed at line 17. There is no loop or backward branch in func_1 (lines 5-29), so the uses at lines 14/15 always execute before the free and cannot execute after it. Any later call of func_1 allocates a fresh block at line 12 (a different object), so the freed block is never used after release.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1, data is allocated at part_a.c:12, used at line 14 (memset) and line 15 (data[100-1]='\\0'), and only then freed at line 17. There is no loop or backward branch in func_1 (lines 5-29), so the uses at lines 14/15 always execute before the free and cannot execute after it. Any later call of func_1 allocates a fresh block at line 12 (a different object), so the freed block is never used after release.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 91.1
+}

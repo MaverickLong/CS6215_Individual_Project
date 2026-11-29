@@ -1,0 +1,368 @@
+{
+ "id": "c003",
+ "subject": "redis",
+ "free": {
+  "file": "deps/lua/src/strbuf.c",
+  "line": 113,
+  "function": "strbuf_free"
+ },
+ "common_caller": {
+  "function": "json_decode",
+  "file": "deps/lua/src/lua_cjson.c"
+ },
+ "status": "submitted",
+ "turns": 6,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 58500,
+  "completion_tokens": 3214
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/lua/src/strbuf.h",
+    "line": 80,
+    "function": "strbuf_reset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local20->struct.json_parse_t#2*",
+   "common_caller": {
+    "function": "json_decode",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_decode",
+     "deps/lua/src/lua_cjson.c",
+     1280
+    ],
+    [
+     "json_process_value",
+     "deps/lua/src/lua_cjson.c",
+     1249
+    ],
+    [
+     "json_throw_parse_error",
+     "deps/lua/src/lua_cjson.c",
+     1104
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_decode",
+     "deps/lua/src/lua_cjson.c",
+     1283
+    ],
+    [
+     "json_next_token",
+     "deps/lua/src/lua_cjson.c",
+     1055
+    ],
+    [
+     "json_next_string_token",
+     "deps/lua/src/lua_cjson.c",
+     900
+    ],
+    [
+     "strbuf_reset",
+     "deps/lua/src/strbuf.h",
+     80
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free path F1 reaches strbuf_free via json_process_value (lua_cjson.c:1249) -> json_throw_parse_error (lua_cjson.c:1104). json_throw_parse_error frees json->tmp at line 1104 and then unconditionally calls luaL_error at line 1112, which is a longjmp-based error handler: luaL_error (lauxlib.c:93) returns lua_error (lapi.c:964), which goes through luaG_errormsg to luaD_throw (ldo.c:94-97, LUAI_THROW/longjmp). The comment at lua_cjson.c:1093 confirms 'This function does not return.' Therefore control never returns from json_throw_parse_error to json_process_value or back to json_decode, so json_decode:1283 (json_next_token -> json_next_string_token -> strbuf_reset / strbuf_append_char_unsafe / json_append_unicode_escape -> strbuf_append_mem_unsafe / strbuf_ensure_null) can never execute after the free in the same invocation of json_decode. A subsequent json_decode call re-creates json.tmp via strbuf_new (line 1277), i.e. a different object. Hence the uses are unreachable after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/lua/src/strbuf.h",
+    "line": 124,
+    "function": "strbuf_append_char_unsafe",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local20->struct.json_parse_t#2*",
+   "common_caller": {
+    "function": "json_decode",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_decode",
+     "deps/lua/src/lua_cjson.c",
+     1280
+    ],
+    [
+     "json_process_value",
+     "deps/lua/src/lua_cjson.c",
+     1249
+    ],
+    [
+     "json_throw_parse_error",
+     "deps/lua/src/lua_cjson.c",
+     1104
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_decode",
+     "deps/lua/src/lua_cjson.c",
+     1283
+    ],
+    [
+     "json_next_token",
+     "deps/lua/src/lua_cjson.c",
+     1055
+    ],
+    [
+     "json_next_string_token",
+     "deps/lua/src/lua_cjson.c",
+     934
+    ],
+    [
+     "strbuf_append_char_unsafe",
+     "deps/lua/src/strbuf.h",
+     124
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free path F1 reaches strbuf_free via json_process_value (lua_cjson.c:1249) -> json_throw_parse_error (lua_cjson.c:1104). json_throw_parse_error frees json->tmp at line 1104 and then unconditionally calls luaL_error at line 1112, which is a longjmp-based error handler: luaL_error (lauxlib.c:93) returns lua_error (lapi.c:964), which goes through luaG_errormsg to luaD_throw (ldo.c:94-97, LUAI_THROW/longjmp). The comment at lua_cjson.c:1093 confirms 'This function does not return.' Therefore control never returns from json_throw_parse_error to json_process_value or back to json_decode, so json_decode:1283 (json_next_token -> json_next_string_token -> strbuf_reset / strbuf_append_char_unsafe / json_append_unicode_escape -> strbuf_append_mem_unsafe / strbuf_ensure_null) can never execute after the free in the same invocation of json_decode. A subsequent json_decode call re-creates json.tmp via strbuf_new (line 1277), i.e. a different object. Hence the uses are unreachable after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/lua/src/strbuf.h",
+    "line": 136,
+    "function": "strbuf_append_mem_unsafe",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local20->struct.json_parse_t#2*",
+   "common_caller": {
+    "function": "json_decode",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_decode",
+     "deps/lua/src/lua_cjson.c",
+     1280
+    ],
+    [
+     "json_process_value",
+     "deps/lua/src/lua_cjson.c",
+     1249
+    ],
+    [
+     "json_throw_parse_error",
+     "deps/lua/src/lua_cjson.c",
+     1104
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_decode",
+     "deps/lua/src/lua_cjson.c",
+     1283
+    ],
+    [
+     "json_next_token",
+     "deps/lua/src/lua_cjson.c",
+     1055
+    ],
+    [
+     "json_next_string_token",
+     "deps/lua/src/lua_cjson.c",
+     917
+    ],
+    [
+     "json_append_unicode_escape",
+     "deps/lua/src/lua_cjson.c",
+     871
+    ],
+    [
+     "strbuf_append_mem_unsafe",
+     "deps/lua/src/strbuf.h",
+     136
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free path F1 reaches strbuf_free via json_process_value (lua_cjson.c:1249) -> json_throw_parse_error (lua_cjson.c:1104). json_throw_parse_error frees json->tmp at line 1104 and then unconditionally calls luaL_error at line 1112, which is a longjmp-based error handler: luaL_error (lauxlib.c:93) returns lua_error (lapi.c:964), which goes through luaG_errormsg to luaD_throw (ldo.c:94-97, LUAI_THROW/longjmp). The comment at lua_cjson.c:1093 confirms 'This function does not return.' Therefore control never returns from json_throw_parse_error to json_process_value or back to json_decode, so json_decode:1283 (json_next_token -> json_next_string_token -> strbuf_reset / strbuf_append_char_unsafe / json_append_unicode_escape -> strbuf_append_mem_unsafe / strbuf_ensure_null) can never execute after the free in the same invocation of json_decode. A subsequent json_decode call re-creates json.tmp via strbuf_new (line 1277), i.e. a different object. Hence the uses are unreachable after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/lua/src/strbuf.h",
+    "line": 137,
+    "function": "strbuf_append_mem_unsafe",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local20->struct.json_parse_t#2*",
+   "common_caller": {
+    "function": "json_decode",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_decode",
+     "deps/lua/src/lua_cjson.c",
+     1280
+    ],
+    [
+     "json_process_value",
+     "deps/lua/src/lua_cjson.c",
+     1249
+    ],
+    [
+     "json_throw_parse_error",
+     "deps/lua/src/lua_cjson.c",
+     1104
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_decode",
+     "deps/lua/src/lua_cjson.c",
+     1283
+    ],
+    [
+     "json_next_token",
+     "deps/lua/src/lua_cjson.c",
+     1055
+    ],
+    [
+     "json_next_string_token",
+     "deps/lua/src/lua_cjson.c",
+     917
+    ],
+    [
+     "json_append_unicode_escape",
+     "deps/lua/src/lua_cjson.c",
+     871
+    ],
+    [
+     "strbuf_append_mem_unsafe",
+     "deps/lua/src/strbuf.h",
+     137
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free path F1 reaches strbuf_free via json_process_value (lua_cjson.c:1249) -> json_throw_parse_error (lua_cjson.c:1104). json_throw_parse_error frees json->tmp at line 1104 and then unconditionally calls luaL_error at line 1112, which is a longjmp-based error handler: luaL_error (lauxlib.c:93) returns lua_error (lapi.c:964), which goes through luaG_errormsg to luaD_throw (ldo.c:94-97, LUAI_THROW/longjmp). The comment at lua_cjson.c:1093 confirms 'This function does not return.' Therefore control never returns from json_throw_parse_error to json_process_value or back to json_decode, so json_decode:1283 (json_next_token -> json_next_string_token -> strbuf_reset / strbuf_append_char_unsafe / json_append_unicode_escape -> strbuf_append_mem_unsafe / strbuf_ensure_null) can never execute after the free in the same invocation of json_decode. A subsequent json_decode call re-creates json.tmp via strbuf_new (line 1277), i.e. a different object. Hence the uses are unreachable after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/lua/src/strbuf.h",
+    "line": 142,
+    "function": "strbuf_ensure_null",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local20->struct.json_parse_t#2*",
+   "common_caller": {
+    "function": "json_decode",
+    "file": "deps/lua/src/lua_cjson.c"
+   },
+   "free_chain": [
+    [
+     "json_decode",
+     "deps/lua/src/lua_cjson.c",
+     1280
+    ],
+    [
+     "json_process_value",
+     "deps/lua/src/lua_cjson.c",
+     1249
+    ],
+    [
+     "json_throw_parse_error",
+     "deps/lua/src/lua_cjson.c",
+     1104
+    ],
+    [
+     "strbuf_free",
+     "deps/lua/src/strbuf.c",
+     113
+    ]
+   ],
+   "use_chain": [
+    [
+     "json_decode",
+     "deps/lua/src/lua_cjson.c",
+     1283
+    ],
+    [
+     "json_next_token",
+     "deps/lua/src/lua_cjson.c",
+     1055
+    ],
+    [
+     "json_next_string_token",
+     "deps/lua/src/lua_cjson.c",
+     939
+    ],
+    [
+     "strbuf_ensure_null",
+     "deps/lua/src/strbuf.h",
+     142
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free path F1 reaches strbuf_free via json_process_value (lua_cjson.c:1249) -> json_throw_parse_error (lua_cjson.c:1104). json_throw_parse_error frees json->tmp at line 1104 and then unconditionally calls luaL_error at line 1112, which is a longjmp-based error handler: luaL_error (lauxlib.c:93) returns lua_error (lapi.c:964), which goes through luaG_errormsg to luaD_throw (ldo.c:94-97, LUAI_THROW/longjmp). The comment at lua_cjson.c:1093 confirms 'This function does not return.' Therefore control never returns from json_throw_parse_error to json_process_value or back to json_decode, so json_decode:1283 (json_next_token -> json_next_string_token -> strbuf_reset / strbuf_append_char_unsafe / json_append_unicode_escape -> strbuf_append_mem_unsafe / strbuf_ensure_null) can never execute after the free in the same invocation of json_decode. A subsequent json_decode call re-creates json.tmp via strbuf_new (line 1277), i.e. a different object. Hence the uses are unreachable after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 312.5
+}

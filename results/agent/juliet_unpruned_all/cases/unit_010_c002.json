@@ -1,0 +1,97 @@
+{
+ "id": "unit_010_c002",
+ "subject": "unit_010",
+ "free": {
+  "file": "part_a.c",
+  "line": 43,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5555,
+  "completion_tokens": 396
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 40,
+    "function": "func_2",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     43
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     40
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the pointer data is allocated at line 38, used at line 40 (wmemset) and line 41 (data[100-1] = L'\\0'), and only then freed at line 43. Both uses are in the same basic block that precedes the free, executed once with no loop and no later call of func_2 that could reorder them, so the uses at lines 40 and 41 can never execute after the free at line 43.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 41,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     43
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     41
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the pointer data is allocated at line 38, used at line 40 (wmemset) and line 41 (data[100-1] = L'\\0'), and only then freed at line 43. Both uses are in the same basic block that precedes the free, executed once with no loop and no later call of func_2 that could reorder them, so the uses at lines 40 and 41 can never execute after the free at line 43.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 61.5
+}

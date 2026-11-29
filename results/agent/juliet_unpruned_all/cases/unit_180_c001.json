@@ -1,0 +1,97 @@
+{
+ "id": "unit_180_c001",
+ "subject": "unit_180",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8724,
+  "completion_tokens": 864
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Both use sites are the loop-body stores that initialize the freshly malloc'ed buffer: part_a.c:15 (reversedString[j] = ...) and part_a.c:17 (reversedString[i] = '\\0'), inside the for loop at lines 13-16. The free at part_a.c:19 executes only after the loop terminates (j == i), and line 20 returns immediately, so control never reaches lines 15/17 after the free; there is no enclosing loop, goto or re-entry into func_1's body with the old pointer (each call mallocs a new buffer at line 11). Thus the stores can only run before the free, not after it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Both use sites are the loop-body stores that initialize the freshly malloc'ed buffer: part_a.c:15 (reversedString[j] = ...) and part_a.c:17 (reversedString[i] = '\\0'), inside the for loop at lines 13-16. The free at part_a.c:19 executes only after the loop terminates (j == i), and line 20 returns immediately, so control never reaches lines 15/17 after the free; there is no enclosing loop, goto or re-entry into func_1's body with the old pointer (each call mallocs a new buffer at line 11). Thus the stores can only run before the free, not after it.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 411.8
+}

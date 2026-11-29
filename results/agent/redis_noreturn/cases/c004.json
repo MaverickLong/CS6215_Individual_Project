@@ -1,0 +1,70 @@
+{
+ "id": "c004",
+ "subject": "redis",
+ "free": {
+  "file": "src/networking.c",
+  "line": 876,
+  "function": "freeClient"
+ },
+ "common_caller": {
+  "function": "ldbEndSession",
+  "file": "src/scripting.c"
+ },
+ "status": "submitted",
+ "turns": 7,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 49459,
+  "completion_tokens": 4404
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/scripting.c",
+    "line": 1668,
+    "function": "ldbEndSession",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "ldbEndSession",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "ldbEndSession",
+     "src/scripting.c",
+     1654
+    ],
+    [
+     "writeToClient",
+     "src/networking.c",
+     963
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "ldbEndSession",
+     "src/scripting.c",
+     1668
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The only free of c reachable from ldbEndSession is inside the `if (ldb.forked)` branch: writeToClient(c->fd,c,0) at src/scripting.c:1654, which may call freeClient(c) (src/networking.c:963 or 980, zfree(c) at networking.c:876) and then returns C_ERR. Immediately afterwards ldbEndSession only calls serverLog and then exitFromChild(0) (src/scripting.c:1655-1656), which is _exit(0)/exit(0) (src/server.c:411-416) and never returns, so the use at src/scripting.c:1668 (c->flags |= CLIENT_CLOSE_AFTER_REPLY) cannot execute after the free. Conversely, line 1668 is only reached when ldb.forked == 0 (the else branch at 1657-1660 falling through), and in that path writeToClient is never called, so freeClient(c) is not invoked inside ldbEndSession and c is still alive at 1668.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 333.6
+}

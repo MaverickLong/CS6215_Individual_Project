@@ -1,0 +1,97 @@
+{
+ "id": "unit_020_c001",
+ "subject": "unit_020",
+ "free": {
+  "file": "part_a.c",
+  "line": 20,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8477,
+  "completion_tokens": 576
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     20
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the pointer `data` is allocated at part_a.c:15 and then used inside the same straight-line block: memset at line 17 (U1) and the store data[100-1] at line 18 (U2). The free is at line 20, i.e. after both uses, and the enclosing if(staticTrue) block at lines 13-21 contains no loop, goto or repeated call, so there is no path on which the free at line 20 executes and then execution returns to line 17 or 18. Both uses therefore always precede the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     20
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the pointer `data` is allocated at part_a.c:15 and then used inside the same straight-line block: memset at line 17 (U1) and the store data[100-1] at line 18 (U2). The free is at line 20, i.e. after both uses, and the enclosing if(staticTrue) block at lines 13-21 contains no loop, goto or repeated call, so there is no path on which the free at line 20 executes and then execution returns to line 17 or 18. Both uses therefore always precede the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 99.8
+}

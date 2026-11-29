@@ -1,0 +1,60 @@
+{
+ "id": "unit_142_c001",
+ "subject": "unit_142",
+ "free": {
+  "file": "part_a.c",
+  "line": 39,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5127,
+  "completion_tokens": 289
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 35,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     39
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     35
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the loop at part_a.c:33-36 stores data[i]=5LL and runs before free(data) at part_a.c:39. There is no loop or branch from line 39 back to line 35, and func_2 is called once from func_3, so the store at line 35 can only execute before the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 24.4
+}

@@ -1,0 +1,147 @@
+{
+ "id": "c020",
+ "subject": "redis",
+ "free": {
+  "file": "deps/hiredis/sds.c",
+  "line": 230,
+  "function": "sdsMakeRoomFor"
+ },
+ "common_caller": {
+  "function": "redisReaderFeed",
+  "file": "deps/hiredis/hiredis.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 37849,
+  "completion_tokens": 5185
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 157,
+    "function": "sdsfree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisReaderFeed",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     606
+    ],
+    [
+     "__redisReaderSetErrorOOM",
+     "deps/hiredis/hiredis.c",
+     246
+    ],
+    [
+     "__redisReaderSetError",
+     "deps/hiredis/hiredis.c",
+     196
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/sds.c:230 (s_free(sh) in sdsMakeRoomFor) only runs in the type-change branch, and it is preceded by a successful s_malloc at line 227 (if newsh==NULL the function returns NULL at line 228 before any free). After the free, sdsMakeRoomFor always returns the non-NULL new buffer (line 231/236), so sdscatlen (sds.c:379) also returns non-NULL. Therefore in redisReaderFeed newbuf==NULL at line 605 is impossible on any execution in which sds.c:230 executed: reaching __redisReaderSetErrorOOM(r) (hiredis.c:606) requires sdscatlen to have returned NULL, which only happens on the malloc/realloc failure branches at sds.c:222/228 where the free at 230 was not executed. So sdsfree(r->buf) at hiredis.c:196 can never act on the block freed at 230.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 157,
+    "function": "sdsfree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisReaderFeed",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     606
+    ],
+    [
+     "__redisReaderSetErrorOOM",
+     "deps/hiredis/hiredis.c",
+     246
+    ],
+    [
+     "__redisReaderSetError",
+     "deps/hiredis/hiredis.c",
+     196
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "hiredis.c includes its own \"sds.h\" and is linked against deps/hiredis/sds.c (deps/hiredis/Makefile: OBJ=... sds.o), so the call sdsfree(r->buf) at hiredis.c:196 resolves to deps/hiredis/sds.c:155, not to the server copy src/sds.c:155; the use site src/sds.c:157 is not reachable from __redisReaderSetError at all. Even if it were, the free at deps/hiredis/sds.c:230 cannot precede the use: it is only executed after a successful s_malloc (line 227-228 returns NULL before the free), so sdsMakeRoomFor/sdscatlen return a non-NULL new buffer and newbuf==NULL at hiredis.c:605 is impossible; the OOM error path (hiredis.c:606 -> 246 -> 196) is therefore never reached after s_free(sh).",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 286.7
+}

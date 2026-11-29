@@ -1,0 +1,97 @@
+{
+ "id": "unit_189_c001",
+ "subject": "unit_189",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5249,
+  "completion_tokens": 586
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 14,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     14
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the single iteration of the while(1) loop (part_a.c:10-19) performs malloc (line 12), the uses memset(data,...) at line 14 and data[100-1]='\\0' at line 15, then free(data) at line 17 and an immediate break at line 18. Since the break ends the loop, lines 14 and 15 are never executed after the free. The following loop (lines 20-25) has an empty body and only breaks, and never accesses data, so the freed block is not used afterwards.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the single iteration of the while(1) loop (part_a.c:10-19) performs malloc (line 12), the uses memset(data,...) at line 14 and data[100-1]='\\0' at line 15, then free(data) at line 17 and an immediate break at line 18. Since the break ends the loop, lines 14 and 15 are never executed after the free. The following loop (lines 20-25) has an empty body and only breaks, and never accesses data, so the freed block is not used afterwards.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 155.7
+}

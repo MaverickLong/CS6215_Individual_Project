@@ -1,0 +1,3462 @@
+{
+ "id": "c011",
+ "subject": "redis",
+ "free": {
+  "file": "deps/hiredis/hiredis.c",
+  "line": 1009,
+  "function": "redisFree"
+ },
+ "common_caller": {
+  "function": "redisAsyncHandleRead",
+  "file": "deps/hiredis/async.c"
+ },
+ "status": "submitted",
+ "turns": 11,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 362071,
+  "completion_tokens": 29807
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 446,
+    "function": "redisProcessCallbacks",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     446
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 458,
+    "function": "redisProcessCallbacks",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     458
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 470,
+    "function": "redisProcessCallbacks",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     470
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 189,
+    "function": "__redisReaderSetError",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     606
+    ],
+    [
+     "__redisReaderSetErrorOOM",
+     "deps/hiredis/hiredis.c",
+     246
+    ],
+    [
+     "__redisReaderSetError",
+     "deps/hiredis/hiredis.c",
+     189
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 190,
+    "function": "__redisReaderSetError",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     606
+    ],
+    [
+     "__redisReaderSetErrorOOM",
+     "deps/hiredis/hiredis.c",
+     246
+    ],
+    [
+     "__redisReaderSetError",
+     "deps/hiredis/hiredis.c",
+     190
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 191,
+    "function": "__redisReaderSetError",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     606
+    ],
+    [
+     "__redisReaderSetErrorOOM",
+     "deps/hiredis/hiredis.c",
+     246
+    ],
+    [
+     "__redisReaderSetError",
+     "deps/hiredis/hiredis.c",
+     191
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 195,
+    "function": "__redisReaderSetError",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     606
+    ],
+    [
+     "__redisReaderSetErrorOOM",
+     "deps/hiredis/hiredis.c",
+     246
+    ],
+    [
+     "__redisReaderSetError",
+     "deps/hiredis/hiredis.c",
+     195
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 196,
+    "function": "__redisReaderSetError",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     606
+    ],
+    [
+     "__redisReaderSetErrorOOM",
+     "deps/hiredis/hiredis.c",
+     246
+    ],
+    [
+     "__redisReaderSetError",
+     "deps/hiredis/hiredis.c",
+     196
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 197,
+    "function": "__redisReaderSetError",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     606
+    ],
+    [
+     "__redisReaderSetErrorOOM",
+     "deps/hiredis/hiredis.c",
+     246
+    ],
+    [
+     "__redisReaderSetError",
+     "deps/hiredis/hiredis.c",
+     197
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 198,
+    "function": "__redisReaderSetError",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     606
+    ],
+    [
+     "__redisReaderSetErrorOOM",
+     "deps/hiredis/hiredis.c",
+     246
+    ],
+    [
+     "__redisReaderSetError",
+     "deps/hiredis/hiredis.c",
+     198
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 202,
+    "function": "__redisReaderSetError",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     606
+    ],
+    [
+     "__redisReaderSetErrorOOM",
+     "deps/hiredis/hiredis.c",
+     246
+    ],
+    [
+     "__redisReaderSetError",
+     "deps/hiredis/hiredis.c",
+     202
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 205,
+    "function": "__redisReaderSetError",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     606
+    ],
+    [
+     "__redisReaderSetErrorOOM",
+     "deps/hiredis/hiredis.c",
+     246
+    ],
+    [
+     "__redisReaderSetError",
+     "deps/hiredis/hiredis.c",
+     205
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 208,
+    "function": "__redisReaderSetError",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     606
+    ],
+    [
+     "__redisReaderSetErrorOOM",
+     "deps/hiredis/hiredis.c",
+     246
+    ],
+    [
+     "__redisReaderSetError",
+     "deps/hiredis/hiredis.c",
+     208
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 209,
+    "function": "__redisReaderSetError",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     606
+    ],
+    [
+     "__redisReaderSetErrorOOM",
+     "deps/hiredis/hiredis.c",
+     246
+    ],
+    [
+     "__redisReaderSetError",
+     "deps/hiredis/hiredis.c",
+     209
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 589,
+    "function": "redisReaderFeed",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     589
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 595,
+    "function": "redisReaderFeed",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     595
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 596,
+    "function": "redisReaderFeed",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     596
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 597,
+    "function": "redisReaderFeed",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     597
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 598,
+    "function": "redisReaderFeed",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     598
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 601,
+    "function": "redisReaderFeed",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     601
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 604,
+    "function": "redisReaderFeed",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 610,
+    "function": "redisReaderFeed",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     610
+    ]
+   ],
+   "id": "U22",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 611,
+    "function": "redisReaderFeed",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     611
+    ]
+   ],
+   "id": "U23",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 623,
+    "function": "redisReaderGetReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1215
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     623
+    ]
+   ],
+   "id": "U24",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 627,
+    "function": "redisReaderGetReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1215
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     627
+    ]
+   ],
+   "id": "U25",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 631,
+    "function": "redisReaderGetReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1215
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     631
+    ]
+   ],
+   "id": "U26",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 632,
+    "function": "redisReaderGetReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1215
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     632
+    ]
+   ],
+   "id": "U27",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 633,
+    "function": "redisReaderGetReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1215
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     633
+    ]
+   ],
+   "id": "U28",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 634,
+    "function": "redisReaderGetReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1215
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     634
+    ]
+   ],
+   "id": "U29",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 635,
+    "function": "redisReaderGetReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1215
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     635
+    ]
+   ],
+   "id": "U30",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 636,
+    "function": "redisReaderGetReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1215
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     636
+    ]
+   ],
+   "id": "U31",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 637,
+    "function": "redisReaderGetReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1215
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     637
+    ]
+   ],
+   "id": "U32",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 638,
+    "function": "redisReaderGetReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1215
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     638
+    ]
+   ],
+   "id": "U33",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 642,
+    "function": "redisReaderGetReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1215
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     642
+    ]
+   ],
+   "id": "U34",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 647,
+    "function": "redisReaderGetReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1215
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     647
+    ]
+   ],
+   "id": "U35",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 652,
+    "function": "redisReaderGetReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1215
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     652
+    ]
+   ],
+   "id": "U36",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 653,
+    "function": "redisReaderGetReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1215
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     653
+    ]
+   ],
+   "id": "U37",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 654,
+    "function": "redisReaderGetReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1215
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     654
+    ]
+   ],
+   "id": "U38",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 655,
+    "function": "redisReaderGetReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1215
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     655
+    ]
+   ],
+   "id": "U39",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 659,
+    "function": "redisReaderGetReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1215
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     659
+    ]
+   ],
+   "id": "U40",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 661,
+    "function": "redisReaderGetReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1215
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     661
+    ]
+   ],
+   "id": "U41",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 662,
+    "function": "redisReaderGetReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1215
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     662
+    ]
+   ],
+   "id": "U42",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 978,
+    "function": "__redisSetError",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1155
+    ],
+    [
+     "__redisSetError",
+     "deps/hiredis/hiredis.c",
+     978
+    ]
+   ],
+   "id": "U43",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 980,
+    "function": "__redisSetError",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1155
+    ],
+    [
+     "__redisSetError",
+     "deps/hiredis/hiredis.c",
+     980
+    ]
+   ],
+   "id": "U44",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1009,
+    "function": "redisFree",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     517
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "id": "U45",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1155,
+    "function": "redisBufferRead",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1155
+    ]
+   ],
+   "id": "U46",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1204,
+    "function": "redisGetReplyFromReader",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#0->struct.redisContext#5*",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     305
+    ],
+    [
+     "redisFree",
+     "deps/hiredis/hiredis.c",
+     1009
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1215
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1204
+    ]
+   ],
+   "id": "U47",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The freed block is the redisReader loaded from redisContext field 5 (c->reader): hiredis.c:1009 redisReaderFree(c->reader) (redisFree also frees c itself at hiredis.c:1010). The given free path can only run through __redisAsyncHandleConnect's failure branch: async.c:485 redisCheckSocketError(c)==REDIS_ERR -> async.c:491 __redisAsyncDisconnect(ac) -> async.c:337 __redisAsyncFree(ac) -> async.c:305 redisFree(c) -> hiredis.c:1009. That branch ends with 'return REDIS_ERR;' (async.c:492), so in redisAsyncHandleRead the call at async.c:509 triggers the early 'return' at async.c:510 and lines 512-521 are never reached after the free. Every listed use path starts at async.c:516 (redisBufferRead -> redisReaderFeed/__redisReaderSetError/__redisSetError: U4-U23, U43, U44, U46), async.c:517 (__redisAsyncDisconnect -> __redisAsyncFree -> redisFree, i.e. a second free at hiredis.c:1009: U45) or async.c:521 (redisProcessCallbacks -> redisGetReply/redisReaderGetReply and the c->reader->fn->freeObject uses at 446/458/470: U1-U3, U24-U42, U47), and all of those require __redisAsyncHandleConnect to return REDIS_OK, which happens only on the success path (async.c:496-498) that does not free. So the free at hiredis.c:1009 cannot precede any of them on a feasible path: the uses at 516/517/521 need a successful connect, while the free needs the failed connect that returns at line 510; U45 in particular would need both a failed connect (free at 509) and a later redisBufferRead failure at 516-517 in the same call, which is contradictory. The frees reached from inside redisProcessCallbacks (async.c:411, 447, 462, 476) are also followed by return/end of function, so the loop at async.c:406 cannot turn a later iteration of 446/458/470/406 into a use after the free either. Re-entering redisAsyncHandleRead with the stale context is likewise impossible here because sentinel registers redisAeCleanup (src/sentinel.c:321,348), which _EL_CLEANUP (async.c:292) invokes to delete the read/write events and free the adapter before the context memory goes away. Hence no feasible execution reaches any of these uses with the freed reader still referenced.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 661.8
+}

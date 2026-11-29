@@ -1,0 +1,97 @@
+{
+ "id": "unit_059_c002",
+ "subject": "unit_059",
+ "free": {
+  "file": "part_a.c",
+  "line": 53,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5429,
+  "completion_tokens": 517
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 50,
+    "function": "func_2",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     53
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     50
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 (part_a.c:41-60) the block is entered once under staticReturnsTrue(): data is malloc'd at line 48, memset at line 50 (U1) and the store data[100-1]='\\0' at line 51 (U2) both execute strictly before free(data) at line 53. There is no loop, goto or second call of func_2, so the uses at lines 50/51 can never execute after the free; they always precede it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 51,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     53
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     51
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 (part_a.c:41-60) the block is entered once under staticReturnsTrue(): data is malloc'd at line 48, memset at line 50 (U1) and the store data[100-1]='\\0' at line 51 (U2) both execute strictly before free(data) at line 53. There is no loop, goto or second call of func_2, so the uses at lines 50/51 can never execute after the free; they always precede it.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 61.9
+}

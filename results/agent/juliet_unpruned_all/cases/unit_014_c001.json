@@ -1,0 +1,60 @@
+{
+ "id": "unit_014_c001",
+ "subject": "unit_014",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5185,
+  "completion_tokens": 464
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1, data is malloc'ed at part_a.c:13 (exit on NULL at :14), the loop at :17-20 writes data[i] at :19, and only after the loop finishes does execution reach free(data) at :23. The store at :19 lies inside the for loop whose single iteration block is entered before the free; there is no goto or second entry from :23 back into the loop, so the store cannot execute after the free in the same call of func_1. The frontend did not check the order; the use precedes the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 65.1
+}

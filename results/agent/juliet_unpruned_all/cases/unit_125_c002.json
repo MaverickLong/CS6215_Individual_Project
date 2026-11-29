@@ -1,0 +1,60 @@
+{
+ "id": "unit_125_c002",
+ "subject": "unit_125",
+ "free": {
+  "file": "part_a.c",
+  "line": 53,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5489,
+  "completion_tokens": 549
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 49,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     53
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     49
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the store U1 at part_a.c:49 (data[i] = 5) is inside the loop at lines 47-50, which runs right after the malloc success check at line 44 and terminates before the free at line 53. After free(data) at line 53, control falls to the if(globalTrue) at line 55 and the function returns at line 60; there is no goto/label or anything that jumps back to line 49 in a later call (the function is not re-entered with the same pointer). Hence the store cannot execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 339.9
+}

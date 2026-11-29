@@ -1,0 +1,97 @@
+{
+ "id": "unit_222_c002",
+ "subject": "unit_222",
+ "free": {
+  "file": "part_a.c",
+  "line": 43,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12031,
+  "completion_tokens": 797
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 40,
+    "function": "func_2",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     43
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     40
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 (part_a.c:31-50) the uses are at lines 40 (memset) and 41 (data[100-1]='\\0'), which both execute before the free at line 43 inside the same if(globalTrue) block. There is no loop in func_2 and no path from line 43 back to lines 40/41. func_2 is called only once, at part_a.c:102 from func_5, which contains no loop, and 'data' is a local re-initialized to NULL at line 35 on every entry, so no later invocation could reuse a pointer freed by an earlier one (a new malloc at line 38 gives a fresh block). Hence the uses can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 41,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     43
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     41
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 (part_a.c:31-50) the uses are at lines 40 (memset) and 41 (data[100-1]='\\0'), which both execute before the free at line 43 inside the same if(globalTrue) block. There is no loop in func_2 and no path from line 43 back to lines 40/41. func_2 is called only once, at part_a.c:102 from func_5, which contains no loop, and 'data' is a local re-initialized to NULL at line 35 on every entry, so no later invocation could reuse a pointer freed by an earlier one (a new malloc at line 38 gives a fresh block). Hence the uses can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 87.1
+}

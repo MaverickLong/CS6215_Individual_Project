@@ -1,0 +1,60 @@
+{
+ "id": "unit_213_c001",
+ "subject": "unit_213",
+ "free": {
+  "file": "part_a.c",
+  "line": 42,
+  "function": "func_4"
+ },
+ "common_caller": {
+  "function": "func_4",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8078,
+  "completion_tokens": 699
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 38,
+    "function": "func_4",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_4",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     42
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     38
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 is the store data[i] = 5L at part_a.c:38, inside the initialization loop at part_a.c:36-40. In func_4 this loop completes before the free(data) at part_a.c:42; nothing after the free jumps or calls back to line 38 (func_3 is called only at line 43, after the free). Hence the store always precedes the free and the same-execution order free-then-use cannot occur.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 116.6
+}

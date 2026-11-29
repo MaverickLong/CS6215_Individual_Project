@@ -1,0 +1,204 @@
+{
+ "id": "unit_167_c001",
+ "subject": "unit_167",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 1,
+ "usage": {
+  "prompt_tokens": 20192,
+  "completion_tokens": 2421
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Both stores at part_a.c:18-19 are inside the initialization loop `for(i = 0; i < 100; i++)` (lines 16-20), which completes before the only free of `data` at part_a.c:23. The loop is not re-entered afterwards (the second `if(GLOBAL_CONST_TRUE)` block at lines 25-30 only calls printStructLine), so these stores can never execute after the free. They only fill the freshly malloc'ed buffer at line 12.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Both stores at part_a.c:18-19 are inside the initialization loop `for(i = 0; i < 100; i++)` (lines 16-20), which completes before the only free of `data` at part_a.c:23. The loop is not re-entered afterwards (the second `if(GLOBAL_CONST_TRUE)` block at lines 25-30 only calls printStructLine), so these stores can never execute after the free. They only fill the freshly malloc'ed buffer at line 12.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     28
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "GLOBAL_CONST_TRUE is 1 (io.c:166), so line 12 mallocs 100 twoIntsStructs and line 13 exits only if malloc failed. After the initialization loop the buffer is released by free(data) at part_a.c:23. `data` is never reassigned or nulled, and the second `if(GLOBAL_CONST_TRUE)` is also taken, so part_a.c:28 calls printStructLine(&data[0]) with the dangling pointer; printStructLine dereferences it at io.c:89 (structTwoIntsStruct->intOne / ->intTwo). Real use after free.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 10,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "GLOBAL_CONST_TRUE == 1 (io.c:166), so the block is entered"
+    },
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(twoIntsStruct))"
+    },
+    {
+     "file": "part_a.c",
+     "line": 13,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "data != NULL, so exit(-1) is not taken"
+    },
+    {
+     "file": "part_a.c",
+     "line": 16,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "for-loop initialises the buffer, then exits"
+    },
+    {
+     "file": "part_a.c",
+     "line": 23,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 25,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "GLOBAL_CONST_TRUE == 1, second block entered"
+    },
+    {
+     "file": "part_a.c",
+     "line": 28,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printStructLine",
+     "note": "printStructLine(&data[0]) with dangling data"
+    },
+    {
+     "file": "io.c",
+     "line": 89,
+     "function": "printStructLine",
+     "kind": "use",
+     "callee": "",
+     "note": "dereferences structTwoIntsStruct->intOne / ->intTwo"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 211.4
+}

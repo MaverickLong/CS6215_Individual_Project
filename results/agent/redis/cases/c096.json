@@ -1,0 +1,60 @@
+{
+ "id": "c096",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-check-aof.c",
+  "line": 130,
+  "function": "process"
+ },
+ "common_caller": {
+  "function": "process",
+  "file": "src/redis-check-aof.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 15338,
+  "completion_tokens": 5921
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-check-aof.c",
+    "line": 135,
+    "function": "process",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local2*",
+   "common_caller": {
+    "function": "process",
+    "file": "src/redis-check-aof.c"
+   },
+   "free_chain": [
+    [
+     "process",
+     "src/redis-check-aof.c",
+     130
+    ]
+   ],
+   "use_chain": [
+    [
+     "process",
+     "src/redis-check-aof.c",
+     135
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The second free at line 135 can only follow the free at line 130 by going around the for-loop back edge into another iteration (normal exit makes 'i < argc' false at line 134). Every such path first calls readString(fp,&str) at line 116, and readString overwrites the pointer location unconditionally: '*target = NULL;' at line 83, then a fresh malloc at line 90. Hence at line 135 str is either NULL (readLong failed, line 84) or a newly allocated block that has not been freed (failure at line 91 or 94 after the malloc, which merely leaks it). Breaks at lines 121/126 occur at i == 0 before line 130, so those blocks were freed only once, at line 135. No path frees the same block twice.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 155.9
+}

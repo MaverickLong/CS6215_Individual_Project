@@ -1,0 +1,60 @@
+{
+ "id": "unit_039_c002",
+ "subject": "unit_039",
+ "free": {
+  "file": "part_a.c",
+  "line": 63,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 10847,
+  "completion_tokens": 684
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 59,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     63
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     59
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the store to data[i] (part_a.c:59) lies inside the loop at lines 56-60, which is executed before free(data) at part_a.c:63. The free is outside the loop, so the loop cannot re-enter after the free; after line 63 the function only executes the empty if-body at lines 65-69 and returns. Hence no execution reaches the store at line 59 after the block is freed.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 183.2
+}

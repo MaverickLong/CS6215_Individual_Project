@@ -1,0 +1,60 @@
+{
+ "id": "unit_270_c002",
+ "subject": "unit_270",
+ "free": {
+  "file": "part_a.c",
+  "line": 63,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5481,
+  "completion_tokens": 463
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 59,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     63
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     59
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store data[i] = 5L at part_a.c:59 is part of the initialization loop (lines 57-60) that fills the freshly malloc'ed buffer (line 53). This loop executes before the free(data) at part_a.c:63. After the free, func_2 only evaluates staticReturnsTrue() (line 65) and does nothing (line 68); it never returns to the loop at line 59 and does not touch data again. So the store cannot run after the free in any execution.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 36.5
+}

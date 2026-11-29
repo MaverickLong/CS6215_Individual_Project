@@ -1,0 +1,97 @@
+{
+ "id": "unit_134_c001",
+ "subject": "unit_134",
+ "free": {
+  "file": "part_a.c",
+  "line": 44,
+  "function": "func_4"
+ },
+ "common_caller": {
+  "function": "func_4",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12043,
+  "completion_tokens": 1373
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 39,
+    "function": "func_4",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_4",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     44
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     39
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_4 the buffer is allocated at part_a.c:33 and initialized in the loop at lines 37-41, where the stores at lines 39 and 40 occur. The only free is at part_a.c:44, which is reached only after that loop terminates, so in every execution of func_4 the stores at 39/40 precede the free. There is no way back to lines 39/40 after line 44: the function then calls func_3 (part_b.c:13-18), which merely copies *dataPtr into a local and does nothing, and any later invocation of func_4 allocates a fresh block at line 33.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 40,
+    "function": "func_4",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_4",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     44
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     40
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_4 the buffer is allocated at part_a.c:33 and initialized in the loop at lines 37-41, where the stores at lines 39 and 40 occur. The only free is at part_a.c:44, which is reached only after that loop terminates, so in every execution of func_4 the stores at 39/40 precede the free. There is no way back to lines 39/40 after line 44: the function then calls func_3 (part_b.c:13-18), which merely copies *dataPtr into a local and does nothing, and any later invocation of func_4 allocates a fresh block at line 33.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 31.3
+}

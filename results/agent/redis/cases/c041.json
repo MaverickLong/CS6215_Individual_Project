@@ -1,0 +1,226 @@
+{
+ "id": "c041",
+ "subject": "redis",
+ "free": {
+  "file": "src/networking.c",
+  "line": 876,
+  "function": "freeClient"
+ },
+ "common_caller": {
+  "function": "handleClientsWithPendingWrites",
+  "file": "src/networking.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 14490,
+  "completion_tokens": 1760
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/networking.c",
+    "line": 612,
+    "function": "clientHasPendingReplies",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value5->struct.listNode#2*",
+   "common_caller": {
+    "function": "handleClientsWithPendingWrites",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsWithPendingWrites",
+     "src/networking.c",
+     1010
+    ],
+    [
+     "writeToClient",
+     "src/networking.c",
+     963
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsWithPendingWrites",
+     "src/networking.c",
+     1014
+    ],
+    [
+     "clientHasPendingReplies",
+     "src/networking.c",
+     612
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "writeToClient (src/networking.c:902) frees the client only at lines 963-964 and 980-981, and both free sites are immediately followed by `return C_ERR` (C_ERR = -1, src/server.h:75). Every other exit returns C_OK (line 984). In handleClientsWithPendingWrites the uses at line 1014 (clientHasPendingReplies), line 1015 (load of c->ftd/c->flags) and line 1018 (freeClientAsync(c)) are only reached on the `else` path of `if (writeToClient(c->fd,c,0) == C_ERR) continue;` (line 1010), i.e. only when writeToClient returned C_OK and therefore did not free the client. On the path where freeClient runs, the loop takes `continue` at line 1010 and the freed pointer is never used in that iteration; the client's node was also already unlinked from server.clients_pending_write at line 1007, so a later listNext() iteration cannot return the same client object either. Hence no feasible execution uses the freed block at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/networking.c",
+    "line": 884,
+    "function": "freeClientAsync",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value5->struct.listNode#2*",
+   "common_caller": {
+    "function": "handleClientsWithPendingWrites",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsWithPendingWrites",
+     "src/networking.c",
+     1010
+    ],
+    [
+     "writeToClient",
+     "src/networking.c",
+     963
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsWithPendingWrites",
+     "src/networking.c",
+     1018
+    ],
+    [
+     "freeClientAsync",
+     "src/networking.c",
+     884
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "writeToClient (src/networking.c:902) frees the client only at lines 963-964 and 980-981, and both free sites are immediately followed by `return C_ERR` (C_ERR = -1, src/server.h:75). Every other exit returns C_OK (line 984). In handleClientsWithPendingWrites the uses at line 1014 (clientHasPendingReplies), line 1015 (load of c->ftd/c->flags) and line 1018 (freeClientAsync(c)) are only reached on the `else` path of `if (writeToClient(c->fd,c,0) == C_ERR) continue;` (line 1010), i.e. only when writeToClient returned C_OK and therefore did not free the client. On the path where freeClient runs, the loop takes `continue` at line 1010 and the freed pointer is never used in that iteration; the client's node was also already unlinked from server.clients_pending_write at line 1007, so a later listNext() iteration cannot return the same client object either. Hence no feasible execution uses the freed block at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/networking.c",
+    "line": 885,
+    "function": "freeClientAsync",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value5->struct.listNode#2*",
+   "common_caller": {
+    "function": "handleClientsWithPendingWrites",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsWithPendingWrites",
+     "src/networking.c",
+     1010
+    ],
+    [
+     "writeToClient",
+     "src/networking.c",
+     963
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsWithPendingWrites",
+     "src/networking.c",
+     1018
+    ],
+    [
+     "freeClientAsync",
+     "src/networking.c",
+     885
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Same as U1/U2/U4: freeClientAsync(c) at src/networking.c:1018 is guarded by writeToClient(...) != C_ERR at line 1010, and writeToClient returns C_ERR immediately after each of its two freeClient(c) calls (lines 963-964, 980-981). So the client is still live whenever line 1018 executes; the store `c->flags |= CLIENT_CLOSE_ASAP` at line 885 only happens for a client that was not freed.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "src/networking.c",
+    "line": 1015,
+    "function": "handleClientsWithPendingWrites",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "value5->struct.listNode#2*",
+   "common_caller": {
+    "function": "handleClientsWithPendingWrites",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "handleClientsWithPendingWrites",
+     "src/networking.c",
+     1010
+    ],
+    [
+     "writeToClient",
+     "src/networking.c",
+     963
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "handleClientsWithPendingWrites",
+     "src/networking.c",
+     1015
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "writeToClient (src/networking.c:902) frees the client only at lines 963-964 and 980-981, and both free sites are immediately followed by `return C_ERR` (C_ERR = -1, src/server.h:75). Every other exit returns C_OK (line 984). In handleClientsWithPendingWrites the uses at line 1014 (clientHasPendingReplies), line 1015 (load of c->ftd/c->flags) and line 1018 (freeClientAsync(c)) are only reached on the `else` path of `if (writeToClient(c->fd,c,0) == C_ERR) continue;` (line 1010), i.e. only when writeToClient returned C_OK and therefore did not free the client. On the path where freeClient runs, the loop takes `continue` at line 1010 and the freed pointer is never used in that iteration; the client's node was also already unlinked from server.clients_pending_write at line 1007, so a later listNext() iteration cannot return the same client object either. Hence no feasible execution uses the freed block at these sites.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 113.1
+}

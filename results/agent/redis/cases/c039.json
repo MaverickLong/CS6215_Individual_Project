@@ -1,0 +1,137 @@
+{
+ "id": "c039",
+ "subject": "redis",
+ "free": {
+  "file": "src/networking.c",
+  "line": 876,
+  "function": "freeClient"
+ },
+ "common_caller": {
+  "function": "clusterCron",
+  "file": "src/cluster.c"
+ },
+ "status": "submitted",
+ "turns": 8,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 118088,
+  "completion_tokens": 19071
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 2744,
+    "function": "clusterHandleSlaveFailover",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterCron",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterCron",
+     "src/cluster.c",
+     3280
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterCron",
+     "src/cluster.c",
+     3288
+    ],
+    [
+     "clusterHandleSlaveFailover",
+     "src/cluster.c",
+     2744
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free path is clusterCron:3280 -> replicationSetMaster:1730 'if (server.master) freeClient(server.master)' -> networking.c:876 zfree(c). Although the freed pointer was loaded from server.master, freeClient clears that location before freeing: networking.c:860 runs 'if (c->flags & CLIENT_MASTER) replicationHandleMasterDisconnection()', and replication.c:1765 sets server.master = NULL. A client stored in server.master always carries CLIENT_MASTER (set at replication.c:970 when created, and a resurrected cached master keeps it; the only clearing, replication.c:1937, is on cached_master, which is never equal to server.master). If instead freeClient takes the early branch at networking.c:801-802, it caches the client and returns without freeing, and server.master is still nulled (replication.c:1928). replicationSetMaster also sets server.repl_state = REPL_STATE_CONNECT (replication.c:1736), so in the same clusterCron call the guard at cluster.c:2743 'server.repl_state == REPL_STATE_CONNECTED' is false and line 2744 is not executed at all. In later clusterCron calls line 2744 can only execute if a master connection was (re)established, where server.master comes from replicationCreateMasterClient (replication.c:969, a new createClient) or resurrection of a cached master (replication.c:1949), which cannot be the freed block since replicationSetMaster:1733 discards the cached master. So the use never loads the freed block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/replication.c",
+    "line": 1752,
+    "function": "replicationUnsetMaster",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "clusterCron",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterCron",
+     "src/cluster.c",
+     3280
+    ],
+    [
+     "replicationSetMaster",
+     "src/replication.c",
+     1730
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterCron",
+     "src/cluster.c",
+     3288
+    ],
+    [
+     "clusterHandleSlaveFailover",
+     "src/cluster.c",
+     2865
+    ],
+    [
+     "clusterFailoverReplaceYourMaster",
+     "src/cluster.c",
+     2674
+    ],
+    [
+     "replicationUnsetMaster",
+     "src/replication.c",
+     1752
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "Same free site: replicationSetMaster:1730 frees server.master via networking.c:876, but freeClient first nulls the location (networking.c:860 -> replication.c:1765 'server.master = NULL'), and the caching branch (networking.c:801) does not free but nulls it too, with replicationSetMaster:1733 discarding any cached master. On the use path clusterCron:3288 -> clusterHandleSlaveFailover:2865 -> clusterFailoverReplaceYourMaster:2674 -> replicationUnsetMaster, the read at replication.c:1752 sits inside 'if (server.master)' at 1746, so it needs a non-NULL server.master. Right after the free, server.master is NULL, so the block is skipped; a later non-NULL value can only be a fresh client created by replicationCreateMasterClient (replication.c:969) or a resurrected cached master (replication.c:1949), and the freed block can never be re-cached (replicationCacheMaster:1917 only copies a live server.master, and cached_master is nulled at 1733/1939/1950). Hence the pointer read at 1752 is never the released block.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 492.2
+}

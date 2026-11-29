@@ -1,0 +1,111 @@
+{
+ "id": "unit_087_c002",
+ "subject": "unit_087",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5691,
+  "completion_tokens": 882
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     34
+    ],
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     35
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "func_1 allocates reversedString (part_a.c:11), writes it, then frees it at part_a.c:19 and returns the same dangling pointer at part_a.c:20 without clearing it. func_2 (part_a.c:34) stores this returned pointer and passes it to printLine at part_a.c:35. printLine's guard 'line != NULL' is satisfied because the freed block's address is non-null, so printf(\"%s\\n\", line) at io.c:15 dereferences freed memory. No assignment intervenes between the free and the use, so the same object is accessed after release.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 34,
+     "function": "func_2",
+     "kind": "call",
+     "callee": "func_1",
+     "note": "call with \"text\""
+    },
+    {
+     "file": "part_a.c",
+     "line": 19,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(reversedString)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 20,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "returns the dangling pointer unchanged"
+    },
+    {
+     "file": "part_a.c",
+     "line": 35,
+     "function": "func_2",
+     "kind": "call",
+     "callee": "printLine",
+     "note": "passes dangling reversedString"
+    },
+    {
+     "file": "io.c",
+     "line": 15,
+     "function": "printLine",
+     "kind": "use",
+     "callee": "",
+     "note": "printf reads freed buffer"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 69.2
+}

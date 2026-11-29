@@ -1,0 +1,204 @@
+{
+ "id": "c005",
+ "subject": "sed",
+ "free": {
+  "file": "sed/execute.c",
+  "line": 780,
+  "function": "closedown"
+ },
+ "common_caller": {
+  "function": "process_files",
+  "file": "sed/execute.c"
+ },
+ "status": "submitted",
+ "turns": 10,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 155191,
+  "completion_tokens": 28105
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "sed/execute.c",
+    "line": 780,
+    "function": "closedown",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "local20->struct.input#5*",
+   "common_caller": {
+    "function": "process_files",
+    "file": "sed/execute.c"
+   },
+   "free_chain": [
+    [
+     "process_files",
+     "sed/execute.c",
+     1806
+    ],
+    [
+     "read_pattern_space",
+     "sed/execute.c",
+     823
+    ],
+    [
+     "closedown",
+     "sed/execute.c",
+     780
+    ]
+   ],
+   "use_chain": [
+    [
+     "process_files",
+     "sed/execute.c",
+     1806
+    ],
+    [
+     "read_pattern_space",
+     "sed/execute.c",
+     823
+    ],
+    [
+     "closedown",
+     "sed/execute.c",
+     780
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at execute.c:780 frees input->out_file_name, which is assigned in exactly one place, execute.c:735 (`output_file.fp = ck_mkstemp (&input->out_file_name, ...)`; ck_mkstemp always sets *p_filename at utils.c:224). closedown sets input->fp = NULL at execute.c:784 and returns early at 763-764 whenever input->fp is NULL, so a second entry into the free block at 780 requires another open_next_file that made input->fp non-NULL; with in_place_extension set that call necessarily re-executed line 735 and replaced out_file_name with a fresh allocation. Hence a second free at 780 can never free the same block again (the failed-open path leaves the stale value but always leaves input->fp == NULL, and closedown returns at 763).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "sed/utils.c",
+    "line": 421,
+    "function": "ck_rename",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local20->struct.input#5*",
+   "common_caller": {
+    "function": "process_files",
+    "file": "sed/execute.c"
+   },
+   "free_chain": [
+    [
+     "process_files",
+     "sed/execute.c",
+     1806
+    ],
+    [
+     "read_pattern_space",
+     "sed/execute.c",
+     823
+    ],
+    [
+     "closedown",
+     "sed/execute.c",
+     780
+    ]
+   ],
+   "use_chain": [
+    [
+     "process_files",
+     "sed/execute.c",
+     1806
+    ],
+    [
+     "read_pattern_space",
+     "sed/execute.c",
+     823
+    ],
+    [
+     "closedown",
+     "sed/execute.c",
+     779
+    ],
+    [
+     "ck_rename",
+     "sed/utils.c",
+     421
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "U2 is the rename() at utils.c:421 reading the first argument of ck_rename(input->out_file_name, ...) called at execute.c:779, which is before the free at execute.c:780 in the same call. To read a freed value there, closedown must be entered again with input->fp non-NULL; but closedown NULLs input->fp at execute.c:784 and returns early at 763-764 while it is NULL, and the only way to make input->fp non-NULL again is open_next_file, which with in_place_extension always reassigns out_file_name at execute.c:735 (fresh allocation from ck_mkstemp, utils.c:224). Thus the value passed at 779 is always the freshly created temp name, never the block freed at 780.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "sed/utils.c",
+    "line": 429,
+    "function": "ck_rename",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local20->struct.input#5*",
+   "common_caller": {
+    "function": "process_files",
+    "file": "sed/execute.c"
+   },
+   "free_chain": [
+    [
+     "process_files",
+     "sed/execute.c",
+     1806
+    ],
+    [
+     "read_pattern_space",
+     "sed/execute.c",
+     823
+    ],
+    [
+     "closedown",
+     "sed/execute.c",
+     780
+    ]
+   ],
+   "use_chain": [
+    [
+     "process_files",
+     "sed/execute.c",
+     1806
+    ],
+    [
+     "read_pattern_space",
+     "sed/execute.c",
+     823
+    ],
+    [
+     "closedown",
+     "sed/execute.c",
+     775
+    ],
+    [
+     "ck_rename",
+     "sed/utils.c",
+     429
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "U3 is the unlink(unlink_if_fail) at utils.c:429 inside ck_rename(target_name, backup_file_name, input->out_file_name) called at execute.c:775, which precedes the free at execute.c:780 in the same closedown call. The value is the fresh temp name assigned by ck_mkstemp at execute.c:735 in the open_next_file call that set input->fp. A later closedown reaching 775 again requires input->fp to be non-NULL again, i.e. another successful open_next_file, which with in_place_extension reassigns out_file_name at 735 first (and after a failed open, input->fp stays NULL and closedown returns at 763-764 without using out_file_name). So the unlink argument is never a freed block.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 866.8
+}

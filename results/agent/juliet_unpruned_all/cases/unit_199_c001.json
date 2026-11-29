@@ -1,0 +1,97 @@
+{
+ "id": "unit_199_c001",
+ "subject": "unit_199",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8680,
+  "completion_tokens": 916
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "GLOBAL_CONST_FIVE is the constant 5 (io.c:168), so in func_1 the branch at part_a.c:10 is always taken: data is malloc'ed at line 12, the loop at lines 16-20 performs the stores at lines 18 and 19 for i=0..99, and only afterwards is data freed at line 23. After the free, control goes to the if/else at lines 25-34, which never touches data and never returns to the loop. Hence the stores at 18/19 always execute before the free in the same call; there is no path on which they run after the block is released (and a later call of func_1 mallocs a new block, so a use there is a different object).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "GLOBAL_CONST_FIVE is the constant 5 (io.c:168), so in func_1 the branch at part_a.c:10 is always taken: data is malloc'ed at line 12, the loop at lines 16-20 performs the stores at lines 18 and 19 for i=0..99, and only afterwards is data freed at line 23. After the free, control goes to the if/else at lines 25-34, which never touches data and never returns to the loop. Hence the stores at 18/19 always execute before the free in the same call; there is no path on which they run after the block is released (and a later call of func_1 mallocs a new block, so a use there is a different object).",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 45.4
+}

@@ -1,0 +1,60 @@
+{
+ "id": "unit_062_c001",
+ "subject": "unit_062",
+ "free": {
+  "file": "part_a.c",
+  "line": 39,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5211,
+  "completion_tokens": 601
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 35,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     39
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     35
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the buffer `data` is allocated at part_a.c:29 and written in the loop at part_a.c:33-36 (use at line 35). The free is at part_a.c:39, i.e. strictly after the loop ends; the function then simply falls off the end (line 41). There is no loop or call that transfers control from line 39 back to line 35, so the store at line 35 can only execute before the free, never after it.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 63.4
+}

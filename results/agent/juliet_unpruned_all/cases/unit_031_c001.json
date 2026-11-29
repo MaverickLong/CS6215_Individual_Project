@@ -1,0 +1,138 @@
+{
+ "id": "unit_031_c001",
+ "subject": "unit_031",
+ "free": {
+  "file": "part_a.c",
+  "line": 32,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5155,
+  "completion_tokens": 1522
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 28,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     32
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     28
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store data[i] = 5L at part_a.c:28 is inside the for loop at lines 26-29, which runs entirely before free(data) at part_a.c:32 in the same block of the same invocation. The loop has exited by the time line 32 executes and there is no loop or second call of func_1 that could re-enter the store after the free (data is a fresh local, reassigned by malloc at line 22 on each call). So the store can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 37,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     32
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     37
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "staticReturnsTrue() always returns 1 (part_a.c:5-8), so the block at lines 21-33 runs: data = malloc(...) at line 22 (non-null, else exit at line 23), and free(data) at line 32. The local data is not reassigned afterwards. The second if(staticReturnsTrue()) at line 34 is also true, so printLongLine(data[0]) at line 37 loads from the freed block: a genuine use after free.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 20,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "staticReturnsTrue() returns 1, taking the block at lines 21-33"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(long)); null is impossible to continue with because line 23 calls exit(-1)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 32,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 34,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "staticReturnsTrue() returns 1 again, so the use block runs; data is not reassigned in between"
+    },
+    {
+     "file": "part_a.c",
+     "line": 37,
+     "function": "func_1",
+     "kind": "use",
+     "callee": "",
+     "note": "printLongLine(data[0]) loads data[0] through the already freed pointer"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 78.5
+}

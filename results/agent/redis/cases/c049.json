@@ -1,0 +1,519 @@
+{
+ "id": "c049",
+ "subject": "redis",
+ "free": {
+  "file": "src/object.c",
+  "line": 246,
+  "function": "freeListObject"
+ },
+ "common_caller": {
+  "function": "sinterGenericCommand",
+  "file": "src/t_set.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 39727,
+  "completion_tokens": 7507
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 344,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     344
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "In sinterGenericCommand the only writes to the pointer location eleobj are the init at t_set.c:795, setTypeNext at t_set.c:845 (which writes *objele = dictGetKey(de) for HT, NULL for INTSET, t_set.c:156-170), and the temporaries at t_set.c:858 and 892. The free site t_set.c:860 (decrRefCount of the temporary created at 858) is reachable only inside the 'encoding == OBJ_ENCODING_INTSET' branch and is immediately followed by 'break' (t_set.c:861), which leaves the inner loop and returns to the while condition at t_set.c:845. Every use at t_set.c:876 lies in the 'encoding == OBJ_ENCODING_HT' branch of the same loop, which can only execute in an iteration that starts at t_set.c:845 and therefore has eleobj overwritten with a fresh set member by setTypeNext. So between the free and the use the location is always reassigned and the used object is a different object from the freed temporary. Moreover freeListObject is unreachable from t_set.c:860: decrRefCount dispatches on o->type (object.c:303-311) and the object built by createStringObjectFromLongLong is always OBJ_STRING (object.c:96-110), never OBJ_LIST (for 0 <= value < OBJ_SHARED_INTEGERS it is a shared object whose refcount is merely decremented).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 349,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     349
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "In sinterGenericCommand the only writes to the pointer location eleobj are the init at t_set.c:795, setTypeNext at t_set.c:845 (which writes *objele = dictGetKey(de) for HT, NULL for INTSET, t_set.c:156-170), and the temporaries at t_set.c:858 and 892. The free site t_set.c:860 (decrRefCount of the temporary created at 858) is reachable only inside the 'encoding == OBJ_ENCODING_INTSET' branch and is immediately followed by 'break' (t_set.c:861), which leaves the inner loop and returns to the while condition at t_set.c:845. Every use at t_set.c:876 lies in the 'encoding == OBJ_ENCODING_HT' branch of the same loop, which can only execute in an iteration that starts at t_set.c:845 and therefore has eleobj overwritten with a fresh set member by setTypeNext. So between the free and the use the location is always reassigned and the used object is a different object from the freed temporary. Moreover freeListObject is unreachable from t_set.c:860: decrRefCount dispatches on o->type (object.c:303-311) and the object built by createStringObjectFromLongLong is always OBJ_STRING (object.c:96-110), never OBJ_LIST (for 0 <= value < OBJ_SHARED_INTEGERS it is a shared object whose refcount is merely decremented).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 359,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     359
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "In sinterGenericCommand the only writes to the pointer location eleobj are the init at t_set.c:795, setTypeNext at t_set.c:845 (which writes *objele = dictGetKey(de) for HT, NULL for INTSET, t_set.c:156-170), and the temporaries at t_set.c:858 and 892. The free site t_set.c:860 (decrRefCount of the temporary created at 858) is reachable only inside the 'encoding == OBJ_ENCODING_INTSET' branch and is immediately followed by 'break' (t_set.c:861), which leaves the inner loop and returns to the while condition at t_set.c:845. Every use at t_set.c:876 lies in the 'encoding == OBJ_ENCODING_HT' branch of the same loop, which can only execute in an iteration that starts at t_set.c:845 and therefore has eleobj overwritten with a fresh set member by setTypeNext. So between the free and the use the location is always reassigned and the used object is a different object from the freed temporary. Moreover freeListObject is unreachable from t_set.c:860: decrRefCount dispatches on o->type (object.c:303-311) and the object built by createStringObjectFromLongLong is always OBJ_STRING (object.c:96-110), never OBJ_LIST (for 0 <= value < OBJ_SHARED_INTEGERS it is a shared object whose refcount is merely decremented).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 360,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     360
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "In sinterGenericCommand the only writes to the pointer location eleobj are the init at t_set.c:795, setTypeNext at t_set.c:845 (which writes *objele = dictGetKey(de) for HT, NULL for INTSET, t_set.c:156-170), and the temporaries at t_set.c:858 and 892. The free site t_set.c:860 (decrRefCount of the temporary created at 858) is reachable only inside the 'encoding == OBJ_ENCODING_INTSET' branch and is immediately followed by 'break' (t_set.c:861), which leaves the inner loop and returns to the while condition at t_set.c:845. Every use at t_set.c:876 lies in the 'encoding == OBJ_ENCODING_HT' branch of the same loop, which can only execute in an iteration that starts at t_set.c:845 and therefore has eleobj overwritten with a fresh set member by setTypeNext. So between the free and the use the location is always reassigned and the used object is a different object from the freed temporary. Moreover freeListObject is unreachable from t_set.c:860: decrRefCount dispatches on o->type (object.c:303-311) and the object built by createStringObjectFromLongLong is always OBJ_STRING (object.c:96-110), never OBJ_LIST (for 0 <= value < OBJ_SHARED_INTEGERS it is a shared object whose refcount is merely decremented).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 362,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     362
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "In sinterGenericCommand the only writes to the pointer location eleobj are the init at t_set.c:795, setTypeNext at t_set.c:845 (which writes *objele = dictGetKey(de) for HT, NULL for INTSET, t_set.c:156-170), and the temporaries at t_set.c:858 and 892. The free site t_set.c:860 (decrRefCount of the temporary created at 858) is reachable only inside the 'encoding == OBJ_ENCODING_INTSET' branch and is immediately followed by 'break' (t_set.c:861), which leaves the inner loop and returns to the while condition at t_set.c:845. Every use at t_set.c:876 lies in the 'encoding == OBJ_ENCODING_HT' branch of the same loop, which can only execute in an iteration that starts at t_set.c:845 and therefore has eleobj overwritten with a fresh set member by setTypeNext. So between the free and the use the location is always reassigned and the used object is a different object from the freed temporary. Moreover freeListObject is unreachable from t_set.c:860: decrRefCount dispatches on o->type (object.c:303-311) and the object built by createStringObjectFromLongLong is always OBJ_STRING (object.c:96-110), never OBJ_LIST (for 0 <= value < OBJ_SHARED_INTEGERS it is a shared object whose refcount is merely decremented).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 369,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     369
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "In sinterGenericCommand the only writes to the pointer location eleobj are the init at t_set.c:795, setTypeNext at t_set.c:845 (which writes *objele = dictGetKey(de) for HT, NULL for INTSET, t_set.c:156-170), and the temporaries at t_set.c:858 and 892. The free site t_set.c:860 (decrRefCount of the temporary created at 858) is reachable only inside the 'encoding == OBJ_ENCODING_INTSET' branch and is immediately followed by 'break' (t_set.c:861), which leaves the inner loop and returns to the while condition at t_set.c:845. Every use at t_set.c:876 lies in the 'encoding == OBJ_ENCODING_HT' branch of the same loop, which can only execute in an iteration that starts at t_set.c:845 and therefore has eleobj overwritten with a fresh set member by setTypeNext. So between the free and the use the location is always reassigned and the used object is a different object from the freed temporary. Moreover freeListObject is unreachable from t_set.c:860: decrRefCount dispatches on o->type (object.c:303-311) and the object built by createStringObjectFromLongLong is always OBJ_STRING (object.c:96-110), never OBJ_LIST (for 0 <= value < OBJ_SHARED_INTEGERS it is a shared object whose refcount is merely decremented).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 374,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     374
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "In sinterGenericCommand the only writes to the pointer location eleobj are the init at t_set.c:795, setTypeNext at t_set.c:845 (which writes *objele = dictGetKey(de) for HT, NULL for INTSET, t_set.c:156-170), and the temporaries at t_set.c:858 and 892. The free site t_set.c:860 (decrRefCount of the temporary created at 858) is reachable only inside the 'encoding == OBJ_ENCODING_INTSET' branch and is immediately followed by 'break' (t_set.c:861), which leaves the inner loop and returns to the while condition at t_set.c:845. Every use at t_set.c:876 lies in the 'encoding == OBJ_ENCODING_HT' branch of the same loop, which can only execute in an iteration that starts at t_set.c:845 and therefore has eleobj overwritten with a fresh set member by setTypeNext. So between the free and the use the location is always reassigned and the used object is a different object from the freed temporary. Moreover freeListObject is unreachable from t_set.c:860: decrRefCount dispatches on o->type (object.c:303-311) and the object built by createStringObjectFromLongLong is always OBJ_STRING (object.c:96-110), never OBJ_LIST (for 0 <= value < OBJ_SHARED_INTEGERS it is a shared object whose refcount is merely decremented).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/util.c",
+    "line": 376,
+    "function": "string2ll",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local35*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "sinterGenericCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     860
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "sinterGenericCommand",
+     "src/t_set.c",
+     876
+    ],
+    [
+     "setTypeIsMember",
+     "src/t_set.c",
+     112
+    ],
+    [
+     "isObjectRepresentableAsLongLong",
+     "src/object.c",
+     356
+    ],
+    [
+     "string2ll",
+     "src/util.c",
+     376
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "In sinterGenericCommand the only writes to the pointer location eleobj are the init at t_set.c:795, setTypeNext at t_set.c:845 (which writes *objele = dictGetKey(de) for HT, NULL for INTSET, t_set.c:156-170), and the temporaries at t_set.c:858 and 892. The free site t_set.c:860 (decrRefCount of the temporary created at 858) is reachable only inside the 'encoding == OBJ_ENCODING_INTSET' branch and is immediately followed by 'break' (t_set.c:861), which leaves the inner loop and returns to the while condition at t_set.c:845. Every use at t_set.c:876 lies in the 'encoding == OBJ_ENCODING_HT' branch of the same loop, which can only execute in an iteration that starts at t_set.c:845 and therefore has eleobj overwritten with a fresh set member by setTypeNext. So between the free and the use the location is always reassigned and the used object is a different object from the freed temporary. Moreover freeListObject is unreachable from t_set.c:860: decrRefCount dispatches on o->type (object.c:303-311) and the object built by createStringObjectFromLongLong is always OBJ_STRING (object.c:96-110), never OBJ_LIST (for 0 <= value < OBJ_SHARED_INTEGERS it is a shared object whose refcount is merely decremented).",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 254.0
+}

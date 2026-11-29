@@ -1,0 +1,2185 @@
+{
+ "id": "c054",
+ "subject": "redis",
+ "free": {
+  "file": "src/object.c",
+  "line": 259,
+  "function": "freeSetObject"
+ },
+ "common_caller": {
+  "function": "luaRedisGenericCommand",
+  "file": "src/scripting.c"
+ },
+ "status": "submitted",
+ "turns": 19,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 1053709,
+  "completion_tokens": 78380
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 157,
+    "function": "sdsfree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "medium",
+   "explanation": "The free site object.c:259 is `zfree(o->ptr)` in `case OBJ_ENCODING_INTSET` of freeSetObject, which is only entered from decrRefCount's `case OBJ_SET` (object.c:307) when o->type==OBJ_SET and o->refcount==1. The only path from the common caller to it is scripting.c:612, i.e. `decrRefCount(o)` with `o = c->argv[j]` of server.lua_client. Every object placed in that argv is a string object: created by createStringObject (scripting.c:416), taken from cached_objects (scripting.c:411), replaced by tryObjectEncoding (t_set.c:288/331/387, t_list.c:207/279-289, t_string.c:138-178/325/442, t_zset.c:1341, debug.c:334), or installed by the rewrite helpers with string/shared-string objects (t_set.c:455/596, t_list.c:907, db.c:973, geo.c:419-449, t_string.c:430-432, t_hash.c:602-604). Also tryObjectEncoding asserts o->type==OBJ_STRING (object.c:370). Thus decrRefCount at scripting.c:612 always takes the OBJ_STRING branch and calls freeStringObject (object.c:239/305), never freeSetObject, so the intset block at object.c:259 is never released on a path reaching these uses. Additionally sdsfree at object.c:239 is a different branch from the free site.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 161,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     161
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These uses are the OBJ_ENCODING_HT branch of freeSetObject (object.c:256: dictRelease(o->ptr)) and the dict functions below it. They are only reachable when the object has encoding OBJ_ENCODING_HT, whereas the given free site object.c:259 requires OBJ_ENCODING_INTSET for the same object (object.c:253-260, one switch on o->encoding). Two contradictory encodings cannot hold for one object in one execution, and the argv objects handled at scripting.c:595-613 are string objects (createStringObject / tryObjectEncoding results), so decrRefCount never reaches freeSetObject at all (see decrRefCount's type switch at object.c:304-310). Hence the free can never precede these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 162,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     162
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These uses are the OBJ_ENCODING_HT branch of freeSetObject (object.c:256: dictRelease(o->ptr)) and the dict functions below it. They are only reachable when the object has encoding OBJ_ENCODING_HT, whereas the given free site object.c:259 requires OBJ_ENCODING_INTSET for the same object (object.c:253-260, one switch on o->encoding). Two contradictory encodings cannot hold for one object in one execution, and the argv objects handled at scripting.c:595-613 are string objects (createStringObject / tryObjectEncoding results), so decrRefCount never reaches freeSetObject at all (see decrRefCount's type switch at object.c:304-310). Hence the free can never precede these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 163,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     163
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These uses are the OBJ_ENCODING_HT branch of freeSetObject (object.c:256: dictRelease(o->ptr)) and the dict functions below it. They are only reachable when the object has encoding OBJ_ENCODING_HT, whereas the given free site object.c:259 requires OBJ_ENCODING_INTSET for the same object (object.c:253-260, one switch on o->encoding). Two contradictory encodings cannot hold for one object in one execution, and the argv objects handled at scripting.c:595-613 are string objects (createStringObject / tryObjectEncoding results), so decrRefCount never reaches freeSetObject at all (see decrRefCount's type switch at object.c:304-310). Hence the free can never precede these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 164,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     164
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These uses are the OBJ_ENCODING_HT branch of freeSetObject (object.c:256: dictRelease(o->ptr)) and the dict functions below it. They are only reachable when the object has encoding OBJ_ENCODING_HT, whereas the given free site object.c:259 requires OBJ_ENCODING_INTSET for the same object (object.c:253-260, one switch on o->encoding). Two contradictory encodings cannot hold for one object in one execution, and the argv objects handled at scripting.c:595-613 are string objects (createStringObject / tryObjectEncoding results), so decrRefCount never reaches freeSetObject at all (see decrRefCount's type switch at object.c:304-310). Hence the free can never precede these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 462,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     462
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These uses are the OBJ_ENCODING_HT branch of freeSetObject (object.c:256: dictRelease(o->ptr)) and the dict functions below it. They are only reachable when the object has encoding OBJ_ENCODING_HT, whereas the given free site object.c:259 requires OBJ_ENCODING_INTSET for the same object (object.c:253-260, one switch on o->encoding). Two contradictory encodings cannot hold for one object in one execution, and the argv objects handled at scripting.c:595-613 are string objects (createStringObject / tryObjectEncoding results), so decrRefCount never reaches freeSetObject at all (see decrRefCount's type switch at object.c:304-310). Hence the free can never precede these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 465,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     465
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These uses are the OBJ_ENCODING_HT branch of freeSetObject (object.c:256: dictRelease(o->ptr)) and the dict functions below it. They are only reachable when the object has encoding OBJ_ENCODING_HT, whereas the given free site object.c:259 requires OBJ_ENCODING_INTSET for the same object (object.c:253-260, one switch on o->encoding). Two contradictory encodings cannot hold for one object in one execution, and the argv objects handled at scripting.c:595-613 are string objects (createStringObject / tryObjectEncoding results), so decrRefCount never reaches freeSetObject at all (see decrRefCount's type switch at object.c:304-310). Hence the free can never precede these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 467,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     467
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These uses are the OBJ_ENCODING_HT branch of freeSetObject (object.c:256: dictRelease(o->ptr)) and the dict functions below it. They are only reachable when the object has encoding OBJ_ENCODING_HT, whereas the given free site object.c:259 requires OBJ_ENCODING_INTSET for the same object (object.c:253-260, one switch on o->encoding). Two contradictory encodings cannot hold for one object in one execution, and the argv objects handled at scripting.c:595-613 are string objects (createStringObject / tryObjectEncoding results), so decrRefCount never reaches freeSetObject at all (see decrRefCount's type switch at object.c:304-310). Hence the free can never precede these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 470,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     470
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These uses are the OBJ_ENCODING_HT branch of freeSetObject (object.c:256: dictRelease(o->ptr)) and the dict functions below it. They are only reachable when the object has encoding OBJ_ENCODING_HT, whereas the given free site object.c:259 requires OBJ_ENCODING_INTSET for the same object (object.c:253-260, one switch on o->encoding). Two contradictory encodings cannot hold for one object in one execution, and the argv objects handled at scripting.c:595-613 are string objects (createStringObject / tryObjectEncoding results), so decrRefCount never reaches freeSetObject at all (see decrRefCount's type switch at object.c:304-310). Hence the free can never precede these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 471,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     471
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These uses are the OBJ_ENCODING_HT branch of freeSetObject (object.c:256: dictRelease(o->ptr)) and the dict functions below it. They are only reachable when the object has encoding OBJ_ENCODING_HT, whereas the given free site object.c:259 requires OBJ_ENCODING_INTSET for the same object (object.c:253-260, one switch on o->encoding). Two contradictory encodings cannot hold for one object in one execution, and the argv objects handled at scripting.c:595-613 are string objects (createStringObject / tryObjectEncoding results), so decrRefCount never reaches freeSetObject at all (see decrRefCount's type switch at object.c:304-310). Hence the free can never precede these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 473,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     473
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These uses are the OBJ_ENCODING_HT branch of freeSetObject (object.c:256: dictRelease(o->ptr)) and the dict functions below it. They are only reachable when the object has encoding OBJ_ENCODING_HT, whereas the given free site object.c:259 requires OBJ_ENCODING_INTSET for the same object (object.c:253-260, one switch on o->encoding). Two contradictory encodings cannot hold for one object in one execution, and the argv objects handled at scripting.c:595-613 are string objects (createStringObject / tryObjectEncoding results), so decrRefCount never reaches freeSetObject at all (see decrRefCount's type switch at object.c:304-310). Hence the free can never precede these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 478,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     478
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These uses are the OBJ_ENCODING_HT branch of freeSetObject (object.c:256: dictRelease(o->ptr)) and the dict functions below it. They are only reachable when the object has encoding OBJ_ENCODING_HT, whereas the given free site object.c:259 requires OBJ_ENCODING_INTSET for the same object (object.c:253-260, one switch on o->encoding). Two contradictory encodings cannot hold for one object in one execution, and the argv objects handled at scripting.c:595-613 are string objects (createStringObject / tryObjectEncoding results), so decrRefCount never reaches freeSetObject at all (see decrRefCount's type switch at object.c:304-310). Hence the free can never precede these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 246,
+    "function": "freeListObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These uses live in freeListObject/quicklistRelease (OBJ_LIST), freeZsetObject (OBJ_ZSET) and freeHashObject (OBJ_HASH), reached from object.c:306/308/309 in decrRefCount. The given free is object.c:307 -> freeSetObject:259, which requires o->type==OBJ_SET. The type switch is on the same object's o->type, so a single object cannot be an OBJ_SET at the free and an OBJ_LIST/OBJ_ZSET/OBJ_HASH at the use. Moreover all objects decrRefCount'ed at scripting.c:612 come from the Lua client's argv and are always OBJ_STRING objects, so the freeSetObject free never executes on any path from the common caller.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 256,
+    "function": "freeSetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These uses are the OBJ_ENCODING_HT branch of freeSetObject (object.c:256: dictRelease(o->ptr)) and the dict functions below it. They are only reachable when the object has encoding OBJ_ENCODING_HT, whereas the given free site object.c:259 requires OBJ_ENCODING_INTSET for the same object (object.c:253-260, one switch on o->encoding). Two contradictory encodings cannot hold for one object in one execution, and the argv objects handled at scripting.c:595-613 are string objects (createStringObject / tryObjectEncoding results), so decrRefCount never reaches freeSetObject at all (see decrRefCount's type switch at object.c:304-310). Hence the free can never precede these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 259,
+    "function": "freeSetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "U15 is a second free at the same site (object.c:259, INTSET branch of freeSetObject) from a later iteration of the cleanup loop. It requires the same robj to appear twice in server.lua_client->argv with refcount 1 and type OBJ_SET. The argv is refilled each call (scripting.c:389-418: either a distinct cache slot object, taken and NULLed in cached_objects, or a fresh createStringObject), and every command rewrite either reuses each argv object once (networking.c:1650-1660 increments the new vector before decrementing the old one) or installs fresh/shared string objects. Since all such objects are OBJ_STRING, the INTSET free branch is never executed, so a second free of that block cannot happen.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 271,
+    "function": "freeZsetObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     271
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These uses live in freeListObject/quicklistRelease (OBJ_LIST), freeZsetObject (OBJ_ZSET) and freeHashObject (OBJ_HASH), reached from object.c:306/308/309 in decrRefCount. The given free is object.c:307 -> freeSetObject:259, which requires o->type==OBJ_SET. The type switch is on the same object's o->type, so a single object cannot be an OBJ_SET at the free and an OBJ_LIST/OBJ_ZSET/OBJ_HASH at the use. Moreover all objects decrRefCount'ed at scripting.c:612 come from the Lua client's argv and are always OBJ_STRING objects, so the freeSetObject free never executes on any path from the common caller.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 272,
+    "function": "freeZsetObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     272
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These uses live in freeListObject/quicklistRelease (OBJ_LIST), freeZsetObject (OBJ_ZSET) and freeHashObject (OBJ_HASH), reached from object.c:306/308/309 in decrRefCount. The given free is object.c:307 -> freeSetObject:259, which requires o->type==OBJ_SET. The type switch is on the same object's o->type, so a single object cannot be an OBJ_SET at the free and an OBJ_LIST/OBJ_ZSET/OBJ_HASH at the use. Moreover all objects decrRefCount'ed at scripting.c:612 come from the Lua client's argv and are always OBJ_STRING objects, so the freeSetObject free never executes on any path from the common caller.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 273,
+    "function": "freeZsetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These uses live in freeListObject/quicklistRelease (OBJ_LIST), freeZsetObject (OBJ_ZSET) and freeHashObject (OBJ_HASH), reached from object.c:306/308/309 in decrRefCount. The given free is object.c:307 -> freeSetObject:259, which requires o->type==OBJ_SET. The type switch is on the same object's o->type, so a single object cannot be an OBJ_SET at the free and an OBJ_LIST/OBJ_ZSET/OBJ_HASH at the use. Moreover all objects decrRefCount'ed at scripting.c:612 come from the Lua client's argv and are always OBJ_STRING objects, so the freeSetObject free never executes on any path from the common caller.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 276,
+    "function": "freeZsetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These uses live in freeListObject/quicklistRelease (OBJ_LIST), freeZsetObject (OBJ_ZSET) and freeHashObject (OBJ_HASH), reached from object.c:306/308/309 in decrRefCount. The given free is object.c:307 -> freeSetObject:259, which requires o->type==OBJ_SET. The type switch is on the same object's o->type, so a single object cannot be an OBJ_SET at the free and an OBJ_LIST/OBJ_ZSET/OBJ_HASH at the use. Moreover all objects decrRefCount'ed at scripting.c:612 come from the Lua client's argv and are always OBJ_STRING objects, so the freeSetObject free never executes on any path from the common caller.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 286,
+    "function": "freeHashObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These uses live in freeListObject/quicklistRelease (OBJ_LIST), freeZsetObject (OBJ_ZSET) and freeHashObject (OBJ_HASH), reached from object.c:306/308/309 in decrRefCount. The given free is object.c:307 -> freeSetObject:259, which requires o->type==OBJ_SET. The type switch is on the same object's o->type, so a single object cannot be an OBJ_SET at the free and an OBJ_LIST/OBJ_ZSET/OBJ_HASH at the use. Moreover all objects decrRefCount'ed at scripting.c:612 come from the Lua client's argv and are always OBJ_STRING objects, so the freeSetObject free never executes on any path from the common caller.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 289,
+    "function": "freeHashObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These uses live in freeListObject/quicklistRelease (OBJ_LIST), freeZsetObject (OBJ_ZSET) and freeHashObject (OBJ_HASH), reached from object.c:306/308/309 in decrRefCount. The given free is object.c:307 -> freeSetObject:259, which requires o->type==OBJ_SET. The type switch is on the same object's o->type, so a single object cannot be an OBJ_SET at the free and an OBJ_LIST/OBJ_ZSET/OBJ_HASH at the use. Moreover all objects decrRefCount'ed at scripting.c:612 come from the Lua client's argv and are always OBJ_STRING objects, so the freeSetObject free never executes on any path from the common caller.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 159,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     159
+    ]
+   ],
+   "id": "U22",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These uses live in freeListObject/quicklistRelease (OBJ_LIST), freeZsetObject (OBJ_ZSET) and freeHashObject (OBJ_HASH), reached from object.c:306/308/309 in decrRefCount. The given free is object.c:307 -> freeSetObject:259, which requires o->type==OBJ_SET. The type switch is on the same object's o->type, so a single object cannot be an OBJ_SET at the free and an OBJ_LIST/OBJ_ZSET/OBJ_HASH at the use. Moreover all objects decrRefCount'ed at scripting.c:612 come from the Lua client's argv and are always OBJ_STRING objects, so the freeSetObject free never executes on any path from the common caller.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 160,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     160
+    ]
+   ],
+   "id": "U23",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These uses live in freeListObject/quicklistRelease (OBJ_LIST), freeZsetObject (OBJ_ZSET) and freeHashObject (OBJ_HASH), reached from object.c:306/308/309 in decrRefCount. The given free is object.c:307 -> freeSetObject:259, which requires o->type==OBJ_SET. The type switch is on the same object's o->type, so a single object cannot be an OBJ_SET at the free and an OBJ_LIST/OBJ_ZSET/OBJ_HASH at the use. Moreover all objects decrRefCount'ed at scripting.c:612 come from the Lua client's argv and are always OBJ_STRING objects, so the freeSetObject free never executes on any path from the common caller.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 165,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     165
+    ]
+   ],
+   "id": "U24",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These uses live in freeListObject/quicklistRelease (OBJ_LIST), freeZsetObject (OBJ_ZSET) and freeHashObject (OBJ_HASH), reached from object.c:306/308/309 in decrRefCount. The given free is object.c:307 -> freeSetObject:259, which requires o->type==OBJ_SET. The type switch is on the same object's o->type, so a single object cannot be an OBJ_SET at the free and an OBJ_LIST/OBJ_ZSET/OBJ_HASH at the use. Moreover all objects decrRefCount'ed at scripting.c:612 come from the Lua client's argv and are always OBJ_STRING objects, so the freeSetObject free never executes on any path from the common caller.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 169,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     169
+    ]
+   ],
+   "id": "U25",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "These uses live in freeListObject/quicklistRelease (OBJ_LIST), freeZsetObject (OBJ_ZSET) and freeHashObject (OBJ_HASH), reached from object.c:306/308/309 in decrRefCount. The given free is object.c:307 -> freeSetObject:259, which requires o->type==OBJ_SET. The type switch is on the same object's o->type, so a single object cannot be an OBJ_SET at the free and an OBJ_LIST/OBJ_ZSET/OBJ_HASH at the use. Moreover all objects decrRefCount'ed at scripting.c:612 come from the Lua client's argv and are always OBJ_STRING objects, so the freeSetObject free never executes on any path from the common caller.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 157,
+    "function": "sdsfree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "id": "U26",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "medium",
+   "explanation": "The free site object.c:259 is `zfree(o->ptr)` in `case OBJ_ENCODING_INTSET` of freeSetObject, which is only entered from decrRefCount's `case OBJ_SET` (object.c:307) when o->type==OBJ_SET and o->refcount==1. The only path from the common caller to it is scripting.c:612, i.e. `decrRefCount(o)` with `o = c->argv[j]` of server.lua_client. Every object placed in that argv is a string object: created by createStringObject (scripting.c:416), taken from cached_objects (scripting.c:411), replaced by tryObjectEncoding (t_set.c:288/331/387, t_list.c:207/279-289, t_string.c:138-178/325/442, t_zset.c:1341, debug.c:334), or installed by the rewrite helpers with string/shared-string objects (t_set.c:455/596, t_list.c:907, db.c:973, geo.c:419-449, t_string.c:430-432, t_hash.c:602-604). Also tryObjectEncoding asserts o->type==OBJ_STRING (object.c:370). Thus decrRefCount at scripting.c:612 always takes the OBJ_STRING branch and calls freeStringObject (object.c:239/305), never freeSetObject, so the intset block at object.c:259 is never released on a path reaching these uses. Additionally sdsfree at object.c:239 is a different branch from the free site.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 87,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     87
+    ]
+   ],
+   "id": "U27",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "medium",
+   "explanation": "These uses are sdslen(o->ptr)/sdsalloc(o->ptr) in the object-cache branch at scripting.c:601-610, which is only taken when o->encoding is RAW/EMBSTR, i.e. a string object with a valid sds. The given free site, object.c:259, frees an intset-encoded set's o->ptr (OBJ_SET + OBJ_ENCODING_INTSET) and is only reachable when decrRefCount takes case OBJ_SET. The objects decrRefCount'ed at scripting.c:612 (from server.lua_client->argv) are always OBJ_STRING objects, so that set-object free never executes on any path reaching these lines; the block read as an sds header is never the block released at object.c:259.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 92,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     92
+    ]
+   ],
+   "id": "U28",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "medium",
+   "explanation": "These uses are sdslen(o->ptr)/sdsalloc(o->ptr) in the object-cache branch at scripting.c:601-610, which is only taken when o->encoding is RAW/EMBSTR, i.e. a string object with a valid sds. The given free site, object.c:259, frees an intset-encoded set's o->ptr (OBJ_SET + OBJ_ENCODING_INTSET) and is only reachable when decrRefCount takes case OBJ_SET. The objects decrRefCount'ed at scripting.c:612 (from server.lua_client->argv) are always OBJ_STRING objects, so that set-object free never executes on any path reaching these lines; the block read as an sds header is never the block released at object.c:259.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 94,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     94
+    ]
+   ],
+   "id": "U29",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "medium",
+   "explanation": "These uses are sdslen(o->ptr)/sdsalloc(o->ptr) in the object-cache branch at scripting.c:601-610, which is only taken when o->encoding is RAW/EMBSTR, i.e. a string object with a valid sds. The given free site, object.c:259, frees an intset-encoded set's o->ptr (OBJ_SET + OBJ_ENCODING_INTSET) and is only reachable when decrRefCount takes case OBJ_SET. The objects decrRefCount'ed at scripting.c:612 (from server.lua_client->argv) are always OBJ_STRING objects, so that set-object free never executes on any path reaching these lines; the block read as an sds header is never the block released at object.c:259.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 96,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     96
+    ]
+   ],
+   "id": "U30",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "medium",
+   "explanation": "These uses are sdslen(o->ptr)/sdsalloc(o->ptr) in the object-cache branch at scripting.c:601-610, which is only taken when o->encoding is RAW/EMBSTR, i.e. a string object with a valid sds. The given free site, object.c:259, frees an intset-encoded set's o->ptr (OBJ_SET + OBJ_ENCODING_INTSET) and is only reachable when decrRefCount takes case OBJ_SET. The objects decrRefCount'ed at scripting.c:612 (from server.lua_client->argv) are always OBJ_STRING objects, so that set-object free never executes on any path reaching these lines; the block read as an sds header is never the block released at object.c:259.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 98,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     98
+    ]
+   ],
+   "id": "U31",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "medium",
+   "explanation": "These uses are sdslen(o->ptr)/sdsalloc(o->ptr) in the object-cache branch at scripting.c:601-610, which is only taken when o->encoding is RAW/EMBSTR, i.e. a string object with a valid sds. The given free site, object.c:259, frees an intset-encoded set's o->ptr (OBJ_SET + OBJ_ENCODING_INTSET) and is only reachable when decrRefCount takes case OBJ_SET. The objects decrRefCount'ed at scripting.c:612 (from server.lua_client->argv) are always OBJ_STRING objects, so that set-object free never executes on any path reaching these lines; the block read as an sds header is never the block released at object.c:259.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 180,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     180
+    ]
+   ],
+   "id": "U32",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "medium",
+   "explanation": "These uses are sdslen(o->ptr)/sdsalloc(o->ptr) in the object-cache branch at scripting.c:601-610, which is only taken when o->encoding is RAW/EMBSTR, i.e. a string object with a valid sds. The given free site, object.c:259, frees an intset-encoded set's o->ptr (OBJ_SET + OBJ_ENCODING_INTSET) and is only reachable when decrRefCount takes case OBJ_SET. The objects decrRefCount'ed at scripting.c:612 (from server.lua_client->argv) are always OBJ_STRING objects, so that set-object free never executes on any path reaching these lines; the block read as an sds header is never the block released at object.c:259.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 185,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     185
+    ]
+   ],
+   "id": "U33",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "medium",
+   "explanation": "These uses are sdslen(o->ptr)/sdsalloc(o->ptr) in the object-cache branch at scripting.c:601-610, which is only taken when o->encoding is RAW/EMBSTR, i.e. a string object with a valid sds. The given free site, object.c:259, frees an intset-encoded set's o->ptr (OBJ_SET + OBJ_ENCODING_INTSET) and is only reachable when decrRefCount takes case OBJ_SET. The objects decrRefCount'ed at scripting.c:612 (from server.lua_client->argv) are always OBJ_STRING objects, so that set-object free never executes on any path reaching these lines; the block read as an sds header is never the block released at object.c:259.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 187,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     187
+    ]
+   ],
+   "id": "U34",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "medium",
+   "explanation": "These uses are sdslen(o->ptr)/sdsalloc(o->ptr) in the object-cache branch at scripting.c:601-610, which is only taken when o->encoding is RAW/EMBSTR, i.e. a string object with a valid sds. The given free site, object.c:259, frees an intset-encoded set's o->ptr (OBJ_SET + OBJ_ENCODING_INTSET) and is only reachable when decrRefCount takes case OBJ_SET. The objects decrRefCount'ed at scripting.c:612 (from server.lua_client->argv) are always OBJ_STRING objects, so that set-object free never executes on any path reaching these lines; the block read as an sds header is never the block released at object.c:259.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 189,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     189
+    ]
+   ],
+   "id": "U35",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "medium",
+   "explanation": "These uses are sdslen(o->ptr)/sdsalloc(o->ptr) in the object-cache branch at scripting.c:601-610, which is only taken when o->encoding is RAW/EMBSTR, i.e. a string object with a valid sds. The given free site, object.c:259, frees an intset-encoded set's o->ptr (OBJ_SET + OBJ_ENCODING_INTSET) and is only reachable when decrRefCount takes case OBJ_SET. The objects decrRefCount'ed at scripting.c:612 (from server.lua_client->argv) are always OBJ_STRING objects, so that set-object free never executes on any path reaching these lines; the block read as an sds header is never the block released at object.c:259.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 191,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     191
+    ]
+   ],
+   "id": "U36",
+   "verdict": "not_uaf",
+   "reason": "not_freed",
+   "confidence": "medium",
+   "explanation": "These uses are sdslen(o->ptr)/sdsalloc(o->ptr) in the object-cache branch at scripting.c:601-610, which is only taken when o->encoding is RAW/EMBSTR, i.e. a string object with a valid sds. The given free site, object.c:259, frees an intset-encoded set's o->ptr (OBJ_SET + OBJ_ENCODING_INTSET) and is only reachable when decrRefCount takes case OBJ_SET. The objects decrRefCount'ed at scripting.c:612 (from server.lua_client->argv) are always OBJ_STRING objects, so that set-object free never executes on any path reaching these lines; the block read as an sds header is never the block released at object.c:259.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 1742.3
+}

@@ -1,0 +1,179 @@
+{
+ "id": "c024",
+ "subject": "redis",
+ "free": {
+  "file": "src/cluster.c",
+  "line": 1400,
+  "function": "nodeUpdateAddressIfNeeded"
+ },
+ "common_caller": {
+  "function": "clusterProcessPacket",
+  "file": "src/cluster.c"
+ },
+ "status": "submitted",
+ "turns": 11,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 201287,
+  "completion_tokens": 15678
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 2084,
+    "function": "clusterSendMessage",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value16->struct.clusterNode#18*",
+   "common_caller": {
+    "function": "clusterProcessPacket",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1740
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1400
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1860
+    ],
+    [
+     "clusterSendUpdate",
+     "src/cluster.c",
+     2400
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2084
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free is nodeUpdateAddressIfNeeded(src/cluster.c:1400) 'if (node->link) freeClusterLink(node->link);' reached with node == sender from clusterProcessPacket(src/cluster.c:1740). freeClusterLink(src/cluster.c:560-571) performs 'if (link->node) link->node->link = NULL;' at line 568, and the only place a node's link field is ever set to a non-NULL value is cluster.c:3119 'node->link = link' with link = createClusterLink(node) (line 3117), whose link->node is that same node. Therefore the freed link's owner is always the same node, and freeing sender->link sets sender->link = NULL. Nothing between line 1740 and line 1860 assigns sender->link again (the only re-creation site is clusterCron, cluster.c:3117-3119). So at line 1860 the value loaded from sender->link (the tracked location, struct clusterNode field #18) is NULL, and clusterSendUpdate returns at src/cluster.c:2395 ('if (link == NULL) return;') before ever calling clusterSendMessage. Thus the dereferences at cluster.c:2084 (sdslen(link->sndbuf)), 2085 (link->fd) and 2088 (link->sndbuf) are never executed on the freed block: the location is overwritten with NULL before the use on every path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 2085,
+    "function": "clusterSendMessage",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value16->struct.clusterNode#18*",
+   "common_caller": {
+    "function": "clusterProcessPacket",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1740
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1400
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1860
+    ],
+    [
+     "clusterSendUpdate",
+     "src/cluster.c",
+     2400
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2085
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free is nodeUpdateAddressIfNeeded(src/cluster.c:1400) 'if (node->link) freeClusterLink(node->link);' reached with node == sender from clusterProcessPacket(src/cluster.c:1740). freeClusterLink(src/cluster.c:560-571) performs 'if (link->node) link->node->link = NULL;' at line 568, and the only place a node's link field is ever set to a non-NULL value is cluster.c:3119 'node->link = link' with link = createClusterLink(node) (line 3117), whose link->node is that same node. Therefore the freed link's owner is always the same node, and freeing sender->link sets sender->link = NULL. Nothing between line 1740 and line 1860 assigns sender->link again (the only re-creation site is clusterCron, cluster.c:3117-3119). So at line 1860 the value loaded from sender->link (the tracked location, struct clusterNode field #18) is NULL, and clusterSendUpdate returns at src/cluster.c:2395 ('if (link == NULL) return;') before ever calling clusterSendMessage. Thus the dereferences at cluster.c:2084 (sdslen(link->sndbuf)), 2085 (link->fd) and 2088 (link->sndbuf) are never executed on the freed block: the location is overwritten with NULL before the use on every path.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 2088,
+    "function": "clusterSendMessage",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value16->struct.clusterNode#18*",
+   "common_caller": {
+    "function": "clusterProcessPacket",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1740
+    ],
+    [
+     "nodeUpdateAddressIfNeeded",
+     "src/cluster.c",
+     1400
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1860
+    ],
+    [
+     "clusterSendUpdate",
+     "src/cluster.c",
+     2400
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free is nodeUpdateAddressIfNeeded(src/cluster.c:1400) 'if (node->link) freeClusterLink(node->link);' reached with node == sender from clusterProcessPacket(src/cluster.c:1740). freeClusterLink(src/cluster.c:560-571) performs 'if (link->node) link->node->link = NULL;' at line 568, and the only place a node's link field is ever set to a non-NULL value is cluster.c:3119 'node->link = link' with link = createClusterLink(node) (line 3117), whose link->node is that same node. Therefore the freed link's owner is always the same node, and freeing sender->link sets sender->link = NULL. Nothing between line 1740 and line 1860 assigns sender->link again (the only re-creation site is clusterCron, cluster.c:3117-3119). So at line 1860 the value loaded from sender->link (the tracked location, struct clusterNode field #18) is NULL, and clusterSendUpdate returns at src/cluster.c:2395 ('if (link == NULL) return;') before ever calling clusterSendMessage. Thus the dereferences at cluster.c:2084 (sdslen(link->sndbuf)), 2085 (link->fd) and 2088 (link->sndbuf) are never executed on the freed block: the location is overwritten with NULL before the use on every path.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 731.3
+}

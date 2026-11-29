@@ -1,0 +1,97 @@
+{
+ "id": "unit_245_c001",
+ "subject": "unit_245",
+ "free": {
+  "file": "part_a.c",
+  "line": 18,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5218,
+  "completion_tokens": 402
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the only loop runs with i<1 (part_a.c:11), i.e. exactly one iteration: line 13 malloc, line 14 null check, lines 15 and 16 write into the freshly allocated buffer, and only then is it freed at line 18. There is no iteration in which the free of a previous iteration precedes lines 15/16, and the loop ends at line 19, so after the free at line 18 neither line 15 (wmemset) nor line 16 (store) executes. Thus the uses can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 16,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     16
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the only loop runs with i<1 (part_a.c:11), i.e. exactly one iteration: line 13 malloc, line 14 null check, lines 15 and 16 write into the freshly allocated buffer, and only then is it freed at line 18. There is no iteration in which the free of a previous iteration precedes lines 15/16, and the loop ends at line 19, so after the free at line 18 neither line 15 (wmemset) nor line 16 (store) executes. Thus the uses can never execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 27.1
+}

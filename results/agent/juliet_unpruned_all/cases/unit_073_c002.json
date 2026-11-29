@@ -1,0 +1,97 @@
+{
+ "id": "unit_073_c002",
+ "subject": "unit_073",
+ "free": {
+  "file": "part_a.c",
+  "line": 57,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5521,
+  "completion_tokens": 468
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 52,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     57
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     52
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Both stores at part_a.c:52 and part_a.c:53 are in the initialization loop (lines 50-54) that fills the freshly malloc'd buffer; it completes before the only free, part_a.c:57. After line 57 control goes to the empty if-body at line 62 and func_2 returns; no loop, goto or call brings execution back to lines 52/53 after the free, so the uses can never follow it.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 53,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     57
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     53
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Both stores at part_a.c:52 and part_a.c:53 are in the initialization loop (lines 50-54) that fills the freshly malloc'd buffer; it completes before the only free, part_a.c:57. After line 57 control goes to the empty if-body at line 62 and func_2 returns; no loop, goto or call brings execution back to lines 52/53 after the free, so the uses can never follow it.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 190.2
+}

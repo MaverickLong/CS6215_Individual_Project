@@ -1,0 +1,138 @@
+{
+ "id": "unit_063_c001",
+ "subject": "unit_063",
+ "free": {
+  "file": "part_a.c",
+  "line": 32,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5136,
+  "completion_tokens": 938
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 28,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     32
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     28
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store data[i] = 5 at line 28 is inside the loop at lines 26-29 that runs before free(data) at line 32, and there is no loop or later call that returns to line 28 after the free. The use cannot execute after the free-release.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 37,
+    "function": "func_1",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     32
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     37
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "In func_1, data is malloc'd at line 22 (non-null, checked at 23), used in the loop, then free(data) runs at line 32 inside the if(staticReturnsTrue()) block. The pointer variable data is not set to NULL or reassigned after the free. The second if(staticReturnsTrue()) at line 34 is also true, so printIntLine(data[0]) at line 37 dereferences the already-freed block: a real use after free.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 20,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "staticReturnsTrue() returns 1, so the block containing the malloc and the free is entered"
+    },
+    {
+     "file": "part_a.c",
+     "line": 22,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(int)); non-null checked at line 23"
+    },
+    {
+     "file": "part_a.c",
+     "line": 32,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 34,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "staticReturnsTrue() returns 1 again, so the following block executes"
+    },
+    {
+     "file": "part_a.c",
+     "line": 37,
+     "function": "func_1",
+     "kind": "use",
+     "callee": "",
+     "note": "printIntLine(data[0]) loads from the freed block; data was never reassigned or nulled"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 68.5
+}

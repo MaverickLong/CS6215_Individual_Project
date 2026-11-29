@@ -1,0 +1,2019 @@
+{
+ "id": "c040",
+ "subject": "redis",
+ "free": {
+  "file": "src/networking.c",
+  "line": 876,
+  "function": "freeClient"
+ },
+ "common_caller": {
+  "function": "replicationCron",
+  "file": "src/replication.c"
+ },
+ "status": "submitted",
+ "turns": 6,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 124685,
+  "completion_tokens": 19887
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 158,
+    "function": "prepareClientToWrite",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     330
+    ],
+    [
+     "prepareClientToWrite",
+     "src/networking.c",
+     158
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 161,
+    "function": "prepareClientToWrite",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     330
+    ],
+    [
+     "prepareClientToWrite",
+     "src/networking.c",
+     161
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 165,
+    "function": "prepareClientToWrite",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     330
+    ],
+    [
+     "prepareClientToWrite",
+     "src/networking.c",
+     165
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 166,
+    "function": "prepareClientToWrite",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     330
+    ],
+    [
+     "prepareClientToWrite",
+     "src/networking.c",
+     166
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 168,
+    "function": "prepareClientToWrite",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     330
+    ],
+    [
+     "prepareClientToWrite",
+     "src/networking.c",
+     168
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 175,
+    "function": "prepareClientToWrite",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     330
+    ],
+    [
+     "prepareClientToWrite",
+     "src/networking.c",
+     175
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 176,
+    "function": "prepareClientToWrite",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     330
+    ],
+    [
+     "prepareClientToWrite",
+     "src/networking.c",
+     176
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 177,
+    "function": "prepareClientToWrite",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     330
+    ],
+    [
+     "prepareClientToWrite",
+     "src/networking.c",
+     177
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 185,
+    "function": "prepareClientToWrite",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     330
+    ],
+    [
+     "prepareClientToWrite",
+     "src/networking.c",
+     185
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 214,
+    "function": "_addReplyToBuffer",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     340
+    ],
+    [
+     "_addReplyToBuffer",
+     "src/networking.c",
+     214
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 216,
+    "function": "_addReplyToBuffer",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     340
+    ],
+    [
+     "_addReplyToBuffer",
+     "src/networking.c",
+     216
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 220,
+    "function": "_addReplyToBuffer",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     340
+    ],
+    [
+     "_addReplyToBuffer",
+     "src/networking.c",
+     220
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 225,
+    "function": "_addReplyToBuffer",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     340
+    ],
+    [
+     "_addReplyToBuffer",
+     "src/networking.c",
+     225
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 226,
+    "function": "_addReplyToBuffer",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     340
+    ],
+    [
+     "_addReplyToBuffer",
+     "src/networking.c",
+     226
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 233,
+    "function": "_addReplyObjectToList",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     233
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 235,
+    "function": "_addReplyObjectToList",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     235
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 237,
+    "function": "_addReplyObjectToList",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     237
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 238,
+    "function": "_addReplyObjectToList",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 240,
+    "function": "_addReplyObjectToList",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     240
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 247,
+    "function": "_addReplyObjectToList",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     247
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 248,
+    "function": "_addReplyObjectToList",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     248
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 250,
+    "function": "_addReplyObjectToList",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     250
+    ]
+   ],
+   "id": "U22",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 253,
+    "function": "_addReplyObjectToList",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     253
+    ]
+   ],
+   "id": "U23",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 254,
+    "function": "_addReplyObjectToList",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     254
+    ]
+   ],
+   "id": "U24",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 296,
+    "function": "_addReplyStringToList",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     529
+    ],
+    [
+     "addReplyLongLongWithPrefix",
+     "src/networking.c",
+     513
+    ],
+    [
+     "addReplyString",
+     "src/networking.c",
+     382
+    ],
+    [
+     "_addReplyStringToList",
+     "src/networking.c",
+     296
+    ]
+   ],
+   "id": "U25",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 298,
+    "function": "_addReplyStringToList",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     529
+    ],
+    [
+     "addReplyLongLongWithPrefix",
+     "src/networking.c",
+     513
+    ],
+    [
+     "addReplyString",
+     "src/networking.c",
+     382
+    ],
+    [
+     "_addReplyStringToList",
+     "src/networking.c",
+     298
+    ]
+   ],
+   "id": "U26",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 301,
+    "function": "_addReplyStringToList",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     529
+    ],
+    [
+     "addReplyLongLongWithPrefix",
+     "src/networking.c",
+     513
+    ],
+    [
+     "addReplyString",
+     "src/networking.c",
+     382
+    ],
+    [
+     "_addReplyStringToList",
+     "src/networking.c",
+     301
+    ]
+   ],
+   "id": "U27",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 302,
+    "function": "_addReplyStringToList",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     529
+    ],
+    [
+     "addReplyLongLongWithPrefix",
+     "src/networking.c",
+     513
+    ],
+    [
+     "addReplyString",
+     "src/networking.c",
+     382
+    ],
+    [
+     "_addReplyStringToList",
+     "src/networking.c",
+     302
+    ]
+   ],
+   "id": "U28",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 346,
+    "function": "addReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1880
+    ],
+    [
+     "addReplyMultiBulkLen",
+     "src/networking.c",
+     527
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     346
+    ]
+   ],
+   "id": "U29",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/replication.c",
+    "line": 1879,
+    "function": "replicationSendAck",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1879
+    ]
+   ],
+   "id": "U30",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/replication.c",
+    "line": 1883,
+    "function": "replicationSendAck",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1883
+    ]
+   ],
+   "id": "U31",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/replication.c",
+    "line": 1884,
+    "function": "replicationSendAck",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2279
+    ],
+    [
+     "replicationSendAck",
+     "src/replication.c",
+     1884
+    ]
+   ],
+   "id": "U32",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/replication.c",
+    "line": 2278,
+    "function": "replicationCron",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "@server->struct.redisServer#159*",
+   "common_caller": {
+    "function": "replicationCron",
+    "file": "src/replication.c"
+   },
+   "free_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2262
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     876
+    ]
+   ],
+   "use_chain": [
+    [
+     "replicationCron",
+     "src/replication.c",
+     2278
+    ]
+   ],
+   "id": "U33",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "replicationCron calls freeClient(server.master) at replication.c:2262 only after dereferencing server.master at 2259, so the argument is the current non-NULL server.master. Every client stored in server.master carries CLIENT_MASTER (set at replication.c:969-970; a resurrected cached master keeps it at 1948-1955; the flag is only cleared on server.cached_master by replicationDiscardCachedMaster at 1937-1939). Therefore in freeClient either the cache branch (networking.c:794-803 -> replicationCacheMaster -> replicationHandleMasterDisconnection at replication.c:1928) or the normal path (networking.c:860 -> replicationHandleMasterDisconnection) executes, and replicationHandleMasterDisconnection sets server.master = NULL (replication.c:1764-1766). In the real-free path this happens before zfree(c) at networking.c:876; in the cache path the client is not freed at all. Between the free call and the uses, connectWithMaster (replication.c:2269, body at 1654-1677) only opens a socket and does not install a master client, so server.master remains NULL. Hence the guard at replication.c:2277 'server.master &&' short-circuits: replicationSendAck (1875-1886) and consequently all addReply/prepareClientToWrite uses U1-U32 are never reached with the freed client, and the location load at 2278 (U33) yields NULL, not the freed block. The pointer location was overwritten with NULL before every reported use.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 448.4
+}

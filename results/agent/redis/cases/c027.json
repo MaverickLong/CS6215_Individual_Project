@@ -1,0 +1,248 @@
+{
+ "id": "c027",
+ "subject": "redis",
+ "free": {
+  "file": "src/cluster.c",
+  "line": 3225,
+  "function": "clusterCron"
+ },
+ "common_caller": {
+  "function": "clusterCron",
+  "file": "src/cluster.c"
+ },
+ "status": "submitted",
+ "turns": 12,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 186641,
+  "completion_tokens": 12598
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 2084,
+    "function": "clusterSendMessage",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value65->struct.dictEntry#1*->struct.clusterNode#18*",
+   "common_caller": {
+    "function": "clusterCron",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterCron",
+     "src/cluster.c",
+     3225
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterCron",
+     "src/cluster.c",
+     3236
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2084
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at src/cluster.c:3225 calls freeClusterLink(node->link). freeClusterLink (src/cluster.c:560-571) does 'if (link->node) link->node->link = NULL;' at line 568 before zfree(link) at line 570. A node's link field is only ever set at src/cluster.c:3117-3119 from createClusterLink(node), and createClusterLink sets link->node = node (line 552); nowhere else in the sources is node->link assigned a link with a NULL/other node (only initialized to NULL at line 670, nulled at 568). Hence whenever node->link is non-NULL, link->node == node, so freeing node->link always resets the location node->link to NULL. The very next reload of that location is the guard at line 3232 ('if (node->link && ...)'), which is therefore false after the free, so clusterSendPing(node->link,...) at line 3236 (and the later use at line 3245/3247) is unreachable with the freed pointer; the same holds for the uses reached through it in clusterSendPing (2229/2230) and clusterSendMessage (2084/2085/2088). Later iterations of the dict loop reload node->link for a different clusterNode (each node creates its own link at line 3117), i.e. a different memory location/object, and a later clusterCron call would only see a link freshly created at line 3119.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 2085,
+    "function": "clusterSendMessage",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value65->struct.dictEntry#1*->struct.clusterNode#18*",
+   "common_caller": {
+    "function": "clusterCron",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterCron",
+     "src/cluster.c",
+     3225
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterCron",
+     "src/cluster.c",
+     3236
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2085
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at src/cluster.c:3225 calls freeClusterLink(node->link). freeClusterLink (src/cluster.c:560-571) does 'if (link->node) link->node->link = NULL;' at line 568 before zfree(link) at line 570. A node's link field is only ever set at src/cluster.c:3117-3119 from createClusterLink(node), and createClusterLink sets link->node = node (line 552); nowhere else in the sources is node->link assigned a link with a NULL/other node (only initialized to NULL at line 670, nulled at 568). Hence whenever node->link is non-NULL, link->node == node, so freeing node->link always resets the location node->link to NULL. The very next reload of that location is the guard at line 3232 ('if (node->link && ...)'), which is therefore false after the free, so clusterSendPing(node->link,...) at line 3236 (and the later use at line 3245/3247) is unreachable with the freed pointer; the same holds for the uses reached through it in clusterSendPing (2229/2230) and clusterSendMessage (2084/2085/2088). Later iterations of the dict loop reload node->link for a different clusterNode (each node creates its own link at line 3117), i.e. a different memory location/object, and a later clusterCron call would only see a link freshly created at line 3119.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 2088,
+    "function": "clusterSendMessage",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value65->struct.dictEntry#1*->struct.clusterNode#18*",
+   "common_caller": {
+    "function": "clusterCron",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterCron",
+     "src/cluster.c",
+     3225
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterCron",
+     "src/cluster.c",
+     3236
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2289
+    ],
+    [
+     "clusterSendMessage",
+     "src/cluster.c",
+     2088
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at src/cluster.c:3225 calls freeClusterLink(node->link). freeClusterLink (src/cluster.c:560-571) does 'if (link->node) link->node->link = NULL;' at line 568 before zfree(link) at line 570. A node's link field is only ever set at src/cluster.c:3117-3119 from createClusterLink(node), and createClusterLink sets link->node = node (line 552); nowhere else in the sources is node->link assigned a link with a NULL/other node (only initialized to NULL at line 670, nulled at 568). Hence whenever node->link is non-NULL, link->node == node, so freeing node->link always resets the location node->link to NULL. The very next reload of that location is the guard at line 3232 ('if (node->link && ...)'), which is therefore false after the free, so clusterSendPing(node->link,...) at line 3236 (and the later use at line 3245/3247) is unreachable with the freed pointer; the same holds for the uses reached through it in clusterSendPing (2229/2230) and clusterSendMessage (2084/2085/2088). Later iterations of the dict loop reload node->link for a different clusterNode (each node creates its own link at line 3117), i.e. a different memory location/object, and a later clusterCron call would only see a link freshly created at line 3119.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 2229,
+    "function": "clusterSendPing",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value65->struct.dictEntry#1*->struct.clusterNode#18*",
+   "common_caller": {
+    "function": "clusterCron",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterCron",
+     "src/cluster.c",
+     3225
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterCron",
+     "src/cluster.c",
+     3236
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2229
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at src/cluster.c:3225 calls freeClusterLink(node->link). freeClusterLink (src/cluster.c:560-571) does 'if (link->node) link->node->link = NULL;' at line 568 before zfree(link) at line 570. A node's link field is only ever set at src/cluster.c:3117-3119 from createClusterLink(node), and createClusterLink sets link->node = node (line 552); nowhere else in the sources is node->link assigned a link with a NULL/other node (only initialized to NULL at line 670, nulled at 568). Hence whenever node->link is non-NULL, link->node == node, so freeing node->link always resets the location node->link to NULL. The very next reload of that location is the guard at line 3232 ('if (node->link && ...)'), which is therefore false after the free, so clusterSendPing(node->link,...) at line 3236 (and the later use at line 3245/3247) is unreachable with the freed pointer; the same holds for the uses reached through it in clusterSendPing (2229/2230) and clusterSendMessage (2084/2085/2088). Later iterations of the dict loop reload node->link for a different clusterNode (each node creates its own link at line 3117), i.e. a different memory location/object, and a later clusterCron call would only see a link freshly created at line 3119.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 2230,
+    "function": "clusterSendPing",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value65->struct.dictEntry#1*->struct.clusterNode#18*",
+   "common_caller": {
+    "function": "clusterCron",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterCron",
+     "src/cluster.c",
+     3225
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterCron",
+     "src/cluster.c",
+     3236
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2230
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at src/cluster.c:3225 calls freeClusterLink(node->link). freeClusterLink (src/cluster.c:560-571) does 'if (link->node) link->node->link = NULL;' at line 568 before zfree(link) at line 570. A node's link field is only ever set at src/cluster.c:3117-3119 from createClusterLink(node), and createClusterLink sets link->node = node (line 552); nowhere else in the sources is node->link assigned a link with a NULL/other node (only initialized to NULL at line 670, nulled at 568). Hence whenever node->link is non-NULL, link->node == node, so freeing node->link always resets the location node->link to NULL. The very next reload of that location is the guard at line 3232 ('if (node->link && ...)'), which is therefore false after the free, so clusterSendPing(node->link,...) at line 3236 (and the later use at line 3245/3247) is unreachable with the freed pointer; the same holds for the uses reached through it in clusterSendPing (2229/2230) and clusterSendMessage (2084/2085/2088). Later iterations of the dict loop reload node->link for a different clusterNode (each node creates its own link at line 3117), i.e. a different memory location/object, and a later clusterCron call would only see a link freshly created at line 3119.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 722.0
+}

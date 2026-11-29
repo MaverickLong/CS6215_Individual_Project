@@ -1,0 +1,97 @@
+{
+ "id": "unit_147_c002",
+ "subject": "unit_147",
+ "free": {
+  "file": "part_a.c",
+  "line": 65,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5669,
+  "completion_tokens": 841
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 60,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     65
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     60
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The stores at part_a.c:60-61 are inside the initialization loop (lines 58-62) that runs before free(data) at line 65. After the free, func_2 only executes the empty if-branch at lines 67-71 and returns; there is no loop or later call that leads back to lines 60-61. In a repeated invocation of func_2 the pointer data would first be overwritten by the malloc at line 54, so the freed block would not be accessed anyway.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 61,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     65
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     61
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The stores at part_a.c:60-61 are inside the initialization loop (lines 58-62) that runs before free(data) at line 65. After the free, func_2 only executes the empty if-branch at lines 67-71 and returns; there is no loop or later call that leads back to lines 60-61. In a repeated invocation of func_2 the pointer data would first be overwritten by the malloc at line 54, so the freed block would not be accessed anyway.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 40.4
+}

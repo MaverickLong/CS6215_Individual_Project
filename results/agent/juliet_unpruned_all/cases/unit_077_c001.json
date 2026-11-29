@@ -1,0 +1,97 @@
+{
+ "id": "unit_077_c001",
+ "subject": "unit_077",
+ "free": {
+  "file": "part_a.c",
+  "line": 44,
+  "function": "func_4"
+ },
+ "common_caller": {
+  "function": "func_4",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 11961,
+  "completion_tokens": 1060
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 39,
+    "function": "func_4",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_4",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     44
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     39
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Both uses are the stores `data[i].intOne = 1` (part_a.c:39) and `data[i].intTwo = 2` (part_a.c:40) inside the loop at lines 37-41, which runs strictly before `free(data)` at part_a.c:44. After the free the function only executes `func_3(&data)` (part_a.c:45), and func_3 merely copies the pointer value (part_b.c:19-21) without dereferencing it, so nothing leads back to lines 39/40 in this invocation. Any later call to func_4 re-allocates at part_a.c:33 before reaching the loop, so the free at line 44 is never followed by a store through the freed block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 40,
+    "function": "func_4",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_4",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     44
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     40
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Both uses are the stores `data[i].intOne = 1` (part_a.c:39) and `data[i].intTwo = 2` (part_a.c:40) inside the loop at lines 37-41, which runs strictly before `free(data)` at part_a.c:44. After the free the function only executes `func_3(&data)` (part_a.c:45), and func_3 merely copies the pointer value (part_b.c:19-21) without dereferencing it, so nothing leads back to lines 39/40 in this invocation. Any later call to func_4 re-allocates at part_a.c:33 before reaching the loop, so the free at line 44 is never followed by a store through the freed block.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 150.5
+}

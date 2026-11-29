@@ -1,0 +1,97 @@
+{
+ "id": "unit_214_c001",
+ "subject": "unit_214",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12148,
+  "completion_tokens": 925
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 18,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     18
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The stores at part_a.c:18 and part_a.c:19 are inside the loop for(i=0;i<100;i++) (lines 16-20), which completes before free(data) at part_a.c:23 in the same basic block sequence. There is no goto or loop that jumps back from the free to the loop, so the stores always precede the free in any execution of func_1. The only call site of func_1 is part_a.c:125, executed once, and a second call would in any case assign a fresh malloc result to data at line 12 before the stores.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The stores at part_a.c:18 and part_a.c:19 are inside the loop for(i=0;i<100;i++) (lines 16-20), which completes before free(data) at part_a.c:23 in the same basic block sequence. There is no goto or loop that jumps back from the free to the loop, so the stores always precede the free in any execution of func_1. The only call site of func_1 is part_a.c:125, executed once, and a second call would in any case assign a fresh malloc result to data at line 12 before the stores.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 26.0
+}

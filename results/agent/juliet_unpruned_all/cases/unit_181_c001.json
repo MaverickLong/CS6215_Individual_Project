@@ -1,0 +1,180 @@
+{
+ "id": "unit_181_c001",
+ "subject": "unit_181",
+ "free": {
+  "file": "part_a.c",
+  "line": 26,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12013,
+  "completion_tokens": 1617
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 21,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     26
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     21
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The stores at part_a.c:21-22 are inside the fill loop (lines 19-23), which executes only before the free at part_a.c:26. The free is the last statement of the enclosing if-block (lines 13-27), so the loop is never re-entered after the free; execution then continues to lines 28-33 only. Thus the stores at 21/22 cannot execute after free(data).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 22,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     26
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     22
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The stores at part_a.c:21-22 are inside the fill loop (lines 19-23), which executes only before the free at part_a.c:26. The free is the last statement of the enclosing if-block (lines 13-27), so the loop is never re-entered after the free; execution then continues to lines 28-33 only. Thus the stores at 21/22 cannot execute after free(data).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     26
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     31
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "data is malloc'ed at part_a.c:15 (non-NULL guaranteed by the exit(-1) check at line 16), used in the fill loop, then freed at part_a.c:26. After the free, data is not reassigned or nulled; the second block at part_a.c:28 is guarded by STATIC_CONST_TRUE (=1), so line 31 always executes and passes &data[0], i.e. the freed block, to printStructLine, which dereferences it at io.c:89 (structTwoIntsStruct->intOne / ->intTwo).",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 15,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(twoIntsStruct)); non-NULL due to exit(-1) at line 16"
+    },
+    {
+     "file": "part_a.c",
+     "line": 26,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) inside if(STATIC_CONST_TRUE) block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 28,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "if(STATIC_CONST_TRUE) is true; data not reassigned since the free"
+    },
+    {
+     "file": "part_a.c",
+     "line": 31,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printStructLine",
+     "note": "printStructLine(&data[0]) passes the freed block"
+    },
+    {
+     "file": "io.c",
+     "line": 89,
+     "function": "printStructLine",
+     "kind": "use",
+     "callee": "",
+     "note": "dereferences structTwoIntsStruct->intOne and ->intTwo of the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 369.9
+}

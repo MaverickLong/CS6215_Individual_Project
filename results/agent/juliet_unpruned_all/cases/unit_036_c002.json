@@ -1,0 +1,97 @@
+{
+ "id": "unit_036_c002",
+ "subject": "unit_036",
+ "free": {
+  "file": "part_a.c",
+  "line": 43,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 8727,
+  "completion_tokens": 610
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 40,
+    "function": "func_2",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     43
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     40
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the pointer `data` is allocated at part_a.c:38 and used at part_a.c:40 (memset) and part_a.c:41 (store data[100-1]) before it is freed at part_a.c:43. The block 36-44 is straight-line code with no loop, goto or second iteration, so the uses at 40/41 always run before the free at 43. func_2 is called only once from func_5 (part_a.c:102) and returns right after line 45, so there is no path from the free at line 43 to the uses at lines 40/41.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 41,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     43
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     41
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the pointer `data` is allocated at part_a.c:38 and used at part_a.c:40 (memset) and part_a.c:41 (store data[100-1]) before it is freed at part_a.c:43. The block 36-44 is straight-line code with no loop, goto or second iteration, so the uses at 40/41 always run before the free at 43. func_2 is called only once from func_5 (part_a.c:102) and returns right after line 45, so there is no path from the free at line 43 to the uses at lines 40/41.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 83.6
+}

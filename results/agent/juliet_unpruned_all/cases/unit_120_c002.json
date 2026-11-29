@@ -1,0 +1,97 @@
+{
+ "id": "unit_120_c002",
+ "subject": "unit_120",
+ "free": {
+  "file": "part_a.c",
+  "line": 57,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 13293,
+  "completion_tokens": 1090
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 52,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     57
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     52
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the local pointer `data` is allocated at part_a.c:46 and freed at part_a.c:57. The only uses of the block, the stores `data[i].intOne = 1;` (line 52) and `data[i].intTwo = 2;` (line 53), run inside the initialization for-loop (lines 50-54) that completes before the free at line 57. There is no goto or enclosing loop that could jump back from line 57 to lines 52/53, and after the free the function only reaches an empty statement (line 62) and returns. func_2 is invoked once (part_a.c:128) and `data` is an automatic local, so a second call would operate on a newly malloc'd block, not the freed one. Hence neither store can execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 53,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     57
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     53
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the local pointer `data` is allocated at part_a.c:46 and freed at part_a.c:57. The only uses of the block, the stores `data[i].intOne = 1;` (line 52) and `data[i].intTwo = 2;` (line 53), run inside the initialization for-loop (lines 50-54) that completes before the free at line 57. There is no goto or enclosing loop that could jump back from line 57 to lines 52/53, and after the free the function only reaches an empty statement (line 62) and returns. func_2 is invoked once (part_a.c:128) and `data` is an automatic local, so a second call would operate on a newly malloc'd block, not the freed one. Hence neither store can execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 150.1
+}

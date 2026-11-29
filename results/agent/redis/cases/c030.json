@@ -1,0 +1,898 @@
+{
+ "id": "c030",
+ "subject": "redis",
+ "free": {
+  "file": "src/networking.c",
+  "line": 818,
+  "function": "freeClient"
+ },
+ "common_caller": {
+  "function": "disconnectSlaves",
+  "file": "src/networking.c"
+ },
+ "status": "submitted",
+ "turns": 11,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 333317,
+  "completion_tokens": 33979
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 161,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6*->struct.client#38->struct.blockingState#1*",
+   "common_caller": {
+    "function": "disconnectSlaves",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ]
+   ],
+   "use_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     161
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free is the wrapper call dictRelease(c->bpop.keys) at networking.c:818. dictRelease (dict.c:485-490) first runs _dictClear(d,&d->ht[0],NULL) and _dictClear(d,&d->ht[1],NULL) (dict.c:487-488) and only afterwards zfree(d) at dict.c:489. All reported uses (dict.c:161-164 in _dictReset and dict.c:462,465,467,470,471,473,478 in _dictClear) execute inside those two _dictClear calls, i.e. while the dict block is still allocated, so the block is not released yet when they run and they can never execute after the release. There is no control-flow edge inside freeClient from line 818 back into the callee of that same call.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 162,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6*->struct.client#38->struct.blockingState#1*",
+   "common_caller": {
+    "function": "disconnectSlaves",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ]
+   ],
+   "use_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     162
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free is the wrapper call dictRelease(c->bpop.keys) at networking.c:818. dictRelease (dict.c:485-490) first runs _dictClear(d,&d->ht[0],NULL) and _dictClear(d,&d->ht[1],NULL) (dict.c:487-488) and only afterwards zfree(d) at dict.c:489. All reported uses (dict.c:161-164 in _dictReset and dict.c:462,465,467,470,471,473,478 in _dictClear) execute inside those two _dictClear calls, i.e. while the dict block is still allocated, so the block is not released yet when they run and they can never execute after the release. There is no control-flow edge inside freeClient from line 818 back into the callee of that same call.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 163,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6*->struct.client#38->struct.blockingState#1*",
+   "common_caller": {
+    "function": "disconnectSlaves",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ]
+   ],
+   "use_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     163
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free is the wrapper call dictRelease(c->bpop.keys) at networking.c:818. dictRelease (dict.c:485-490) first runs _dictClear(d,&d->ht[0],NULL) and _dictClear(d,&d->ht[1],NULL) (dict.c:487-488) and only afterwards zfree(d) at dict.c:489. All reported uses (dict.c:161-164 in _dictReset and dict.c:462,465,467,470,471,473,478 in _dictClear) execute inside those two _dictClear calls, i.e. while the dict block is still allocated, so the block is not released yet when they run and they can never execute after the release. There is no control-flow edge inside freeClient from line 818 back into the callee of that same call.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 164,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6*->struct.client#38->struct.blockingState#1*",
+   "common_caller": {
+    "function": "disconnectSlaves",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ]
+   ],
+   "use_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     164
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free is the wrapper call dictRelease(c->bpop.keys) at networking.c:818. dictRelease (dict.c:485-490) first runs _dictClear(d,&d->ht[0],NULL) and _dictClear(d,&d->ht[1],NULL) (dict.c:487-488) and only afterwards zfree(d) at dict.c:489. All reported uses (dict.c:161-164 in _dictReset and dict.c:462,465,467,470,471,473,478 in _dictClear) execute inside those two _dictClear calls, i.e. while the dict block is still allocated, so the block is not released yet when they run and they can never execute after the release. There is no control-flow edge inside freeClient from line 818 back into the callee of that same call.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 462,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6*->struct.client#38->struct.blockingState#1*",
+   "common_caller": {
+    "function": "disconnectSlaves",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ]
+   ],
+   "use_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     462
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free is the wrapper call dictRelease(c->bpop.keys) at networking.c:818. dictRelease (dict.c:485-490) first runs _dictClear(d,&d->ht[0],NULL) and _dictClear(d,&d->ht[1],NULL) (dict.c:487-488) and only afterwards zfree(d) at dict.c:489. All reported uses (dict.c:161-164 in _dictReset and dict.c:462,465,467,470,471,473,478 in _dictClear) execute inside those two _dictClear calls, i.e. while the dict block is still allocated, so the block is not released yet when they run and they can never execute after the release. There is no control-flow edge inside freeClient from line 818 back into the callee of that same call.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 465,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6*->struct.client#38->struct.blockingState#1*",
+   "common_caller": {
+    "function": "disconnectSlaves",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ]
+   ],
+   "use_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     465
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free is the wrapper call dictRelease(c->bpop.keys) at networking.c:818. dictRelease (dict.c:485-490) first runs _dictClear(d,&d->ht[0],NULL) and _dictClear(d,&d->ht[1],NULL) (dict.c:487-488) and only afterwards zfree(d) at dict.c:489. All reported uses (dict.c:161-164 in _dictReset and dict.c:462,465,467,470,471,473,478 in _dictClear) execute inside those two _dictClear calls, i.e. while the dict block is still allocated, so the block is not released yet when they run and they can never execute after the release. There is no control-flow edge inside freeClient from line 818 back into the callee of that same call.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 467,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6*->struct.client#38->struct.blockingState#1*",
+   "common_caller": {
+    "function": "disconnectSlaves",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ]
+   ],
+   "use_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     467
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free is the wrapper call dictRelease(c->bpop.keys) at networking.c:818. dictRelease (dict.c:485-490) first runs _dictClear(d,&d->ht[0],NULL) and _dictClear(d,&d->ht[1],NULL) (dict.c:487-488) and only afterwards zfree(d) at dict.c:489. All reported uses (dict.c:161-164 in _dictReset and dict.c:462,465,467,470,471,473,478 in _dictClear) execute inside those two _dictClear calls, i.e. while the dict block is still allocated, so the block is not released yet when they run and they can never execute after the release. There is no control-flow edge inside freeClient from line 818 back into the callee of that same call.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 470,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6*->struct.client#38->struct.blockingState#1*",
+   "common_caller": {
+    "function": "disconnectSlaves",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ]
+   ],
+   "use_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     470
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free is the wrapper call dictRelease(c->bpop.keys) at networking.c:818. dictRelease (dict.c:485-490) first runs _dictClear(d,&d->ht[0],NULL) and _dictClear(d,&d->ht[1],NULL) (dict.c:487-488) and only afterwards zfree(d) at dict.c:489. All reported uses (dict.c:161-164 in _dictReset and dict.c:462,465,467,470,471,473,478 in _dictClear) execute inside those two _dictClear calls, i.e. while the dict block is still allocated, so the block is not released yet when they run and they can never execute after the release. There is no control-flow edge inside freeClient from line 818 back into the callee of that same call.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 471,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6*->struct.client#38->struct.blockingState#1*",
+   "common_caller": {
+    "function": "disconnectSlaves",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ]
+   ],
+   "use_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     471
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free is the wrapper call dictRelease(c->bpop.keys) at networking.c:818. dictRelease (dict.c:485-490) first runs _dictClear(d,&d->ht[0],NULL) and _dictClear(d,&d->ht[1],NULL) (dict.c:487-488) and only afterwards zfree(d) at dict.c:489. All reported uses (dict.c:161-164 in _dictReset and dict.c:462,465,467,470,471,473,478 in _dictClear) execute inside those two _dictClear calls, i.e. while the dict block is still allocated, so the block is not released yet when they run and they can never execute after the release. There is no control-flow edge inside freeClient from line 818 back into the callee of that same call.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 473,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6*->struct.client#38->struct.blockingState#1*",
+   "common_caller": {
+    "function": "disconnectSlaves",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ]
+   ],
+   "use_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     473
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free is the wrapper call dictRelease(c->bpop.keys) at networking.c:818. dictRelease (dict.c:485-490) first runs _dictClear(d,&d->ht[0],NULL) and _dictClear(d,&d->ht[1],NULL) (dict.c:487-488) and only afterwards zfree(d) at dict.c:489. All reported uses (dict.c:161-164 in _dictReset and dict.c:462,465,467,470,471,473,478 in _dictClear) execute inside those two _dictClear calls, i.e. while the dict block is still allocated, so the block is not released yet when they run and they can never execute after the release. There is no control-flow edge inside freeClient from line 818 back into the callee of that same call.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 478,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6*->struct.client#38->struct.blockingState#1*",
+   "common_caller": {
+    "function": "disconnectSlaves",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ]
+   ],
+   "use_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     478
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free is the wrapper call dictRelease(c->bpop.keys) at networking.c:818. dictRelease (dict.c:485-490) first runs _dictClear(d,&d->ht[0],NULL) and _dictClear(d,&d->ht[1],NULL) (dict.c:487-488) and only afterwards zfree(d) at dict.c:489. All reported uses (dict.c:161-164 in _dictReset and dict.c:462,465,467,470,471,473,478 in _dictClear) execute inside those two _dictClear calls, i.e. while the dict block is still allocated, so the block is not released yet when they run and they can never execute after the release. There is no control-flow edge inside freeClient from line 818 back into the callee of that same call.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 993,
+    "function": "dictEmpty",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6*->struct.client#38->struct.blockingState#1*",
+   "common_caller": {
+    "function": "disconnectSlaves",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ]
+   ],
+   "use_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     817
+    ],
+    [
+     "unblockClient",
+     "src/blocked.c",
+     136
+    ],
+    [
+     "unblockClientWaitingData",
+     "src/t_list.c",
+     673
+    ],
+    [
+     "dictEmpty",
+     "src/dict.c",
+     993
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These uses touch c->bpop.keys inside freeClient line 817 (unblockClient -> unblockClientWaitingData: dictSize at t_list.c:656, dictEmpty at t_list.c:673 giving dict.c:993-994). Line 817 is the statement immediately before the dictRelease at networking.c:818 in the same freeClient call, so they always execute before the dict is released; dictEmpty (dict.c:990-995) only clears the hash tables and does not release the dict. The only other ordering the frontend can construct is the disconnectSlaves loop, but then the next freeClient call works on a different slave, whose bpop.keys is a separate dict allocated per client at networking.c:117.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 994,
+    "function": "dictEmpty",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6*->struct.client#38->struct.blockingState#1*",
+   "common_caller": {
+    "function": "disconnectSlaves",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ]
+   ],
+   "use_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     817
+    ],
+    [
+     "unblockClient",
+     "src/blocked.c",
+     136
+    ],
+    [
+     "unblockClientWaitingData",
+     "src/t_list.c",
+     673
+    ],
+    [
+     "dictEmpty",
+     "src/dict.c",
+     994
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These uses touch c->bpop.keys inside freeClient line 817 (unblockClient -> unblockClientWaitingData: dictSize at t_list.c:656, dictEmpty at t_list.c:673 giving dict.c:993-994). Line 817 is the statement immediately before the dictRelease at networking.c:818 in the same freeClient call, so they always execute before the dict is released; dictEmpty (dict.c:990-995) only clears the hash tables and does not release the dict. The only other ordering the frontend can construct is the disconnectSlaves loop, but then the next freeClient call works on a different slave, whose bpop.keys is a separate dict allocated per client at networking.c:117.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 818,
+    "function": "freeClient",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value6*->struct.client#38->struct.blockingState#1*",
+   "common_caller": {
+    "function": "disconnectSlaves",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ]
+   ],
+   "use_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "A second free of the same block at networking.c:818 would require freeClient to be called twice for the same client, but in the disconnectSlaves loop each iteration takes listFirst(server.slaves) and freeClient removes that client from server.slaves (networking.c:841-849, listDelNode(l,ln) with l==server.slaves) before freeing the client struct with zfree(c) at networking.c:876, so the loop always advances to another slave. Each client owns its own bpop.keys dict, created per client at networking.c:117, and it is released exactly once at line 818; two executions of line 818 therefore release two distinct dict blocks.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_list.c",
+    "line": 656,
+    "function": "unblockClientWaitingData",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6*->struct.client#38->struct.blockingState#1*",
+   "common_caller": {
+    "function": "disconnectSlaves",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     818
+    ]
+   ],
+   "use_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     817
+    ],
+    [
+     "unblockClient",
+     "src/blocked.c",
+     136
+    ],
+    [
+     "unblockClientWaitingData",
+     "src/t_list.c",
+     656
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These uses touch c->bpop.keys inside freeClient line 817 (unblockClient -> unblockClientWaitingData: dictSize at t_list.c:656, dictEmpty at t_list.c:673 giving dict.c:993-994). Line 817 is the statement immediately before the dictRelease at networking.c:818 in the same freeClient call, so they always execute before the dict is released; dictEmpty (dict.c:990-995) only clears the hash tables and does not release the dict. The only other ordering the frontend can construct is the disconnectSlaves loop, but then the next freeClient call works on a different slave, whose bpop.keys is a separate dict allocated per client at networking.c:117.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 784.5
+}

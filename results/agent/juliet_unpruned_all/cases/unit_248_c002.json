@@ -1,0 +1,143 @@
+{
+ "id": "unit_248_c002",
+ "subject": "unit_248",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12320,
+  "completion_tokens": 1354
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "io.c",
+    "line": 15,
+    "function": "printLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     34
+    ],
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     35
+    ],
+    [
+     "printLine",
+     "io.c",
+     15
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "func_2 (part_a.c:30, GLOBAL_CONST_TRUE==1 so taken) calls func_1(\"text\") at part_a.c:34. func_1 mallocs reversedString (line 11), fills it, and frees it at part_a.c:19, then returns that same freed pointer at line 20. func_2 immediately passes the returned, dangling pointer to printLine at part_a.c:35. printLine's check 'line != NULL' (io.c:13) passes since the dangling pointer is non-null, and printf(\"%s\\n\", line) at io.c:15 dereferences the freed block. Nothing overwrites the pointer between the free and the use.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 30,
+     "function": "func_2",
+     "kind": "condition",
+     "callee": "",
+     "note": "GLOBAL_CONST_TRUE == 1 (io.c:166), branch taken"
+    },
+    {
+     "file": "part_a.c",
+     "line": 34,
+     "function": "func_2",
+     "kind": "call",
+     "callee": "func_1",
+     "note": "reversedString = func_1(\"text\")"
+    },
+    {
+     "file": "part_a.c",
+     "line": 8,
+     "function": "func_1",
+     "kind": "condition",
+     "callee": "",
+     "note": "aString != NULL holds for \"text\""
+    },
+    {
+     "file": "part_a.c",
+     "line": 11,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "reversedString = malloc(i+1), non-null"
+    },
+    {
+     "file": "part_a.c",
+     "line": 19,
+     "function": "func_1",
+     "kind": "free",
+     "callee": "",
+     "note": "free(reversedString)"
+    },
+    {
+     "file": "part_a.c",
+     "line": 20,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "returns the freed pointer"
+    },
+    {
+     "file": "part_a.c",
+     "line": 35,
+     "function": "func_2",
+     "kind": "call",
+     "callee": "printLine",
+     "note": "passes the dangling pointer"
+    },
+    {
+     "file": "io.c",
+     "line": 13,
+     "function": "printLine",
+     "kind": "condition",
+     "callee": "",
+     "note": "line != NULL, dangling pointer is non-null"
+    },
+    {
+     "file": "io.c",
+     "line": 15,
+     "function": "printLine",
+     "kind": "use",
+     "callee": "",
+     "note": "printf(\"%s\\n\", line) dereferences freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 40.1
+}

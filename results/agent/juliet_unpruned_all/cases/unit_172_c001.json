@@ -1,0 +1,97 @@
+{
+ "id": "unit_172_c001",
+ "subject": "unit_172",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 16264,
+  "completion_tokens": 1088
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 16,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     16
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the malloc is at part_a.c:14, the wmemset use at line 16 (U1) and the store at line 17 (U2), and the free follows at line 19. All four are in the same sequential block (guarded by staticFive==5, and staticFive is a static initialized to 5 at line 5 and never written again), so both uses execute before the free in a single call. func_1 is called exactly once (part_a.c:103 in func_5) and contains no loop, so nothing can return to lines 16-17 after the free at line 19.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the malloc is at part_a.c:14, the wmemset use at line 16 (U1) and the store at line 17 (U2), and the free follows at line 19. All four are in the same sequential block (guarded by staticFive==5, and staticFive is a static initialized to 5 at line 5 and never written again), so both uses execute before the free in a single call. func_1 is called exactly once (part_a.c:103 in func_5) and contains no loop, so nothing can return to lines 16-17 after the free at line 19.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 243.4
+}

@@ -1,0 +1,97 @@
+{
+ "id": "unit_183_c001",
+ "subject": "unit_183",
+ "free": {
+  "file": "part_a.c",
+  "line": 32,
+  "function": "func_4"
+ },
+ "common_caller": {
+  "function": "func_4",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 17903,
+  "completion_tokens": 2161
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 29,
+    "function": "func_4",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_4",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     32
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     29
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_4 the pointer data is freshly allocated at part_a.c:27 and dereferenced at part_a.c:29 (wmemset) and part_a.c:30 (data[100-1] = L'\\0'); the free(data) is at part_a.c:32, i.e. after both uses in the same invocation. After the free, func_4 only calls func_3 (part_a.c:33), which does nothing (part_b.c:13-18), and returns; there is no loop and func_4 is invoked only once (part_a.c:39), so neither line 29 nor line 30 can execute after the free of the block they touch. A later invocation of func_4 would operate on a new malloc at part_a.c:27, a different object.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 30,
+    "function": "func_4",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_4",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     32
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     30
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_4 the pointer data is freshly allocated at part_a.c:27 and dereferenced at part_a.c:29 (wmemset) and part_a.c:30 (data[100-1] = L'\\0'); the free(data) is at part_a.c:32, i.e. after both uses in the same invocation. After the free, func_4 only calls func_3 (part_a.c:33), which does nothing (part_b.c:13-18), and returns; there is no loop and func_4 is invoked only once (part_a.c:39), so neither line 29 nor line 30 can execute after the free of the block they touch. A later invocation of func_4 would operate on a new malloc at part_a.c:27, a different object.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 339.8
+}

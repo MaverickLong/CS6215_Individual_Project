@@ -1,0 +1,97 @@
+{
+ "id": "unit_138_c002",
+ "subject": "unit_138",
+ "free": {
+  "file": "part_a.c",
+  "line": 26,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5356,
+  "completion_tokens": 591
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 23,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value3",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     26
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     23
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Both uses (part_a.c:23 wmemset and part_a.c:24 store data[100-1]) lie in the else branch directly before the free at part_a.c:26, in straight-line code with no loop or goto between them. The use at 23/24 always executes before the free at 26 in the same call of func_1, so no execution reaches either use after the free with the freed pointer. A later call of func_1 would allocate a fresh block into the local data (part_a.c:21-22) before reaching the uses, so it is not the same object either.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 24,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value3",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     26
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "Both uses (part_a.c:23 wmemset and part_a.c:24 store data[100-1]) lie in the else branch directly before the free at part_a.c:26, in straight-line code with no loop or goto between them. The use at 23/24 always executes before the free at 26 in the same call of func_1, so no execution reaches either use after the free with the freed pointer. A later call of func_1 would allocate a fresh block into the local data (part_a.c:21-22) before reaching the uses, so it is not the same object either.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 16.0
+}

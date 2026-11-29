@@ -1,0 +1,60 @@
+{
+ "id": "unit_017_c001",
+ "subject": "unit_017",
+ "free": {
+  "file": "part_a.c",
+  "line": 42,
+  "function": "func_4"
+ },
+ "common_caller": {
+  "function": "func_4",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12210,
+  "completion_tokens": 1238
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 38,
+    "function": "func_4",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_4",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     42
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     38
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The use at part_a.c:38 is the store data[i]=5LL inside the loop of lines 36-40, which completes before free(data) at part_a.c:42 in the same call of func_4. func_4 is static and its only call site is part_a.c:49 in func_5, with no recursion or loop that re-enters it; a second call would in any case reassign data with a fresh malloc at line 32. func_3, called at line 43, only copies the pointer value (part_b.c:21-23) and never dereferences it. Hence no feasible path reaches the store at line 38 after the free at line 42.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 142.9
+}

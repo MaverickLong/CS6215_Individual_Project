@@ -1,0 +1,1699 @@
+{
+ "id": "c025",
+ "subject": "redis",
+ "free": {
+  "file": "src/cluster.c",
+  "line": 1706,
+  "function": "clusterProcessPacket"
+ },
+ "common_caller": {
+  "function": "clusterReadHandler",
+  "file": "src/cluster.c"
+ },
+ "status": "submitted",
+ "turns": 11,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 256284,
+  "completion_tokens": 30247
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 132,
+    "function": "sdsnewlen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1712
+    ],
+    [
+     "clusterRenameNode",
+     "src/cluster.c",
+     909
+    ],
+    [
+     "sdsnewlen",
+     "deps/hiredis/sds.c",
+     132
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 568,
+    "function": "freeClusterLink",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2042
+    ],
+    [
+     "handleLinkIOError",
+     "src/cluster.c",
+     1988
+    ],
+    [
+     "freeClusterLink",
+     "src/cluster.c",
+     568
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These uses are inside the free operation itself or require the freed link to survive. In freeClusterNode, lines 825-839 (U3-U8) run before zfree(n) at line 840, and the freeClusterLink call at line 837 reaches line 568 (U2) while the node is still allocated, so they precede the release. For U2's other path (clusterReadHandler:2042 -> handleLinkIOError -> freeClusterLink:568), it would need the link to outlive the free at 1706, but link->node is only set in createClusterLink (line 552) and is always paired with node->link = link (line 3119), so clusterDelNode(link->node) -> freeClusterNode:837 -> freeClusterLink deletes the fd events and frees the link; combined with 'return 0' at 1707 and clusterReadHandler's 'return' at 2072 the read handler is never invoked again with that link. No feasible path reaches line 568 with link->node already freed.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 825,
+    "function": "freeClusterNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     825
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These uses are inside the free operation itself or require the freed link to survive. In freeClusterNode, lines 825-839 (U3-U8) run before zfree(n) at line 840, and the freeClusterLink call at line 837 reaches line 568 (U2) while the node is still allocated, so they precede the release. For U2's other path (clusterReadHandler:2042 -> handleLinkIOError -> freeClusterLink:568), it would need the link to outlive the free at 1706, but link->node is only set in createClusterLink (line 552) and is always paired with node->link = link (line 3119), so clusterDelNode(link->node) -> freeClusterNode:837 -> freeClusterLink deletes the fd events and frees the link; combined with 'return 0' at 1707 and clusterReadHandler's 'return' at 2072 the read handler is never invoked again with that link. No feasible path reaches line 568 with link->node already freed.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 826,
+    "function": "freeClusterNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     826
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These uses are inside the free operation itself or require the freed link to survive. In freeClusterNode, lines 825-839 (U3-U8) run before zfree(n) at line 840, and the freeClusterLink call at line 837 reaches line 568 (U2) while the node is still allocated, so they precede the release. For U2's other path (clusterReadHandler:2042 -> handleLinkIOError -> freeClusterLink:568), it would need the link to outlive the free at 1706, but link->node is only set in createClusterLink (line 552) and is always paired with node->link = link (line 3119), so clusterDelNode(link->node) -> freeClusterNode:837 -> freeClusterLink deletes the fd events and frees the link; combined with 'return 0' at 1707 and clusterReadHandler's 'return' at 2072 the read handler is never invoked again with that link. No feasible path reaches line 568 with link->node already freed.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 829,
+    "function": "freeClusterNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     829
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These uses are inside the free operation itself or require the freed link to survive. In freeClusterNode, lines 825-839 (U3-U8) run before zfree(n) at line 840, and the freeClusterLink call at line 837 reaches line 568 (U2) while the node is still allocated, so they precede the release. For U2's other path (clusterReadHandler:2042 -> handleLinkIOError -> freeClusterLink:568), it would need the link to outlive the free at 1706, but link->node is only set in createClusterLink (line 552) and is always paired with node->link = link (line 3119), so clusterDelNode(link->node) -> freeClusterNode:837 -> freeClusterLink deletes the fd events and frees the link; combined with 'return 0' at 1707 and clusterReadHandler's 'return' at 2072 the read handler is never invoked again with that link. No feasible path reaches line 568 with link->node already freed.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 837,
+    "function": "freeClusterNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     837
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These uses are inside the free operation itself or require the freed link to survive. In freeClusterNode, lines 825-839 (U3-U8) run before zfree(n) at line 840, and the freeClusterLink call at line 837 reaches line 568 (U2) while the node is still allocated, so they precede the release. For U2's other path (clusterReadHandler:2042 -> handleLinkIOError -> freeClusterLink:568), it would need the link to outlive the free at 1706, but link->node is only set in createClusterLink (line 552) and is always paired with node->link = link (line 3119), so clusterDelNode(link->node) -> freeClusterNode:837 -> freeClusterLink deletes the fd events and frees the link; combined with 'return 0' at 1707 and clusterReadHandler's 'return' at 2072 the read handler is never invoked again with that link. No feasible path reaches line 568 with link->node already freed.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 838,
+    "function": "freeClusterNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     838
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These uses are inside the free operation itself or require the freed link to survive. In freeClusterNode, lines 825-839 (U3-U8) run before zfree(n) at line 840, and the freeClusterLink call at line 837 reaches line 568 (U2) while the node is still allocated, so they precede the release. For U2's other path (clusterReadHandler:2042 -> handleLinkIOError -> freeClusterLink:568), it would need the link to outlive the free at 1706, but link->node is only set in createClusterLink (line 552) and is always paired with node->link = link (line 3119), so clusterDelNode(link->node) -> freeClusterNode:837 -> freeClusterLink deletes the fd events and frees the link; combined with 'return 0' at 1707 and clusterReadHandler's 'return' at 2072 the read handler is never invoked again with that link. No feasible path reaches line 568 with link->node already freed.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 839,
+    "function": "freeClusterNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     839
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "These uses are inside the free operation itself or require the freed link to survive. In freeClusterNode, lines 825-839 (U3-U8) run before zfree(n) at line 840, and the freeClusterLink call at line 837 reaches line 568 (U2) while the node is still allocated, so they precede the release. For U2's other path (clusterReadHandler:2042 -> handleLinkIOError -> freeClusterLink:568), it would need the link to outlive the free at 1706, but link->node is only set in createClusterLink (line 552) and is always paired with node->link = link (line 3119), so clusterDelNode(link->node) -> freeClusterNode:837 -> freeClusterLink deletes the fd events and frees the link; combined with 'return 0' at 1707 and clusterReadHandler's 'return' at 2072 the read handler is never invoked again with that link. No feasible path reaches line 568 with link->node already freed.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 916,
+    "function": "clusterRenameNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1712
+    ],
+    [
+     "clusterRenameNode",
+     "src/cluster.c",
+     916
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1183,
+    "function": "clearNodeFailureIfNeeded",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1762
+    ],
+    [
+     "clearNodeFailureIfNeeded",
+     "src/cluster.c",
+     1183
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1187,
+    "function": "clearNodeFailureIfNeeded",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1762
+    ],
+    [
+     "clearNodeFailureIfNeeded",
+     "src/cluster.c",
+     1187
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1191,
+    "function": "clearNodeFailureIfNeeded",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1762
+    ],
+    [
+     "clearNodeFailureIfNeeded",
+     "src/cluster.c",
+     1191
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1192,
+    "function": "clearNodeFailureIfNeeded",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1762
+    ],
+    [
+     "clearNodeFailureIfNeeded",
+     "src/cluster.c",
+     1192
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1200,
+    "function": "clearNodeFailureIfNeeded",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1762
+    ],
+    [
+     "clearNodeFailureIfNeeded",
+     "src/cluster.c",
+     1200
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1201,
+    "function": "clearNodeFailureIfNeeded",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1762
+    ],
+    [
+     "clearNodeFailureIfNeeded",
+     "src/cluster.c",
+     1201
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1207,
+    "function": "clearNodeFailureIfNeeded",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1762
+    ],
+    [
+     "clearNodeFailureIfNeeded",
+     "src/cluster.c",
+     1207
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1316,
+    "function": "clusterProcessGossipSection",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1678
+    ],
+    [
+     "clusterProcessGossipSection",
+     "src/cluster.c",
+     1316
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1692,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1692
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1706,
+    "function": "clusterProcessPacket",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1715,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1715
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1716,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1716
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1718,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1718
+    ]
+   ],
+   "id": "U22",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1726,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1726
+    ]
+   ],
+   "id": "U23",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1727,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1727
+    ]
+   ],
+   "id": "U24",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1728,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1728
+    ]
+   ],
+   "id": "U25",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1729,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1729
+    ]
+   ],
+   "id": "U26",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1730,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1730
+    ]
+   ],
+   "id": "U27",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1748,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1748
+    ]
+   ],
+   "id": "U28",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1749,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1749
+    ]
+   ],
+   "id": "U29",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1757,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1757
+    ]
+   ],
+   "id": "U30",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1758,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1758
+    ]
+   ],
+   "id": "U31",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 1761,
+    "function": "clusterProcessPacket",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1761
+    ]
+   ],
+   "id": "U32",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 2230,
+    "function": "clusterSendPing",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1681
+    ],
+    [
+     "clusterSendPing",
+     "src/cluster.c",
+     2230
+    ]
+   ],
+   "id": "U33",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at cluster.c:1706 (clusterDelNode(link->node) on a handshake node, sender != NULL) is immediately followed by 'return 0' at 1707, so no line after it in clusterProcessPacket can execute in that call: the uses at 1712/1715/1716/1718/1726-1730/1748-1762 (U9,U20-U32) and the callees at 1712 (clusterRenameNode) and 1762 (clearNodeFailureIfNeeded) are all on mutually exclusive branches, and the calls at 1678 (clusterProcessGossipSection, U17) and 1681 (clusterSendPing, U33) precede the free. Line 1692 (U18) and the free itself (U19) are likewise only on the non-free path. Moreover link->node is only set in createClusterLink (line 552), always paired with node->link = link (line 3119), so the freed node's link is this very link: freeClusterNode line 837 calls freeClusterLink(link), which deletes the fd events (561-564) and zfrees it. clusterReadHandler then returns at 2072 ('Link no longer valid') instead of looping, so the handler is never re-entered with this link and the node pointer stored in it cannot be loaded again. Hence no feasible path from the free to any of these uses.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 882.8
+}

@@ -1,0 +1,60 @@
+{
+ "id": "unit_216_c002",
+ "subject": "unit_216",
+ "free": {
+  "file": "part_a.c",
+  "line": 36,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5331,
+  "completion_tokens": 556
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 32,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value2",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     36
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     32
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1's else branch the store data[i] = 5L (lines 30-33, use at part_a.c:32) is straight-line code that always executes before free(data) at part_a.c:36. The branch is not in a loop, and data was just allocated at part_a.c:26, so line 32 can never run after the free in the same call; no other call shares the block.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 30.2
+}

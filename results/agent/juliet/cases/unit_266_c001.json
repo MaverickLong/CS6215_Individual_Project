@@ -1,0 +1,119 @@
+{
+ "id": "unit_266_c001",
+ "subject": "unit_266",
+ "free": {
+  "file": "part_a.c",
+  "line": 23,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 6017,
+  "completion_tokens": 953
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "io.c",
+    "line": 89,
+    "function": "printStructLine",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     23
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     24
+    ],
+    [
+     "func_1",
+     "part_b.c",
+     12
+    ],
+    [
+     "printStructLine",
+     "io.c",
+     89
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "part_a.c:12-13 allocates data (or exits on failure), part_a.c:23 frees it with free(data) and never nulls it or overwrites it. part_a.c:24 immediately calls func_1(&data); func_1 (part_b.c:10) just reloads the same pointer from *dataPtr (no reassignment) and part_b.c:12 calls printStructLine(&data[0]), which at io.c:89 dereferences the freed twoIntsStruct through ->intOne and ->intTwo. So heap memory is read after it was released.",
+   "witness": [
+    {
+     "file": "part_a.c",
+     "line": 12,
+     "function": "func_2",
+     "kind": "other",
+     "callee": "",
+     "note": "data = malloc(100*sizeof(twoIntsStruct)); exits if NULL, so data is a real heap block"
+    },
+    {
+     "file": "part_a.c",
+     "line": 23,
+     "function": "func_2",
+     "kind": "free",
+     "callee": "",
+     "note": "free(data) releases the block; data is not set to NULL afterwards"
+    },
+    {
+     "file": "part_a.c",
+     "line": 24,
+     "function": "func_2",
+     "kind": "call",
+     "callee": "func_1",
+     "note": "func_1(&data) passes the address of the still-dangling pointer"
+    },
+    {
+     "file": "part_b.c",
+     "line": 10,
+     "function": "func_1",
+     "kind": "other",
+     "callee": "",
+     "note": "data = (*dataPtr) loads the dangling pointer from &data; nothing overwrites it"
+    },
+    {
+     "file": "part_b.c",
+     "line": 12,
+     "function": "func_1",
+     "kind": "call",
+     "callee": "printStructLine",
+     "note": "printStructLine(&data[0]) passes the freed block"
+    },
+    {
+     "file": "io.c",
+     "line": 89,
+     "function": "printStructLine",
+     "kind": "use",
+     "callee": "",
+     "note": "printf dereferences structTwoIntsStruct->intOne / ->intTwo of the freed block"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 53.8
+}

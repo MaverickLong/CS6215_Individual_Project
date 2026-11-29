@@ -1,0 +1,251 @@
+{
+ "id": "c029",
+ "subject": "redis",
+ "free": {
+  "file": "src/multi.c",
+  "line": 52,
+  "function": "freeClientMultiState"
+ },
+ "common_caller": {
+  "function": "disconnectSlaves",
+  "file": "src/networking.c"
+ },
+ "status": "submitted",
+ "turns": 12,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 232267,
+  "completion_tokens": 17954
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/multi.c",
+    "line": 48,
+    "function": "freeClientMultiState",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6*->struct.client#36->struct.multiState#0*",
+   "common_caller": {
+    "function": "disconnectSlaves",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     874
+    ],
+    [
+     "freeClientMultiState",
+     "src/multi.c",
+     52
+    ]
+   ],
+   "use_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     874
+    ],
+    [
+     "freeClientMultiState",
+     "src/multi.c",
+     48
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "In freeClientMultiState the dereferences of the command array (multi.c:46-51: mc->argc, decrRefCount(mc->argv[i]), zfree(mc->argv)) all happen inside the loop and the array itself (c->mstate.commands) is only freed afterwards at multi.c:52, so in one invocation no listed use can follow the free. The only path the frontend can be matching is a later iteration of the disconnectSlaves loop (networking.c:737-740). Each iteration takes listFirst(server.slaves) and frees that client; freeClient removes the slave from server.slaves at networking.c:846-849 (every member of server.slaves has CLIENT_SLAVE, set at replication.c:458/625, and cleared only together with listDelNode at replication.c:533-534), so the next iteration works on a different client whose mstate.commands is a different allocated block. The only early return in freeClient (networking.c:801, replicationCacheMaster) happens before freeClientMultiState and does not release the client, so even that client is freed exactly once later. Thus the free of one client's mstate.commands is never followed by a dereference or a second free of the same block: freeClientMultiState would have to be entered again for the same client, but freeClient destroys the client right after (networking.c:874-876), and the other callers (discardTransaction multi.c:73-74, which immediately re-initializes commands to NULL/count to 0, and freeFakeClient aof.c:606) free or reinitialize the state.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/multi.c",
+    "line": 49,
+    "function": "freeClientMultiState",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6*->struct.client#36->struct.multiState#0*",
+   "common_caller": {
+    "function": "disconnectSlaves",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     874
+    ],
+    [
+     "freeClientMultiState",
+     "src/multi.c",
+     52
+    ]
+   ],
+   "use_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     874
+    ],
+    [
+     "freeClientMultiState",
+     "src/multi.c",
+     49
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "In freeClientMultiState the dereferences of the command array (multi.c:46-51: mc->argc, decrRefCount(mc->argv[i]), zfree(mc->argv)) all happen inside the loop and the array itself (c->mstate.commands) is only freed afterwards at multi.c:52, so in one invocation no listed use can follow the free. The only path the frontend can be matching is a later iteration of the disconnectSlaves loop (networking.c:737-740). Each iteration takes listFirst(server.slaves) and frees that client; freeClient removes the slave from server.slaves at networking.c:846-849 (every member of server.slaves has CLIENT_SLAVE, set at replication.c:458/625, and cleared only together with listDelNode at replication.c:533-534), so the next iteration works on a different client whose mstate.commands is a different allocated block. The only early return in freeClient (networking.c:801, replicationCacheMaster) happens before freeClientMultiState and does not release the client, so even that client is freed exactly once later. Thus the free of one client's mstate.commands is never followed by a dereference or a second free of the same block: freeClientMultiState would have to be entered again for the same client, but freeClient destroys the client right after (networking.c:874-876), and the other callers (discardTransaction multi.c:73-74, which immediately re-initializes commands to NULL/count to 0, and freeFakeClient aof.c:606) free or reinitialize the state.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/multi.c",
+    "line": 50,
+    "function": "freeClientMultiState",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value6*->struct.client#36->struct.multiState#0*",
+   "common_caller": {
+    "function": "disconnectSlaves",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     874
+    ],
+    [
+     "freeClientMultiState",
+     "src/multi.c",
+     52
+    ]
+   ],
+   "use_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     874
+    ],
+    [
+     "freeClientMultiState",
+     "src/multi.c",
+     50
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "In freeClientMultiState the dereferences of the command array (multi.c:46-51: mc->argc, decrRefCount(mc->argv[i]), zfree(mc->argv)) all happen inside the loop and the array itself (c->mstate.commands) is only freed afterwards at multi.c:52, so in one invocation no listed use can follow the free. The only path the frontend can be matching is a later iteration of the disconnectSlaves loop (networking.c:737-740). Each iteration takes listFirst(server.slaves) and frees that client; freeClient removes the slave from server.slaves at networking.c:846-849 (every member of server.slaves has CLIENT_SLAVE, set at replication.c:458/625, and cleared only together with listDelNode at replication.c:533-534), so the next iteration works on a different client whose mstate.commands is a different allocated block. The only early return in freeClient (networking.c:801, replicationCacheMaster) happens before freeClientMultiState and does not release the client, so even that client is freed exactly once later. Thus the free of one client's mstate.commands is never followed by a dereference or a second free of the same block: freeClientMultiState would have to be entered again for the same client, but freeClient destroys the client right after (networking.c:874-876), and the other callers (discardTransaction multi.c:73-74, which immediately re-initializes commands to NULL/count to 0, and freeFakeClient aof.c:606) free or reinitialize the state.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/multi.c",
+    "line": 52,
+    "function": "freeClientMultiState",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value6*->struct.client#36->struct.multiState#0*",
+   "common_caller": {
+    "function": "disconnectSlaves",
+    "file": "src/networking.c"
+   },
+   "free_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     874
+    ],
+    [
+     "freeClientMultiState",
+     "src/multi.c",
+     52
+    ]
+   ],
+   "use_chain": [
+    [
+     "disconnectSlaves",
+     "src/networking.c",
+     739
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     874
+    ],
+    [
+     "freeClientMultiState",
+     "src/multi.c",
+     52
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "In freeClientMultiState the dereferences of the command array (multi.c:46-51: mc->argc, decrRefCount(mc->argv[i]), zfree(mc->argv)) all happen inside the loop and the array itself (c->mstate.commands) is only freed afterwards at multi.c:52, so in one invocation no listed use can follow the free. The only path the frontend can be matching is a later iteration of the disconnectSlaves loop (networking.c:737-740). Each iteration takes listFirst(server.slaves) and frees that client; freeClient removes the slave from server.slaves at networking.c:846-849 (every member of server.slaves has CLIENT_SLAVE, set at replication.c:458/625, and cleared only together with listDelNode at replication.c:533-534), so the next iteration works on a different client whose mstate.commands is a different allocated block. The only early return in freeClient (networking.c:801, replicationCacheMaster) happens before freeClientMultiState and does not release the client, so even that client is freed exactly once later. Thus the free of one client's mstate.commands is never followed by a dereference or a second free of the same block: freeClientMultiState would have to be entered again for the same client, but freeClient destroys the client right after (networking.c:874-876), and the other callers (discardTransaction multi.c:73-74, which immediately re-initializes commands to NULL/count to 0, and freeFakeClient aof.c:606) free or reinitialize the state.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 667.6
+}

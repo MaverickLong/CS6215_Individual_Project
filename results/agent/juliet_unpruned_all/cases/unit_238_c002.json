@@ -1,0 +1,97 @@
+{
+ "id": "unit_238_c002",
+ "subject": "unit_238",
+ "free": {
+  "file": "part_a.c",
+  "line": 45,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5428,
+  "completion_tokens": 657
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 42,
+    "function": "func_2",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     45
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     42
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The common caller is func_2 itself. Both uses are inside the same basic block as the free and precede it: data = malloc at part_a.c:40, memset(data,...) at part_a.c:42 (U1), data[100-1]='\\0' at part_a.c:43 (U2), and free(data) at part_a.c:45. There is no loop or repeated call, so control flow reaches 42 and 43 only before line 45; nothing after the free dereferences data, and data is a local re-initialized to NULL at line 37 on each call.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 43,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     45
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     43
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The common caller is func_2 itself. Both uses are inside the same basic block as the free and precede it: data = malloc at part_a.c:40, memset(data,...) at part_a.c:42 (U1), data[100-1]='\\0' at part_a.c:43 (U2), and free(data) at part_a.c:45. There is no loop or repeated call, so control flow reaches 42 and 43 only before line 45; nothing after the free dereferences data, and data is a local re-initialized to NULL at line 37 on each call.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 344.7
+}

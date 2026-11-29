@@ -1,0 +1,97 @@
+{
+ "id": "unit_183_c001",
+ "subject": "unit_183",
+ "free": {
+  "file": "part_a.c",
+  "line": 32,
+  "function": "func_4"
+ },
+ "common_caller": {
+  "function": "func_4",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 12520,
+  "completion_tokens": 1193
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 29,
+    "function": "func_4",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_4",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     32
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     29
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free is at part_a.c:32 (free(data)). Both uses, wmemset(data,...) at line 29 (U1) and data[100-1] = L'\\0' at line 30 (U2), precede the free in the straight-line body of func_4 (lines 22-34). func_4 contains no loop and is a static function called exactly once, from func_5 at part_a.c:39, so there is no second call or repeated iteration in which lines 29-30 could run after line 32. After the free, control leaves func_4 via func_3(&data) (part_a.c:33), whose body in part_b.c:13-19 only reads *dataPtr into a local and returns; it cannot call the static func_4 back. Hence no execution reaches either use after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 30,
+    "function": "func_4",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_4",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     32
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     30
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free is at part_a.c:32 (free(data)). Both uses, wmemset(data,...) at line 29 (U1) and data[100-1] = L'\\0' at line 30 (U2), precede the free in the straight-line body of func_4 (lines 22-34). func_4 contains no loop and is a static function called exactly once, from func_5 at part_a.c:39, so there is no second call or repeated iteration in which lines 29-30 could run after line 32. After the free, control leaves func_4 via func_3(&data) (part_a.c:33), whose body in part_b.c:13-19 only reads *dataPtr into a local and returns; it cannot call the static func_4 back. Hence no execution reaches either use after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 140.9
+}

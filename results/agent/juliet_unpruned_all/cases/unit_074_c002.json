@@ -1,0 +1,60 @@
+{
+ "id": "unit_074_c002",
+ "subject": "unit_074",
+ "free": {
+  "file": "part_a.c",
+  "line": 56,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 3,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 9081,
+  "completion_tokens": 821
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 52,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     56
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     52
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 is the store `data[i] = 5L` inside the loop at part_a.c:50-53, which completes before the `free(data)` at part_a.c:56. After the free only lines 58-62 (empty statements) execute and func_2 returns; func_2 is called once (part_a.c:125, not in a loop) and re-assigns `data` from malloc at part_a.c:46 on every entry, so no execution reaches line 52 after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 87.1
+}

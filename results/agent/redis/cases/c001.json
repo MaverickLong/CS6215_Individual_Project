@@ -1,0 +1,164 @@
+{
+ "id": "c001",
+ "subject": "redis",
+ "free": {
+  "file": "deps/hiredis/async.c",
+  "line": 248,
+  "function": "__redisShiftCallback"
+ },
+ "common_caller": {
+  "function": "__redisAsyncFree",
+  "file": "deps/hiredis/async.c"
+ },
+ "status": "submitted",
+ "turns": 7,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 101044,
+  "completion_tokens": 14768
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 241,
+    "function": "__redisShiftCallback",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#7->struct.redisCallbackList#0*",
+   "common_caller": {
+    "function": "__redisAsyncFree",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     271
+    ],
+    [
+     "__redisShiftCallback",
+     "deps/hiredis/async.c",
+     248
+    ]
+   ],
+   "use_chain": [
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     271
+    ],
+    [
+     "__redisShiftCallback",
+     "deps/hiredis/async.c",
+     241
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "In __redisShiftCallback, cb is loaded from list->head (async.c:239) and the very next statement, async.c:241 'list->head = cb->next', overwrites that location before 'free(cb)' at async.c:248. The only way lines 241/247 can execute after the free is a later iteration of the drain loop at async.c:271 (same list &ac->replies). In that iteration cb is reloaded from list->head (239), which now holds the live successor node stored at 241, or NULL. If it is NULL, the function returns REDIS_ERR at async.c:251 and lines 241/247 are never reached. Nodes are only created by malloc (async.c:220) and are unlinked at 241/243 before being freed, so head can never again point to the freed block; the block used at 241/247 in a later iteration is a different, live object. Within a single invocation, 241/247 also precede the free at 248, so no path has the free first.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 247,
+    "function": "__redisShiftCallback",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#7->struct.redisCallbackList#0*",
+   "common_caller": {
+    "function": "__redisAsyncFree",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     271
+    ],
+    [
+     "__redisShiftCallback",
+     "deps/hiredis/async.c",
+     248
+    ]
+   ],
+   "use_chain": [
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     271
+    ],
+    [
+     "__redisShiftCallback",
+     "deps/hiredis/async.c",
+     247
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "In __redisShiftCallback, cb is loaded from list->head (async.c:239) and the very next statement, async.c:241 'list->head = cb->next', overwrites that location before 'free(cb)' at async.c:248. The only way lines 241/247 can execute after the free is a later iteration of the drain loop at async.c:271 (same list &ac->replies). In that iteration cb is reloaded from list->head (239), which now holds the live successor node stored at 241, or NULL. If it is NULL, the function returns REDIS_ERR at async.c:251 and lines 241/247 are never reached. Nodes are only created by malloc (async.c:220) and are unlinked at 241/243 before being freed, so head can never again point to the freed block; the block used at 241/247 in a later iteration is a different, live object. Within a single invocation, 241/247 also precede the free at 248, so no path has the free first.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 248,
+    "function": "__redisShiftCallback",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisAsyncContext#7->struct.redisCallbackList#0*",
+   "common_caller": {
+    "function": "__redisAsyncFree",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     271
+    ],
+    [
+     "__redisShiftCallback",
+     "deps/hiredis/async.c",
+     248
+    ]
+   ],
+   "use_chain": [
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     271
+    ],
+    [
+     "__redisShiftCallback",
+     "deps/hiredis/async.c",
+     248
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The alleged second free would be a later iteration of the loop at async.c:271. But the freed node is removed from the list before it is freed: async.c:241 stores cb->next into list->head and async.c:243 clears the tail when the last node goes, only then is 'free(cb)' executed at async.c:248. The next call therefore reads a different node (the successor stored at 241) or NULL; with NULL the function returns REDIS_ERR at async.c:251, ending the loop, so free is never called. Callback nodes are always fresh malloc blocks (async.c:220, async.c:71) appended once (async.c:230-234, with cb->next set to NULL at async.c:226), and a shifted node is never re-linked, so the same block cannot appear at the head twice. Thus no block is freed twice; line 248 in a later iteration frees a distinct object.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 306.9
+}

@@ -1,0 +1,97 @@
+{
+ "id": "unit_038_c001",
+ "subject": "unit_038",
+ "free": {
+  "file": "part_a.c",
+  "line": 17,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5308,
+  "completion_tokens": 401
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 14,
+    "function": "func_1",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     14
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the buffer is allocated at part_a.c:12 and is used at part_a.c:14 (wmemset) and part_a.c:15 (data[100-1] store) before free(data) at part_a.c:17. All three lines are in the same if(GLOBAL_CONST_TRUE) block executed exactly once; there is no loop, goto or second call of func_1, so the uses can only run before the free. The code after part_a.c:17 (the GLOBAL_CONST_FALSE branch) touches neither data nor the buffer.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the buffer is allocated at part_a.c:12 and is used at part_a.c:14 (wmemset) and part_a.c:15 (data[100-1] store) before free(data) at part_a.c:17. All three lines are in the same if(GLOBAL_CONST_TRUE) block executed exactly once; there is no loop, goto or second call of func_1, so the uses can only run before the free. The code after part_a.c:17 (the GLOBAL_CONST_FALSE branch) touches neither data nor the buffer.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 98.7
+}

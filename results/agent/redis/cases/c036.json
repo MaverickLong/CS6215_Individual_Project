@@ -1,0 +1,167 @@
+{
+ "id": "c036",
+ "subject": "redis",
+ "free": {
+  "file": "src/networking.c",
+  "line": 831,
+  "function": "freeClient"
+ },
+ "common_caller": {
+  "function": "clientsCron",
+  "file": "src/server.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 87554,
+  "completion_tokens": 19565
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 270,
+    "function": "_addReplySdsToList",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value10*->struct.client#14*",
+   "common_caller": {
+    "function": "clientsCron",
+    "file": "src/server.c"
+   },
+   "free_chain": [
+    [
+     "clientsCron",
+     "src/server.c",
+     1012
+    ],
+    [
+     "clientsCronHandleTimeout",
+     "src/server.c",
+     935
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "use_chain": [
+    [
+     "clientsCron",
+     "src/server.c",
+     1012
+    ],
+    [
+     "clientsCronHandleTimeout",
+     "src/server.c",
+     949
+    ],
+    [
+     "clusterRedirectBlockedClientIfNeeded",
+     "src/cluster.c",
+     5186
+    ],
+    [
+     "clusterRedirectClient",
+     "src/cluster.c",
+     5146
+    ],
+    [
+     "addReplySds",
+     "src/networking.c",
+     375
+    ],
+    [
+     "_addReplySdsToList",
+     "src/networking.c",
+     270
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free of c->reply happens only in the idle-timeout branch of clientsCronHandleTimeout (src/server.c:932-936, freeClient(c) then 'return 1'), which requires !(c->flags & CLIENT_BLOCKED) (src/server.c:930). The use sites are reached from the mutually exclusive else-if branch 'c->flags & CLIENT_BLOCKED' (src/server.c:937-949) in the same function, so one client can never be freed at 935 and then redirected at 949; and the timeout branch returns immediately, so the client is never used after freeClient in that call. Across clientsCron loop iterations the client is reloaded from server.clients after listRotate (src/server.c:1006-1008), but freeClient -> unlinkClient removes the freed client from server.clients (src/networking.c:757-759, listDelNode) and the client itself is freed (src/networking.c:876 zfree(c)), while iterations <= numclients so each list element is visited at most once. Therefore a later iteration sees a different client object, whose c->reply is its own list (created per client at src/networking.c:110; reply lists are never shared, copyClientOutputBuffer uses listDup at src/networking.c:601-603). The block released by listRelease(c->reply) at src/networking.c:831 is not the list whose length/last node is read at src/networking.c:270/274.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 274,
+    "function": "_addReplySdsToList",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value10*->struct.client#14*",
+   "common_caller": {
+    "function": "clientsCron",
+    "file": "src/server.c"
+   },
+   "free_chain": [
+    [
+     "clientsCron",
+     "src/server.c",
+     1012
+    ],
+    [
+     "clientsCronHandleTimeout",
+     "src/server.c",
+     935
+    ],
+    [
+     "freeClient",
+     "src/networking.c",
+     831
+    ]
+   ],
+   "use_chain": [
+    [
+     "clientsCron",
+     "src/server.c",
+     1012
+    ],
+    [
+     "clientsCronHandleTimeout",
+     "src/server.c",
+     949
+    ],
+    [
+     "clusterRedirectBlockedClientIfNeeded",
+     "src/cluster.c",
+     5186
+    ],
+    [
+     "clusterRedirectClient",
+     "src/cluster.c",
+     5146
+    ],
+    [
+     "addReplySds",
+     "src/networking.c",
+     375
+    ],
+    [
+     "_addReplySdsToList",
+     "src/networking.c",
+     274
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free of c->reply happens only in the idle-timeout branch of clientsCronHandleTimeout (src/server.c:932-936, freeClient(c) then 'return 1'), which requires !(c->flags & CLIENT_BLOCKED) (src/server.c:930). The use sites are reached from the mutually exclusive else-if branch 'c->flags & CLIENT_BLOCKED' (src/server.c:937-949) in the same function, so one client can never be freed at 935 and then redirected at 949; and the timeout branch returns immediately, so the client is never used after freeClient in that call. Across clientsCron loop iterations the client is reloaded from server.clients after listRotate (src/server.c:1006-1008), but freeClient -> unlinkClient removes the freed client from server.clients (src/networking.c:757-759, listDelNode) and the client itself is freed (src/networking.c:876 zfree(c)), while iterations <= numclients so each list element is visited at most once. Therefore a later iteration sees a different client object, whose c->reply is its own list (created per client at src/networking.c:110; reply lists are never shared, copyClientOutputBuffer uses listDup at src/networking.c:601-603). The block released by listRelease(c->reply) at src/networking.c:831 is not the list whose length/last node is read at src/networking.c:270/274.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 317.9
+}

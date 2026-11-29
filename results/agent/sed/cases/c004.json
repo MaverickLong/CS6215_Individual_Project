@@ -1,0 +1,8994 @@
+{
+ "id": "c004",
+ "subject": "sed",
+ "free": {
+  "file": "lib/regexec.c",
+  "line": 4282,
+  "function": "match_ctx_add_entry"
+ },
+ "common_caller": {
+  "function": "re_search_internal",
+  "file": "lib/regexec.c"
+ },
+ "status": "submitted",
+ "turns": 17,
+ "rejections": 2,
+ "usage": {
+  "prompt_tokens": 905252,
+  "completion_tokens": 101498
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 1941,
+    "function": "check_dst_limits",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1671
+    ],
+    [
+     "build_sifted_states",
+     "lib/regexec.c",
+     1737
+    ],
+    [
+     "check_dst_limits",
+     "lib/regexec.c",
+     1941
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "match_ctx_add_entry:4282 frees mctx->bkref_ents when re_realloc (plain realloc) fails and never clears mctx->bkref_ents. get_subexp drops that REG_ESPACE at 2855 (only REG_NOMATCH is handled), so scanning continues with the dangling array; the later match calls prune_impossible_nodes (883), whose sift reaches check_dst_limits with the non-empty limits set of the recursion at sift_states_bkref:2231, and 1941/2054/2057/2061/2062 read mctx->bkref_ents[limits->elems[..]] from the freed block.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4278,
+     "function": "match_ctx_add_entry",
+     "kind": "condition",
+     "callee": "",
+     "note": "re_realloc returns NULL"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": "re_free (mctx->bkref_ents), pointer left dangling"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": "REG_ESPACE is not REG_NOMATCH, error dropped"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": "returns REG_NOERROR"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": "scan continues, match index returned"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 883,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "prune_impossible_nodes",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1016,
+     "function": "prune_impossible_nodes",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1650,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "update_cur_sifted_state",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1845,
+     "function": "update_cur_sifted_state",
+     "kind": "call",
+     "callee": "sift_states_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2231,
+     "function": "sift_states_bkref",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": "recursive sift, local_sctx.limits non-empty"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1671,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "build_sifted_states",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1737,
+     "function": "build_sifted_states",
+     "kind": "call",
+     "callee": "check_dst_limits",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1941,
+     "function": "check_dst_limits",
+     "kind": "use",
+     "callee": "",
+     "note": "U1: ent->node read from freed bkref_ents"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1943,
+     "function": "check_dst_limits",
+     "kind": "call",
+     "callee": "check_dst_limits_calc_pos",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2054,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "use",
+     "callee": "",
+     "note": "U6: lim->subexp_from"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2057,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "use",
+     "callee": "",
+     "note": "U7: lim->subexp_to"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2061,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "use",
+     "callee": "",
+     "note": "U8: lim->subexp_from"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2062,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "use",
+     "callee": "",
+     "note": "U9: lim->subexp_to"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 1987,
+    "function": "check_dst_limits_calc_pos_1",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1671
+    ],
+    [
+     "build_sifted_states",
+     "lib/regexec.c",
+     1737
+    ],
+    [
+     "check_dst_limits",
+     "lib/regexec.c",
+     1943
+    ],
+    [
+     "check_dst_limits_calc_pos",
+     "lib/regexec.c",
+     2067
+    ],
+    [
+     "check_dst_limits_calc_pos_1",
+     "lib/regexec.c",
+     1987
+    ]
+   ],
+   "id": "U2",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Same path: the free at 4282 leaves mctx->bkref_ents dangling, the error is dropped at get_subexp:2855, and the later prune/sift reaches check_dst_limits_calc_pos (1943) and check_dst_limits_calc_pos_1 (2067); ent = mctx->bkref_ents + bkref_idx (1981) and 1987/1991/2020/2022 read that freed entry.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": "error dropped, loop continues"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": "match index returned"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 883,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "prune_impossible_nodes",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1016,
+     "function": "prune_impossible_nodes",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1650,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "update_cur_sifted_state",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1845,
+     "function": "update_cur_sifted_state",
+     "kind": "call",
+     "callee": "sift_states_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2231,
+     "function": "sift_states_bkref",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1671,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "build_sifted_states",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1737,
+     "function": "build_sifted_states",
+     "kind": "call",
+     "callee": "check_dst_limits",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1943,
+     "function": "check_dst_limits",
+     "kind": "call",
+     "callee": "check_dst_limits_calc_pos",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2067,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "call",
+     "callee": "check_dst_limits_calc_pos_1",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1987,
+     "function": "check_dst_limits_calc_pos_1",
+     "kind": "use",
+     "callee": "",
+     "note": "U2: ent->node"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1991,
+     "function": "check_dst_limits_calc_pos_1",
+     "kind": "use",
+     "callee": "",
+     "note": "U3: ent->eps_reachable_subexps_map"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2020,
+     "function": "check_dst_limits_calc_pos_1",
+     "kind": "use",
+     "callee": "",
+     "note": "U4: ent->eps_reachable_subexps_map write"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2022,
+     "function": "check_dst_limits_calc_pos_1",
+     "kind": "use",
+     "callee": "",
+     "note": "U5: ent++->more"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 1991,
+    "function": "check_dst_limits_calc_pos_1",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1671
+    ],
+    [
+     "build_sifted_states",
+     "lib/regexec.c",
+     1737
+    ],
+    [
+     "check_dst_limits",
+     "lib/regexec.c",
+     1943
+    ],
+    [
+     "check_dst_limits_calc_pos",
+     "lib/regexec.c",
+     2067
+    ],
+    [
+     "check_dst_limits_calc_pos_1",
+     "lib/regexec.c",
+     1991
+    ]
+   ],
+   "id": "U3",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Same path: the free at 4282 leaves mctx->bkref_ents dangling, the error is dropped at get_subexp:2855, and the later prune/sift reaches check_dst_limits_calc_pos (1943) and check_dst_limits_calc_pos_1 (2067); ent = mctx->bkref_ents + bkref_idx (1981) and 1987/1991/2020/2022 read that freed entry.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": "error dropped, loop continues"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": "match index returned"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 883,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "prune_impossible_nodes",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1016,
+     "function": "prune_impossible_nodes",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1650,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "update_cur_sifted_state",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1845,
+     "function": "update_cur_sifted_state",
+     "kind": "call",
+     "callee": "sift_states_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2231,
+     "function": "sift_states_bkref",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1671,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "build_sifted_states",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1737,
+     "function": "build_sifted_states",
+     "kind": "call",
+     "callee": "check_dst_limits",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1943,
+     "function": "check_dst_limits",
+     "kind": "call",
+     "callee": "check_dst_limits_calc_pos",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2067,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "call",
+     "callee": "check_dst_limits_calc_pos_1",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1987,
+     "function": "check_dst_limits_calc_pos_1",
+     "kind": "use",
+     "callee": "",
+     "note": "U2: ent->node"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1991,
+     "function": "check_dst_limits_calc_pos_1",
+     "kind": "use",
+     "callee": "",
+     "note": "U3: ent->eps_reachable_subexps_map"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2020,
+     "function": "check_dst_limits_calc_pos_1",
+     "kind": "use",
+     "callee": "",
+     "note": "U4: ent->eps_reachable_subexps_map write"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2022,
+     "function": "check_dst_limits_calc_pos_1",
+     "kind": "use",
+     "callee": "",
+     "note": "U5: ent++->more"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2020,
+    "function": "check_dst_limits_calc_pos_1",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1671
+    ],
+    [
+     "build_sifted_states",
+     "lib/regexec.c",
+     1737
+    ],
+    [
+     "check_dst_limits",
+     "lib/regexec.c",
+     1943
+    ],
+    [
+     "check_dst_limits_calc_pos",
+     "lib/regexec.c",
+     2067
+    ],
+    [
+     "check_dst_limits_calc_pos_1",
+     "lib/regexec.c",
+     2020
+    ]
+   ],
+   "id": "U4",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Same path: the free at 4282 leaves mctx->bkref_ents dangling, the error is dropped at get_subexp:2855, and the later prune/sift reaches check_dst_limits_calc_pos (1943) and check_dst_limits_calc_pos_1 (2067); ent = mctx->bkref_ents + bkref_idx (1981) and 1987/1991/2020/2022 read that freed entry.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": "error dropped, loop continues"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": "match index returned"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 883,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "prune_impossible_nodes",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1016,
+     "function": "prune_impossible_nodes",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1650,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "update_cur_sifted_state",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1845,
+     "function": "update_cur_sifted_state",
+     "kind": "call",
+     "callee": "sift_states_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2231,
+     "function": "sift_states_bkref",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1671,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "build_sifted_states",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1737,
+     "function": "build_sifted_states",
+     "kind": "call",
+     "callee": "check_dst_limits",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1943,
+     "function": "check_dst_limits",
+     "kind": "call",
+     "callee": "check_dst_limits_calc_pos",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2067,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "call",
+     "callee": "check_dst_limits_calc_pos_1",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1987,
+     "function": "check_dst_limits_calc_pos_1",
+     "kind": "use",
+     "callee": "",
+     "note": "U2: ent->node"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1991,
+     "function": "check_dst_limits_calc_pos_1",
+     "kind": "use",
+     "callee": "",
+     "note": "U3: ent->eps_reachable_subexps_map"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2020,
+     "function": "check_dst_limits_calc_pos_1",
+     "kind": "use",
+     "callee": "",
+     "note": "U4: ent->eps_reachable_subexps_map write"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2022,
+     "function": "check_dst_limits_calc_pos_1",
+     "kind": "use",
+     "callee": "",
+     "note": "U5: ent++->more"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2022,
+    "function": "check_dst_limits_calc_pos_1",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1671
+    ],
+    [
+     "build_sifted_states",
+     "lib/regexec.c",
+     1737
+    ],
+    [
+     "check_dst_limits",
+     "lib/regexec.c",
+     1943
+    ],
+    [
+     "check_dst_limits_calc_pos",
+     "lib/regexec.c",
+     2067
+    ],
+    [
+     "check_dst_limits_calc_pos_1",
+     "lib/regexec.c",
+     2022
+    ]
+   ],
+   "id": "U5",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "Same path: the free at 4282 leaves mctx->bkref_ents dangling, the error is dropped at get_subexp:2855, and the later prune/sift reaches check_dst_limits_calc_pos (1943) and check_dst_limits_calc_pos_1 (2067); ent = mctx->bkref_ents + bkref_idx (1981) and 1987/1991/2020/2022 read that freed entry.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": "error dropped, loop continues"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": "match index returned"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 883,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "prune_impossible_nodes",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1016,
+     "function": "prune_impossible_nodes",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1650,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "update_cur_sifted_state",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1845,
+     "function": "update_cur_sifted_state",
+     "kind": "call",
+     "callee": "sift_states_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2231,
+     "function": "sift_states_bkref",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1671,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "build_sifted_states",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1737,
+     "function": "build_sifted_states",
+     "kind": "call",
+     "callee": "check_dst_limits",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1943,
+     "function": "check_dst_limits",
+     "kind": "call",
+     "callee": "check_dst_limits_calc_pos",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2067,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "call",
+     "callee": "check_dst_limits_calc_pos_1",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1987,
+     "function": "check_dst_limits_calc_pos_1",
+     "kind": "use",
+     "callee": "",
+     "note": "U2: ent->node"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1991,
+     "function": "check_dst_limits_calc_pos_1",
+     "kind": "use",
+     "callee": "",
+     "note": "U3: ent->eps_reachable_subexps_map"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2020,
+     "function": "check_dst_limits_calc_pos_1",
+     "kind": "use",
+     "callee": "",
+     "note": "U4: ent->eps_reachable_subexps_map write"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2022,
+     "function": "check_dst_limits_calc_pos_1",
+     "kind": "use",
+     "callee": "",
+     "note": "U5: ent++->more"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2054,
+    "function": "check_dst_limits_calc_pos",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1671
+    ],
+    [
+     "build_sifted_states",
+     "lib/regexec.c",
+     1737
+    ],
+    [
+     "check_dst_limits",
+     "lib/regexec.c",
+     1943
+    ],
+    [
+     "check_dst_limits_calc_pos",
+     "lib/regexec.c",
+     2054
+    ]
+   ],
+   "id": "U6",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "match_ctx_add_entry:4282 frees mctx->bkref_ents when re_realloc (plain realloc) fails and never clears mctx->bkref_ents. get_subexp drops that REG_ESPACE at 2855 (only REG_NOMATCH is handled), so scanning continues with the dangling array; the later match calls prune_impossible_nodes (883), whose sift reaches check_dst_limits with the non-empty limits set of the recursion at sift_states_bkref:2231, and 1941/2054/2057/2061/2062 read mctx->bkref_ents[limits->elems[..]] from the freed block.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4278,
+     "function": "match_ctx_add_entry",
+     "kind": "condition",
+     "callee": "",
+     "note": "re_realloc returns NULL"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": "re_free (mctx->bkref_ents), pointer left dangling"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": "REG_ESPACE is not REG_NOMATCH, error dropped"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": "returns REG_NOERROR"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": "scan continues, match index returned"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 883,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "prune_impossible_nodes",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1016,
+     "function": "prune_impossible_nodes",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1650,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "update_cur_sifted_state",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1845,
+     "function": "update_cur_sifted_state",
+     "kind": "call",
+     "callee": "sift_states_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2231,
+     "function": "sift_states_bkref",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": "recursive sift, local_sctx.limits non-empty"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1671,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "build_sifted_states",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1737,
+     "function": "build_sifted_states",
+     "kind": "call",
+     "callee": "check_dst_limits",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1941,
+     "function": "check_dst_limits",
+     "kind": "use",
+     "callee": "",
+     "note": "U1: ent->node read from freed bkref_ents"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1943,
+     "function": "check_dst_limits",
+     "kind": "call",
+     "callee": "check_dst_limits_calc_pos",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2054,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "use",
+     "callee": "",
+     "note": "U6: lim->subexp_from"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2057,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "use",
+     "callee": "",
+     "note": "U7: lim->subexp_to"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2061,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "use",
+     "callee": "",
+     "note": "U8: lim->subexp_from"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2062,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "use",
+     "callee": "",
+     "note": "U9: lim->subexp_to"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2057,
+    "function": "check_dst_limits_calc_pos",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1671
+    ],
+    [
+     "build_sifted_states",
+     "lib/regexec.c",
+     1737
+    ],
+    [
+     "check_dst_limits",
+     "lib/regexec.c",
+     1943
+    ],
+    [
+     "check_dst_limits_calc_pos",
+     "lib/regexec.c",
+     2057
+    ]
+   ],
+   "id": "U7",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "match_ctx_add_entry:4282 frees mctx->bkref_ents when re_realloc (plain realloc) fails and never clears mctx->bkref_ents. get_subexp drops that REG_ESPACE at 2855 (only REG_NOMATCH is handled), so scanning continues with the dangling array; the later match calls prune_impossible_nodes (883), whose sift reaches check_dst_limits with the non-empty limits set of the recursion at sift_states_bkref:2231, and 1941/2054/2057/2061/2062 read mctx->bkref_ents[limits->elems[..]] from the freed block.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4278,
+     "function": "match_ctx_add_entry",
+     "kind": "condition",
+     "callee": "",
+     "note": "re_realloc returns NULL"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": "re_free (mctx->bkref_ents), pointer left dangling"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": "REG_ESPACE is not REG_NOMATCH, error dropped"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": "returns REG_NOERROR"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": "scan continues, match index returned"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 883,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "prune_impossible_nodes",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1016,
+     "function": "prune_impossible_nodes",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1650,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "update_cur_sifted_state",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1845,
+     "function": "update_cur_sifted_state",
+     "kind": "call",
+     "callee": "sift_states_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2231,
+     "function": "sift_states_bkref",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": "recursive sift, local_sctx.limits non-empty"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1671,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "build_sifted_states",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1737,
+     "function": "build_sifted_states",
+     "kind": "call",
+     "callee": "check_dst_limits",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1941,
+     "function": "check_dst_limits",
+     "kind": "use",
+     "callee": "",
+     "note": "U1: ent->node read from freed bkref_ents"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1943,
+     "function": "check_dst_limits",
+     "kind": "call",
+     "callee": "check_dst_limits_calc_pos",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2054,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "use",
+     "callee": "",
+     "note": "U6: lim->subexp_from"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2057,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "use",
+     "callee": "",
+     "note": "U7: lim->subexp_to"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2061,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "use",
+     "callee": "",
+     "note": "U8: lim->subexp_from"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2062,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "use",
+     "callee": "",
+     "note": "U9: lim->subexp_to"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2061,
+    "function": "check_dst_limits_calc_pos",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1671
+    ],
+    [
+     "build_sifted_states",
+     "lib/regexec.c",
+     1737
+    ],
+    [
+     "check_dst_limits",
+     "lib/regexec.c",
+     1943
+    ],
+    [
+     "check_dst_limits_calc_pos",
+     "lib/regexec.c",
+     2061
+    ]
+   ],
+   "id": "U8",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "match_ctx_add_entry:4282 frees mctx->bkref_ents when re_realloc (plain realloc) fails and never clears mctx->bkref_ents. get_subexp drops that REG_ESPACE at 2855 (only REG_NOMATCH is handled), so scanning continues with the dangling array; the later match calls prune_impossible_nodes (883), whose sift reaches check_dst_limits with the non-empty limits set of the recursion at sift_states_bkref:2231, and 1941/2054/2057/2061/2062 read mctx->bkref_ents[limits->elems[..]] from the freed block.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4278,
+     "function": "match_ctx_add_entry",
+     "kind": "condition",
+     "callee": "",
+     "note": "re_realloc returns NULL"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": "re_free (mctx->bkref_ents), pointer left dangling"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": "REG_ESPACE is not REG_NOMATCH, error dropped"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": "returns REG_NOERROR"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": "scan continues, match index returned"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 883,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "prune_impossible_nodes",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1016,
+     "function": "prune_impossible_nodes",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1650,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "update_cur_sifted_state",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1845,
+     "function": "update_cur_sifted_state",
+     "kind": "call",
+     "callee": "sift_states_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2231,
+     "function": "sift_states_bkref",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": "recursive sift, local_sctx.limits non-empty"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1671,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "build_sifted_states",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1737,
+     "function": "build_sifted_states",
+     "kind": "call",
+     "callee": "check_dst_limits",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1941,
+     "function": "check_dst_limits",
+     "kind": "use",
+     "callee": "",
+     "note": "U1: ent->node read from freed bkref_ents"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1943,
+     "function": "check_dst_limits",
+     "kind": "call",
+     "callee": "check_dst_limits_calc_pos",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2054,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "use",
+     "callee": "",
+     "note": "U6: lim->subexp_from"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2057,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "use",
+     "callee": "",
+     "note": "U7: lim->subexp_to"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2061,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "use",
+     "callee": "",
+     "note": "U8: lim->subexp_from"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2062,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "use",
+     "callee": "",
+     "note": "U9: lim->subexp_to"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2062,
+    "function": "check_dst_limits_calc_pos",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1671
+    ],
+    [
+     "build_sifted_states",
+     "lib/regexec.c",
+     1737
+    ],
+    [
+     "check_dst_limits",
+     "lib/regexec.c",
+     1943
+    ],
+    [
+     "check_dst_limits_calc_pos",
+     "lib/regexec.c",
+     2062
+    ]
+   ],
+   "id": "U9",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "match_ctx_add_entry:4282 frees mctx->bkref_ents when re_realloc (plain realloc) fails and never clears mctx->bkref_ents. get_subexp drops that REG_ESPACE at 2855 (only REG_NOMATCH is handled), so scanning continues with the dangling array; the later match calls prune_impossible_nodes (883), whose sift reaches check_dst_limits with the non-empty limits set of the recursion at sift_states_bkref:2231, and 1941/2054/2057/2061/2062 read mctx->bkref_ents[limits->elems[..]] from the freed block.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4278,
+     "function": "match_ctx_add_entry",
+     "kind": "condition",
+     "callee": "",
+     "note": "re_realloc returns NULL"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": "re_free (mctx->bkref_ents), pointer left dangling"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": "REG_ESPACE is not REG_NOMATCH, error dropped"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": "returns REG_NOERROR"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": "scan continues, match index returned"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 883,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "prune_impossible_nodes",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1016,
+     "function": "prune_impossible_nodes",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1650,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "update_cur_sifted_state",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1845,
+     "function": "update_cur_sifted_state",
+     "kind": "call",
+     "callee": "sift_states_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2231,
+     "function": "sift_states_bkref",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": "recursive sift, local_sctx.limits non-empty"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1671,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "build_sifted_states",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1737,
+     "function": "build_sifted_states",
+     "kind": "call",
+     "callee": "check_dst_limits",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1941,
+     "function": "check_dst_limits",
+     "kind": "use",
+     "callee": "",
+     "note": "U1: ent->node read from freed bkref_ents"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1943,
+     "function": "check_dst_limits",
+     "kind": "call",
+     "callee": "check_dst_limits_calc_pos",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2054,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "use",
+     "callee": "",
+     "note": "U6: lim->subexp_from"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2057,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "use",
+     "callee": "",
+     "note": "U7: lim->subexp_to"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2061,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "use",
+     "callee": "",
+     "note": "U8: lim->subexp_from"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2062,
+     "function": "check_dst_limits_calc_pos",
+     "kind": "use",
+     "callee": "",
+     "note": "U9: lim->subexp_to"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2089,
+    "function": "check_subexp_limits",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1650
+    ],
+    [
+     "update_cur_sifted_state",
+     "lib/regexec.c",
+     1831
+    ],
+    [
+     "check_subexp_limits",
+     "lib/regexec.c",
+     2089
+    ]
+   ],
+   "id": "U10",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "After the free at 4282 the error is dropped at get_subexp:2855, so the scan continues and prune_impossible_nodes runs with the dangling mctx->bkref_ents. In the recursive sift started at sift_states_bkref:2231 sctx->limits is non-empty, so update_cur_sifted_state:1831 calls check_subexp_limits, where ent = bkref_ents + limits->elems[lim_idx] (2087) is dereferenced at 2089/2092/2093.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 883,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "prune_impossible_nodes",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1016,
+     "function": "prune_impossible_nodes",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1650,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "update_cur_sifted_state",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1845,
+     "function": "update_cur_sifted_state",
+     "kind": "call",
+     "callee": "sift_states_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2231,
+     "function": "sift_states_bkref",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1650,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "update_cur_sifted_state",
+     "note": "second call, limits non-empty"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1831,
+     "function": "update_cur_sifted_state",
+     "kind": "call",
+     "callee": "check_subexp_limits",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2089,
+     "function": "check_subexp_limits",
+     "kind": "use",
+     "callee": "",
+     "note": "U10: ent->subexp_from / ent->str_idx"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2092,
+     "function": "check_subexp_limits",
+     "kind": "use",
+     "callee": "",
+     "note": "U11: ent->node"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2093,
+     "function": "check_subexp_limits",
+     "kind": "use",
+     "callee": "",
+     "note": "U12: ent->subexp_to"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2092,
+    "function": "check_subexp_limits",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1650
+    ],
+    [
+     "update_cur_sifted_state",
+     "lib/regexec.c",
+     1831
+    ],
+    [
+     "check_subexp_limits",
+     "lib/regexec.c",
+     2092
+    ]
+   ],
+   "id": "U11",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "After the free at 4282 the error is dropped at get_subexp:2855, so the scan continues and prune_impossible_nodes runs with the dangling mctx->bkref_ents. In the recursive sift started at sift_states_bkref:2231 sctx->limits is non-empty, so update_cur_sifted_state:1831 calls check_subexp_limits, where ent = bkref_ents + limits->elems[lim_idx] (2087) is dereferenced at 2089/2092/2093.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 883,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "prune_impossible_nodes",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1016,
+     "function": "prune_impossible_nodes",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1650,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "update_cur_sifted_state",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1845,
+     "function": "update_cur_sifted_state",
+     "kind": "call",
+     "callee": "sift_states_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2231,
+     "function": "sift_states_bkref",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1650,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "update_cur_sifted_state",
+     "note": "second call, limits non-empty"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1831,
+     "function": "update_cur_sifted_state",
+     "kind": "call",
+     "callee": "check_subexp_limits",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2089,
+     "function": "check_subexp_limits",
+     "kind": "use",
+     "callee": "",
+     "note": "U10: ent->subexp_from / ent->str_idx"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2092,
+     "function": "check_subexp_limits",
+     "kind": "use",
+     "callee": "",
+     "note": "U11: ent->node"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2093,
+     "function": "check_subexp_limits",
+     "kind": "use",
+     "callee": "",
+     "note": "U12: ent->subexp_to"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2093,
+    "function": "check_subexp_limits",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1650
+    ],
+    [
+     "update_cur_sifted_state",
+     "lib/regexec.c",
+     1831
+    ],
+    [
+     "check_subexp_limits",
+     "lib/regexec.c",
+     2093
+    ]
+   ],
+   "id": "U12",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "After the free at 4282 the error is dropped at get_subexp:2855, so the scan continues and prune_impossible_nodes runs with the dangling mctx->bkref_ents. In the recursive sift started at sift_states_bkref:2231 sctx->limits is non-empty, so update_cur_sifted_state:1831 calls check_subexp_limits, where ent = bkref_ents + limits->elems[lim_idx] (2087) is dereferenced at 2089/2092/2093.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 883,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "prune_impossible_nodes",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1016,
+     "function": "prune_impossible_nodes",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1650,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "update_cur_sifted_state",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1845,
+     "function": "update_cur_sifted_state",
+     "kind": "call",
+     "callee": "sift_states_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2231,
+     "function": "sift_states_bkref",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1650,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "update_cur_sifted_state",
+     "note": "second call, limits non-empty"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1831,
+     "function": "update_cur_sifted_state",
+     "kind": "call",
+     "callee": "check_subexp_limits",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2089,
+     "function": "check_subexp_limits",
+     "kind": "use",
+     "callee": "",
+     "note": "U10: ent->subexp_from / ent->str_idx"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2092,
+     "function": "check_subexp_limits",
+     "kind": "use",
+     "callee": "",
+     "note": "U11: ent->node"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2093,
+     "function": "check_subexp_limits",
+     "kind": "use",
+     "callee": "",
+     "note": "U12: ent->subexp_to"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2201,
+    "function": "sift_states_bkref",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1650
+    ],
+    [
+     "update_cur_sifted_state",
+     "lib/regexec.c",
+     1845
+    ],
+    [
+     "sift_states_bkref",
+     "lib/regexec.c",
+     2201
+    ]
+   ],
+   "id": "U13",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "The free at 4282 leaves mctx->bkref_ents dangling (4285 is only reached on realloc success). The REG_ESPACE is dropped by get_subexp at 2855, so the scan finishes and prune_impossible_nodes (883) sifts; update_cur_sifted_state:1845 calls sift_states_bkref, which searches the freed array and reads entry = mctx->bkref_ents + first_idx at 2201/2203/2248.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": "error dropped"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": "match found"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 883,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "prune_impossible_nodes",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1016,
+     "function": "prune_impossible_nodes",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1650,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "update_cur_sifted_state",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1845,
+     "function": "update_cur_sifted_state",
+     "kind": "call",
+     "callee": "sift_states_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2201,
+     "function": "sift_states_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U13: entry->node"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2203,
+     "function": "sift_states_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U14: entry->subexp_to - entry->subexp_from"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2248,
+     "function": "sift_states_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U15: entry++->more"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2203,
+    "function": "sift_states_bkref",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1650
+    ],
+    [
+     "update_cur_sifted_state",
+     "lib/regexec.c",
+     1845
+    ],
+    [
+     "sift_states_bkref",
+     "lib/regexec.c",
+     2203
+    ]
+   ],
+   "id": "U14",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "The free at 4282 leaves mctx->bkref_ents dangling (4285 is only reached on realloc success). The REG_ESPACE is dropped by get_subexp at 2855, so the scan finishes and prune_impossible_nodes (883) sifts; update_cur_sifted_state:1845 calls sift_states_bkref, which searches the freed array and reads entry = mctx->bkref_ents + first_idx at 2201/2203/2248.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": "error dropped"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": "match found"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 883,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "prune_impossible_nodes",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1016,
+     "function": "prune_impossible_nodes",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1650,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "update_cur_sifted_state",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1845,
+     "function": "update_cur_sifted_state",
+     "kind": "call",
+     "callee": "sift_states_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2201,
+     "function": "sift_states_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U13: entry->node"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2203,
+     "function": "sift_states_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U14: entry->subexp_to - entry->subexp_from"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2248,
+     "function": "sift_states_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U15: entry++->more"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2248,
+    "function": "sift_states_bkref",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     883
+    ],
+    [
+     "prune_impossible_nodes",
+     "lib/regexec.c",
+     1016
+    ],
+    [
+     "sift_states_backward",
+     "lib/regexec.c",
+     1650
+    ],
+    [
+     "update_cur_sifted_state",
+     "lib/regexec.c",
+     1845
+    ],
+    [
+     "sift_states_bkref",
+     "lib/regexec.c",
+     2248
+    ]
+   ],
+   "id": "U15",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "The free at 4282 leaves mctx->bkref_ents dangling (4285 is only reached on realloc success). The REG_ESPACE is dropped by get_subexp at 2855, so the scan finishes and prune_impossible_nodes (883) sifts; update_cur_sifted_state:1845 calls sift_states_bkref, which searches the freed array and reads entry = mctx->bkref_ents + first_idx at 2201/2203/2248.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": "error dropped"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": "match found"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 883,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "prune_impossible_nodes",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1016,
+     "function": "prune_impossible_nodes",
+     "kind": "call",
+     "callee": "sift_states_backward",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1650,
+     "function": "sift_states_backward",
+     "kind": "call",
+     "callee": "update_cur_sifted_state",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1845,
+     "function": "update_cur_sifted_state",
+     "kind": "call",
+     "callee": "sift_states_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2201,
+     "function": "sift_states_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U13: entry->node"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2203,
+     "function": "sift_states_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U14: entry->subexp_to - entry->subexp_from"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2248,
+     "function": "sift_states_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U15: entry++->more"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2651,
+    "function": "transit_state_bkref",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2651
+    ]
+   ],
+   "id": "U16",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "The failing re_realloc frees mctx->bkref_ents at 4282, and the error returned at the 2853 get_subexp_sub call is not checked in get_subexp (only REG_NOMATCH at 2855). get_subexp returns REG_NOERROR (2859), so transit_state_bkref continues its 2645 loop with mctx->nbkref_ents unchanged and reads bkref_ent = mctx->bkref_ents + bkc_idx at 2651/2653/2657/2658 from the freed block.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": "REG_ESPACE dropped"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2645,
+     "function": "transit_state_bkref",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2651,
+     "function": "transit_state_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U16: bkref_ent->node"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2653,
+     "function": "transit_state_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U17: bkref_ent->subexp_to/from"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2657,
+     "function": "transit_state_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U18: bkref_ent->subexp_to"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2658,
+     "function": "transit_state_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U19: bkref_ent->subexp_from"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2653,
+    "function": "transit_state_bkref",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2653
+    ]
+   ],
+   "id": "U17",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "The failing re_realloc frees mctx->bkref_ents at 4282, and the error returned at the 2853 get_subexp_sub call is not checked in get_subexp (only REG_NOMATCH at 2855). get_subexp returns REG_NOERROR (2859), so transit_state_bkref continues its 2645 loop with mctx->nbkref_ents unchanged and reads bkref_ent = mctx->bkref_ents + bkc_idx at 2651/2653/2657/2658 from the freed block.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": "REG_ESPACE dropped"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2645,
+     "function": "transit_state_bkref",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2651,
+     "function": "transit_state_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U16: bkref_ent->node"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2653,
+     "function": "transit_state_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U17: bkref_ent->subexp_to/from"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2657,
+     "function": "transit_state_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U18: bkref_ent->subexp_to"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2658,
+     "function": "transit_state_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U19: bkref_ent->subexp_from"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2657,
+    "function": "transit_state_bkref",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2657
+    ]
+   ],
+   "id": "U18",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "The failing re_realloc frees mctx->bkref_ents at 4282, and the error returned at the 2853 get_subexp_sub call is not checked in get_subexp (only REG_NOMATCH at 2855). get_subexp returns REG_NOERROR (2859), so transit_state_bkref continues its 2645 loop with mctx->nbkref_ents unchanged and reads bkref_ent = mctx->bkref_ents + bkc_idx at 2651/2653/2657/2658 from the freed block.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": "REG_ESPACE dropped"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2645,
+     "function": "transit_state_bkref",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2651,
+     "function": "transit_state_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U16: bkref_ent->node"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2653,
+     "function": "transit_state_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U17: bkref_ent->subexp_to/from"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2657,
+     "function": "transit_state_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U18: bkref_ent->subexp_to"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2658,
+     "function": "transit_state_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U19: bkref_ent->subexp_from"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2658,
+    "function": "transit_state_bkref",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2658
+    ]
+   ],
+   "id": "U19",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "The failing re_realloc frees mctx->bkref_ents at 4282, and the error returned at the 2853 get_subexp_sub call is not checked in get_subexp (only REG_NOMATCH at 2855). get_subexp returns REG_NOERROR (2859), so transit_state_bkref continues its 2645 loop with mctx->nbkref_ents unchanged and reads bkref_ent = mctx->bkref_ents + bkc_idx at 2651/2653/2657/2658 from the freed block.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": "REG_ESPACE dropped"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2645,
+     "function": "transit_state_bkref",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2651,
+     "function": "transit_state_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U16: bkref_ent->node"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2653,
+     "function": "transit_state_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U17: bkref_ent->subexp_to/from"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2657,
+     "function": "transit_state_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U18: bkref_ent->subexp_to"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2658,
+     "function": "transit_state_bkref",
+     "kind": "use",
+     "callee": "",
+     "note": "U19: bkref_ent->subexp_from"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2732,
+    "function": "get_subexp",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2732
+    ]
+   ],
+   "id": "U20",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "mctx->bkref_ents was freed at 4282 and the error dropped at get_subexp:2855, so the scan continues. At a later position get_subexp:2726 searches the freed array, gets a valid cache_idx (nbkref_ents still > 0), sets entry = mctx->bkref_ents + cache_idx (2730) and reads entry->node at 2732 and entry->more at 2734.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": "second call at another input position"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2726,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "search_cur_bkref_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2732,
+     "function": "get_subexp",
+     "kind": "use",
+     "callee": "",
+     "note": "U20: entry->node"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2734,
+     "function": "get_subexp",
+     "kind": "use",
+     "callee": "",
+     "note": "U21: entry++->more"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 2734,
+    "function": "get_subexp",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2734
+    ]
+   ],
+   "id": "U21",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "mctx->bkref_ents was freed at 4282 and the error dropped at get_subexp:2855, so the scan continues. At a later position get_subexp:2726 searches the freed array, gets a valid cache_idx (nbkref_ents still > 0), sets entry = mctx->bkref_ents + cache_idx (2730) and reads entry->node at 2732 and entry->more at 2734.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": "second call at another input position"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2726,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "search_cur_bkref_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2732,
+     "function": "get_subexp",
+     "kind": "use",
+     "callee": "",
+     "note": "U20: entry->node"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2734,
+     "function": "get_subexp",
+     "kind": "use",
+     "callee": "",
+     "note": "U21: entry++->more"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 3280,
+    "function": "expand_bkref_cache",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2843
+    ],
+    [
+     "check_arrival",
+     "lib/regexec.c",
+     2989
+    ],
+    [
+     "expand_bkref_cache",
+     "lib/regexec.c",
+     3280
+    ]
+   ],
+   "id": "U22",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "The free at 4282 leaves mctx->bkref_ents dangling and the REG_ESPACE from that call site is dropped (get_subexp:2855). At a later position get_subexp:2843 calls check_arrival, which calls expand_bkref_cache at 2989; there ent = mctx->bkref_ents + cache_idx_start (3274) and 3280/3283/3312/3342 read ent->node, ent->subexp_to/from and ent->more from the released block.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2843,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "check_arrival",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2989,
+     "function": "check_arrival",
+     "kind": "call",
+     "callee": "expand_bkref_cache",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 3280,
+     "function": "expand_bkref_cache",
+     "kind": "use",
+     "callee": "",
+     "note": "U22: ent->node"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 3283,
+     "function": "expand_bkref_cache",
+     "kind": "use",
+     "callee": "",
+     "note": "U23: ent->subexp_to - ent->subexp_from"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 3312,
+     "function": "expand_bkref_cache",
+     "kind": "use",
+     "callee": "",
+     "note": "U25: dfa->nexts[ent->node]"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 3342,
+     "function": "expand_bkref_cache",
+     "kind": "use",
+     "callee": "",
+     "note": "U26: ent++->more"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 3283,
+    "function": "expand_bkref_cache",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2843
+    ],
+    [
+     "check_arrival",
+     "lib/regexec.c",
+     2989
+    ],
+    [
+     "expand_bkref_cache",
+     "lib/regexec.c",
+     3283
+    ]
+   ],
+   "id": "U23",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "The free at 4282 leaves mctx->bkref_ents dangling and the REG_ESPACE from that call site is dropped (get_subexp:2855). At a later position get_subexp:2843 calls check_arrival, which calls expand_bkref_cache at 2989; there ent = mctx->bkref_ents + cache_idx_start (3274) and 3280/3283/3312/3342 read ent->node, ent->subexp_to/from and ent->more from the released block.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2843,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "check_arrival",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2989,
+     "function": "check_arrival",
+     "kind": "call",
+     "callee": "expand_bkref_cache",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 3280,
+     "function": "expand_bkref_cache",
+     "kind": "use",
+     "callee": "",
+     "note": "U22: ent->node"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 3283,
+     "function": "expand_bkref_cache",
+     "kind": "use",
+     "callee": "",
+     "note": "U23: ent->subexp_to - ent->subexp_from"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 3312,
+     "function": "expand_bkref_cache",
+     "kind": "use",
+     "callee": "",
+     "note": "U25: dfa->nexts[ent->node]"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 3342,
+     "function": "expand_bkref_cache",
+     "kind": "use",
+     "callee": "",
+     "note": "U26: ent++->more"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 3292,
+    "function": "expand_bkref_cache",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2843
+    ],
+    [
+     "check_arrival",
+     "lib/regexec.c",
+     2989
+    ],
+    [
+     "expand_bkref_cache",
+     "lib/regexec.c",
+     3292
+    ]
+   ],
+   "id": "U24",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "Same dangling mctx->bkref_ents after the free at 4282 (error dropped at 2855). In a later get_subexp the call at 2843 -> check_arrival:2989 -> expand_bkref_cache matches an entry for the current state and takes the to_idx == cur_str branch, reading dfa->edests[ent->node] at 3292 from the freed array element.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2843,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "check_arrival",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2989,
+     "function": "check_arrival",
+     "kind": "call",
+     "callee": "expand_bkref_cache",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 3280,
+     "function": "expand_bkref_cache",
+     "kind": "other",
+     "callee": "",
+     "note": "entry matches cur_nodes"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 3292,
+     "function": "expand_bkref_cache",
+     "kind": "use",
+     "callee": "",
+     "note": "U24: dfa->edests[ent->node]"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 3312,
+    "function": "expand_bkref_cache",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2843
+    ],
+    [
+     "check_arrival",
+     "lib/regexec.c",
+     2989
+    ],
+    [
+     "expand_bkref_cache",
+     "lib/regexec.c",
+     3312
+    ]
+   ],
+   "id": "U25",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "The free at 4282 leaves mctx->bkref_ents dangling and the REG_ESPACE from that call site is dropped (get_subexp:2855). At a later position get_subexp:2843 calls check_arrival, which calls expand_bkref_cache at 2989; there ent = mctx->bkref_ents + cache_idx_start (3274) and 3280/3283/3312/3342 read ent->node, ent->subexp_to/from and ent->more from the released block.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2843,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "check_arrival",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2989,
+     "function": "check_arrival",
+     "kind": "call",
+     "callee": "expand_bkref_cache",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 3280,
+     "function": "expand_bkref_cache",
+     "kind": "use",
+     "callee": "",
+     "note": "U22: ent->node"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 3283,
+     "function": "expand_bkref_cache",
+     "kind": "use",
+     "callee": "",
+     "note": "U23: ent->subexp_to - ent->subexp_from"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 3312,
+     "function": "expand_bkref_cache",
+     "kind": "use",
+     "callee": "",
+     "note": "U25: dfa->nexts[ent->node]"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 3342,
+     "function": "expand_bkref_cache",
+     "kind": "use",
+     "callee": "",
+     "note": "U26: ent++->more"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 3342,
+    "function": "expand_bkref_cache",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2843
+    ],
+    [
+     "check_arrival",
+     "lib/regexec.c",
+     2989
+    ],
+    [
+     "expand_bkref_cache",
+     "lib/regexec.c",
+     3342
+    ]
+   ],
+   "id": "U26",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "The free at 4282 leaves mctx->bkref_ents dangling and the REG_ESPACE from that call site is dropped (get_subexp:2855). At a later position get_subexp:2843 calls check_arrival, which calls expand_bkref_cache at 2989; there ent = mctx->bkref_ents + cache_idx_start (3274) and 3280/3283/3312/3342 read ent->node, ent->subexp_to/from and ent->more from the released block.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2843,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "check_arrival",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2989,
+     "function": "check_arrival",
+     "kind": "call",
+     "callee": "expand_bkref_cache",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 3280,
+     "function": "expand_bkref_cache",
+     "kind": "use",
+     "callee": "",
+     "note": "U22: ent->node"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 3283,
+     "function": "expand_bkref_cache",
+     "kind": "use",
+     "callee": "",
+     "note": "U23: ent->subexp_to - ent->subexp_from"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 3312,
+     "function": "expand_bkref_cache",
+     "kind": "use",
+     "callee": "",
+     "note": "U25: dfa->nexts[ent->node]"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 3342,
+     "function": "expand_bkref_cache",
+     "kind": "use",
+     "callee": "",
+     "note": "U26: ent++->more"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4262,
+    "function": "match_ctx_free",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     971
+    ],
+    [
+     "match_ctx_free",
+     "lib/regexec.c",
+     4262
+    ]
+   ],
+   "id": "U27",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "match_ctx_add_entry:4282 frees mctx->bkref_ents on realloc failure but leaves the field pointing at the released block (4285 only on success). The error-path cleanup at free_return calls match_ctx_free (971), which runs match_ctx_clean (only resets nbkref_ents, 4250) and then re_free (mctx->bkref_ents) at 4262 - a second free of the same block.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": "REG_ESPACE dropped"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": "returns REG_MISSING, no match"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 864,
+     "function": "re_search_internal",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 895,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "match_ctx_clean",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 760,
+     "function": "re_search_internal",
+     "kind": "condition",
+     "callee": "",
+     "note": "match_first out of range, goto free_return"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 971,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "match_ctx_free",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4262,
+     "function": "match_ctx_free",
+     "kind": "use",
+     "callee": "",
+     "note": "U27: re_free (mctx->bkref_ents) frees the same block again"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4278,
+    "function": "match_ctx_add_entry",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4278
+    ]
+   ],
+   "id": "U28",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "The block was freed at 4282 and mctx->bkref_ents still points to it. Because nbkref_ents >= abkref_ents remains true, the next match_ctx_add_entry takes the 4275 branch and passes the dangling pointer to re_realloc at 4278 (i.e. realloc, which accesses the freed chunk); the error of the first call site was dropped at get_subexp:2855, so further candidates are still processed.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4275,
+     "function": "match_ctx_add_entry",
+     "kind": "condition",
+     "callee": "",
+     "note": "nbkref_ents >= abkref_ents still holds"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4278,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U28: re_realloc receives the freed mctx->bkref_ents and reads the released chunk"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4282,
+    "function": "match_ctx_add_entry",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "id": "U29",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "After the free at 4282 mctx->bkref_ents dangles and nbkref_ents >= abkref_ents persists. A later match_ctx_add_entry again takes the 4275 branch; re_realloc on the dangling pointer returns NULL (allocation still failing) and 4282 executes re_free on the already released block - a double free.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": "first free of mctx->bkref_ents"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4278,
+     "function": "match_ctx_add_entry",
+     "kind": "other",
+     "callee": "",
+     "note": "re_realloc on the dangling pointer returns NULL"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U29: second re_free of the already released block"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4291,
+    "function": "match_ctx_add_entry",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4291
+    ]
+   ],
+   "id": "U30",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "The free at 4282 leaves mctx->bkref_ents dangling; re_search_internal later calls match_ctx_clean (895), which only zeroes nbkref_ents (4249-4250), not the pointer, and the for-loop calls check_matching again. With nbkref_ents = 0 < abkref_ents the realloc branch is skipped and entries are added into the released block: 4291 reads and 4292 writes bkref_ents[nbkref_ents-1] once nbkref_ents > 0.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": "returns REG_MISSING"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 864,
+     "function": "re_search_internal",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 895,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "match_ctx_clean",
+     "note": "nbkref_ents reset to 0, bkref_ents kept"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": "next loop iteration"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4294,
+     "function": "match_ctx_add_entry",
+     "kind": "other",
+     "callee": "",
+     "note": "first entry written into the freed block, nbkref_ents becomes 1"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": "next candidate"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4290,
+     "function": "match_ctx_add_entry",
+     "kind": "condition",
+     "callee": "",
+     "note": "nbkref_ents > 0"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4291,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U30: bkref_ents[nbkref_ents-1].str_idx"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4292,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U31: bkref_ents[nbkref_ents-1].more written"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4292,
+    "function": "match_ctx_add_entry",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4292
+    ]
+   ],
+   "id": "U31",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "The free at 4282 leaves mctx->bkref_ents dangling; re_search_internal later calls match_ctx_clean (895), which only zeroes nbkref_ents (4249-4250), not the pointer, and the for-loop calls check_matching again. With nbkref_ents = 0 < abkref_ents the realloc branch is skipped and entries are added into the released block: 4291 reads and 4292 writes bkref_ents[nbkref_ents-1] once nbkref_ents > 0.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": "returns REG_MISSING"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 864,
+     "function": "re_search_internal",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 895,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "match_ctx_clean",
+     "note": "nbkref_ents reset to 0, bkref_ents kept"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": "next loop iteration"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4294,
+     "function": "match_ctx_add_entry",
+     "kind": "other",
+     "callee": "",
+     "note": "first entry written into the freed block, nbkref_ents becomes 1"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": "next candidate"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4290,
+     "function": "match_ctx_add_entry",
+     "kind": "condition",
+     "callee": "",
+     "note": "nbkref_ents > 0"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4291,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U30: bkref_ents[nbkref_ents-1].str_idx"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4292,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U31: bkref_ents[nbkref_ents-1].more written"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4294,
+    "function": "match_ctx_add_entry",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4294
+    ]
+   ],
+   "id": "U32",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "After the free at 4282, match_ctx_clean (895 -> 4250) only resets nbkref_ents and keeps the dangling mctx->bkref_ents, so the next check_matching adds entries with nbkref_ents = 0 < abkref_ents, skipping the 4275 branch and storing into the released array at 4294/4295/4296/4297/4308/4310.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": "returns REG_MISSING"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 864,
+     "function": "re_search_internal",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 895,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "match_ctx_clean",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": "next loop iteration"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4294,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U32: bkref_ents[nbkref_ents].node written in freed block"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4295,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U33: .str_idx written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4296,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U34: .subexp_from written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4297,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U35: .subexp_to written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4308,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U36: .eps_reachable_subexps_map written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4310,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U37: .more written, nbkref_ents incremented"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4295,
+    "function": "match_ctx_add_entry",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4295
+    ]
+   ],
+   "id": "U33",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "After the free at 4282, match_ctx_clean (895 -> 4250) only resets nbkref_ents and keeps the dangling mctx->bkref_ents, so the next check_matching adds entries with nbkref_ents = 0 < abkref_ents, skipping the 4275 branch and storing into the released array at 4294/4295/4296/4297/4308/4310.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": "returns REG_MISSING"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 864,
+     "function": "re_search_internal",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 895,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "match_ctx_clean",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": "next loop iteration"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4294,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U32: bkref_ents[nbkref_ents].node written in freed block"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4295,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U33: .str_idx written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4296,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U34: .subexp_from written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4297,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U35: .subexp_to written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4308,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U36: .eps_reachable_subexps_map written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4310,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U37: .more written, nbkref_ents incremented"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4296,
+    "function": "match_ctx_add_entry",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4296
+    ]
+   ],
+   "id": "U34",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "After the free at 4282, match_ctx_clean (895 -> 4250) only resets nbkref_ents and keeps the dangling mctx->bkref_ents, so the next check_matching adds entries with nbkref_ents = 0 < abkref_ents, skipping the 4275 branch and storing into the released array at 4294/4295/4296/4297/4308/4310.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": "returns REG_MISSING"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 864,
+     "function": "re_search_internal",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 895,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "match_ctx_clean",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": "next loop iteration"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4294,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U32: bkref_ents[nbkref_ents].node written in freed block"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4295,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U33: .str_idx written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4296,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U34: .subexp_from written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4297,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U35: .subexp_to written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4308,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U36: .eps_reachable_subexps_map written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4310,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U37: .more written, nbkref_ents incremented"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4297,
+    "function": "match_ctx_add_entry",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4297
+    ]
+   ],
+   "id": "U35",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "After the free at 4282, match_ctx_clean (895 -> 4250) only resets nbkref_ents and keeps the dangling mctx->bkref_ents, so the next check_matching adds entries with nbkref_ents = 0 < abkref_ents, skipping the 4275 branch and storing into the released array at 4294/4295/4296/4297/4308/4310.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": "returns REG_MISSING"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 864,
+     "function": "re_search_internal",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 895,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "match_ctx_clean",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": "next loop iteration"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4294,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U32: bkref_ents[nbkref_ents].node written in freed block"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4295,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U33: .str_idx written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4296,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U34: .subexp_from written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4297,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U35: .subexp_to written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4308,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U36: .eps_reachable_subexps_map written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4310,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U37: .more written, nbkref_ents incremented"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4308,
+    "function": "match_ctx_add_entry",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4308
+    ]
+   ],
+   "id": "U36",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "After the free at 4282, match_ctx_clean (895 -> 4250) only resets nbkref_ents and keeps the dangling mctx->bkref_ents, so the next check_matching adds entries with nbkref_ents = 0 < abkref_ents, skipping the 4275 branch and storing into the released array at 4294/4295/4296/4297/4308/4310.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": "returns REG_MISSING"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 864,
+     "function": "re_search_internal",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 895,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "match_ctx_clean",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": "next loop iteration"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4294,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U32: bkref_ents[nbkref_ents].node written in freed block"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4295,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U33: .str_idx written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4296,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U34: .subexp_from written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4297,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U35: .subexp_to written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4308,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U36: .eps_reachable_subexps_map written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4310,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U37: .more written, nbkref_ents incremented"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4310,
+    "function": "match_ctx_add_entry",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4310
+    ]
+   ],
+   "id": "U37",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "After the free at 4282, match_ctx_clean (895 -> 4250) only resets nbkref_ents and keeps the dangling mctx->bkref_ents, so the next check_matching adds entries with nbkref_ents = 0 < abkref_ents, skipping the 4275 branch and storing into the released array at 4294/4295/4296/4297/4308/4310.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1241,
+     "function": "check_matching",
+     "kind": "other",
+     "callee": "",
+     "note": "returns REG_MISSING"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 864,
+     "function": "re_search_internal",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 895,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "match_ctx_clean",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": "next loop iteration"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4294,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U32: bkref_ents[nbkref_ents].node written in freed block"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4295,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U33: .str_idx written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4296,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U34: .subexp_from written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4297,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U35: .subexp_to written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4308,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U36: .eps_reachable_subexps_map written"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4310,
+     "function": "match_ctx_add_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U37: .more written, nbkref_ents incremented"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4328,
+    "function": "search_cur_bkref_entry",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2726
+    ],
+    [
+     "search_cur_bkref_entry",
+     "lib/regexec.c",
+     4328
+    ]
+   ],
+   "id": "U38",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "After the free at 4282 the error is dropped at 2855 and mctx->bkref_ents keeps pointing at the released array with nbkref_ents > 0. search_cur_bkref_entry (called from get_subexp:2726) binary-searches it: 4328 and 4333 read mctx->bkref_ents[mid]/[left].str_idx from the freed block.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2726,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "search_cur_bkref_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4328,
+     "function": "search_cur_bkref_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U38: mctx->bkref_ents[mid].str_idx"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4333,
+     "function": "search_cur_bkref_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U39: mctx->bkref_ents[left].str_idx"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "lib/regexec.c",
+    "line": 4333,
+    "function": "search_cur_bkref_entry",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local12->struct.re_match_context_t#9*",
+   "common_caller": {
+    "function": "re_search_internal",
+    "file": "lib/regexec.c"
+   },
+   "free_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2782
+    ],
+    [
+     "get_subexp_sub",
+     "lib/regexec.c",
+     2881
+    ],
+    [
+     "match_ctx_add_entry",
+     "lib/regexec.c",
+     4282
+    ]
+   ],
+   "use_chain": [
+    [
+     "re_search_internal",
+     "lib/regexec.c",
+     862
+    ],
+    [
+     "check_matching",
+     "lib/regexec.c",
+     1152
+    ],
+    [
+     "transit_state_bkref",
+     "lib/regexec.c",
+     2636
+    ],
+    [
+     "get_subexp",
+     "lib/regexec.c",
+     2726
+    ],
+    [
+     "search_cur_bkref_entry",
+     "lib/regexec.c",
+     4333
+    ]
+   ],
+   "id": "U39",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "high",
+   "explanation": "After the free at 4282 the error is dropped at 2855 and mctx->bkref_ents keeps pointing at the released array with nbkref_ents > 0. search_cur_bkref_entry (called from get_subexp:2726) binary-searches it: 4328 and 4333 read mctx->bkref_ents[mid]/[left].str_idx from the freed block.",
+   "witness": [
+    {
+     "file": "lib/regexec.c",
+     "line": 862,
+     "function": "re_search_internal",
+     "kind": "call",
+     "callee": "check_matching",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2853,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "get_subexp_sub",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2881,
+     "function": "get_subexp_sub",
+     "kind": "call",
+     "callee": "match_ctx_add_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4282,
+     "function": "match_ctx_add_entry",
+     "kind": "free",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2855,
+     "function": "get_subexp",
+     "kind": "condition",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2859,
+     "function": "get_subexp",
+     "kind": "other",
+     "callee": "",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 1152,
+     "function": "check_matching",
+     "kind": "call",
+     "callee": "transit_state_bkref",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2636,
+     "function": "transit_state_bkref",
+     "kind": "call",
+     "callee": "get_subexp",
+     "note": "second call"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 2726,
+     "function": "get_subexp",
+     "kind": "call",
+     "callee": "search_cur_bkref_entry",
+     "note": ""
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4328,
+     "function": "search_cur_bkref_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U38: mctx->bkref_ents[mid].str_idx"
+    },
+    {
+     "file": "lib/regexec.c",
+     "line": 4333,
+     "function": "search_cur_bkref_entry",
+     "kind": "use",
+     "callee": "",
+     "note": "U39: mctx->bkref_ents[left].str_idx"
+    }
+   ],
+   "witness_valid": true
+  }
+ ],
+ "seconds": 1746.8
+}

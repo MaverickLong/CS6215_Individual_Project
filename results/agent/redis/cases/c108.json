@@ -1,0 +1,3970 @@
+{
+ "id": "c108",
+ "subject": "redis",
+ "free": {
+  "file": "src/sds.c",
+  "line": 230,
+  "function": "sdsMakeRoomFor"
+ },
+ "common_caller": {
+  "function": "redisGetReply",
+  "file": "deps/hiredis/hiredis.c"
+ },
+ "status": "submitted",
+ "turns": 14,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 601134,
+  "completion_tokens": 50807
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 269,
+    "function": "seekNewline",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1230
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     643
+    ],
+    [
+     "processItem",
+     "deps/hiredis/hiredis.c",
+     547
+    ],
+    [
+     "processBulkItem",
+     "deps/hiredis/hiredis.c",
+     398
+    ],
+    [
+     "seekNewline",
+     "deps/hiredis/hiredis.c",
+     269
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free on the free path is s_free(sh) in sdsMakeRoomFor (src/sds.c:230, same code in deps/hiredis/sds.c:230), reached from redisReaderFeed's call sdscatlen(r->buf,buf,len) at deps/hiredis/hiredis.c:604. sdscatlen binds the returned value (sdsMakeRoomFor reassigns s = newsh+hdrlen at line 231 after the free) to its local s at sds.c:379 and returns it; redisReaderFeed then stores it back with r->buf = newbuf at hiredis.c:610 before sdslen(r->buf) at 611. Every later load of c->reader->buf on the shown use paths (processBulkItem:397/400 for seekNewline/readLongLong, readLine:319, sdsrange(r->buf,...) at redisReaderGetReply:653, sdslen at 655) therefore yields the new, live allocation, not the block freed at sds.c:230. If sdscatlen returns NULL (allocation failure) it returns before the free, and redisReaderFeed/redisBufferRead/redisGetReply abort the path with REDIS_ERR (hiredis.c:605-607, 1154-1157, 1228-1231) before any parse use. Even a later iteration of the loop at hiredis.c:1227-1232 feeds the pointer stored at 610.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 270,
+    "function": "seekNewline",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1230
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     643
+    ],
+    [
+     "processItem",
+     "deps/hiredis/hiredis.c",
+     547
+    ],
+    [
+     "processBulkItem",
+     "deps/hiredis/hiredis.c",
+     398
+    ],
+    [
+     "seekNewline",
+     "deps/hiredis/hiredis.c",
+     270
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free on the free path is s_free(sh) in sdsMakeRoomFor (src/sds.c:230, same code in deps/hiredis/sds.c:230), reached from redisReaderFeed's call sdscatlen(r->buf,buf,len) at deps/hiredis/hiredis.c:604. sdscatlen binds the returned value (sdsMakeRoomFor reassigns s = newsh+hdrlen at line 231 after the free) to its local s at sds.c:379 and returns it; redisReaderFeed then stores it back with r->buf = newbuf at hiredis.c:610 before sdslen(r->buf) at 611. Every later load of c->reader->buf on the shown use paths (processBulkItem:397/400 for seekNewline/readLongLong, readLine:319, sdsrange(r->buf,...) at redisReaderGetReply:653, sdslen at 655) therefore yields the new, live allocation, not the block freed at sds.c:230. If sdscatlen returns NULL (allocation failure) it returns before the free, and redisReaderFeed/redisBufferRead/redisGetReply abort the path with REDIS_ERR (hiredis.c:605-607, 1154-1157, 1228-1231) before any parse use. Even a later iteration of the loop at hiredis.c:1227-1232 feeds the pointer stored at 610.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 274,
+    "function": "seekNewline",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1230
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     643
+    ],
+    [
+     "processItem",
+     "deps/hiredis/hiredis.c",
+     547
+    ],
+    [
+     "processBulkItem",
+     "deps/hiredis/hiredis.c",
+     398
+    ],
+    [
+     "seekNewline",
+     "deps/hiredis/hiredis.c",
+     274
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free on the free path is s_free(sh) in sdsMakeRoomFor (src/sds.c:230, same code in deps/hiredis/sds.c:230), reached from redisReaderFeed's call sdscatlen(r->buf,buf,len) at deps/hiredis/hiredis.c:604. sdscatlen binds the returned value (sdsMakeRoomFor reassigns s = newsh+hdrlen at line 231 after the free) to its local s at sds.c:379 and returns it; redisReaderFeed then stores it back with r->buf = newbuf at hiredis.c:610 before sdslen(r->buf) at 611. Every later load of c->reader->buf on the shown use paths (processBulkItem:397/400 for seekNewline/readLongLong, readLine:319, sdsrange(r->buf,...) at redisReaderGetReply:653, sdslen at 655) therefore yields the new, live allocation, not the block freed at sds.c:230. If sdscatlen returns NULL (allocation failure) it returns before the free, and redisReaderFeed/redisBufferRead/redisGetReply abort the path with REDIS_ERR (hiredis.c:605-607, 1154-1157, 1228-1231) before any parse use. Even a later iteration of the loop at hiredis.c:1227-1232 feeds the pointer stored at 610.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 293,
+    "function": "readLongLong",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1230
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     643
+    ],
+    [
+     "processItem",
+     "deps/hiredis/hiredis.c",
+     547
+    ],
+    [
+     "processBulkItem",
+     "deps/hiredis/hiredis.c",
+     402
+    ],
+    [
+     "readLongLong",
+     "deps/hiredis/hiredis.c",
+     293
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free on the free path is s_free(sh) in sdsMakeRoomFor (src/sds.c:230, same code in deps/hiredis/sds.c:230), reached from redisReaderFeed's call sdscatlen(r->buf,buf,len) at deps/hiredis/hiredis.c:604. sdscatlen binds the returned value (sdsMakeRoomFor reassigns s = newsh+hdrlen at line 231 after the free) to its local s at sds.c:379 and returns it; redisReaderFeed then stores it back with r->buf = newbuf at hiredis.c:610 before sdslen(r->buf) at 611. Every later load of c->reader->buf on the shown use paths (processBulkItem:397/400 for seekNewline/readLongLong, readLine:319, sdsrange(r->buf,...) at redisReaderGetReply:653, sdslen at 655) therefore yields the new, live allocation, not the block freed at sds.c:230. If sdscatlen returns NULL (allocation failure) it returns before the free, and redisReaderFeed/redisBufferRead/redisGetReply abort the path with REDIS_ERR (hiredis.c:605-607, 1154-1157, 1228-1231) before any parse use. Even a later iteration of the loop at hiredis.c:1227-1232 feeds the pointer stored at 610.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 296,
+    "function": "readLongLong",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1230
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     643
+    ],
+    [
+     "processItem",
+     "deps/hiredis/hiredis.c",
+     547
+    ],
+    [
+     "processBulkItem",
+     "deps/hiredis/hiredis.c",
+     402
+    ],
+    [
+     "readLongLong",
+     "deps/hiredis/hiredis.c",
+     296
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free on the free path is s_free(sh) in sdsMakeRoomFor (src/sds.c:230, same code in deps/hiredis/sds.c:230), reached from redisReaderFeed's call sdscatlen(r->buf,buf,len) at deps/hiredis/hiredis.c:604. sdscatlen binds the returned value (sdsMakeRoomFor reassigns s = newsh+hdrlen at line 231 after the free) to its local s at sds.c:379 and returns it; redisReaderFeed then stores it back with r->buf = newbuf at hiredis.c:610 before sdslen(r->buf) at 611. Every later load of c->reader->buf on the shown use paths (processBulkItem:397/400 for seekNewline/readLongLong, readLine:319, sdsrange(r->buf,...) at redisReaderGetReply:653, sdslen at 655) therefore yields the new, live allocation, not the block freed at sds.c:230. If sdscatlen returns NULL (allocation failure) it returns before the free, and redisReaderFeed/redisBufferRead/redisGetReply abort the path with REDIS_ERR (hiredis.c:605-607, 1154-1157, 1228-1231) before any parse use. Even a later iteration of the loop at hiredis.c:1227-1232 feeds the pointer stored at 610.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 301,
+    "function": "readLongLong",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1230
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     643
+    ],
+    [
+     "processItem",
+     "deps/hiredis/hiredis.c",
+     547
+    ],
+    [
+     "processBulkItem",
+     "deps/hiredis/hiredis.c",
+     402
+    ],
+    [
+     "readLongLong",
+     "deps/hiredis/hiredis.c",
+     301
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free on the free path is s_free(sh) in sdsMakeRoomFor (src/sds.c:230, same code in deps/hiredis/sds.c:230), reached from redisReaderFeed's call sdscatlen(r->buf,buf,len) at deps/hiredis/hiredis.c:604. sdscatlen binds the returned value (sdsMakeRoomFor reassigns s = newsh+hdrlen at line 231 after the free) to its local s at sds.c:379 and returns it; redisReaderFeed then stores it back with r->buf = newbuf at hiredis.c:610 before sdslen(r->buf) at 611. Every later load of c->reader->buf on the shown use paths (processBulkItem:397/400 for seekNewline/readLongLong, readLine:319, sdsrange(r->buf,...) at redisReaderGetReply:653, sdslen at 655) therefore yields the new, live allocation, not the block freed at sds.c:230. If sdscatlen returns NULL (allocation failure) it returns before the free, and redisReaderFeed/redisBufferRead/redisGetReply abort the path with REDIS_ERR (hiredis.c:605-607, 1154-1157, 1228-1231) before any parse use. Even a later iteration of the loop at hiredis.c:1227-1232 feeds the pointer stored at 610.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 198,
+    "function": "sdsMakeRoomFor",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     198
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These are uses inside sdsMakeRoomFor itself (sdsavail/flags at 196/198, s_realloc(sh,...) at 221, memcpy source at 229) and the free line 230. In one invocation the s_realloc branch (line 221) and the s_free branch (line 230, only when oldtype != type) are mutually exclusive, and lines 196/198/229 precede line 230. After freeing, sdsMakeRoomFor immediately rebinds s = (char*)newsh+hdrlen (line 231) and returns the new pointer; sdscatlen assigns that return value at 379 and redisReaderFeed stores it in r->buf at hiredis.c:610. Hence a later invocation (e.g. the next redisBufferRead in the loop at hiredis.c:1227-1232) always receives the new allocation, never the block freed at 230; for U10/U31 the second free at 230 would free that new allocation, not the previously freed one, so it is not a double free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 221,
+    "function": "sdsMakeRoomFor",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     221
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These are uses inside sdsMakeRoomFor itself (sdsavail/flags at 196/198, s_realloc(sh,...) at 221, memcpy source at 229) and the free line 230. In one invocation the s_realloc branch (line 221) and the s_free branch (line 230, only when oldtype != type) are mutually exclusive, and lines 196/198/229 precede line 230. After freeing, sdsMakeRoomFor immediately rebinds s = (char*)newsh+hdrlen (line 231) and returns the new pointer; sdscatlen assigns that return value at 379 and redisReaderFeed stores it in r->buf at hiredis.c:610. Hence a later invocation (e.g. the next redisBufferRead in the loop at hiredis.c:1227-1232) always receives the new allocation, never the block freed at 230; for U10/U31 the second free at 230 would free that new allocation, not the previously freed one, so it is not a double free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 229,
+    "function": "sdsMakeRoomFor",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     229
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These are uses inside sdsMakeRoomFor itself (sdsavail/flags at 196/198, s_realloc(sh,...) at 221, memcpy source at 229) and the free line 230. In one invocation the s_realloc branch (line 221) and the s_free branch (line 230, only when oldtype != type) are mutually exclusive, and lines 196/198/229 precede line 230. After freeing, sdsMakeRoomFor immediately rebinds s = (char*)newsh+hdrlen (line 231) and returns the new pointer; sdscatlen assigns that return value at 379 and redisReaderFeed stores it in r->buf at hiredis.c:610. Hence a later invocation (e.g. the next redisBufferRead in the loop at hiredis.c:1227-1232) always receives the new allocation, never the block freed at 230; for U10/U31 the second free at 230 would free that new allocation, not the previously freed one, so it is not a double free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 230,
+    "function": "sdsMakeRoomFor",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     230
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These are uses inside sdsMakeRoomFor itself (sdsavail/flags at 196/198, s_realloc(sh,...) at 221, memcpy source at 229) and the free line 230. In one invocation the s_realloc branch (line 221) and the s_free branch (line 230, only when oldtype != type) are mutually exclusive, and lines 196/198/229 precede line 230. After freeing, sdsMakeRoomFor immediately rebinds s = (char*)newsh+hdrlen (line 231) and returns the new pointer; sdscatlen assigns that return value at 379 and redisReaderFeed stores it in r->buf at hiredis.c:610. Hence a later invocation (e.g. the next redisBufferRead in the loop at hiredis.c:1227-1232) always receives the new allocation, never the block freed at 230; for U10/U31 the second free at 230 would free that new allocation, not the previously freed one, so it is not a double free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 737,
+    "function": "sdsrange",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1230
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     653
+    ],
+    [
+     "sdsrange",
+     "deps/hiredis/sds.c",
+     737
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free on the free path is s_free(sh) in sdsMakeRoomFor (src/sds.c:230, same code in deps/hiredis/sds.c:230), reached from redisReaderFeed's call sdscatlen(r->buf,buf,len) at deps/hiredis/hiredis.c:604. sdscatlen binds the returned value (sdsMakeRoomFor reassigns s = newsh+hdrlen at line 231 after the free) to its local s at sds.c:379 and returns it; redisReaderFeed then stores it back with r->buf = newbuf at hiredis.c:610 before sdslen(r->buf) at 611. Every later load of c->reader->buf on the shown use paths (processBulkItem:397/400 for seekNewline/readLongLong, readLine:319, sdsrange(r->buf,...) at redisReaderGetReply:653, sdslen at 655) therefore yields the new, live allocation, not the block freed at sds.c:230. If sdscatlen returns NULL (allocation failure) it returns before the free, and redisReaderFeed/redisBufferRead/redisGetReply abort the path with REDIS_ERR (hiredis.c:605-607, 1154-1157, 1228-1231) before any parse use. Even a later iteration of the loop at hiredis.c:1227-1232 feeds the pointer stored at 610.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 738,
+    "function": "sdsrange",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1230
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     653
+    ],
+    [
+     "sdsrange",
+     "deps/hiredis/sds.c",
+     738
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free on the free path is s_free(sh) in sdsMakeRoomFor (src/sds.c:230, same code in deps/hiredis/sds.c:230), reached from redisReaderFeed's call sdscatlen(r->buf,buf,len) at deps/hiredis/hiredis.c:604. sdscatlen binds the returned value (sdsMakeRoomFor reassigns s = newsh+hdrlen at line 231 after the free) to its local s at sds.c:379 and returns it; redisReaderFeed then stores it back with r->buf = newbuf at hiredis.c:610 before sdslen(r->buf) at 611. Every later load of c->reader->buf on the shown use paths (processBulkItem:397/400 for seekNewline/readLongLong, readLine:319, sdsrange(r->buf,...) at redisReaderGetReply:653, sdslen at 655) therefore yields the new, live allocation, not the block freed at sds.c:230. If sdscatlen returns NULL (allocation failure) it returns before the free, and redisReaderFeed/redisBufferRead/redisGetReply abort the path with REDIS_ERR (hiredis.c:605-607, 1154-1157, 1228-1231) before any parse use. Even a later iteration of the loop at hiredis.c:1227-1232 feeds the pointer stored at 610.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 87,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     377
+    ],
+    [
+     "sdslen",
+     "deps/hiredis/sds.h",
+     87
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These sdslen uses are at sdscatlen's entry (deps/hiredis/sds.c:377 / src/sds.c:377, sds.h:87-98): curlen = sdslen(s) is evaluated before the call to sdsMakeRoomFor at line 379, so it cannot observe the free at sds.c:230 of that invocation. After sdsMakeRoomFor returns, sdscatlen uses only its reassigned local s (379-384), and the caller redisReaderFeed stores that same returned buffer into r->buf at hiredis.c:610. Any later call to sdscatlen (loop at hiredis.c:1227-1232) receives r->buf's updated value, so the freed block is not dereferenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 92,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     377
+    ],
+    [
+     "sdslen",
+     "deps/hiredis/sds.h",
+     92
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These sdslen uses are at sdscatlen's entry (deps/hiredis/sds.c:377 / src/sds.c:377, sds.h:87-98): curlen = sdslen(s) is evaluated before the call to sdsMakeRoomFor at line 379, so it cannot observe the free at sds.c:230 of that invocation. After sdsMakeRoomFor returns, sdscatlen uses only its reassigned local s (379-384), and the caller redisReaderFeed stores that same returned buffer into r->buf at hiredis.c:610. Any later call to sdscatlen (loop at hiredis.c:1227-1232) receives r->buf's updated value, so the freed block is not dereferenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 94,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     377
+    ],
+    [
+     "sdslen",
+     "deps/hiredis/sds.h",
+     94
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These sdslen uses are at sdscatlen's entry (deps/hiredis/sds.c:377 / src/sds.c:377, sds.h:87-98): curlen = sdslen(s) is evaluated before the call to sdsMakeRoomFor at line 379, so it cannot observe the free at sds.c:230 of that invocation. After sdsMakeRoomFor returns, sdscatlen uses only its reassigned local s (379-384), and the caller redisReaderFeed stores that same returned buffer into r->buf at hiredis.c:610. Any later call to sdscatlen (loop at hiredis.c:1227-1232) receives r->buf's updated value, so the freed block is not dereferenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 96,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     377
+    ],
+    [
+     "sdslen",
+     "deps/hiredis/sds.h",
+     96
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These sdslen uses are at sdscatlen's entry (deps/hiredis/sds.c:377 / src/sds.c:377, sds.h:87-98): curlen = sdslen(s) is evaluated before the call to sdsMakeRoomFor at line 379, so it cannot observe the free at sds.c:230 of that invocation. After sdsMakeRoomFor returns, sdscatlen uses only its reassigned local s (379-384), and the caller redisReaderFeed stores that same returned buffer into r->buf at hiredis.c:610. Any later call to sdscatlen (loop at hiredis.c:1227-1232) receives r->buf's updated value, so the freed block is not dereferenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 98,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     377
+    ],
+    [
+     "sdslen",
+     "deps/hiredis/sds.h",
+     98
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These sdslen uses are at sdscatlen's entry (deps/hiredis/sds.c:377 / src/sds.c:377, sds.h:87-98): curlen = sdslen(s) is evaluated before the call to sdsMakeRoomFor at line 379, so it cannot observe the free at sds.c:230 of that invocation. After sdsMakeRoomFor returns, sdscatlen uses only its reassigned local s (379-384), and the caller redisReaderFeed stores that same returned buffer into r->buf at hiredis.c:610. Any later call to sdscatlen (loop at hiredis.c:1227-1232) receives r->buf's updated value, so the freed block is not dereferenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 104,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     595
+    ],
+    [
+     "sdsavail",
+     "deps/hiredis/sds.h",
+     104
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These sdsavail uses (sds.h:104-123) execute at sdsMakeRoomFor's entry, line 196, before the free at line 230 in the same invocation (and before the branch at 220-230 is chosen). The value passed is the current sds pointer; after the free the function rebinds s to newsh+hdrlen (line 231) and returns the new block, which sdscatlen assigns at 379 and redisReaderFeed stores in r->buf at hiredis.c:610. A subsequent call therefore gets the new allocation, not the block freed at 230.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 111,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     595
+    ],
+    [
+     "sdsavail",
+     "deps/hiredis/sds.h",
+     111
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These sdsavail uses (sds.h:104-123) execute at sdsMakeRoomFor's entry, line 196, before the free at line 230 in the same invocation (and before the branch at 220-230 is chosen). The value passed is the current sds pointer; after the free the function rebinds s to newsh+hdrlen (line 231) and returns the new block, which sdscatlen assigns at 379 and redisReaderFeed stores in r->buf at hiredis.c:610. A subsequent call therefore gets the new allocation, not the block freed at 230.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 115,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     595
+    ],
+    [
+     "sdsavail",
+     "deps/hiredis/sds.h",
+     115
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These sdsavail uses (sds.h:104-123) execute at sdsMakeRoomFor's entry, line 196, before the free at line 230 in the same invocation (and before the branch at 220-230 is chosen). The value passed is the current sds pointer; after the free the function rebinds s to newsh+hdrlen (line 231) and returns the new block, which sdscatlen assigns at 379 and redisReaderFeed stores in r->buf at hiredis.c:610. A subsequent call therefore gets the new allocation, not the block freed at 230.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 119,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     595
+    ],
+    [
+     "sdsavail",
+     "deps/hiredis/sds.h",
+     119
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These sdsavail uses (sds.h:104-123) execute at sdsMakeRoomFor's entry, line 196, before the free at line 230 in the same invocation (and before the branch at 220-230 is chosen). The value passed is the current sds pointer; after the free the function rebinds s to newsh+hdrlen (line 231) and returns the new block, which sdscatlen assigns at 379 and redisReaderFeed stores in r->buf at hiredis.c:610. A subsequent call therefore gets the new allocation, not the block freed at 230.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 123,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     595
+    ],
+    [
+     "sdsavail",
+     "deps/hiredis/sds.h",
+     123
+    ]
+   ],
+   "id": "U22",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These sdsavail uses (sds.h:104-123) execute at sdsMakeRoomFor's entry, line 196, before the free at line 230 in the same invocation (and before the branch at 220-230 is chosen). The value passed is the current sds pointer; after the free the function rebinds s to newsh+hdrlen (line 231) and returns the new block, which sdscatlen assigns at 379 and redisReaderFeed stores in r->buf at hiredis.c:610. A subsequent call therefore gets the new allocation, not the block freed at 230.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 130,
+    "function": "sdssetlen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1230
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     653
+    ],
+    [
+     "sdsrange",
+     "deps/hiredis/sds.c",
+     739
+    ],
+    [
+     "sdssetlen",
+     "deps/hiredis/sds.h",
+     130
+    ]
+   ],
+   "id": "U23",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free on the free path is s_free(sh) in sdsMakeRoomFor (src/sds.c:230, same code in deps/hiredis/sds.c:230), reached from redisReaderFeed's call sdscatlen(r->buf,buf,len) at deps/hiredis/hiredis.c:604. sdscatlen binds the returned value (sdsMakeRoomFor reassigns s = newsh+hdrlen at line 231 after the free) to its local s at sds.c:379 and returns it; redisReaderFeed then stores it back with r->buf = newbuf at hiredis.c:610 before sdslen(r->buf) at 611. Every later load of c->reader->buf on the shown use paths (processBulkItem:397/400 for seekNewline/readLongLong, readLine:319, sdsrange(r->buf,...) at redisReaderGetReply:653, sdslen at 655) therefore yields the new, live allocation, not the block freed at sds.c:230. If sdscatlen returns NULL (allocation failure) it returns before the free, and redisReaderFeed/redisBufferRead/redisGetReply abort the path with REDIS_ERR (hiredis.c:605-607, 1154-1157, 1228-1231) before any parse use. Even a later iteration of the loop at hiredis.c:1227-1232 feeds the pointer stored at 610.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 135,
+    "function": "sdssetlen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1230
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     653
+    ],
+    [
+     "sdsrange",
+     "deps/hiredis/sds.c",
+     739
+    ],
+    [
+     "sdssetlen",
+     "deps/hiredis/sds.h",
+     135
+    ]
+   ],
+   "id": "U24",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free on the free path is s_free(sh) in sdsMakeRoomFor (src/sds.c:230, same code in deps/hiredis/sds.c:230), reached from redisReaderFeed's call sdscatlen(r->buf,buf,len) at deps/hiredis/hiredis.c:604. sdscatlen binds the returned value (sdsMakeRoomFor reassigns s = newsh+hdrlen at line 231 after the free) to its local s at sds.c:379 and returns it; redisReaderFeed then stores it back with r->buf = newbuf at hiredis.c:610 before sdslen(r->buf) at 611. Every later load of c->reader->buf on the shown use paths (processBulkItem:397/400 for seekNewline/readLongLong, readLine:319, sdsrange(r->buf,...) at redisReaderGetReply:653, sdslen at 655) therefore yields the new, live allocation, not the block freed at sds.c:230. If sdscatlen returns NULL (allocation failure) it returns before the free, and redisReaderFeed/redisBufferRead/redisGetReply abort the path with REDIS_ERR (hiredis.c:605-607, 1154-1157, 1228-1231) before any parse use. Even a later iteration of the loop at hiredis.c:1227-1232 feeds the pointer stored at 610.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 139,
+    "function": "sdssetlen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1230
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     653
+    ],
+    [
+     "sdsrange",
+     "deps/hiredis/sds.c",
+     739
+    ],
+    [
+     "sdssetlen",
+     "deps/hiredis/sds.h",
+     139
+    ]
+   ],
+   "id": "U25",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free on the free path is s_free(sh) in sdsMakeRoomFor (src/sds.c:230, same code in deps/hiredis/sds.c:230), reached from redisReaderFeed's call sdscatlen(r->buf,buf,len) at deps/hiredis/hiredis.c:604. sdscatlen binds the returned value (sdsMakeRoomFor reassigns s = newsh+hdrlen at line 231 after the free) to its local s at sds.c:379 and returns it; redisReaderFeed then stores it back with r->buf = newbuf at hiredis.c:610 before sdslen(r->buf) at 611. Every later load of c->reader->buf on the shown use paths (processBulkItem:397/400 for seekNewline/readLongLong, readLine:319, sdsrange(r->buf,...) at redisReaderGetReply:653, sdslen at 655) therefore yields the new, live allocation, not the block freed at sds.c:230. If sdscatlen returns NULL (allocation failure) it returns before the free, and redisReaderFeed/redisBufferRead/redisGetReply abort the path with REDIS_ERR (hiredis.c:605-607, 1154-1157, 1228-1231) before any parse use. Even a later iteration of the loop at hiredis.c:1227-1232 feeds the pointer stored at 610.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 142,
+    "function": "sdssetlen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1230
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     653
+    ],
+    [
+     "sdsrange",
+     "deps/hiredis/sds.c",
+     739
+    ],
+    [
+     "sdssetlen",
+     "deps/hiredis/sds.h",
+     142
+    ]
+   ],
+   "id": "U26",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free on the free path is s_free(sh) in sdsMakeRoomFor (src/sds.c:230, same code in deps/hiredis/sds.c:230), reached from redisReaderFeed's call sdscatlen(r->buf,buf,len) at deps/hiredis/hiredis.c:604. sdscatlen binds the returned value (sdsMakeRoomFor reassigns s = newsh+hdrlen at line 231 after the free) to its local s at sds.c:379 and returns it; redisReaderFeed then stores it back with r->buf = newbuf at hiredis.c:610 before sdslen(r->buf) at 611. Every later load of c->reader->buf on the shown use paths (processBulkItem:397/400 for seekNewline/readLongLong, readLine:319, sdsrange(r->buf,...) at redisReaderGetReply:653, sdslen at 655) therefore yields the new, live allocation, not the block freed at sds.c:230. If sdscatlen returns NULL (allocation failure) it returns before the free, and redisReaderFeed/redisBufferRead/redisGetReply abort the path with REDIS_ERR (hiredis.c:605-607, 1154-1157, 1228-1231) before any parse use. Even a later iteration of the loop at hiredis.c:1227-1232 feeds the pointer stored at 610.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 145,
+    "function": "sdssetlen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1230
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     653
+    ],
+    [
+     "sdsrange",
+     "deps/hiredis/sds.c",
+     739
+    ],
+    [
+     "sdssetlen",
+     "deps/hiredis/sds.h",
+     145
+    ]
+   ],
+   "id": "U27",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free on the free path is s_free(sh) in sdsMakeRoomFor (src/sds.c:230, same code in deps/hiredis/sds.c:230), reached from redisReaderFeed's call sdscatlen(r->buf,buf,len) at deps/hiredis/hiredis.c:604. sdscatlen binds the returned value (sdsMakeRoomFor reassigns s = newsh+hdrlen at line 231 after the free) to its local s at sds.c:379 and returns it; redisReaderFeed then stores it back with r->buf = newbuf at hiredis.c:610 before sdslen(r->buf) at 611. Every later load of c->reader->buf on the shown use paths (processBulkItem:397/400 for seekNewline/readLongLong, readLine:319, sdsrange(r->buf,...) at redisReaderGetReply:653, sdslen at 655) therefore yields the new, live allocation, not the block freed at sds.c:230. If sdscatlen returns NULL (allocation failure) it returns before the free, and redisReaderFeed/redisBufferRead/redisGetReply abort the path with REDIS_ERR (hiredis.c:605-607, 1154-1157, 1228-1231) before any parse use. Even a later iteration of the loop at hiredis.c:1227-1232 feeds the pointer stored at 610.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.h",
+    "line": 148,
+    "function": "sdssetlen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1230
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     653
+    ],
+    [
+     "sdsrange",
+     "deps/hiredis/sds.c",
+     739
+    ],
+    [
+     "sdssetlen",
+     "deps/hiredis/sds.h",
+     148
+    ]
+   ],
+   "id": "U28",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free on the free path is s_free(sh) in sdsMakeRoomFor (src/sds.c:230, same code in deps/hiredis/sds.c:230), reached from redisReaderFeed's call sdscatlen(r->buf,buf,len) at deps/hiredis/hiredis.c:604. sdscatlen binds the returned value (sdsMakeRoomFor reassigns s = newsh+hdrlen at line 231 after the free) to its local s at sds.c:379 and returns it; redisReaderFeed then stores it back with r->buf = newbuf at hiredis.c:610 before sdslen(r->buf) at 611. Every later load of c->reader->buf on the shown use paths (processBulkItem:397/400 for seekNewline/readLongLong, readLine:319, sdsrange(r->buf,...) at redisReaderGetReply:653, sdslen at 655) therefore yields the new, live allocation, not the block freed at sds.c:230. If sdscatlen returns NULL (allocation failure) it returns before the free, and redisReaderFeed/redisBufferRead/redisGetReply abort the path with REDIS_ERR (hiredis.c:605-607, 1154-1157, 1228-1231) before any parse use. Even a later iteration of the loop at hiredis.c:1227-1232 feeds the pointer stored at 610.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 198,
+    "function": "sdsMakeRoomFor",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     198
+    ]
+   ],
+   "id": "U29",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These are uses inside sdsMakeRoomFor itself (sdsavail/flags at 196/198, s_realloc(sh,...) at 221, memcpy source at 229) and the free line 230. In one invocation the s_realloc branch (line 221) and the s_free branch (line 230, only when oldtype != type) are mutually exclusive, and lines 196/198/229 precede line 230. After freeing, sdsMakeRoomFor immediately rebinds s = (char*)newsh+hdrlen (line 231) and returns the new pointer; sdscatlen assigns that return value at 379 and redisReaderFeed stores it in r->buf at hiredis.c:610. Hence a later invocation (e.g. the next redisBufferRead in the loop at hiredis.c:1227-1232) always receives the new allocation, never the block freed at 230; for U10/U31 the second free at 230 would free that new allocation, not the previously freed one, so it is not a double free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 229,
+    "function": "sdsMakeRoomFor",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     229
+    ]
+   ],
+   "id": "U30",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These are uses inside sdsMakeRoomFor itself (sdsavail/flags at 196/198, s_realloc(sh,...) at 221, memcpy source at 229) and the free line 230. In one invocation the s_realloc branch (line 221) and the s_free branch (line 230, only when oldtype != type) are mutually exclusive, and lines 196/198/229 precede line 230. After freeing, sdsMakeRoomFor immediately rebinds s = (char*)newsh+hdrlen (line 231) and returns the new pointer; sdscatlen assigns that return value at 379 and redisReaderFeed stores it in r->buf at hiredis.c:610. Hence a later invocation (e.g. the next redisBufferRead in the loop at hiredis.c:1227-1232) always receives the new allocation, never the block freed at 230; for U10/U31 the second free at 230 would free that new allocation, not the previously freed one, so it is not a double free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 230,
+    "function": "sdsMakeRoomFor",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "id": "U31",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These are uses inside sdsMakeRoomFor itself (sdsavail/flags at 196/198, s_realloc(sh,...) at 221, memcpy source at 229) and the free line 230. In one invocation the s_realloc branch (line 221) and the s_free branch (line 230, only when oldtype != type) are mutually exclusive, and lines 196/198/229 precede line 230. After freeing, sdsMakeRoomFor immediately rebinds s = (char*)newsh+hdrlen (line 231) and returns the new pointer; sdscatlen assigns that return value at 379 and redisReaderFeed stores it in r->buf at hiredis.c:610. Hence a later invocation (e.g. the next redisBufferRead in the loop at hiredis.c:1227-1232) always receives the new allocation, never the block freed at 230; for U10/U31 the second free at 230 would free that new allocation, not the previously freed one, so it is not a double free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 737,
+    "function": "sdsrange",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1230
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     653
+    ],
+    [
+     "sdsrange",
+     "src/sds.c",
+     737
+    ]
+   ],
+   "id": "U32",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free on the free path is s_free(sh) in sdsMakeRoomFor (src/sds.c:230, same code in deps/hiredis/sds.c:230), reached from redisReaderFeed's call sdscatlen(r->buf,buf,len) at deps/hiredis/hiredis.c:604. sdscatlen binds the returned value (sdsMakeRoomFor reassigns s = newsh+hdrlen at line 231 after the free) to its local s at sds.c:379 and returns it; redisReaderFeed then stores it back with r->buf = newbuf at hiredis.c:610 before sdslen(r->buf) at 611. Every later load of c->reader->buf on the shown use paths (processBulkItem:397/400 for seekNewline/readLongLong, readLine:319, sdsrange(r->buf,...) at redisReaderGetReply:653, sdslen at 655) therefore yields the new, live allocation, not the block freed at sds.c:230. If sdscatlen returns NULL (allocation failure) it returns before the free, and redisReaderFeed/redisBufferRead/redisGetReply abort the path with REDIS_ERR (hiredis.c:605-607, 1154-1157, 1228-1231) before any parse use. Even a later iteration of the loop at hiredis.c:1227-1232 feeds the pointer stored at 610.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 738,
+    "function": "sdsrange",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1230
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     653
+    ],
+    [
+     "sdsrange",
+     "src/sds.c",
+     738
+    ]
+   ],
+   "id": "U33",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free on the free path is s_free(sh) in sdsMakeRoomFor (src/sds.c:230, same code in deps/hiredis/sds.c:230), reached from redisReaderFeed's call sdscatlen(r->buf,buf,len) at deps/hiredis/hiredis.c:604. sdscatlen binds the returned value (sdsMakeRoomFor reassigns s = newsh+hdrlen at line 231 after the free) to its local s at sds.c:379 and returns it; redisReaderFeed then stores it back with r->buf = newbuf at hiredis.c:610 before sdslen(r->buf) at 611. Every later load of c->reader->buf on the shown use paths (processBulkItem:397/400 for seekNewline/readLongLong, readLine:319, sdsrange(r->buf,...) at redisReaderGetReply:653, sdslen at 655) therefore yields the new, live allocation, not the block freed at sds.c:230. If sdscatlen returns NULL (allocation failure) it returns before the free, and redisReaderFeed/redisBufferRead/redisGetReply abort the path with REDIS_ERR (hiredis.c:605-607, 1154-1157, 1228-1231) before any parse use. Even a later iteration of the loop at hiredis.c:1227-1232 feeds the pointer stored at 610.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 87,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     377
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     87
+    ]
+   ],
+   "id": "U34",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These sdslen uses are at sdscatlen's entry (deps/hiredis/sds.c:377 / src/sds.c:377, sds.h:87-98): curlen = sdslen(s) is evaluated before the call to sdsMakeRoomFor at line 379, so it cannot observe the free at sds.c:230 of that invocation. After sdsMakeRoomFor returns, sdscatlen uses only its reassigned local s (379-384), and the caller redisReaderFeed stores that same returned buffer into r->buf at hiredis.c:610. Any later call to sdscatlen (loop at hiredis.c:1227-1232) receives r->buf's updated value, so the freed block is not dereferenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 92,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     377
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     92
+    ]
+   ],
+   "id": "U35",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These sdslen uses are at sdscatlen's entry (deps/hiredis/sds.c:377 / src/sds.c:377, sds.h:87-98): curlen = sdslen(s) is evaluated before the call to sdsMakeRoomFor at line 379, so it cannot observe the free at sds.c:230 of that invocation. After sdsMakeRoomFor returns, sdscatlen uses only its reassigned local s (379-384), and the caller redisReaderFeed stores that same returned buffer into r->buf at hiredis.c:610. Any later call to sdscatlen (loop at hiredis.c:1227-1232) receives r->buf's updated value, so the freed block is not dereferenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 94,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     377
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     94
+    ]
+   ],
+   "id": "U36",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These sdslen uses are at sdscatlen's entry (deps/hiredis/sds.c:377 / src/sds.c:377, sds.h:87-98): curlen = sdslen(s) is evaluated before the call to sdsMakeRoomFor at line 379, so it cannot observe the free at sds.c:230 of that invocation. After sdsMakeRoomFor returns, sdscatlen uses only its reassigned local s (379-384), and the caller redisReaderFeed stores that same returned buffer into r->buf at hiredis.c:610. Any later call to sdscatlen (loop at hiredis.c:1227-1232) receives r->buf's updated value, so the freed block is not dereferenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 96,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     377
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     96
+    ]
+   ],
+   "id": "U37",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These sdslen uses are at sdscatlen's entry (deps/hiredis/sds.c:377 / src/sds.c:377, sds.h:87-98): curlen = sdslen(s) is evaluated before the call to sdsMakeRoomFor at line 379, so it cannot observe the free at sds.c:230 of that invocation. After sdsMakeRoomFor returns, sdscatlen uses only its reassigned local s (379-384), and the caller redisReaderFeed stores that same returned buffer into r->buf at hiredis.c:610. Any later call to sdscatlen (loop at hiredis.c:1227-1232) receives r->buf's updated value, so the freed block is not dereferenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 98,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     377
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     98
+    ]
+   ],
+   "id": "U38",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These sdslen uses are at sdscatlen's entry (deps/hiredis/sds.c:377 / src/sds.c:377, sds.h:87-98): curlen = sdslen(s) is evaluated before the call to sdsMakeRoomFor at line 379, so it cannot observe the free at sds.c:230 of that invocation. After sdsMakeRoomFor returns, sdscatlen uses only its reassigned local s (379-384), and the caller redisReaderFeed stores that same returned buffer into r->buf at hiredis.c:610. Any later call to sdscatlen (loop at hiredis.c:1227-1232) receives r->buf's updated value, so the freed block is not dereferenced.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 104,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "src/sds.h",
+     104
+    ]
+   ],
+   "id": "U39",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These sdsavail uses (sds.h:104-123) execute at sdsMakeRoomFor's entry, line 196, before the free at line 230 in the same invocation (and before the branch at 220-230 is chosen). The value passed is the current sds pointer; after the free the function rebinds s to newsh+hdrlen (line 231) and returns the new block, which sdscatlen assigns at 379 and redisReaderFeed stores in r->buf at hiredis.c:610. A subsequent call therefore gets the new allocation, not the block freed at 230.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 111,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "src/sds.h",
+     111
+    ]
+   ],
+   "id": "U40",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These sdsavail uses (sds.h:104-123) execute at sdsMakeRoomFor's entry, line 196, before the free at line 230 in the same invocation (and before the branch at 220-230 is chosen). The value passed is the current sds pointer; after the free the function rebinds s to newsh+hdrlen (line 231) and returns the new block, which sdscatlen assigns at 379 and redisReaderFeed stores in r->buf at hiredis.c:610. A subsequent call therefore gets the new allocation, not the block freed at 230.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 115,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "src/sds.h",
+     115
+    ]
+   ],
+   "id": "U41",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These sdsavail uses (sds.h:104-123) execute at sdsMakeRoomFor's entry, line 196, before the free at line 230 in the same invocation (and before the branch at 220-230 is chosen). The value passed is the current sds pointer; after the free the function rebinds s to newsh+hdrlen (line 231) and returns the new block, which sdscatlen assigns at 379 and redisReaderFeed stores in r->buf at hiredis.c:610. A subsequent call therefore gets the new allocation, not the block freed at 230.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 119,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "src/sds.h",
+     119
+    ]
+   ],
+   "id": "U42",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These sdsavail uses (sds.h:104-123) execute at sdsMakeRoomFor's entry, line 196, before the free at line 230 in the same invocation (and before the branch at 220-230 is chosen). The value passed is the current sds pointer; after the free the function rebinds s to newsh+hdrlen (line 231) and returns the new block, which sdscatlen assigns at 379 and redisReaderFeed stores in r->buf at hiredis.c:610. A subsequent call therefore gets the new allocation, not the block freed at 230.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 123,
+    "function": "sdsavail",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     196
+    ],
+    [
+     "sdsavail",
+     "src/sds.h",
+     123
+    ]
+   ],
+   "id": "U43",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "These sdsavail uses (sds.h:104-123) execute at sdsMakeRoomFor's entry, line 196, before the free at line 230 in the same invocation (and before the branch at 220-230 is chosen). The value passed is the current sds pointer; after the free the function rebinds s to newsh+hdrlen (line 231) and returns the new block, which sdscatlen assigns at 379 and redisReaderFeed stores in r->buf at hiredis.c:610. A subsequent call therefore gets the new allocation, not the block freed at 230.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 130,
+    "function": "sdssetlen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1230
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     653
+    ],
+    [
+     "sdsrange",
+     "src/sds.c",
+     739
+    ],
+    [
+     "sdssetlen",
+     "src/sds.h",
+     130
+    ]
+   ],
+   "id": "U44",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free on the free path is s_free(sh) in sdsMakeRoomFor (src/sds.c:230, same code in deps/hiredis/sds.c:230), reached from redisReaderFeed's call sdscatlen(r->buf,buf,len) at deps/hiredis/hiredis.c:604. sdscatlen binds the returned value (sdsMakeRoomFor reassigns s = newsh+hdrlen at line 231 after the free) to its local s at sds.c:379 and returns it; redisReaderFeed then stores it back with r->buf = newbuf at hiredis.c:610 before sdslen(r->buf) at 611. Every later load of c->reader->buf on the shown use paths (processBulkItem:397/400 for seekNewline/readLongLong, readLine:319, sdsrange(r->buf,...) at redisReaderGetReply:653, sdslen at 655) therefore yields the new, live allocation, not the block freed at sds.c:230. If sdscatlen returns NULL (allocation failure) it returns before the free, and redisReaderFeed/redisBufferRead/redisGetReply abort the path with REDIS_ERR (hiredis.c:605-607, 1154-1157, 1228-1231) before any parse use. Even a later iteration of the loop at hiredis.c:1227-1232 feeds the pointer stored at 610.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 135,
+    "function": "sdssetlen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1230
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     653
+    ],
+    [
+     "sdsrange",
+     "src/sds.c",
+     739
+    ],
+    [
+     "sdssetlen",
+     "src/sds.h",
+     135
+    ]
+   ],
+   "id": "U45",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free on the free path is s_free(sh) in sdsMakeRoomFor (src/sds.c:230, same code in deps/hiredis/sds.c:230), reached from redisReaderFeed's call sdscatlen(r->buf,buf,len) at deps/hiredis/hiredis.c:604. sdscatlen binds the returned value (sdsMakeRoomFor reassigns s = newsh+hdrlen at line 231 after the free) to its local s at sds.c:379 and returns it; redisReaderFeed then stores it back with r->buf = newbuf at hiredis.c:610 before sdslen(r->buf) at 611. Every later load of c->reader->buf on the shown use paths (processBulkItem:397/400 for seekNewline/readLongLong, readLine:319, sdsrange(r->buf,...) at redisReaderGetReply:653, sdslen at 655) therefore yields the new, live allocation, not the block freed at sds.c:230. If sdscatlen returns NULL (allocation failure) it returns before the free, and redisReaderFeed/redisBufferRead/redisGetReply abort the path with REDIS_ERR (hiredis.c:605-607, 1154-1157, 1228-1231) before any parse use. Even a later iteration of the loop at hiredis.c:1227-1232 feeds the pointer stored at 610.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 139,
+    "function": "sdssetlen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1230
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     653
+    ],
+    [
+     "sdsrange",
+     "src/sds.c",
+     739
+    ],
+    [
+     "sdssetlen",
+     "src/sds.h",
+     139
+    ]
+   ],
+   "id": "U46",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free on the free path is s_free(sh) in sdsMakeRoomFor (src/sds.c:230, same code in deps/hiredis/sds.c:230), reached from redisReaderFeed's call sdscatlen(r->buf,buf,len) at deps/hiredis/hiredis.c:604. sdscatlen binds the returned value (sdsMakeRoomFor reassigns s = newsh+hdrlen at line 231 after the free) to its local s at sds.c:379 and returns it; redisReaderFeed then stores it back with r->buf = newbuf at hiredis.c:610 before sdslen(r->buf) at 611. Every later load of c->reader->buf on the shown use paths (processBulkItem:397/400 for seekNewline/readLongLong, readLine:319, sdsrange(r->buf,...) at redisReaderGetReply:653, sdslen at 655) therefore yields the new, live allocation, not the block freed at sds.c:230. If sdscatlen returns NULL (allocation failure) it returns before the free, and redisReaderFeed/redisBufferRead/redisGetReply abort the path with REDIS_ERR (hiredis.c:605-607, 1154-1157, 1228-1231) before any parse use. Even a later iteration of the loop at hiredis.c:1227-1232 feeds the pointer stored at 610.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 142,
+    "function": "sdssetlen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1230
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     653
+    ],
+    [
+     "sdsrange",
+     "src/sds.c",
+     739
+    ],
+    [
+     "sdssetlen",
+     "src/sds.h",
+     142
+    ]
+   ],
+   "id": "U47",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free on the free path is s_free(sh) in sdsMakeRoomFor (src/sds.c:230, same code in deps/hiredis/sds.c:230), reached from redisReaderFeed's call sdscatlen(r->buf,buf,len) at deps/hiredis/hiredis.c:604. sdscatlen binds the returned value (sdsMakeRoomFor reassigns s = newsh+hdrlen at line 231 after the free) to its local s at sds.c:379 and returns it; redisReaderFeed then stores it back with r->buf = newbuf at hiredis.c:610 before sdslen(r->buf) at 611. Every later load of c->reader->buf on the shown use paths (processBulkItem:397/400 for seekNewline/readLongLong, readLine:319, sdsrange(r->buf,...) at redisReaderGetReply:653, sdslen at 655) therefore yields the new, live allocation, not the block freed at sds.c:230. If sdscatlen returns NULL (allocation failure) it returns before the free, and redisReaderFeed/redisBufferRead/redisGetReply abort the path with REDIS_ERR (hiredis.c:605-607, 1154-1157, 1228-1231) before any parse use. Even a later iteration of the loop at hiredis.c:1227-1232 feeds the pointer stored at 610.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 145,
+    "function": "sdssetlen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1230
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     653
+    ],
+    [
+     "sdsrange",
+     "src/sds.c",
+     739
+    ],
+    [
+     "sdssetlen",
+     "src/sds.h",
+     145
+    ]
+   ],
+   "id": "U48",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free on the free path is s_free(sh) in sdsMakeRoomFor (src/sds.c:230, same code in deps/hiredis/sds.c:230), reached from redisReaderFeed's call sdscatlen(r->buf,buf,len) at deps/hiredis/hiredis.c:604. sdscatlen binds the returned value (sdsMakeRoomFor reassigns s = newsh+hdrlen at line 231 after the free) to its local s at sds.c:379 and returns it; redisReaderFeed then stores it back with r->buf = newbuf at hiredis.c:610 before sdslen(r->buf) at 611. Every later load of c->reader->buf on the shown use paths (processBulkItem:397/400 for seekNewline/readLongLong, readLine:319, sdsrange(r->buf,...) at redisReaderGetReply:653, sdslen at 655) therefore yields the new, live allocation, not the block freed at sds.c:230. If sdscatlen returns NULL (allocation failure) it returns before the free, and redisReaderFeed/redisBufferRead/redisGetReply abort the path with REDIS_ERR (hiredis.c:605-607, 1154-1157, 1228-1231) before any parse use. Even a later iteration of the loop at hiredis.c:1227-1232 feeds the pointer stored at 610.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 148,
+    "function": "sdssetlen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1230
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ],
+    [
+     "redisReaderGetReply",
+     "deps/hiredis/hiredis.c",
+     653
+    ],
+    [
+     "sdsrange",
+     "src/sds.c",
+     739
+    ],
+    [
+     "sdssetlen",
+     "src/sds.h",
+     148
+    ]
+   ],
+   "id": "U49",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The only free on the free path is s_free(sh) in sdsMakeRoomFor (src/sds.c:230, same code in deps/hiredis/sds.c:230), reached from redisReaderFeed's call sdscatlen(r->buf,buf,len) at deps/hiredis/hiredis.c:604. sdscatlen binds the returned value (sdsMakeRoomFor reassigns s = newsh+hdrlen at line 231 after the free) to its local s at sds.c:379 and returns it; redisReaderFeed then stores it back with r->buf = newbuf at hiredis.c:610 before sdslen(r->buf) at 611. Every later load of c->reader->buf on the shown use paths (processBulkItem:397/400 for seekNewline/readLongLong, readLine:319, sdsrange(r->buf,...) at redisReaderGetReply:653, sdslen at 655) therefore yields the new, live allocation, not the block freed at sds.c:230. If sdscatlen returns NULL (allocation failure) it returns before the free, and redisReaderFeed/redisBufferRead/redisGetReply abort the path with REDIS_ERR (hiredis.c:605-607, 1154-1157, 1228-1231) before any parse use. Even a later iteration of the loop at hiredis.c:1227-1232 feeds the pointer stored at 610.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/zmalloc.c",
+    "line": 170,
+    "function": "zrealloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     221
+    ],
+    [
+     "zrealloc",
+     "src/zmalloc.c",
+     170
+    ]
+   ],
+   "id": "U50",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "zrealloc reads its allocation prefix/reallocates at src/zmalloc.c:169-171 only on the s_realloc path, i.e. sdsMakeRoomFor:221 (oldtype == type). That path is mutually exclusive with the s_free(sh) at sds.c:230 (the oldtype != type branch), so the zrealloc reads never follow that free in the same invocation. In a later invocation the pointer handed to s_realloc is the buffer returned by the previous sdsMakeRoomFor, which sdscatlen (379) and redisReaderFeed (hiredis.c:610) have stored, so it is the live new allocation rather than the block freed at 230.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/zmalloc.c",
+    "line": 171,
+    "function": "zrealloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#5*->struct.redisReader#2*",
+   "common_caller": {
+    "function": "redisGetReply",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1228
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ],
+    [
+     "redisReaderFeed",
+     "deps/hiredis/hiredis.c",
+     604
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "src/sds.c",
+     221
+    ],
+    [
+     "zrealloc",
+     "src/zmalloc.c",
+     171
+    ]
+   ],
+   "id": "U51",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "zrealloc reads its allocation prefix/reallocates at src/zmalloc.c:169-171 only on the s_realloc path, i.e. sdsMakeRoomFor:221 (oldtype == type). That path is mutually exclusive with the s_free(sh) at sds.c:230 (the oldtype != type branch), so the zrealloc reads never follow that free in the same invocation. In a later invocation the pointer handed to s_realloc is the buffer returned by the previous sdsMakeRoomFor, which sdscatlen (379) and redisReaderFeed (hiredis.c:610) have stored, so it is the live new allocation rather than the block freed at 230.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 1432.7
+}

@@ -1,0 +1,97 @@
+{
+ "id": "unit_105_c002",
+ "subject": "unit_105",
+ "free": {
+  "file": "part_a.c",
+  "line": 46,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5402,
+  "completion_tokens": 280
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 43,
+    "function": "func_2",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     46
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     43
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the pointer is allocated at part_a.c:41, used by memset at line 43 and by data[100-1]='\\0' at line 44, and only then freed at line 46. The block is straight-line (only STATIC_CONST_TRUE branches, no loops or repeated calls), so the free at line 46 always executes after both uses; neither use can run after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 44,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     46
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     44
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the pointer is allocated at part_a.c:41, used by memset at line 43 and by data[100-1]='\\0' at line 44, and only then freed at line 46. The block is straight-line (only STATIC_CONST_TRUE branches, no loops or repeated calls), so the free at line 46 always executes after both uses; neither use can run after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 119.8
+}

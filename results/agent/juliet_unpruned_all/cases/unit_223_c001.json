@@ -1,0 +1,97 @@
+{
+ "id": "unit_223_c001",
+ "subject": "unit_223",
+ "free": {
+  "file": "part_a.c",
+  "line": 32,
+  "function": "func_4"
+ },
+ "common_caller": {
+  "function": "func_4",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 4,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 11906,
+  "completion_tokens": 1273
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 29,
+    "function": "func_4",
+    "kind": "libc"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_4",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     32
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     29
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "func_4 (part_a.c:22-34) is straight-line code with no loop or back edge: line 27 mallocs, line 29 does memset (U1), line 30 does data[100-1]='\\0' (U2), and line 32 is the free. Both uses precede the free in the only execution order, and func_4 is called only once per run from func_5 (part_a.c:39); func_3 (part_b.c:16-24) merely copies *dataPtr into a local and cannot re-enter func_4 or re-run lines 29/30. Hence neither use can execute after the free; at lines 29/30 the block is still live.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "part_a.c",
+    "line": 30,
+    "function": "func_4",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "local1*",
+   "common_caller": {
+    "function": "func_4",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     32
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_4",
+     "part_a.c",
+     30
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "func_4 (part_a.c:22-34) is straight-line code with no loop or back edge: line 27 mallocs, line 29 does memset (U1), line 30 does data[100-1]='\\0' (U2), and line 32 is the free. Both uses precede the free in the only execution order, and func_4 is called only once per run from func_5 (part_a.c:39); func_3 (part_b.c:16-24) merely copies *dataPtr into a local and cannot re-enter func_4 or re-run lines 29/30. Hence neither use can execute after the free; at lines 29/30 the block is still live.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 90.4
+}

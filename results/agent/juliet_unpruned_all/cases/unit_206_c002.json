@@ -1,0 +1,97 @@
+{
+ "id": "unit_206_c002",
+ "subject": "unit_206",
+ "free": {
+  "file": "part_a.c",
+  "line": 58,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5700,
+  "completion_tokens": 465
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 53,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     58
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     53
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the pointer data is allocated at line 47 (null-checked at 48). The stores at lines 53 and 54 are inside the for-loop (lines 51-55) that initializes the new buffer, before free(data) at line 58. After the free, execution leaves the if-block (line 59) and the function ends at line 65; there is no loop or goto that returns to the loop body, and func_2 is called only once per invocation with a locally scoped data pointer. So the use sites at lines 53/54 cannot execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 54,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     58
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     54
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_2 the pointer data is allocated at line 47 (null-checked at 48). The stores at lines 53 and 54 are inside the for-loop (lines 51-55) that initializes the new buffer, before free(data) at line 58. After the free, execution leaves the if-block (line 59) and the function ends at line 65; there is no loop or goto that returns to the loop body, and func_2 is called only once per invocation with a locally scoped data pointer. So the use sites at lines 53/54 cannot execute after the free.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 68.5
+}

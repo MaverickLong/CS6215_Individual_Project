@@ -1,0 +1,97 @@
+{
+ "id": "unit_273_c001",
+ "subject": "unit_273",
+ "free": {
+  "file": "part_a.c",
+  "line": 24,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5325,
+  "completion_tokens": 842
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 19,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The uses at part_a.c:19 and part_a.c:20 are inside the loop body that precedes the free at part_a.c:24. The loop is for(i = 0; i < 1; i++), so the body executes exactly once (i=0) and free(data) at line 24 is its last statement; the loop then terminates and func_1 returns at line 31 without touching data again. Hence no later iteration or later call can execute lines 19-20 after the free. In addition, before the uses every path executes data = malloc(...) at part_a.c:13, which overwrites the pointer (checked non-NULL at line 14, so the free at 24 always releases the block allocated at 13 in that same iteration), so at the uses the pointer can never be a released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 20,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     24
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     20
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The uses at part_a.c:19 and part_a.c:20 are inside the loop body that precedes the free at part_a.c:24. The loop is for(i = 0; i < 1; i++), so the body executes exactly once (i=0) and free(data) at line 24 is its last statement; the loop then terminates and func_1 returns at line 31 without touching data again. Hence no later iteration or later call can execute lines 19-20 after the free. In addition, before the uses every path executes data = malloc(...) at part_a.c:13, which overwrites the pointer (checked non-NULL at line 14, so the free at 24 always releases the block allocated at 13 in that same iteration), so at the uses the pointer can never be a released block.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 60.3
+}

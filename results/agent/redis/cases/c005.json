@@ -1,0 +1,2266 @@
+{
+ "id": "c005",
+ "subject": "redis",
+ "free": {
+  "file": "deps/hiredis/async.c",
+  "line": 491,
+  "function": "__redisAsyncHandleConnect"
+ },
+ "common_caller": {
+  "function": "redisAsyncHandleRead",
+  "file": "deps/hiredis/async.c"
+ },
+ "status": "submitted",
+ "turns": 8,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 178294,
+  "completion_tokens": 25574
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 146,
+    "function": "__redisAsyncCopyError",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     411
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     324
+    ],
+    [
+     "__redisAsyncCopyError",
+     "deps/hiredis/async.c",
+     146
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 147,
+    "function": "__redisAsyncCopyError",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     411
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     324
+    ],
+    [
+     "__redisAsyncCopyError",
+     "deps/hiredis/async.c",
+     147
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 279,
+    "function": "__redisAsyncFree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     411
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     279
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 283,
+    "function": "__redisAsyncFree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     411
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     283
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 285,
+    "function": "__redisAsyncFree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     411
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     285
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 289,
+    "function": "__redisAsyncFree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     411
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     289
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 292,
+    "function": "__redisAsyncFree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     411
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     292
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 296,
+    "function": "__redisAsyncFree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     411
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     296
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 297,
+    "function": "__redisAsyncFree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     411
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     297
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 298,
+    "function": "__redisAsyncFree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     411
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     298
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 300,
+    "function": "__redisAsyncFree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     411
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     337
+    ],
+    [
+     "__redisAsyncFree",
+     "deps/hiredis/async.c",
+     300
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 326,
+    "function": "__redisAsyncDisconnect",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     411
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     326
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 332,
+    "function": "__redisAsyncDisconnect",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     411
+    ],
+    [
+     "__redisAsyncDisconnect",
+     "deps/hiredis/async.c",
+     332
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 410,
+    "function": "redisProcessCallbacks",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     410
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 411,
+    "function": "redisProcessCallbacks",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     411
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 416,
+    "function": "redisProcessCallbacks",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     416
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 444,
+    "function": "redisProcessCallbacks",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     444
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 445,
+    "function": "redisProcessCallbacks",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     445
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 446,
+    "function": "redisProcessCallbacks",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     446
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 447,
+    "function": "redisProcessCallbacks",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     447
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 451,
+    "function": "redisProcessCallbacks",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     451
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 452,
+    "function": "redisProcessCallbacks",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     452
+    ]
+   ],
+   "id": "U22",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 458,
+    "function": "redisProcessCallbacks",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     458
+    ]
+   ],
+   "id": "U23",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 461,
+    "function": "redisProcessCallbacks",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     461
+    ]
+   ],
+   "id": "U24",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 462,
+    "function": "redisProcessCallbacks",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     462
+    ]
+   ],
+   "id": "U25",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 470,
+    "function": "redisProcessCallbacks",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     470
+    ]
+   ],
+   "id": "U26",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 476,
+    "function": "redisProcessCallbacks",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     476
+    ]
+   ],
+   "id": "U27",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 512,
+    "function": "redisAsyncHandleRead",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     512
+    ]
+   ],
+   "id": "U28",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 517,
+    "function": "redisAsyncHandleRead",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     517
+    ]
+   ],
+   "id": "U29",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/async.c",
+    "line": 520,
+    "function": "redisAsyncHandleRead",
+    "kind": "load"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     520
+    ]
+   ],
+   "id": "U30",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 976,
+    "function": "__redisSetError",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1147
+    ],
+    [
+     "__redisSetError",
+     "deps/hiredis/hiredis.c",
+     976
+    ]
+   ],
+   "id": "U31",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 980,
+    "function": "__redisSetError",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1147
+    ],
+    [
+     "__redisSetError",
+     "deps/hiredis/hiredis.c",
+     980
+    ]
+   ],
+   "id": "U32",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 981,
+    "function": "__redisSetError",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1147
+    ],
+    [
+     "__redisSetError",
+     "deps/hiredis/hiredis.c",
+     981
+    ]
+   ],
+   "id": "U33",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1139,
+    "function": "redisBufferRead",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1139
+    ]
+   ],
+   "id": "U34",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1142,
+    "function": "redisBufferRead",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1142
+    ]
+   ],
+   "id": "U35",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1144,
+    "function": "redisBufferRead",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1144
+    ]
+   ],
+   "id": "U36",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1154,
+    "function": "redisBufferRead",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1154
+    ]
+   ],
+   "id": "U37",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1155,
+    "function": "redisBufferRead",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     516
+    ],
+    [
+     "redisBufferRead",
+     "deps/hiredis/hiredis.c",
+     1155
+    ]
+   ],
+   "id": "U38",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1175,
+    "function": "redisBufferWrite",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1222
+    ],
+    [
+     "redisBufferWrite",
+     "deps/hiredis/hiredis.c",
+     1175
+    ]
+   ],
+   "id": "U39",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1178,
+    "function": "redisBufferWrite",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1222
+    ],
+    [
+     "redisBufferWrite",
+     "deps/hiredis/hiredis.c",
+     1178
+    ]
+   ],
+   "id": "U40",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1179,
+    "function": "redisBufferWrite",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1222
+    ],
+    [
+     "redisBufferWrite",
+     "deps/hiredis/hiredis.c",
+     1179
+    ]
+   ],
+   "id": "U41",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1203,
+    "function": "redisGetReplyFromReader",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1215
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1203
+    ]
+   ],
+   "id": "U42",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1204,
+    "function": "redisGetReplyFromReader",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1215
+    ],
+    [
+     "redisGetReplyFromReader",
+     "deps/hiredis/hiredis.c",
+     1204
+    ]
+   ],
+   "id": "U43",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "same-value",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1219,
+    "function": "redisGetReply",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0",
+   "common_caller": {
+    "function": "redisAsyncHandleRead",
+    "file": "deps/hiredis/async.c"
+   },
+   "free_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     509
+    ],
+    [
+     "__redisAsyncHandleConnect",
+     "deps/hiredis/async.c",
+     491
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisAsyncHandleRead",
+     "deps/hiredis/async.c",
+     521
+    ],
+    [
+     "redisProcessCallbacks",
+     "deps/hiredis/async.c",
+     406
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1219
+    ]
+   ],
+   "id": "U44",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The free at deps/hiredis/async.c:491 (__redisAsyncDisconnect(ac), which always reaches __redisAsyncFree/redisFree(c) at async.c:337,305 and hiredis.c:1010, freeing the block that is ac since redisContext c is the first member, async.h:61-63) runs only on the error branch of __redisAsyncHandleConnect, and that path returns REDIS_ERR at async.c:492. The caller tests that value: `if (__redisAsyncHandleConnect(ac) != REDIS_OK) return;` (async.c:509-510), so execution leaves redisAsyncHandleRead immediately after the free. Therefore lines 512, 516-517 and 520-521 of redisAsyncHandleRead, and everything reached through redisBufferRead (hiredis.c:1134-1160), redisProcessCallbacks (async.c:400-477), redisGetReply/redisGetReplyFromReader/redisBufferWrite (hiredis.c:1171-1238) and __redisSetError (hiredis.c:973-987), can only execute on the non-freeing returns (async.c:488/498). There is no loop in redisAsyncHandleRead that could lead from the free back to those lines, and the uses inside __redisAsyncCopyError, __redisAsyncDisconnect and __redisAsyncFree (async.c:146/147, 326/332, 279-300) run before the actual release at async.c:305 even when reached from line 491. No feasible execution has the free at 491 followed by any of these use sites with the pointer still dangling.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 527.9
+}

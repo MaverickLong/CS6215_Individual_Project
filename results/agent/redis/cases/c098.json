@@ -1,0 +1,134 @@
+{
+ "id": "c098",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-cli.c",
+  "line": 2022,
+  "function": "getKeyTypes"
+ },
+ "common_caller": {
+  "function": "getKeyTypes",
+  "file": "src/redis-cli.c"
+ },
+ "status": "submitted",
+ "turns": 6,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 36916,
+  "completion_tokens": 3288
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-cli.c",
+    "line": 2015,
+    "function": "getKeyTypes",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "local14*",
+   "common_caller": {
+    "function": "getKeyTypes",
+    "file": "src/redis-cli.c"
+   },
+   "free_chain": [
+    [
+     "getKeyTypes",
+     "src/redis-cli.c",
+     2022
+    ]
+   ],
+   "use_chain": [
+    [
+     "getKeyTypes",
+     "src/redis-cli.c",
+     2015
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "In getKeyTypes (src/redis-cli.c:2010-2023) the free at 2022 and all three loads (2015 reply->type, 2017 reply->type, 2021 reply->str) are in the same for-loop body, the loads preceding the free. The only way to reach a load after the free is to take the loop back edge (2022->2023->2010->2011), and the first statement of every iteration is line 2011 redisGetReply(context,(void**)&reply). redisGetReply assigns *reply = aux on success (deps/hiredis/hiredis.c:1236) and returns REDIS_ERR otherwise, in which case line 2014 exit(1) never returns. Hence on every path reaching 2015/2017/2021, local `reply` has been overwritten with a fresh reply object (or null), so the loads never dereference the block freed at 2022.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-cli.c",
+    "line": 2017,
+    "function": "getKeyTypes",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "local14*",
+   "common_caller": {
+    "function": "getKeyTypes",
+    "file": "src/redis-cli.c"
+   },
+   "free_chain": [
+    [
+     "getKeyTypes",
+     "src/redis-cli.c",
+     2022
+    ]
+   ],
+   "use_chain": [
+    [
+     "getKeyTypes",
+     "src/redis-cli.c",
+     2017
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "In getKeyTypes (src/redis-cli.c:2010-2023) the free at 2022 and all three loads (2015 reply->type, 2017 reply->type, 2021 reply->str) are in the same for-loop body, the loads preceding the free. The only way to reach a load after the free is to take the loop back edge (2022->2023->2010->2011), and the first statement of every iteration is line 2011 redisGetReply(context,(void**)&reply). redisGetReply assigns *reply = aux on success (deps/hiredis/hiredis.c:1236) and returns REDIS_ERR otherwise, in which case line 2014 exit(1) never returns. Hence on every path reaching 2015/2017/2021, local `reply` has been overwritten with a fresh reply object (or null), so the loads never dereference the block freed at 2022.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-cli.c",
+    "line": 2021,
+    "function": "getKeyTypes",
+    "kind": "load"
+   },
+   "unconditional_free": true,
+   "pointer": "local14*",
+   "common_caller": {
+    "function": "getKeyTypes",
+    "file": "src/redis-cli.c"
+   },
+   "free_chain": [
+    [
+     "getKeyTypes",
+     "src/redis-cli.c",
+     2022
+    ]
+   ],
+   "use_chain": [
+    [
+     "getKeyTypes",
+     "src/redis-cli.c",
+     2021
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "In getKeyTypes (src/redis-cli.c:2010-2023) the free at 2022 and all three loads (2015 reply->type, 2017 reply->type, 2021 reply->str) are in the same for-loop body, the loads preceding the free. The only way to reach a load after the free is to take the loop back edge (2022->2023->2010->2011), and the first statement of every iteration is line 2011 redisGetReply(context,(void**)&reply). redisGetReply assigns *reply = aux on success (deps/hiredis/hiredis.c:1236) and returns REDIS_ERR otherwise, in which case line 2014 exit(1) never returns. Hence on every path reaching 2015/2017/2021, local `reply` has been overwritten with a fresh reply object (or null), so the loads never dereference the block freed at 2022.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 367.6
+}

@@ -1,0 +1,112 @@
+{
+ "id": "c008",
+ "subject": "redis",
+ "free": {
+  "file": "deps/hiredis/hiredis.c",
+  "line": 91,
+  "function": "freeReplyObject"
+ },
+ "common_caller": {
+  "function": "readHandler",
+  "file": "src/redis-benchmark.c"
+ },
+ "status": "submitted",
+ "turns": 9,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 110964,
+  "completion_tokens": 11081
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 91,
+    "function": "freeReplyObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "local4*->struct.redisReply#3*",
+   "common_caller": {
+    "function": "readHandler",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "readHandler",
+     "src/redis-benchmark.c",
+     226
+    ],
+    [
+     "freeReplyObject",
+     "deps/hiredis/hiredis.c",
+     91
+    ]
+   ],
+   "use_chain": [
+    [
+     "readHandler",
+     "src/redis-benchmark.c",
+     226
+    ],
+    [
+     "freeReplyObject",
+     "deps/hiredis/hiredis.c",
+     91
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "freeReplyObject is invoked exactly once per loop iteration on the local `reply` (src/redis-benchmark.c:226), and that local is rewritten by every redisGetReply call (src/redis-benchmark.c:206, which unconditionally does `*reply = aux` at deps/hiredis/hiredis.c:1236). The reader also clears its own reference when handing a reply out (deps/hiredis/hiredis.c:659-663: `*reply = r->reply; r->reply = NULL;`), and the error path frees and nulls it (hiredis.c:189-192), so the same reply object is never passed to freeReplyObject twice. The str buffer freed at hiredis.c:91 belongs to a reply that is freed only once (free at hiredis.c:94 in the same call), so there is no second free of that block reachable from readHandler.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 222,
+    "function": "readHandler",
+    "kind": "libc"
+   },
+   "unconditional_free": false,
+   "pointer": "local4*->struct.redisReply#3*",
+   "common_caller": {
+    "function": "readHandler",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "readHandler",
+     "src/redis-benchmark.c",
+     226
+    ],
+    [
+     "freeReplyObject",
+     "deps/hiredis/hiredis.c",
+     91
+    ]
+   ],
+   "use_chain": [
+    [
+     "readHandler",
+     "src/redis-benchmark.c",
+     222
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "In the iteration where r->str is dereferenced at src/redis-benchmark.c:222, the freeReplyObject call that frees r->str (deps/hiredis/hiredis.c:91 via src/redis-benchmark.c:226) happens later in the same iteration, and after it the loop only continues by calling redisGetReply again (src/redis-benchmark.c:206), which overwrites the `reply` local (hiredis.c:1236). Each handed-out reply is a freshly created object (calloc at hiredis.c:62, str buffer malloc'ed at hiredis.c:105 and stored at hiredis.c:118) and the reader never emits the same reply object twice (hiredis.c:659-663 clears r->reply). Hence the value read from the str field at line 222 is never the string block that was released at hiredis.c:91.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 310.5
+}

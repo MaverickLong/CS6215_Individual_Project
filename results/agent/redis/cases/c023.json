@@ -1,0 +1,157 @@
+{
+ "id": "c023",
+ "subject": "redis",
+ "free": {
+  "file": "src/cluster.c",
+  "line": 839,
+  "function": "freeClusterNode"
+ },
+ "common_caller": {
+  "function": "clusterReadHandler",
+  "file": "src/cluster.c"
+ },
+ "status": "submitted",
+ "turns": 15,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 520505,
+  "completion_tokens": 51082
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 826,
+    "function": "freeClusterNode",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*->struct.clusterNode#7*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     839
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     826
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The reported pointer is link->node->slaves (clusterLink field 4 = node, clusterNode field 7 = slaves), i.e. the array freed by zfree(n->slaves) at cluster.c:839, so both uses (the reload of n->slaves at 826 and the second zfree(n->slaves) at 839) would need a second call of freeClusterNode on the same node. That cannot happen. The only route from clusterReadHandler to freeClusterNode is clusterReadHandler:2068 -> clusterProcessPacket:1706 -> clusterDelNode:889 -> freeClusterNode, and that call is immediately followed by 'return 0' (1707). clusterReadHandler therefore takes the else branch and returns at 2071-2072 ('Link no longer valid.') instead of iterating its while(1) loop (2024-2075), so a second packet cannot be processed on that link. In addition freeClusterNode destroys the link itself: 'if (n->link) freeClusterLink(n->link)' (837), and freeClusterLink (560-570) deletes the fd's file events, sets node->link = NULL and zfree()s the link. Since link->node and node->link are only ever established together (createClusterLink at 547-554 together with clusterCron 3117-3119), any live link L with L->node == n also has n->link == L, so after clusterDelNode(link->node) no live link can still point at the freed node and link->node can never be a freed node. Hence the node's slaves array is never touched again after line 839 on any feasible path from clusterReadHandler.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/cluster.c",
+    "line": 839,
+    "function": "freeClusterNode",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "arg2->struct.clusterLink#4*->struct.clusterNode#7*",
+   "common_caller": {
+    "function": "clusterReadHandler",
+    "file": "src/cluster.c"
+   },
+   "free_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     839
+    ]
+   ],
+   "use_chain": [
+    [
+     "clusterReadHandler",
+     "src/cluster.c",
+     2068
+    ],
+    [
+     "clusterProcessPacket",
+     "src/cluster.c",
+     1706
+    ],
+    [
+     "clusterDelNode",
+     "src/cluster.c",
+     889
+    ],
+    [
+     "freeClusterNode",
+     "src/cluster.c",
+     839
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The reported pointer is link->node->slaves (clusterLink field 4 = node, clusterNode field 7 = slaves), i.e. the array freed by zfree(n->slaves) at cluster.c:839, so both uses (the reload of n->slaves at 826 and the second zfree(n->slaves) at 839) would need a second call of freeClusterNode on the same node. That cannot happen. The only route from clusterReadHandler to freeClusterNode is clusterReadHandler:2068 -> clusterProcessPacket:1706 -> clusterDelNode:889 -> freeClusterNode, and that call is immediately followed by 'return 0' (1707). clusterReadHandler therefore takes the else branch and returns at 2071-2072 ('Link no longer valid.') instead of iterating its while(1) loop (2024-2075), so a second packet cannot be processed on that link. In addition freeClusterNode destroys the link itself: 'if (n->link) freeClusterLink(n->link)' (837), and freeClusterLink (560-570) deletes the fd's file events, sets node->link = NULL and zfree()s the link. Since link->node and node->link are only ever established together (createClusterLink at 547-554 together with clusterCron 3117-3119), any live link L with L->node == n also has n->link == L, so after clusterDelNode(link->node) no live link can still point at the freed node and link->node can never be a freed node. Hence the node's slaves array is never touched again after line 839 on any feasible path from clusterReadHandler.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 1219.9
+}

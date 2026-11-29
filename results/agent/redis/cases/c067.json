@@ -1,0 +1,2332 @@
+{
+ "id": "c067",
+ "subject": "redis",
+ "free": {
+  "file": "src/object.c",
+  "line": 286,
+  "function": "freeHashObject"
+ },
+ "common_caller": {
+  "function": "spopWithCountCommand",
+  "file": "src/t_set.c"
+ },
+ "status": "submitted",
+ "turns": 9,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 224549,
+  "completion_tokens": 26452
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 286,
+    "function": "sdsAllocPtr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     49
+    ],
+    [
+     "sdsZmallocSize",
+     "src/networking.c",
+     40
+    ],
+    [
+     "sdsAllocPtr",
+     "deps/hiredis/sds.c",
+     286
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     249
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 861,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "deps/hiredis/sds.c",
+     861
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 864,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "deps/hiredis/sds.c",
+     864
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 872,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "deps/hiredis/sds.c",
+     872
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 873,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "deps/hiredis/sds.c",
+     873
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 875,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "deps/hiredis/sds.c",
+     875
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/debug.c",
+    "line": 614,
+    "function": "serverLogObjectDebugInfo",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     614
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/intset.c",
+    "line": 276,
+    "function": "intsetLen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     608
+    ],
+    [
+     "setTypeSize",
+     "src/t_set.c",
+     233
+    ],
+    [
+     "intsetLen",
+     "src/intset.c",
+     276
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/networking.c",
+    "line": 225,
+    "function": "_addReplyToBuffer",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     340
+    ],
+    [
+     "_addReplyToBuffer",
+     "src/networking.c",
+     225
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 152,
+    "function": "quicklistCount",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     606
+    ],
+    [
+     "listTypeLength",
+     "src/t_list.c",
+     76
+    ],
+    [
+     "quicklistCount",
+     "src/quicklist.c",
+     152
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 286,
+    "function": "sdsAllocPtr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     49
+    ],
+    [
+     "sdsZmallocSize",
+     "src/networking.c",
+     40
+    ],
+    [
+     "sdsAllocPtr",
+     "src/sds.c",
+     286
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     249
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     381
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 861,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "src/sds.c",
+     861
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 864,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "src/sds.c",
+     864
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 872,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "src/sds.c",
+     872
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 873,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "src/sds.c",
+     873
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 875,
+    "function": "sdscatrepr",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     601
+    ],
+    [
+     "sdscatrepr",
+     "src/sds.c",
+     875
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_hash.c",
+    "line": 290,
+    "function": "hashTypeLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     290
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_set.c",
+    "line": 231,
+    "function": "setTypeSize",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     608
+    ],
+    [
+     "setTypeSize",
+     "src/t_set.c",
+     231
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/t_zset.c",
+    "line": 1086,
+    "function": "zsetLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     612
+    ],
+    [
+     "zsetLength",
+     "src/t_zset.c",
+     1086
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 321,
+    "function": "zipRawEntryLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1010
+    ],
+    [
+     "zipRawEntryLength",
+     "src/ziplist.c",
+     321
+    ]
+   ],
+   "id": "U22",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 322,
+    "function": "zipRawEntryLength",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1010
+    ],
+    [
+     "zipRawEntryLength",
+     "src/ziplist.c",
+     322
+    ]
+   ],
+   "id": "U23",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 1005,
+    "function": "ziplistLen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1005
+    ]
+   ],
+   "id": "U24",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 1006,
+    "function": "ziplistLen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1006
+    ]
+   ],
+   "id": "U25",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 1009,
+    "function": "ziplistLen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1009
+    ]
+   ],
+   "id": "U26",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/ziplist.c",
+    "line": 1015,
+    "function": "ziplistLen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "local63*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "spopWithCountCommand",
+    "file": "src/t_set.c"
+   },
+   "free_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     523
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "use_chain": [
+    [
+     "spopWithCountCommand",
+     "src/t_set.c",
+     539
+    ],
+    [
+     "addReplyBulk",
+     "src/networking.c",
+     561
+    ],
+    [
+     "addReply",
+     "src/networking.c",
+     341
+    ],
+    [
+     "_addReplyObjectToList",
+     "src/networking.c",
+     238
+    ],
+    [
+     "getStringObjectSdsUsedMemory",
+     "src/networking.c",
+     47
+    ],
+    [
+     "_serverAssertWithInfo",
+     "src/debug.c",
+     626
+    ],
+    [
+     "_serverAssertPrintObject",
+     "src/debug.c",
+     621
+    ],
+    [
+     "serverLogObjectDebugInfo",
+     "src/debug.c",
+     610
+    ],
+    [
+     "hashTypeLength",
+     "src/t_hash.c",
+     288
+    ],
+    [
+     "ziplistLen",
+     "src/ziplist.c",
+     1015
+    ]
+   ],
+   "id": "U27",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "high",
+   "explanation": "The free path is decrRefCount(objele) at src/t_set.c:523, in the first while(remaining--) loop of CASE 3. That element is taken from the old set at t_set.c:514 (setTypeRandomElement, which returns a dict key, t_set.c:215-227) or created at t_set.c:516, and it is removed from the old set at t_set.c:522 (setTypeRemove(set,objele)) before the decrement at 523; therefore that object can never be handed out again by the old set. Every use path starts at t_set.c:539 addReplyBulk(c,objele) in the *second* loop, where objele is rewritten on each iteration by setTypeNext(si,&objele,&llele) at t_set.c:533 (a different member of the old set, t_set.c:156-170) or by createStringObjectFromLongLong(llele) at t_set.c:535. So the redisObject whose ptr field the use reloads (local63->ptr in getStringObjectSdsUsedMemory/_addReplyObjectToList/addReply/_addReplyToBuffer, networking.c:49/249/340-341/225) is a different, live element object, never the one whose ptr was released at 523; the freed block is not the block dereferenced at the use. In addition, set members are always OBJ_STRING objects (setTypeAdd stores the string robj, t_set.c:53-86, dictEncObjHash/dictEncObjKeyCompare, server.c:536-543), so decrRefCount at t_set.c:523 can never take case OBJ_HASH (object.c:309) and thus never runs freeHashObject/dictRelease((dict*)o->ptr) at object.c:286. Finally, the paths through networking.c:47 -> _serverAssertWithInfo (debug.c:626) -> _serverAssertPrintObject -> serverLogObjectDebugInfo (debug.c:594-616) -> setTypeSize/intsetLen/hashTypeLength/ziplistLen/listTypeLength/quicklistCount/zsetLength/sdscatrepr require the assertion o->type == OBJ_STRING (networking.c:47) to fail, i.e. objele would have to be a non-string object, which a set member can never be; those branches are unreachable as well.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 790.7
+}

@@ -1,0 +1,60 @@
+{
+ "id": "unit_043_c002",
+ "subject": "unit_043",
+ "free": {
+  "file": "part_a.c",
+  "line": 53,
+  "function": "func_2"
+ },
+ "common_caller": {
+  "function": "func_2",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5450,
+  "completion_tokens": 451
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 49,
+    "function": "func_2",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value0",
+   "common_caller": {
+    "function": "func_2",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     53
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_2",
+     "part_a.c",
+     49
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "The store at part_a.c:49 lies in the loop at lines 47-50 that fills the freshly malloc'ed buffer (line 43), and the loop completes before free(data) at line 53. After the free, func_2 only executes the empty statement at lines 55-59 and returns; nothing loops back to line 49 and `data` is not touched again. Hence the use always precedes the free and can never run on the freed block.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 84.3
+}

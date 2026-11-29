@@ -1,0 +1,95 @@
+{
+ "id": "c019",
+ "subject": "redis",
+ "free": {
+  "file": "deps/hiredis/sds.c",
+  "line": 230,
+  "function": "sdsMakeRoomFor"
+ },
+ "common_caller": {
+  "function": "redisvCommand",
+  "file": "deps/hiredis/hiredis.c"
+ },
+ "status": "submitted",
+ "turns": 5,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 41429,
+  "completion_tokens": 6686
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/hiredis.c",
+    "line": 1179,
+    "function": "redisBufferWrite",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "arg0->struct.redisContext#4*",
+   "common_caller": {
+    "function": "redisvCommand",
+    "file": "deps/hiredis/hiredis.c"
+   },
+   "free_chain": [
+    [
+     "redisvCommand",
+     "deps/hiredis/hiredis.c",
+     1340
+    ],
+    [
+     "redisvAppendCommand",
+     "deps/hiredis/hiredis.c",
+     1279
+    ],
+    [
+     "__redisAppendCommand",
+     "deps/hiredis/hiredis.c",
+     1250
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     379
+    ],
+    [
+     "sdsMakeRoomFor",
+     "deps/hiredis/sds.c",
+     230
+    ]
+   ],
+   "use_chain": [
+    [
+     "redisvCommand",
+     "deps/hiredis/hiredis.c",
+     1342
+    ],
+    [
+     "__redisBlockForReply",
+     "deps/hiredis/hiredis.c",
+     1332
+    ],
+    [
+     "redisGetReply",
+     "deps/hiredis/hiredis.c",
+     1222
+    ],
+    [
+     "redisBufferWrite",
+     "deps/hiredis/hiredis.c",
+     1179
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "high",
+   "explanation": "The free at sds.c:230 (in the oldtype!=type branch of sdsMakeRoomFor) releases the old header of the sds passed in, i.e. the old c->obuf. That branch is only taken after s_malloc succeeded (sds.c:227-228), so sdsMakeRoomFor returns a freshly allocated buffer; the NULL returns at sds.c:222/228 occur before the free. sdscatlen (sds.c:379-384) returns that new pointer, and __redisAppendCommand immediately stores it into the very same location that was loaded: c->obuf = newbuf (hiredis.c:1250-1256), and only then returns REDIS_OK, which is required for redisvCommand to continue to __redisBlockForReply (hiredis.c:1340-1342). If newbuf were NULL (the only case where c->obuf keeps the old value) redisvCommand returns NULL at line 1341 and redisBufferWrite is never reached. Consequently, at the use in redisBufferWrite (hiredis.c:1178-1179, write(c->fd,c->obuf,...)) the field c->obuf holds the newly allocated sds, not the freed block. The only sdscatlen applied to c->obuf on the path is hiredis.c:1250 (hiredis.c:604 works on the reader's r->buf), and sdsrange in redisBufferWrite does not call sdsMakeRoomFor, so no path leaves a stale freed pointer in c->obuf.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 306.9
+}

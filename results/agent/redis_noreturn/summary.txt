@@ -1,0 +1,10 @@
+cases: 4
+pairs_judged: 36
+pairs_kept: 0
+pairs_kept_free_sites: 0
+pairs_unverified: 0
+pairs_rejected: 36
+pairs_unresolved: 0
+turns: 23
+prompt_tokens: 226495
+completion_tokens: 22537

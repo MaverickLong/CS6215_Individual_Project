@@ -1,0 +1,682 @@
+{
+ "id": "c081",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-benchmark.c",
+  "line": 736,
+  "function": "main"
+ },
+ "common_caller": {
+  "function": "main",
+  "file": "src/redis-benchmark.c"
+ },
+ "status": "submitted",
+ "turns": 12,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 301040,
+  "completion_tokens": 40390
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "The free at src/redis-benchmark.c:736 frees the local `cmd` inside the do/while(config.loop) loop (720-836). Every candidate use of that location is preceded, in the same pass of the loop body, by `len = redisFormatCommand(&cmd,...)` (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818) or `redisFormatCommandArgv(&cmd,...)` at 830, which store a freshly allocated buffer into cmd (hiredis.c:894 and 969 write *target on success), so the block freed at 736 is never the object used at 730, 742, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820, 832, nor the buffer copied in sdscatlen (deps/hiredis/sds.c:381 / src/sds.c:381) reached via benchmark:729 -> createClient:369. The seemingly exceptional path -- redisvFormatCommand/redisFormatCommandArgv returning -1 without writing *target on an error return (hiredis.c:704, err: 897-910, 954-955) -- cannot be extended to a use: the sds allocations there go through s_malloc=zmalloc (deps/hiredis/sdsalloc.h:40), which aborts on OOM (src/zmalloc.c:122-127) instead of returning NULL, so only a plain malloc of the final command buffer can fail, and it does so only for the huge formats (big -d, MSET with 21 args). In that case len is -1, so createClient (prototype `static client createClient(char *cmd, size_t len, client from)`, line 316) is entered with len=(size_t)-1 and sdscatlen does memcpy(s+curlen, t, SIZE_MAX) after sdsMakeRoomFor wraps SIZE_MAX+SDS_MAX_PREALLOC to ~1MB and succeeds -- that dereference of the stale pointer faults, so none of the later free sites (and no second loop iteration reaching line 730) is ever reached with cmd still pointing at the block released at 736. For U1/U17 the formatter that would have to fail is the tiny \"PING\" one at line 728, which can only fail under true OOM, where the immediately following ~1MB sds growth would itself abort.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 730,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "The free at src/redis-benchmark.c:736 frees the local `cmd` inside the do/while(config.loop) loop (720-836). Every candidate use of that location is preceded, in the same pass of the loop body, by `len = redisFormatCommand(&cmd,...)` (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818) or `redisFormatCommandArgv(&cmd,...)` at 830, which store a freshly allocated buffer into cmd (hiredis.c:894 and 969 write *target on success), so the block freed at 736 is never the object used at 730, 742, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820, 832, nor the buffer copied in sdscatlen (deps/hiredis/sds.c:381 / src/sds.c:381) reached via benchmark:729 -> createClient:369. The seemingly exceptional path -- redisvFormatCommand/redisFormatCommandArgv returning -1 without writing *target on an error return (hiredis.c:704, err: 897-910, 954-955) -- cannot be extended to a use: the sds allocations there go through s_malloc=zmalloc (deps/hiredis/sdsalloc.h:40), which aborts on OOM (src/zmalloc.c:122-127) instead of returning NULL, so only a plain malloc of the final command buffer can fail, and it does so only for the huge formats (big -d, MSET with 21 args). In that case len is -1, so createClient (prototype `static client createClient(char *cmd, size_t len, client from)`, line 316) is entered with len=(size_t)-1 and sdscatlen does memcpy(s+curlen, t, SIZE_MAX) after sdsMakeRoomFor wraps SIZE_MAX+SDS_MAX_PREALLOC to ~1MB and succeeds -- that dereference of the stale pointer faults, so none of the later free sites (and no second loop iteration reaching line 730) is ever reached with cmd still pointing at the block released at 736. For U1/U17 the formatter that would have to fail is the tiny \"PING\" one at line 728, which can only fail under true OOM, where the immediately following ~1MB sds growth would itself abort.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 742,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "The free at src/redis-benchmark.c:736 frees the local `cmd` inside the do/while(config.loop) loop (720-836). Every candidate use of that location is preceded, in the same pass of the loop body, by `len = redisFormatCommand(&cmd,...)` (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818) or `redisFormatCommandArgv(&cmd,...)` at 830, which store a freshly allocated buffer into cmd (hiredis.c:894 and 969 write *target on success), so the block freed at 736 is never the object used at 730, 742, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820, 832, nor the buffer copied in sdscatlen (deps/hiredis/sds.c:381 / src/sds.c:381) reached via benchmark:729 -> createClient:369. The seemingly exceptional path -- redisvFormatCommand/redisFormatCommandArgv returning -1 without writing *target on an error return (hiredis.c:704, err: 897-910, 954-955) -- cannot be extended to a use: the sds allocations there go through s_malloc=zmalloc (deps/hiredis/sdsalloc.h:40), which aborts on OOM (src/zmalloc.c:122-127) instead of returning NULL, so only a plain malloc of the final command buffer can fail, and it does so only for the huge formats (big -d, MSET with 21 args). In that case len is -1, so createClient (prototype `static client createClient(char *cmd, size_t len, client from)`, line 316) is entered with len=(size_t)-1 and sdscatlen does memcpy(s+curlen, t, SIZE_MAX) after sdsMakeRoomFor wraps SIZE_MAX+SDS_MAX_PREALLOC to ~1MB and succeeds -- that dereference of the stale pointer faults, so none of the later free sites (and no second loop iteration reaching line 730) is ever reached with cmd still pointing at the block released at 736. For U1/U17 the formatter that would have to fail is the tiny \"PING\" one at line 728, which can only fail under true OOM, where the immediately following ~1MB sds growth would itself abort.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 748,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "The free at src/redis-benchmark.c:736 frees the local `cmd` inside the do/while(config.loop) loop (720-836). Every candidate use of that location is preceded, in the same pass of the loop body, by `len = redisFormatCommand(&cmd,...)` (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818) or `redisFormatCommandArgv(&cmd,...)` at 830, which store a freshly allocated buffer into cmd (hiredis.c:894 and 969 write *target on success), so the block freed at 736 is never the object used at 730, 742, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820, 832, nor the buffer copied in sdscatlen (deps/hiredis/sds.c:381 / src/sds.c:381) reached via benchmark:729 -> createClient:369. The seemingly exceptional path -- redisvFormatCommand/redisFormatCommandArgv returning -1 without writing *target on an error return (hiredis.c:704, err: 897-910, 954-955) -- cannot be extended to a use: the sds allocations there go through s_malloc=zmalloc (deps/hiredis/sdsalloc.h:40), which aborts on OOM (src/zmalloc.c:122-127) instead of returning NULL, so only a plain malloc of the final command buffer can fail, and it does so only for the huge formats (big -d, MSET with 21 args). In that case len is -1, so createClient (prototype `static client createClient(char *cmd, size_t len, client from)`, line 316) is entered with len=(size_t)-1 and sdscatlen does memcpy(s+curlen, t, SIZE_MAX) after sdsMakeRoomFor wraps SIZE_MAX+SDS_MAX_PREALLOC to ~1MB and succeeds -- that dereference of the stale pointer faults, so none of the later free sites (and no second loop iteration reaching line 730) is ever reached with cmd still pointing at the block released at 736. For U1/U17 the formatter that would have to fail is the tiny \"PING\" one at line 728, which can only fail under true OOM, where the immediately following ~1MB sds growth would itself abort.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 754,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     754
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "The free at src/redis-benchmark.c:736 frees the local `cmd` inside the do/while(config.loop) loop (720-836). Every candidate use of that location is preceded, in the same pass of the loop body, by `len = redisFormatCommand(&cmd,...)` (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818) or `redisFormatCommandArgv(&cmd,...)` at 830, which store a freshly allocated buffer into cmd (hiredis.c:894 and 969 write *target on success), so the block freed at 736 is never the object used at 730, 742, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820, 832, nor the buffer copied in sdscatlen (deps/hiredis/sds.c:381 / src/sds.c:381) reached via benchmark:729 -> createClient:369. The seemingly exceptional path -- redisvFormatCommand/redisFormatCommandArgv returning -1 without writing *target on an error return (hiredis.c:704, err: 897-910, 954-955) -- cannot be extended to a use: the sds allocations there go through s_malloc=zmalloc (deps/hiredis/sdsalloc.h:40), which aborts on OOM (src/zmalloc.c:122-127) instead of returning NULL, so only a plain malloc of the final command buffer can fail, and it does so only for the huge formats (big -d, MSET with 21 args). In that case len is -1, so createClient (prototype `static client createClient(char *cmd, size_t len, client from)`, line 316) is entered with len=(size_t)-1 and sdscatlen does memcpy(s+curlen, t, SIZE_MAX) after sdsMakeRoomFor wraps SIZE_MAX+SDS_MAX_PREALLOC to ~1MB and succeeds -- that dereference of the stale pointer faults, so none of the later free sites (and no second loop iteration reaching line 730) is ever reached with cmd still pointing at the block released at 736. For U1/U17 the formatter that would have to fail is the tiny \"PING\" one at line 728, which can only fail under true OOM, where the immediately following ~1MB sds growth would itself abort.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 760,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "The free at src/redis-benchmark.c:736 frees the local `cmd` inside the do/while(config.loop) loop (720-836). Every candidate use of that location is preceded, in the same pass of the loop body, by `len = redisFormatCommand(&cmd,...)` (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818) or `redisFormatCommandArgv(&cmd,...)` at 830, which store a freshly allocated buffer into cmd (hiredis.c:894 and 969 write *target on success), so the block freed at 736 is never the object used at 730, 742, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820, 832, nor the buffer copied in sdscatlen (deps/hiredis/sds.c:381 / src/sds.c:381) reached via benchmark:729 -> createClient:369. The seemingly exceptional path -- redisvFormatCommand/redisFormatCommandArgv returning -1 without writing *target on an error return (hiredis.c:704, err: 897-910, 954-955) -- cannot be extended to a use: the sds allocations there go through s_malloc=zmalloc (deps/hiredis/sdsalloc.h:40), which aborts on OOM (src/zmalloc.c:122-127) instead of returning NULL, so only a plain malloc of the final command buffer can fail, and it does so only for the huge formats (big -d, MSET with 21 args). In that case len is -1, so createClient (prototype `static client createClient(char *cmd, size_t len, client from)`, line 316) is entered with len=(size_t)-1 and sdscatlen does memcpy(s+curlen, t, SIZE_MAX) after sdsMakeRoomFor wraps SIZE_MAX+SDS_MAX_PREALLOC to ~1MB and succeeds -- that dereference of the stale pointer faults, so none of the later free sites (and no second loop iteration reaching line 730) is ever reached with cmd still pointing at the block released at 736. For U1/U17 the formatter that would have to fail is the tiny \"PING\" one at line 728, which can only fail under true OOM, where the immediately following ~1MB sds growth would itself abort.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 766,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     766
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "The free at src/redis-benchmark.c:736 frees the local `cmd` inside the do/while(config.loop) loop (720-836). Every candidate use of that location is preceded, in the same pass of the loop body, by `len = redisFormatCommand(&cmd,...)` (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818) or `redisFormatCommandArgv(&cmd,...)` at 830, which store a freshly allocated buffer into cmd (hiredis.c:894 and 969 write *target on success), so the block freed at 736 is never the object used at 730, 742, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820, 832, nor the buffer copied in sdscatlen (deps/hiredis/sds.c:381 / src/sds.c:381) reached via benchmark:729 -> createClient:369. The seemingly exceptional path -- redisvFormatCommand/redisFormatCommandArgv returning -1 without writing *target on an error return (hiredis.c:704, err: 897-910, 954-955) -- cannot be extended to a use: the sds allocations there go through s_malloc=zmalloc (deps/hiredis/sdsalloc.h:40), which aborts on OOM (src/zmalloc.c:122-127) instead of returning NULL, so only a plain malloc of the final command buffer can fail, and it does so only for the huge formats (big -d, MSET with 21 args). In that case len is -1, so createClient (prototype `static client createClient(char *cmd, size_t len, client from)`, line 316) is entered with len=(size_t)-1 and sdscatlen does memcpy(s+curlen, t, SIZE_MAX) after sdsMakeRoomFor wraps SIZE_MAX+SDS_MAX_PREALLOC to ~1MB and succeeds -- that dereference of the stale pointer faults, so none of the later free sites (and no second loop iteration reaching line 730) is ever reached with cmd still pointing at the block released at 736. For U1/U17 the formatter that would have to fail is the tiny \"PING\" one at line 728, which can only fail under true OOM, where the immediately following ~1MB sds growth would itself abort.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 772,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "The free at src/redis-benchmark.c:736 frees the local `cmd` inside the do/while(config.loop) loop (720-836). Every candidate use of that location is preceded, in the same pass of the loop body, by `len = redisFormatCommand(&cmd,...)` (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818) or `redisFormatCommandArgv(&cmd,...)` at 830, which store a freshly allocated buffer into cmd (hiredis.c:894 and 969 write *target on success), so the block freed at 736 is never the object used at 730, 742, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820, 832, nor the buffer copied in sdscatlen (deps/hiredis/sds.c:381 / src/sds.c:381) reached via benchmark:729 -> createClient:369. The seemingly exceptional path -- redisvFormatCommand/redisFormatCommandArgv returning -1 without writing *target on an error return (hiredis.c:704, err: 897-910, 954-955) -- cannot be extended to a use: the sds allocations there go through s_malloc=zmalloc (deps/hiredis/sdsalloc.h:40), which aborts on OOM (src/zmalloc.c:122-127) instead of returning NULL, so only a plain malloc of the final command buffer can fail, and it does so only for the huge formats (big -d, MSET with 21 args). In that case len is -1, so createClient (prototype `static client createClient(char *cmd, size_t len, client from)`, line 316) is entered with len=(size_t)-1 and sdscatlen does memcpy(s+curlen, t, SIZE_MAX) after sdsMakeRoomFor wraps SIZE_MAX+SDS_MAX_PREALLOC to ~1MB and succeeds -- that dereference of the stale pointer faults, so none of the later free sites (and no second loop iteration reaching line 730) is ever reached with cmd still pointing at the block released at 736. For U1/U17 the formatter that would have to fail is the tiny \"PING\" one at line 728, which can only fail under true OOM, where the immediately following ~1MB sds growth would itself abort.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 779,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "The free at src/redis-benchmark.c:736 frees the local `cmd` inside the do/while(config.loop) loop (720-836). Every candidate use of that location is preceded, in the same pass of the loop body, by `len = redisFormatCommand(&cmd,...)` (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818) or `redisFormatCommandArgv(&cmd,...)` at 830, which store a freshly allocated buffer into cmd (hiredis.c:894 and 969 write *target on success), so the block freed at 736 is never the object used at 730, 742, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820, 832, nor the buffer copied in sdscatlen (deps/hiredis/sds.c:381 / src/sds.c:381) reached via benchmark:729 -> createClient:369. The seemingly exceptional path -- redisvFormatCommand/redisFormatCommandArgv returning -1 without writing *target on an error return (hiredis.c:704, err: 897-910, 954-955) -- cannot be extended to a use: the sds allocations there go through s_malloc=zmalloc (deps/hiredis/sdsalloc.h:40), which aborts on OOM (src/zmalloc.c:122-127) instead of returning NULL, so only a plain malloc of the final command buffer can fail, and it does so only for the huge formats (big -d, MSET with 21 args). In that case len is -1, so createClient (prototype `static client createClient(char *cmd, size_t len, client from)`, line 316) is entered with len=(size_t)-1 and sdscatlen does memcpy(s+curlen, t, SIZE_MAX) after sdsMakeRoomFor wraps SIZE_MAX+SDS_MAX_PREALLOC to ~1MB and succeeds -- that dereference of the stale pointer faults, so none of the later free sites (and no second loop iteration reaching line 730) is ever reached with cmd still pointing at the block released at 736. For U1/U17 the formatter that would have to fail is the tiny \"PING\" one at line 728, which can only fail under true OOM, where the immediately following ~1MB sds growth would itself abort.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 785,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     785
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "The free at src/redis-benchmark.c:736 frees the local `cmd` inside the do/while(config.loop) loop (720-836). Every candidate use of that location is preceded, in the same pass of the loop body, by `len = redisFormatCommand(&cmd,...)` (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818) or `redisFormatCommandArgv(&cmd,...)` at 830, which store a freshly allocated buffer into cmd (hiredis.c:894 and 969 write *target on success), so the block freed at 736 is never the object used at 730, 742, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820, 832, nor the buffer copied in sdscatlen (deps/hiredis/sds.c:381 / src/sds.c:381) reached via benchmark:729 -> createClient:369. The seemingly exceptional path -- redisvFormatCommand/redisFormatCommandArgv returning -1 without writing *target on an error return (hiredis.c:704, err: 897-910, 954-955) -- cannot be extended to a use: the sds allocations there go through s_malloc=zmalloc (deps/hiredis/sdsalloc.h:40), which aborts on OOM (src/zmalloc.c:122-127) instead of returning NULL, so only a plain malloc of the final command buffer can fail, and it does so only for the huge formats (big -d, MSET with 21 args). In that case len is -1, so createClient (prototype `static client createClient(char *cmd, size_t len, client from)`, line 316) is entered with len=(size_t)-1 and sdscatlen does memcpy(s+curlen, t, SIZE_MAX) after sdsMakeRoomFor wraps SIZE_MAX+SDS_MAX_PREALLOC to ~1MB and succeeds -- that dereference of the stale pointer faults, so none of the later free sites (and no second loop iteration reaching line 730) is ever reached with cmd still pointing at the block released at 736. For U1/U17 the formatter that would have to fail is the tiny \"PING\" one at line 728, which can only fail under true OOM, where the immediately following ~1MB sds growth would itself abort.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 796,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     796
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "The free at src/redis-benchmark.c:736 frees the local `cmd` inside the do/while(config.loop) loop (720-836). Every candidate use of that location is preceded, in the same pass of the loop body, by `len = redisFormatCommand(&cmd,...)` (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818) or `redisFormatCommandArgv(&cmd,...)` at 830, which store a freshly allocated buffer into cmd (hiredis.c:894 and 969 write *target on success), so the block freed at 736 is never the object used at 730, 742, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820, 832, nor the buffer copied in sdscatlen (deps/hiredis/sds.c:381 / src/sds.c:381) reached via benchmark:729 -> createClient:369. The seemingly exceptional path -- redisvFormatCommand/redisFormatCommandArgv returning -1 without writing *target on an error return (hiredis.c:704, err: 897-910, 954-955) -- cannot be extended to a use: the sds allocations there go through s_malloc=zmalloc (deps/hiredis/sdsalloc.h:40), which aborts on OOM (src/zmalloc.c:122-127) instead of returning NULL, so only a plain malloc of the final command buffer can fail, and it does so only for the huge formats (big -d, MSET with 21 args). In that case len is -1, so createClient (prototype `static client createClient(char *cmd, size_t len, client from)`, line 316) is entered with len=(size_t)-1 and sdscatlen does memcpy(s+curlen, t, SIZE_MAX) after sdsMakeRoomFor wraps SIZE_MAX+SDS_MAX_PREALLOC to ~1MB and succeeds -- that dereference of the stale pointer faults, so none of the later free sites (and no second loop iteration reaching line 730) is ever reached with cmd still pointing at the block released at 736. For U1/U17 the formatter that would have to fail is the tiny \"PING\" one at line 728, which can only fail under true OOM, where the immediately following ~1MB sds growth would itself abort.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 802,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "The free at src/redis-benchmark.c:736 frees the local `cmd` inside the do/while(config.loop) loop (720-836). Every candidate use of that location is preceded, in the same pass of the loop body, by `len = redisFormatCommand(&cmd,...)` (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818) or `redisFormatCommandArgv(&cmd,...)` at 830, which store a freshly allocated buffer into cmd (hiredis.c:894 and 969 write *target on success), so the block freed at 736 is never the object used at 730, 742, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820, 832, nor the buffer copied in sdscatlen (deps/hiredis/sds.c:381 / src/sds.c:381) reached via benchmark:729 -> createClient:369. The seemingly exceptional path -- redisvFormatCommand/redisFormatCommandArgv returning -1 without writing *target on an error return (hiredis.c:704, err: 897-910, 954-955) -- cannot be extended to a use: the sds allocations there go through s_malloc=zmalloc (deps/hiredis/sdsalloc.h:40), which aborts on OOM (src/zmalloc.c:122-127) instead of returning NULL, so only a plain malloc of the final command buffer can fail, and it does so only for the huge formats (big -d, MSET with 21 args). In that case len is -1, so createClient (prototype `static client createClient(char *cmd, size_t len, client from)`, line 316) is entered with len=(size_t)-1 and sdscatlen does memcpy(s+curlen, t, SIZE_MAX) after sdsMakeRoomFor wraps SIZE_MAX+SDS_MAX_PREALLOC to ~1MB and succeeds -- that dereference of the stale pointer faults, so none of the later free sites (and no second loop iteration reaching line 730) is ever reached with cmd still pointing at the block released at 736. For U1/U17 the formatter that would have to fail is the tiny \"PING\" one at line 728, which can only fail under true OOM, where the immediately following ~1MB sds growth would itself abort.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 808,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "The free at src/redis-benchmark.c:736 frees the local `cmd` inside the do/while(config.loop) loop (720-836). Every candidate use of that location is preceded, in the same pass of the loop body, by `len = redisFormatCommand(&cmd,...)` (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818) or `redisFormatCommandArgv(&cmd,...)` at 830, which store a freshly allocated buffer into cmd (hiredis.c:894 and 969 write *target on success), so the block freed at 736 is never the object used at 730, 742, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820, 832, nor the buffer copied in sdscatlen (deps/hiredis/sds.c:381 / src/sds.c:381) reached via benchmark:729 -> createClient:369. The seemingly exceptional path -- redisvFormatCommand/redisFormatCommandArgv returning -1 without writing *target on an error return (hiredis.c:704, err: 897-910, 954-955) -- cannot be extended to a use: the sds allocations there go through s_malloc=zmalloc (deps/hiredis/sdsalloc.h:40), which aborts on OOM (src/zmalloc.c:122-127) instead of returning NULL, so only a plain malloc of the final command buffer can fail, and it does so only for the huge formats (big -d, MSET with 21 args). In that case len is -1, so createClient (prototype `static client createClient(char *cmd, size_t len, client from)`, line 316) is entered with len=(size_t)-1 and sdscatlen does memcpy(s+curlen, t, SIZE_MAX) after sdsMakeRoomFor wraps SIZE_MAX+SDS_MAX_PREALLOC to ~1MB and succeeds -- that dereference of the stale pointer faults, so none of the later free sites (and no second loop iteration reaching line 730) is ever reached with cmd still pointing at the block released at 736. For U1/U17 the formatter that would have to fail is the tiny \"PING\" one at line 728, which can only fail under true OOM, where the immediately following ~1MB sds growth would itself abort.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 814,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "The free at src/redis-benchmark.c:736 frees the local `cmd` inside the do/while(config.loop) loop (720-836). Every candidate use of that location is preceded, in the same pass of the loop body, by `len = redisFormatCommand(&cmd,...)` (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818) or `redisFormatCommandArgv(&cmd,...)` at 830, which store a freshly allocated buffer into cmd (hiredis.c:894 and 969 write *target on success), so the block freed at 736 is never the object used at 730, 742, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820, 832, nor the buffer copied in sdscatlen (deps/hiredis/sds.c:381 / src/sds.c:381) reached via benchmark:729 -> createClient:369. The seemingly exceptional path -- redisvFormatCommand/redisFormatCommandArgv returning -1 without writing *target on an error return (hiredis.c:704, err: 897-910, 954-955) -- cannot be extended to a use: the sds allocations there go through s_malloc=zmalloc (deps/hiredis/sdsalloc.h:40), which aborts on OOM (src/zmalloc.c:122-127) instead of returning NULL, so only a plain malloc of the final command buffer can fail, and it does so only for the huge formats (big -d, MSET with 21 args). In that case len is -1, so createClient (prototype `static client createClient(char *cmd, size_t len, client from)`, line 316) is entered with len=(size_t)-1 and sdscatlen does memcpy(s+curlen, t, SIZE_MAX) after sdsMakeRoomFor wraps SIZE_MAX+SDS_MAX_PREALLOC to ~1MB and succeeds -- that dereference of the stale pointer faults, so none of the later free sites (and no second loop iteration reaching line 730) is ever reached with cmd still pointing at the block released at 736. For U1/U17 the formatter that would have to fail is the tiny \"PING\" one at line 728, which can only fail under true OOM, where the immediately following ~1MB sds growth would itself abort.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 820,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "The free at src/redis-benchmark.c:736 frees the local `cmd` inside the do/while(config.loop) loop (720-836). Every candidate use of that location is preceded, in the same pass of the loop body, by `len = redisFormatCommand(&cmd,...)` (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818) or `redisFormatCommandArgv(&cmd,...)` at 830, which store a freshly allocated buffer into cmd (hiredis.c:894 and 969 write *target on success), so the block freed at 736 is never the object used at 730, 742, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820, 832, nor the buffer copied in sdscatlen (deps/hiredis/sds.c:381 / src/sds.c:381) reached via benchmark:729 -> createClient:369. The seemingly exceptional path -- redisvFormatCommand/redisFormatCommandArgv returning -1 without writing *target on an error return (hiredis.c:704, err: 897-910, 954-955) -- cannot be extended to a use: the sds allocations there go through s_malloc=zmalloc (deps/hiredis/sdsalloc.h:40), which aborts on OOM (src/zmalloc.c:122-127) instead of returning NULL, so only a plain malloc of the final command buffer can fail, and it does so only for the huge formats (big -d, MSET with 21 args). In that case len is -1, so createClient (prototype `static client createClient(char *cmd, size_t len, client from)`, line 316) is entered with len=(size_t)-1 and sdscatlen does memcpy(s+curlen, t, SIZE_MAX) after sdsMakeRoomFor wraps SIZE_MAX+SDS_MAX_PREALLOC to ~1MB and succeeds -- that dereference of the stale pointer faults, so none of the later free sites (and no second loop iteration reaching line 730) is ever reached with cmd still pointing at the block released at 736. For U1/U17 the formatter that would have to fail is the tiny \"PING\" one at line 728, which can only fail under true OOM, where the immediately following ~1MB sds growth would itself abort.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 832,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "The free at src/redis-benchmark.c:736 frees the local `cmd` inside the do/while(config.loop) loop (720-836). Every candidate use of that location is preceded, in the same pass of the loop body, by `len = redisFormatCommand(&cmd,...)` (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818) or `redisFormatCommandArgv(&cmd,...)` at 830, which store a freshly allocated buffer into cmd (hiredis.c:894 and 969 write *target on success), so the block freed at 736 is never the object used at 730, 742, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820, 832, nor the buffer copied in sdscatlen (deps/hiredis/sds.c:381 / src/sds.c:381) reached via benchmark:729 -> createClient:369. The seemingly exceptional path -- redisvFormatCommand/redisFormatCommandArgv returning -1 without writing *target on an error return (hiredis.c:704, err: 897-910, 954-955) -- cannot be extended to a use: the sds allocations there go through s_malloc=zmalloc (deps/hiredis/sdsalloc.h:40), which aborts on OOM (src/zmalloc.c:122-127) instead of returning NULL, so only a plain malloc of the final command buffer can fail, and it does so only for the huge formats (big -d, MSET with 21 args). In that case len is -1, so createClient (prototype `static client createClient(char *cmd, size_t len, client from)`, line 316) is entered with len=(size_t)-1 and sdscatlen does memcpy(s+curlen, t, SIZE_MAX) after sdsMakeRoomFor wraps SIZE_MAX+SDS_MAX_PREALLOC to ~1MB and succeeds -- that dereference of the stale pointer faults, so none of the later free sites (and no second loop iteration reaching line 730) is ever reached with cmd still pointing at the block released at 736. For U1/U17 the formatter that would have to fail is the tiny \"PING\" one at line 728, which can only fail under true OOM, where the immediately following ~1MB sds growth would itself abort.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     381
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "reassigned",
+   "confidence": "medium",
+   "explanation": "The free at src/redis-benchmark.c:736 frees the local `cmd` inside the do/while(config.loop) loop (720-836). Every candidate use of that location is preceded, in the same pass of the loop body, by `len = redisFormatCommand(&cmd,...)` (lines 728, 734, 740, 746, 752, 758, 764, 770, 776, 783, 794, 800, 806, 812, 818) or `redisFormatCommandArgv(&cmd,...)` at 830, which store a freshly allocated buffer into cmd (hiredis.c:894 and 969 write *target on success), so the block freed at 736 is never the object used at 730, 742, 748, 754, 760, 766, 772, 779, 785, 796, 802, 808, 814, 820, 832, nor the buffer copied in sdscatlen (deps/hiredis/sds.c:381 / src/sds.c:381) reached via benchmark:729 -> createClient:369. The seemingly exceptional path -- redisvFormatCommand/redisFormatCommandArgv returning -1 without writing *target on an error return (hiredis.c:704, err: 897-910, 954-955) -- cannot be extended to a use: the sds allocations there go through s_malloc=zmalloc (deps/hiredis/sdsalloc.h:40), which aborts on OOM (src/zmalloc.c:122-127) instead of returning NULL, so only a plain malloc of the final command buffer can fail, and it does so only for the huge formats (big -d, MSET with 21 args). In that case len is -1, so createClient (prototype `static client createClient(char *cmd, size_t len, client from)`, line 316) is entered with len=(size_t)-1 and sdscatlen does memcpy(s+curlen, t, SIZE_MAX) after sdsMakeRoomFor wraps SIZE_MAX+SDS_MAX_PREALLOC to ~1MB and succeeds -- that dereference of the stale pointer faults, so none of the later free sites (and no second loop iteration reaching line 730) is ever reached with cmd still pointing at the block released at 736. For U1/U17 the formatter that would have to fail is the tiny \"PING\" one at line 728, which can only fail under true OOM, where the immediately following ~1MB sds growth would itself abort.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 922.2
+}

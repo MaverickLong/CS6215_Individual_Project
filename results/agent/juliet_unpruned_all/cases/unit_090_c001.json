@@ -1,0 +1,97 @@
+{
+ "id": "unit_090_c001",
+ "subject": "unit_090",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5189,
+  "completion_tokens": 1015
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 (part_a.c:15, in the for-loop 13-16) and U2 (part_a.c:17) both execute before the free(reversedString) at part_a.c:19; after the free the function immediately returns at line 20, so no path in a call reaches the uses after the free. Also, on every path reaching these uses, reversedString was just assigned by malloc at part_a.c:11, so it designates a fresh block, not the one freed at line 19 (which can only be a pointer from an earlier call).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "U1 (part_a.c:15, in the for-loop 13-16) and U2 (part_a.c:17) both execute before the free(reversedString) at part_a.c:19; after the free the function immediately returns at line 20, so no path in a call reaches the uses after the free. Also, on every path reaching these uses, reversedString was just assigned by malloc at part_a.c:11, so it designates a fresh block, not the one freed at line 19 (which can only be a pointer from an earlier call).",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 93.5
+}

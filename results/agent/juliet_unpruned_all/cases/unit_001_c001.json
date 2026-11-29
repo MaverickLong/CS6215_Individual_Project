@@ -1,0 +1,97 @@
+{
+ "id": "unit_001_c001",
+ "subject": "unit_001",
+ "free": {
+  "file": "part_a.c",
+  "line": 19,
+  "function": "func_1"
+ },
+ "common_caller": {
+  "function": "func_1",
+  "file": "part_a.c"
+ },
+ "status": "submitted",
+ "turns": 2,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 5194,
+  "completion_tokens": 599
+ },
+ "uses": [
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 15,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     15
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the writes at part_a.c:15 (inside the loop j<i, lines 13-16) and part_a.c:17 are both executed before free(reversedString) at part_a.c:19. The free is followed directly by `return reversedString;` (line 20) inside the same if branch, so no loop or later call can reach lines 15/17 after the block is released. Each store therefore only ever targets a freshly malloc'ed block (line 11).",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 1,
+   "rule": "same-value",
+   "use": {
+    "file": "part_a.c",
+    "line": 17,
+    "function": "func_1",
+    "kind": "store"
+   },
+   "unconditional_free": true,
+   "pointer": "value1",
+   "common_caller": {
+    "function": "func_1",
+    "file": "part_a.c"
+   },
+   "free_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     19
+    ]
+   ],
+   "use_chain": [
+    [
+     "func_1",
+     "part_a.c",
+     17
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "high",
+   "explanation": "In func_1 the writes at part_a.c:15 (inside the loop j<i, lines 13-16) and part_a.c:17 are both executed before free(reversedString) at part_a.c:19. The free is followed directly by `return reversedString;` (line 20) inside the same if branch, so no loop or later call can reach lines 15/17 after the block is released. Each store therefore only ever targets a freshly malloc'ed block (line 11).",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 104.1
+}

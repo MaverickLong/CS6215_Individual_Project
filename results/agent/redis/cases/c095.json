@@ -1,0 +1,747 @@
+{
+ "id": "c095",
+ "subject": "redis",
+ "free": {
+  "file": "src/redis-benchmark.c",
+  "line": 832,
+  "function": "main"
+ },
+ "common_caller": {
+  "function": "main",
+  "file": "src/redis-benchmark.c"
+ },
+ "status": "submitted",
+ "turns": 13,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 377603,
+  "completion_tokens": 48764
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "deps/hiredis/sds.c",
+     381
+    ]
+   ],
+   "id": "U1",
+   "verdict": "uaf",
+   "reason": "",
+   "confidence": "medium",
+   "explanation": "free(cmd) at src/redis-benchmark.c:832 releases the malloc'ed MSET buffer (allocated in redisFormatCommandArgv, deps/hiredis/hiredis.c:953) and cmd is not cleared. The loop `do {...} while(config.loop)` (720/836) repeats with -l. In the next iteration `len = redisFormatCommand(&cmd,\"PING\")` (728) can fail to allocate, and on that error return hiredis.c:905-910 returns -1 without writing *target, so cmd still holds the released block while len == -1. benchmark(...,cmd,len) (729) then calls createClient (468) which calls sdscatlen(c->obuf,cmd,(size_t)-1) (369); in sdscatlen sdsMakeRoomFor (sds.c:379) computes newlen = SIZE_MAX + SDS_MAX_PREALLOC, which wraps to a small size so the reallocation can succeed, and memcpy(s+curlen, t, len) at deps/hiredis/sds.c:381 reads the already freed block.",
+   "witness": [
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 830,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommandArgv",
+     "note": "MSET command buffer M is malloc'ed and stored into cmd"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 832,
+     "function": "main",
+     "kind": "free",
+     "callee": "",
+     "note": "free(cmd) releases M; cmd still holds the dangling pointer"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 836,
+     "function": "main",
+     "kind": "condition",
+     "callee": "",
+     "note": "config.loop != 0 (-l), so the do/while loop repeats"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 728,
+     "function": "main",
+     "kind": "call",
+     "callee": "redisFormatCommand",
+     "note": "allocation fails: redisvFormatCommand returns -1 and does not write *target, so cmd is still the freed M and len == -1"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 729,
+     "function": "main",
+     "kind": "call",
+     "callee": "benchmark",
+     "note": "cmd (freed M) is passed down with len == -1"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 468,
+     "function": "benchmark",
+     "kind": "call",
+     "callee": "createClient",
+     "note": "from == NULL, so cmd is used at line 369"
+    },
+    {
+     "file": "src/redis-benchmark.c",
+     "line": 369,
+     "function": "createClient",
+     "kind": "call",
+     "callee": "sdscatlen",
+     "note": "sdscatlen(c->obuf, cmd, (size_t)-1)"
+    },
+    {
+     "file": "deps/hiredis/sds.c",
+     "line": 381,
+     "function": "sdscatlen",
+     "kind": "use",
+     "callee": "",
+     "note": "memcpy(s+curlen, t, len) reads from t == cmd == the block freed at 832"
+    }
+   ],
+   "witness_valid": true
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 730,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     730
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "Each of these uses is `free(cmd)` inside the loop and is always preceded, in the same iteration, by a formatter call that stores a fresh malloc'ed buffer into *target (redisFormatCommand at 728/734/.../818 via deps/hiredis/hiredis.c:894, redisFormatCommandArgv at 830 via hiredis.c:969), so on normal paths cmd is overwritten before the use. The only path where the location keeps the block freed at 832 is the formatter error return -1 (hiredis.c:905-910, 953-955), but such a call also yields len == -1, so the immediately following benchmark()->createClient()->sdscatlen(...,(size_t)-1) call (729/735/.../831 -> 369 -> deps/hiredis/sds.c:381) performs a SIZE_MAX-byte memcpy that cannot return; execution therefore never reaches these later free(cmd) statements (730, 736, 742, ... 820) with cmd still pointing at the released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 736,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     736
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "Each of these uses is `free(cmd)` inside the loop and is always preceded, in the same iteration, by a formatter call that stores a fresh malloc'ed buffer into *target (redisFormatCommand at 728/734/.../818 via deps/hiredis/hiredis.c:894, redisFormatCommandArgv at 830 via hiredis.c:969), so on normal paths cmd is overwritten before the use. The only path where the location keeps the block freed at 832 is the formatter error return -1 (hiredis.c:905-910, 953-955), but such a call also yields len == -1, so the immediately following benchmark()->createClient()->sdscatlen(...,(size_t)-1) call (729/735/.../831 -> 369 -> deps/hiredis/sds.c:381) performs a SIZE_MAX-byte memcpy that cannot return; execution therefore never reaches these later free(cmd) statements (730, 736, 742, ... 820) with cmd still pointing at the released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 742,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     742
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "Each of these uses is `free(cmd)` inside the loop and is always preceded, in the same iteration, by a formatter call that stores a fresh malloc'ed buffer into *target (redisFormatCommand at 728/734/.../818 via deps/hiredis/hiredis.c:894, redisFormatCommandArgv at 830 via hiredis.c:969), so on normal paths cmd is overwritten before the use. The only path where the location keeps the block freed at 832 is the formatter error return -1 (hiredis.c:905-910, 953-955), but such a call also yields len == -1, so the immediately following benchmark()->createClient()->sdscatlen(...,(size_t)-1) call (729/735/.../831 -> 369 -> deps/hiredis/sds.c:381) performs a SIZE_MAX-byte memcpy that cannot return; execution therefore never reaches these later free(cmd) statements (730, 736, 742, ... 820) with cmd still pointing at the released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 748,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     748
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "Each of these uses is `free(cmd)` inside the loop and is always preceded, in the same iteration, by a formatter call that stores a fresh malloc'ed buffer into *target (redisFormatCommand at 728/734/.../818 via deps/hiredis/hiredis.c:894, redisFormatCommandArgv at 830 via hiredis.c:969), so on normal paths cmd is overwritten before the use. The only path where the location keeps the block freed at 832 is the formatter error return -1 (hiredis.c:905-910, 953-955), but such a call also yields len == -1, so the immediately following benchmark()->createClient()->sdscatlen(...,(size_t)-1) call (729/735/.../831 -> 369 -> deps/hiredis/sds.c:381) performs a SIZE_MAX-byte memcpy that cannot return; execution therefore never reaches these later free(cmd) statements (730, 736, 742, ... 820) with cmd still pointing at the released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 754,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     754
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "Each of these uses is `free(cmd)` inside the loop and is always preceded, in the same iteration, by a formatter call that stores a fresh malloc'ed buffer into *target (redisFormatCommand at 728/734/.../818 via deps/hiredis/hiredis.c:894, redisFormatCommandArgv at 830 via hiredis.c:969), so on normal paths cmd is overwritten before the use. The only path where the location keeps the block freed at 832 is the formatter error return -1 (hiredis.c:905-910, 953-955), but such a call also yields len == -1, so the immediately following benchmark()->createClient()->sdscatlen(...,(size_t)-1) call (729/735/.../831 -> 369 -> deps/hiredis/sds.c:381) performs a SIZE_MAX-byte memcpy that cannot return; execution therefore never reaches these later free(cmd) statements (730, 736, 742, ... 820) with cmd still pointing at the released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 760,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     760
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "Each of these uses is `free(cmd)` inside the loop and is always preceded, in the same iteration, by a formatter call that stores a fresh malloc'ed buffer into *target (redisFormatCommand at 728/734/.../818 via deps/hiredis/hiredis.c:894, redisFormatCommandArgv at 830 via hiredis.c:969), so on normal paths cmd is overwritten before the use. The only path where the location keeps the block freed at 832 is the formatter error return -1 (hiredis.c:905-910, 953-955), but such a call also yields len == -1, so the immediately following benchmark()->createClient()->sdscatlen(...,(size_t)-1) call (729/735/.../831 -> 369 -> deps/hiredis/sds.c:381) performs a SIZE_MAX-byte memcpy that cannot return; execution therefore never reaches these later free(cmd) statements (730, 736, 742, ... 820) with cmd still pointing at the released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 766,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     766
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "Each of these uses is `free(cmd)` inside the loop and is always preceded, in the same iteration, by a formatter call that stores a fresh malloc'ed buffer into *target (redisFormatCommand at 728/734/.../818 via deps/hiredis/hiredis.c:894, redisFormatCommandArgv at 830 via hiredis.c:969), so on normal paths cmd is overwritten before the use. The only path where the location keeps the block freed at 832 is the formatter error return -1 (hiredis.c:905-910, 953-955), but such a call also yields len == -1, so the immediately following benchmark()->createClient()->sdscatlen(...,(size_t)-1) call (729/735/.../831 -> 369 -> deps/hiredis/sds.c:381) performs a SIZE_MAX-byte memcpy that cannot return; execution therefore never reaches these later free(cmd) statements (730, 736, 742, ... 820) with cmd still pointing at the released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 772,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     772
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "Each of these uses is `free(cmd)` inside the loop and is always preceded, in the same iteration, by a formatter call that stores a fresh malloc'ed buffer into *target (redisFormatCommand at 728/734/.../818 via deps/hiredis/hiredis.c:894, redisFormatCommandArgv at 830 via hiredis.c:969), so on normal paths cmd is overwritten before the use. The only path where the location keeps the block freed at 832 is the formatter error return -1 (hiredis.c:905-910, 953-955), but such a call also yields len == -1, so the immediately following benchmark()->createClient()->sdscatlen(...,(size_t)-1) call (729/735/.../831 -> 369 -> deps/hiredis/sds.c:381) performs a SIZE_MAX-byte memcpy that cannot return; execution therefore never reaches these later free(cmd) statements (730, 736, 742, ... 820) with cmd still pointing at the released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 779,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     779
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "Each of these uses is `free(cmd)` inside the loop and is always preceded, in the same iteration, by a formatter call that stores a fresh malloc'ed buffer into *target (redisFormatCommand at 728/734/.../818 via deps/hiredis/hiredis.c:894, redisFormatCommandArgv at 830 via hiredis.c:969), so on normal paths cmd is overwritten before the use. The only path where the location keeps the block freed at 832 is the formatter error return -1 (hiredis.c:905-910, 953-955), but such a call also yields len == -1, so the immediately following benchmark()->createClient()->sdscatlen(...,(size_t)-1) call (729/735/.../831 -> 369 -> deps/hiredis/sds.c:381) performs a SIZE_MAX-byte memcpy that cannot return; execution therefore never reaches these later free(cmd) statements (730, 736, 742, ... 820) with cmd still pointing at the released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 785,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     785
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "Each of these uses is `free(cmd)` inside the loop and is always preceded, in the same iteration, by a formatter call that stores a fresh malloc'ed buffer into *target (redisFormatCommand at 728/734/.../818 via deps/hiredis/hiredis.c:894, redisFormatCommandArgv at 830 via hiredis.c:969), so on normal paths cmd is overwritten before the use. The only path where the location keeps the block freed at 832 is the formatter error return -1 (hiredis.c:905-910, 953-955), but such a call also yields len == -1, so the immediately following benchmark()->createClient()->sdscatlen(...,(size_t)-1) call (729/735/.../831 -> 369 -> deps/hiredis/sds.c:381) performs a SIZE_MAX-byte memcpy that cannot return; execution therefore never reaches these later free(cmd) statements (730, 736, 742, ... 820) with cmd still pointing at the released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 796,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     796
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "Each of these uses is `free(cmd)` inside the loop and is always preceded, in the same iteration, by a formatter call that stores a fresh malloc'ed buffer into *target (redisFormatCommand at 728/734/.../818 via deps/hiredis/hiredis.c:894, redisFormatCommandArgv at 830 via hiredis.c:969), so on normal paths cmd is overwritten before the use. The only path where the location keeps the block freed at 832 is the formatter error return -1 (hiredis.c:905-910, 953-955), but such a call also yields len == -1, so the immediately following benchmark()->createClient()->sdscatlen(...,(size_t)-1) call (729/735/.../831 -> 369 -> deps/hiredis/sds.c:381) performs a SIZE_MAX-byte memcpy that cannot return; execution therefore never reaches these later free(cmd) statements (730, 736, 742, ... 820) with cmd still pointing at the released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 802,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     802
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "Each of these uses is `free(cmd)` inside the loop and is always preceded, in the same iteration, by a formatter call that stores a fresh malloc'ed buffer into *target (redisFormatCommand at 728/734/.../818 via deps/hiredis/hiredis.c:894, redisFormatCommandArgv at 830 via hiredis.c:969), so on normal paths cmd is overwritten before the use. The only path where the location keeps the block freed at 832 is the formatter error return -1 (hiredis.c:905-910, 953-955), but such a call also yields len == -1, so the immediately following benchmark()->createClient()->sdscatlen(...,(size_t)-1) call (729/735/.../831 -> 369 -> deps/hiredis/sds.c:381) performs a SIZE_MAX-byte memcpy that cannot return; execution therefore never reaches these later free(cmd) statements (730, 736, 742, ... 820) with cmd still pointing at the released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 808,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     808
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "Each of these uses is `free(cmd)` inside the loop and is always preceded, in the same iteration, by a formatter call that stores a fresh malloc'ed buffer into *target (redisFormatCommand at 728/734/.../818 via deps/hiredis/hiredis.c:894, redisFormatCommandArgv at 830 via hiredis.c:969), so on normal paths cmd is overwritten before the use. The only path where the location keeps the block freed at 832 is the formatter error return -1 (hiredis.c:905-910, 953-955), but such a call also yields len == -1, so the immediately following benchmark()->createClient()->sdscatlen(...,(size_t)-1) call (729/735/.../831 -> 369 -> deps/hiredis/sds.c:381) performs a SIZE_MAX-byte memcpy that cannot return; execution therefore never reaches these later free(cmd) statements (730, 736, 742, ... 820) with cmd still pointing at the released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 814,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     814
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "Each of these uses is `free(cmd)` inside the loop and is always preceded, in the same iteration, by a formatter call that stores a fresh malloc'ed buffer into *target (redisFormatCommand at 728/734/.../818 via deps/hiredis/hiredis.c:894, redisFormatCommandArgv at 830 via hiredis.c:969), so on normal paths cmd is overwritten before the use. The only path where the location keeps the block freed at 832 is the formatter error return -1 (hiredis.c:905-910, 953-955), but such a call also yields len == -1, so the immediately following benchmark()->createClient()->sdscatlen(...,(size_t)-1) call (729/735/.../831 -> 369 -> deps/hiredis/sds.c:381) performs a SIZE_MAX-byte memcpy that cannot return; execution therefore never reaches these later free(cmd) statements (730, 736, 742, ... 820) with cmd still pointing at the released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/redis-benchmark.c",
+    "line": 820,
+    "function": "main",
+    "kind": "free"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     820
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "Each of these uses is `free(cmd)` inside the loop and is always preceded, in the same iteration, by a formatter call that stores a fresh malloc'ed buffer into *target (redisFormatCommand at 728/734/.../818 via deps/hiredis/hiredis.c:894, redisFormatCommandArgv at 830 via hiredis.c:969), so on normal paths cmd is overwritten before the use. The only path where the location keeps the block freed at 832 is the formatter error return -1 (hiredis.c:905-910, 953-955), but such a call also yields len == -1, so the immediately following benchmark()->createClient()->sdscatlen(...,(size_t)-1) call (729/735/.../831 -> 369 -> deps/hiredis/sds.c:381) performs a SIZE_MAX-byte memcpy that cannot return; execution therefore never reaches these later free(cmd) statements (730, 736, 742, ... 820) with cmd still pointing at the released block.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 381,
+    "function": "sdscatlen",
+    "kind": "callee"
+   },
+   "unconditional_free": true,
+   "pointer": "local50*",
+   "common_caller": {
+    "function": "main",
+    "file": "src/redis-benchmark.c"
+   },
+   "free_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     832
+    ]
+   ],
+   "use_chain": [
+    [
+     "main",
+     "src/redis-benchmark.c",
+     729
+    ],
+    [
+     "benchmark",
+     "src/redis-benchmark.c",
+     468
+    ],
+    [
+     "createClient",
+     "src/redis-benchmark.c",
+     369
+    ],
+    [
+     "sdscatlen",
+     "src/sds.c",
+     381
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "no_path",
+   "confidence": "medium",
+   "explanation": "The call at src/redis-benchmark.c:369 is compiled against the hiredis sds (`#include <sds.h> /* Use hiredis sds. */` with -I../deps/hiredis, src/Makefile:93) and redis-benchmark links ../deps/hiredis/libhiredis.a (src/Makefile:199-201); sds.o (src/sds.c) is not in REDIS_BENCHMARK_OBJ, so the definition at src/sds.c:381 is never called from this path - the use happens in deps/hiredis/sds.c:381 (U1) instead. Apart from that, cmd is reassigned by redisFormatCommand(Argv) before every use in a later loop iteration (hiredis.c:894/969).",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 1650.8
+}

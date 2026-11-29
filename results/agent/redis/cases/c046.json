@@ -1,0 +1,2185 @@
+{
+ "id": "c046",
+ "subject": "redis",
+ "free": {
+  "file": "src/object.c",
+  "line": 246,
+  "function": "freeListObject"
+ },
+ "common_caller": {
+  "function": "luaRedisGenericCommand",
+  "file": "src/scripting.c"
+ },
+ "status": "submitted",
+ "turns": 17,
+ "rejections": 0,
+ "usage": {
+  "prompt_tokens": 817930,
+  "completion_tokens": 69652
+ },
+ "uses": [
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "deps/hiredis/sds.c",
+    "line": 157,
+    "function": "sdsfree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "deps/hiredis/sds.c",
+     157
+    ]
+   ],
+   "id": "U1",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 161,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     161
+    ]
+   ],
+   "id": "U2",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 162,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     162
+    ]
+   ],
+   "id": "U3",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 163,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     163
+    ]
+   ],
+   "id": "U4",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 164,
+    "function": "_dictReset",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     480
+    ],
+    [
+     "_dictReset",
+     "src/dict.c",
+     164
+    ]
+   ],
+   "id": "U5",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 462,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     462
+    ]
+   ],
+   "id": "U6",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 465,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     465
+    ]
+   ],
+   "id": "U7",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 467,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     467
+    ]
+   ],
+   "id": "U8",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 470,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     470
+    ]
+   ],
+   "id": "U9",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 471,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     471
+    ]
+   ],
+   "id": "U10",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 473,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     473
+    ]
+   ],
+   "id": "U11",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/dict.c",
+    "line": 478,
+    "function": "_dictClear",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ],
+    [
+     "dictRelease",
+     "src/dict.c",
+     487
+    ],
+    [
+     "_dictClear",
+     "src/dict.c",
+     478
+    ]
+   ],
+   "id": "U12",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 246,
+    "function": "freeListObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "id": "U13",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 256,
+    "function": "freeSetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     256
+    ]
+   ],
+   "id": "U14",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 259,
+    "function": "freeSetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     307
+    ],
+    [
+     "freeSetObject",
+     "src/object.c",
+     259
+    ]
+   ],
+   "id": "U15",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 271,
+    "function": "freeZsetObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     271
+    ]
+   ],
+   "id": "U16",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 272,
+    "function": "freeZsetObject",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     272
+    ]
+   ],
+   "id": "U17",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 273,
+    "function": "freeZsetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     273
+    ]
+   ],
+   "id": "U18",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 276,
+    "function": "freeZsetObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     308
+    ],
+    [
+     "freeZsetObject",
+     "src/object.c",
+     276
+    ]
+   ],
+   "id": "U19",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 286,
+    "function": "freeHashObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     286
+    ]
+   ],
+   "id": "U20",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/object.c",
+    "line": 289,
+    "function": "freeHashObject",
+    "kind": "free"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     309
+    ],
+    [
+     "freeHashObject",
+     "src/object.c",
+     289
+    ]
+   ],
+   "id": "U21",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 159,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     159
+    ]
+   ],
+   "id": "U22",
+   "verdict": "not_uaf",
+   "reason": "not_a_use",
+   "confidence": "high",
+   "explanation": "These accesses are inside the very quicklistRelease invocation reached from object.c:246 (freeListObject). quicklist.c:159 (quicklist->head), 160 (quicklist->len), 165 (quicklist->count) and 169 (quicklist->len--) all execute before the quicklist block itself is released by zfree(quicklist) at quicklist.c:172, so they read/write a still-live block, never a freed one. The same block cannot be passed to a second quicklistRelease either, since freeListObject is only called from decrRefCount's OBJ_LIST case (object.c:306) on an argv object, and each c->argv slot (scripting.c:595-596, built at 389-418) holds its own distinct string object, which is never a list object.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 160,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     160
+    ]
+   ],
+   "id": "U23",
+   "verdict": "not_uaf",
+   "reason": "not_a_use",
+   "confidence": "high",
+   "explanation": "These accesses are inside the very quicklistRelease invocation reached from object.c:246 (freeListObject). quicklist.c:159 (quicklist->head), 160 (quicklist->len), 165 (quicklist->count) and 169 (quicklist->len--) all execute before the quicklist block itself is released by zfree(quicklist) at quicklist.c:172, so they read/write a still-live block, never a freed one. The same block cannot be passed to a second quicklistRelease either, since freeListObject is only called from decrRefCount's OBJ_LIST case (object.c:306) on an argv object, and each c->argv slot (scripting.c:595-596, built at 389-418) holds its own distinct string object, which is never a list object.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 165,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     165
+    ]
+   ],
+   "id": "U24",
+   "verdict": "not_uaf",
+   "reason": "not_a_use",
+   "confidence": "high",
+   "explanation": "These accesses are inside the very quicklistRelease invocation reached from object.c:246 (freeListObject). quicklist.c:159 (quicklist->head), 160 (quicklist->len), 165 (quicklist->count) and 169 (quicklist->len--) all execute before the quicklist block itself is released by zfree(quicklist) at quicklist.c:172, so they read/write a still-live block, never a freed one. The same block cannot be passed to a second quicklistRelease either, since freeListObject is only called from decrRefCount's OBJ_LIST case (object.c:306) on an argv object, and each c->argv slot (scripting.c:595-596, built at 389-418) holds its own distinct string object, which is never a list object.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/quicklist.c",
+    "line": 169,
+    "function": "quicklistRelease",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ],
+    [
+     "quicklistRelease",
+     "src/quicklist.c",
+     169
+    ]
+   ],
+   "id": "U25",
+   "verdict": "not_uaf",
+   "reason": "not_a_use",
+   "confidence": "high",
+   "explanation": "These accesses are inside the very quicklistRelease invocation reached from object.c:246 (freeListObject). quicklist.c:159 (quicklist->head), 160 (quicklist->len), 165 (quicklist->count) and 169 (quicklist->len--) all execute before the quicklist block itself is released by zfree(quicklist) at quicklist.c:172, so they read/write a still-live block, never a freed one. The same block cannot be passed to a second quicklistRelease either, since freeListObject is only called from decrRefCount's OBJ_LIST case (object.c:306) on an argv object, and each c->argv slot (scripting.c:595-596, built at 389-418) holds its own distinct string object, which is never a list object.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.c",
+    "line": 157,
+    "function": "sdsfree",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     305
+    ],
+    [
+     "freeStringObject",
+     "src/object.c",
+     239
+    ],
+    [
+     "sdsfree",
+     "src/sds.c",
+     157
+    ]
+   ],
+   "id": "U26",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 87,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     87
+    ]
+   ],
+   "id": "U27",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 92,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     92
+    ]
+   ],
+   "id": "U28",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 94,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     94
+    ]
+   ],
+   "id": "U29",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 96,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     96
+    ]
+   ],
+   "id": "U30",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 98,
+    "function": "sdslen",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     605
+    ],
+    [
+     "sdslen",
+     "src/sds.h",
+     98
+    ]
+   ],
+   "id": "U31",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 180,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     180
+    ]
+   ],
+   "id": "U32",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 185,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     185
+    ]
+   ],
+   "id": "U33",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 187,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     187
+    ]
+   ],
+   "id": "U34",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 189,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     189
+    ]
+   ],
+   "id": "U35",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  },
+  {
+   "tier": 2,
+   "rule": "location",
+   "use": {
+    "file": "src/sds.h",
+    "line": 191,
+    "function": "sdsalloc",
+    "kind": "callee"
+   },
+   "unconditional_free": false,
+   "pointer": "value168*->struct.redisObject#2*",
+   "common_caller": {
+    "function": "luaRedisGenericCommand",
+    "file": "src/scripting.c"
+   },
+   "free_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     612
+    ],
+    [
+     "decrRefCount",
+     "src/object.c",
+     306
+    ],
+    [
+     "freeListObject",
+     "src/object.c",
+     246
+    ]
+   ],
+   "use_chain": [
+    [
+     "luaRedisGenericCommand",
+     "src/scripting.c",
+     610
+    ],
+    [
+     "sdsalloc",
+     "src/sds.h",
+     191
+    ]
+   ],
+   "id": "U36",
+   "verdict": "not_uaf",
+   "reason": "different_object",
+   "confidence": "medium",
+   "explanation": "The cleanup loop handles one distinct object per slot: scripting.c:595-596 does o = c->argv[j] and each slot got its own object either from createStringObject (scripting.c:416) or from the per-slot cache, which removes the object from its slot (scripting.c:411-412), so no two argv entries share a robj. The free at scripting.c:612 therefore frees only the current slot's object; any later iteration j' works on a different c->argv[j'] whose o->ptr (scripting.c:605, 610) or whose payload (freeStringObject/sdsfree, freeSetObject/dictRelease/_dictClear, freeZsetObject, freeHashObject) is a different live block. Moreover all argv entries are OBJ_STRING objects (created by createStringObject, and command rewrites such as tryObjectEncoding in t_string.c:138-178/442, t_list.c:207-289, t_set.c:288-387 and rewriteClientCommandVector with shared.del/shared.lpop/\"SREM\"/\"DEL\" in t_set.c:455/596, t_list.c:907, db.c:973 keep strings; MULTI/EXEC are noscript per server.c:239-240), so the OBJ_LIST case object.c:306 -> freeListObject:246 (and likewise freeSetObject/freeZsetObject/freeHashObject and their internal frees at object.c:256/259/271-276/286/289 and dict.c:161-164/462-478) is never reached from scripting.c:612 at all. The freed quicklist/payload block is thus never the block used at these sites.",
+   "witness": [],
+   "witness_valid": false
+  }
+ ],
+ "seconds": 1524.4
+}
