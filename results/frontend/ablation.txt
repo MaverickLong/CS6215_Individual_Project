@@ -1,10 +1,11 @@
-default          juliet 126+12 of 138, false alarms 0, references 6 of 11, pairs ed=0 sed=50 gzip=223 redis=1715 phptrace=0
-no noreturn      juliet 126+12 of 138, false alarms 0, references 7 of 11, pairs ed=0 sed=50 gzip=223 redis=1751 phptrace=0
-no kill          juliet 126+12 of 138, false alarms 0, references 6 of 11, pairs ed=32 sed=380 gzip=223 redis=3500 phptrace=76
-no temporal      juliet 126+12 of 138, false alarms 120, references 8 of 11, pairs ed=46 sed=2259 gzip=880 redis=13032 phptrace=103
-no redefine      juliet 126+12 of 138, false alarms 6, references 7 of 11, pairs ed=6 sed=121 gzip=238 redis=3650 phptrace=24
-no externs       juliet 126+12 of 138, false alarms 0, references 6 of 11, pairs ed=0 sed=50 gzip=223 redis=1715 phptrace=0
-with indirect    juliet 126+12 of 138, false alarms 0, references 6 of 11, pairs ed=0 sed=50 gzip=223 redis=5852 phptrace=0
-with elements    juliet 126+12 of 138, false alarms 0, references 6 of 11, pairs ed=0 sed=81 gzip=223 redis=1785 phptrace=0
-with realloc     juliet 126+12 of 138, false alarms 0, references 6 of 11, pairs ed=87 sed=520 gzip=473 redis=1839 phptrace=2
-with cursors     juliet 126+12 of 138, false alarms 0, references 7 of 11, pairs ed=5 sed=54 gzip=223 redis=1900 phptrace=3
+default          juliet tier 1 126 pairs (0 false), tier 2 12 pairs (0 false), 0 missed; references 6 of 11; pairs as tier 1 + tier 2: ed=0+0 sed=1+49 gzip=0+223 redis=0+1715 phptrace=0+0
+no pruning       juliet tier 1 612 pairs (486 false), tier 2 48 pairs (36 false), 0 missed; references 8 of 11; pairs as tier 1 + tier 2: ed=3+45 sed=955+1451 gzip=146+904 redis=4548+8531 phptrace=27+136
+no noreturn      juliet tier 1 126 pairs (0 false), tier 2 12 pairs (0 false), 0 missed; references 7 of 11; pairs as tier 1 + tier 2: ed=0+0 sed=1+49 gzip=0+223 redis=0+1751 phptrace=0+0
+no kill          juliet tier 1 126 pairs (0 false), tier 2 12 pairs (0 false), 0 missed; references 6 of 11; pairs as tier 1 + tier 2: ed=0+32 sed=1+379 gzip=0+223 redis=0+3500 phptrace=0+76
+no temporal      juliet tier 1 612 pairs (486 false), tier 2 48 pairs (36 false), 0 missed; references 8 of 11; pairs as tier 1 + tier 2: ed=3+43 sed=950+1304 gzip=142+734 redis=4541+8478 phptrace=27+76
+no redefine      juliet tier 1 157 pairs (31 false), tier 2 12 pairs (0 false), 0 missed; references 7 of 11; pairs as tier 1 + tier 2: ed=6+0 sed=65+56 gzip=3+235 redis=585+3065 phptrace=24+0
+no externs       juliet tier 1 126 pairs (0 false), tier 2 12 pairs (0 false), 0 missed; references 6 of 11; pairs as tier 1 + tier 2: ed=0+0 sed=1+49 gzip=0+223 redis=0+1715 phptrace=0+0
+with indirect    juliet tier 1 126 pairs (0 false), tier 2 12 pairs (0 false), 0 missed; references 6 of 11; pairs as tier 1 + tier 2: ed=0+0 sed=1+49 gzip=0+223 redis=32+5820 phptrace=0+0
+with elements    juliet tier 1 126 pairs (0 false), tier 2 12 pairs (0 false), 0 missed; references 6 of 11; pairs as tier 1 + tier 2: ed=0+0 sed=1+80 gzip=0+223 redis=0+1785 phptrace=0+0
+with realloc     juliet tier 1 126 pairs (0 false), tier 2 12 pairs (0 false), 0 missed; references 6 of 11; pairs as tier 1 + tier 2: ed=0+87 sed=1+519 gzip=0+473 redis=0+1839 phptrace=0+2
+with cursors     juliet tier 1 126 pairs (0 false), tier 2 12 pairs (0 false), 0 missed; references 7 of 11; pairs as tier 1 + tier 2: ed=0+5 sed=1+53 gzip=0+223 redis=0+1900 phptrace=0+3

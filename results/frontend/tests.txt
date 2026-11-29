@@ -22,6 +22,8 @@ ok   redefine_loop          default
 ok   redefine_loop          --no-redefine
 ok   reentry_loop           default
 ok   returns_freed          default
+ok   returns_freed_loop     default
+ok   returns_freed_loop     --no-redefine
 ok   safe                   default
 ok   same_function          default
 ok   store_alias            default
@@ -29,4 +31,4 @@ ok   temporal               default
 ok   temporal               --no-temporal
 ok   wrapper_may            default
 ok   wrapper_must           default
-31 runs, 0 failures
+33 runs, 0 failures

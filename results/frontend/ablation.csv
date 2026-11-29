@@ -1,11 +1,12 @@
-configuration,juliet_found_tier1,juliet_found_tier2_only,juliet_missed,juliet_false_alarms,ed_pairs,ed_tier1_pairs,ed_free_sites,sed_pairs,sed_tier1_pairs,sed_free_sites,gzip_pairs,gzip_tier1_pairs,gzip_free_sites,redis_pairs,redis_tier1_pairs,redis_free_sites,phptrace_pairs,phptrace_tier1_pairs,phptrace_free_sites,references_reported
-default,126,12,0,0,0,0,0,50,1,6,223,0,5,1715,0,67,0,0,0,6
-no noreturn,126,12,0,0,0,0,0,50,1,6,223,0,5,1751,0,68,0,0,0,7
-no kill,126,12,0,0,32,0,5,380,1,29,223,0,5,3500,0,107,76,0,6,6
-no temporal,126,12,0,120,46,3,8,2259,955,138,880,146,25,13032,4548,466,103,27,20,8
-no redefine,126,12,0,6,6,6,3,121,65,46,238,3,8,3650,585,162,24,24,12,7
-no externs,126,12,0,0,0,0,0,50,1,6,223,0,5,1715,0,67,0,0,0,6
-with indirect,126,12,0,0,0,0,0,50,1,6,223,0,5,5852,32,84,0,0,0,6
-with elements,126,12,0,0,0,0,0,81,1,8,223,0,5,1785,0,71,0,0,0,6
-with realloc,126,12,0,0,87,0,2,520,1,28,473,0,15,1839,0,76,2,0,1,6
-with cursors,126,12,0,0,5,0,1,54,1,8,223,0,5,1900,0,78,3,0,1,7
+configuration,juliet_tier1_pairs,juliet_tier1_false,juliet_tier2_pairs,juliet_tier2_false,juliet_missed,ed_tier1_pairs,ed_tier2_pairs,ed_free_sites,sed_tier1_pairs,sed_tier2_pairs,sed_free_sites,gzip_tier1_pairs,gzip_tier2_pairs,gzip_free_sites,redis_tier1_pairs,redis_tier2_pairs,redis_free_sites,phptrace_tier1_pairs,phptrace_tier2_pairs,phptrace_free_sites,references_reported
+default,126,0,12,0,0,0,0,0,1,49,6,0,223,5,0,1715,67,0,0,0,6
+no pruning,612,486,48,36,0,3,45,9,955,1451,138,146,904,25,4548,8531,467,27,136,20,8
+no noreturn,126,0,12,0,0,0,0,0,1,49,6,0,223,5,0,1751,68,0,0,0,7
+no kill,126,0,12,0,0,0,32,5,1,379,29,0,223,5,0,3500,107,0,76,6,6
+no temporal,612,486,48,36,0,3,43,8,950,1304,138,142,734,24,4541,8478,466,27,76,20,8
+no redefine,157,31,12,0,0,6,0,3,65,56,46,3,235,8,585,3065,162,24,0,12,7
+no externs,126,0,12,0,0,0,0,0,1,49,6,0,223,5,0,1715,67,0,0,0,6
+with indirect,126,0,12,0,0,0,0,0,1,49,6,0,223,5,32,5820,84,0,0,0,6
+with elements,126,0,12,0,0,0,0,0,1,80,8,0,223,5,0,1785,71,0,0,0,6
+with realloc,126,0,12,0,0,0,87,2,1,519,28,0,473,15,0,1839,76,0,2,1,6
+with cursors,126,0,12,0,0,0,5,1,1,53,8,0,223,5,0,1900,78,0,3,1,7
