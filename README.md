@@ -47,6 +47,7 @@ first agent keeps and the reviewer does not refute.
 | `results/frontend/` | Pair frontend output |
 | `results/agent/` | Agent output: verdicts, witnesses, reviews, scores |
 | `docs/` | Notes. Start at [docs/README.md](docs/README.md) |
+| `tex/` | The report: `report.tex`, `report.bib` and the ACM class |
 
 ## Subjects
 
@@ -183,6 +184,12 @@ command with `--review` added runs the reviewer on what was kept:
 
 ```sh
 uv run --with openai==3.60.0 python agent/run_agents.py project sed results/frontend/sed/pairs.json build/frontend/facts/sed subjects/src/sed/sed-4.2 results/agent/sed --strip-prefix /tmp/build/sed/ --jobs 5
+```
+
+Build the report. It needs a TeX distribution with `latexmk`:
+
+```sh
+cd tex && latexmk -pdf report.tex
 ```
 
 List the switches of the pair frontend:
