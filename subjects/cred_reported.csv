@@ -1,0 +1,6 @@
+subject,candidate_pairs,after_context_stage,warnings,bugs
+ed,34,32,2,0
+sed,2258,441,29,26
+gzip,382,117,1,1
+redis,11019,395,20,16
+phptrace,268,5,1,1

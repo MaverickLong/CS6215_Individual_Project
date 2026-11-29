@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Score an agent run on the Juliet units.
+
+Usage: score_juliet.py <run dir> <labels csv> <flaws csv>
+
+Tier 1 pairs are reported as they are. A tier 2 pair is reported when the
+agent keeps it: the verdict is uaf and the witness holds. A uaf verdict
+whose witness never held is unverified and not reported. A pair with no
+verdict is unresolved and stays reported. A pair is real when it is the
+known use after free of its unit, as in frontend/eval_juliet.py.
+"""
+
+import argparse
+import collections
+import csv
+import json
+import pathlib
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "frontend"))
+
+from eval_juliet import is_real, load_flaws  # noqa: E402
+
+
+OUTCOMES = ("kept", "rejected", "unverified", "unresolved")
+REPORTED = ("kept", "unresolved")
+
+
+def outcome(use):
+    """Map the verdict of a judged pair to one of OUTCOMES."""
+    if use["verdict"] == "not_uaf":
+        return "rejected"
+    if use["verdict"] == "uaf":
+        return "kept" if use["witness_valid"] else "unverified"
+    return "unresolved"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("run_dir", type=pathlib.Path)
+    parser.add_argument("labels_csv", type=pathlib.Path)
+    parser.add_argument("flaws_csv", type=pathlib.Path)
+    args = parser.parse_args()
+
+    flaws = load_flaws(args.flaws_csv)
+    with args.labels_csv.open() as handle:
+        flawed = {row["unit"] for row in csv.DictReader(handle)
+                  if row["variant"] == "flawed"}
+    pairs = json.loads((args.run_dir / "pairs.json").read_text())
+
+    counts = collections.Counter()
+    found = set()
+    for unit, bundles in pairs.items():
+        for bundle in bundles:
+            for use in bundle["uses"]:
+                real = is_real(use, flaws.get(unit))
+                kind = "real" if real else "false"
+                counts["tier%d_%s" % (use["tier"], kind)] += 1
+                if use["tier"] == 1 and real:
+                    found.add(unit)
+    rows = []
+    for path in sorted((args.run_dir / "cases").glob("*.json")):
+        case = json.loads(path.read_text())
+        unit = case["subject"]
+        for use in case["uses"]:
+            real = is_real(use, flaws.get(unit))
+            result = outcome(use)
+            counts["%s_%s" % (result, "real" if real else "false")] += 1
+            if real and result in REPORTED:
+                found.add(unit)
+            rows.append({
+                "unit": unit, "case": case["id"],
+                "free_file": case["free"]["file"],
+                "free_line": case["free"]["line"],
+                "use_file": use["use"]["file"],
+                "use_line": use["use"]["line"],
+                "real": int(real), "outcome": result,
+                "reason": use["reason"]})
+    with (args.run_dir / "scored.csv").open("w", newline="") as handle:
+        writer = csv.DictWriter(
+            handle, lineterminator="\n",
+            fieldnames=list(rows[0]) if rows else ["unit"])
+        writer.writeheader()
+        writer.writerows(rows)
+
+    judged = sum(counts["%s_%s" % (result, kind)] for result in OUTCOMES
+                 for kind in ("real", "false"))
+    not_judged = counts["tier2_real"] + counts["tier2_false"] - judged
+    totals = collections.OrderedDict([
+        ("known_uafs", len(flawed)),
+        ("tier1_pairs", counts["tier1_real"] + counts["tier1_false"]),
+        ("tier1_false_pairs", counts["tier1_false"]),
+        ("tier2_pairs", counts["tier2_real"] + counts["tier2_false"]),
+        ("tier2_real_pairs", counts["tier2_real"]),
+        ("tier2_false_pairs", counts["tier2_false"]),
+        ("tier2_pairs_not_judged", not_judged),
+        ("agent_kept_real", counts["kept_real"]),
+        ("agent_kept_false", counts["kept_false"]),
+        ("agent_rejected_real", counts["rejected_real"]),
+        ("agent_rejected_false", counts["rejected_false"]),
+        ("agent_unverified_real", counts["unverified_real"]),
+        ("agent_unverified_false", counts["unverified_false"]),
+        ("agent_unresolved_real", counts["unresolved_real"]),
+        ("agent_unresolved_false", counts["unresolved_false"]),
+        ("final_pairs", counts["tier1_real"] + counts["tier1_false"]
+         + counts["kept_real"] + counts["kept_false"]
+         + counts["unresolved_real"] + counts["unresolved_false"]),
+        ("final_false_pairs", counts["tier1_false"] + counts["kept_false"]
+         + counts["unresolved_false"]),
+        ("final_uafs_found", len(found & flawed)),
+        ("final_uafs_missed", len(flawed - found)),
+    ])
+    text = "".join("%s: %d\n" % item for item in totals.items())
+    (args.run_dir / "score.txt").write_text(text)
+    print(text, end="")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
