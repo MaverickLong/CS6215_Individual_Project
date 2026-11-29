@@ -7,6 +7,9 @@ Usage:
   run_agents.py juliet <facts dir> <units dir> <support dir> <out dir>
                        [frontend switches]
 
+With --review the same command line starts the second pass: for every case
+in which the first agent kept a pair, a new agent tries to refute it.
+
 Every case runs in its own Docker sandbox. The model is reached through the
 OpenAI compatible endpoint named by SOCLAAS_BASE_URL, SOCLAAS_API_KEY and
 SOCLAAS_MODEL. Finished cases are kept, so an interrupted run can be started
@@ -34,12 +37,14 @@ from cases import render_case  # noqa: E402
 from facts_index import FactsIndex  # noqa: E402
 from find_pairs import add_switches, bundle, collect_fact_files  # noqa: E402
 from find_pairs import find_pairs, options_from  # noqa: E402
-from prompts import SYSTEM, TOOLS  # noqa: E402
+from prompts import REVIEW_SYSTEM, REVIEW_TOOLS, SYSTEM, TOOLS  # noqa: E402
+from review import check_review, finish_review, kept_uses  # noqa: E402
+from review import render_review, write_review_summary  # noqa: E402
 from sandbox import Sandbox  # noqa: E402
 
 MAX_REJECTIONS = 3
 NOTES = "[My reasoning in this turn]\n%s\n[End of my reasoning]\n"
-API_ATTEMPTS = 6
+API_ATTEMPTS = 20  # with the waits below, an outage of 15 minutes
 SUPPORT_FILES = ("io.c", "std_testcase.h", "std_testcase_io.h")
 print_lock = threading.Lock()
 
@@ -49,7 +54,7 @@ def say(text):
         print(text, flush=True)
 
 
-def call_model(client, opts, messages):
+def call_model(client, opts, messages, tools):
     """Ask the model for the next turn, retrying on transient errors.
 
     The answer is streamed. A long turn then never looks idle to a proxy,
@@ -58,7 +63,7 @@ def call_model(client, opts, messages):
     for attempt in range(1, API_ATTEMPTS + 1):
         try:
             return read_stream(client.chat.completions.create(
-                model=opts.model, messages=messages, tools=TOOLS,
+                model=opts.model, messages=messages, tools=tools,
                 reasoning_effort=opts.reasoning_effort, stream=True,
                 stream_options={"include_usage": True},
                 max_completion_tokens=opts.max_tokens))
@@ -67,7 +72,7 @@ def call_model(client, opts, messages):
                 raise
             say("  model call failed (%s), attempt %d" % (
                 type(error).__name__, attempt))
-            time.sleep(5 * attempt)
+            time.sleep(min(60, 10 * attempt))
 
 
 def read_stream(stream):
@@ -116,23 +121,24 @@ def run_tool(name, args, sandbox, index):
     return "error: unknown tool %s" % name
 
 
-def converse(case, sandbox, index, client, opts, log):
-    """Run the agent on one case. Return its result.
+def dialogue(messages, tools, check, noun, sandbox, index, client, opts,
+             log):
+    """Run one agent until it submits or runs out of budget.
 
-    `log` is called after every turn with the transcript so far and a line
-    for the progress file.
+    `check` takes the arguments of a submit call and returns what was
+    accepted and the list of problems. `noun` names what is submitted, for
+    the messages to the model. `log` is called after every turn with the
+    transcript so far and a line for the progress file. Returns (accepted,
+    status, turns, rejections, usage).
     """
-    messages = [{"role": "system", "content": SYSTEM},
-                {"role": "user", "content": render_case(
-                    case, opts.max_turns, getattr(opts, "temporal", True))}]
     transcript = list(messages)
     usage = collections.Counter()
-    verdicts, status, rejections, turns = {}, "out_of_turns", 0, 0
+    accepted, status, rejections, turns = {}, "out_of_turns", 0, 0
     started, warned = time.time(), False
     for turn in range(1, opts.max_turns + 1):
         turns = turn
         turn_started = time.time()
-        reply = call_model(client, opts, messages)
+        reply = call_model(client, opts, messages, tools)
         usage["prompt_tokens"] += reply["prompt_tokens"]
         usage["completion_tokens"] += reply["completion_tokens"]
         entry = {"role": "assistant", "content": reply["content"]}
@@ -164,14 +170,13 @@ def converse(case, sandbox, index, client, opts, log):
                 output = ("error: your turn was cut off before this call "
                           "was complete. Call it again. Think less in this "
                           "turn, and let uses that share one witness share "
-                          "one verdict entry.")
+                          "one entry.")
             elif call["name"] == "submit":
-                verdicts, problems = check_submission(
-                    case, args.get("verdicts"), index)
+                accepted, problems = check(args)
                 if problems and rejections < MAX_REJECTIONS:
                     rejections += 1
                     output = ("Not accepted. Repair the following and call "
-                              "submit again with all verdicts:\n- "
+                              "submit again with all %s:\n- " % noun
                               + "\n- ".join(problems))
                 else:
                     done, status = True, "submitted"
@@ -196,15 +201,28 @@ def converse(case, sandbox, index, client, opts, log):
             note = ("Your last turn was cut off because it was too long. "
                     "Think less per turn and go on.")
         elif not calls:
-            note = "Go on with the tools, or call submit with your verdicts."
+            note = "Go on with the tools, or call submit with your %s." \
+                % noun
         if turn == opts.max_turns - 3 or \
                 (elapsed > opts.max_seconds and not warned):
             warned = True
             note = ("You are almost out of budget. Call submit now with "
-                    "your best verdicts.")
+                    "your best %s." % noun)
         if note:
             messages.append({"role": "user", "content": note})
             transcript.append(messages[-1])
+    return accepted, status, turns, rejections, usage
+
+
+def converse(case, sandbox, index, client, opts, log):
+    """Let the judging agent work on one case. Return its result."""
+    messages = [{"role": "system", "content": SYSTEM},
+                {"role": "user", "content": render_case(
+                    case, opts.max_turns, getattr(opts, "temporal", True))}]
+    verdicts, status, turns, rejections, usage = dialogue(
+        messages, TOOLS,
+        lambda args: check_submission(case, args.get("verdicts"), index),
+        "verdicts", sandbox, index, client, opts, log)
     return finish(case, verdicts, status, turns, rejections, usage)
 
 
@@ -222,20 +240,25 @@ def finish(case, verdicts, status, turns, rejections, usage):
             "usage": dict(usage), "uses": uses}
 
 
+def make_log(opts, case, folder, progress):
+    """Return the function that stores the transcript after each turn."""
+    path = opts.work / folder / (case["id"] + ".json")
+
+    def log(transcript, line):
+        path.write_text(json.dumps(transcript, indent=1) + "\n")
+        with print_lock, (opts.work / progress).open("a") as handle:
+            handle.write("%s %s %s\n" % (
+                time.strftime("%H:%M:%S"), case["id"], line))
+    return log
+
+
 def run_case(job, client, opts):
     case, source_dir, index = job
     result_path = opts.out / "cases" / (case["id"] + ".json")
     if result_path.exists() and not opts.force:
         return json.loads(result_path.read_text())
-    transcript_path = opts.work / "transcripts" / (case["id"] + ".json")
     started = time.time()
-
-    def log(transcript, line):
-        transcript_path.write_text(json.dumps(transcript, indent=1) + "\n")
-        with print_lock, (opts.work / "progress.log").open("a") as handle:
-            handle.write("%s %s %s\n" % (
-                time.strftime("%H:%M:%S"), case["id"], line))
-
+    log = make_log(opts, case, "transcripts", "progress.log")
     name = "uafagent-%d-%s" % (os.getpid(), case["id"])
     try:
         with Sandbox(opts.image, source_dir, name, opts.memory) as sandbox:
@@ -252,6 +275,49 @@ def run_case(job, client, opts):
         result["status"], result["turns"], result["seconds"],
         ", ".join("%d %s" % (count, verdict)
                   for verdict, count in sorted(tally.items()))))
+    return result
+
+
+def review_case(job, client, opts):
+    """Let a second agent try to refute the pairs the first one kept."""
+    case, source_dir, index = job
+    judged_path = opts.out / "cases" / (case["id"] + ".json")
+    if not judged_path.exists():
+        return None
+    judged = json.loads(judged_path.read_text())
+    kept = kept_uses(judged)
+    if not kept:
+        return None
+    result_path = opts.out / "reviews" / (case["id"] + ".json")
+    if result_path.exists() and not opts.force:
+        return json.loads(result_path.read_text())
+    started = time.time()
+    log = make_log(opts, case, "review_transcripts", "review_progress.log")
+    messages = [{"role": "system", "content": REVIEW_SYSTEM},
+                {"role": "user", "content": render_review(
+                    judged, kept, opts.max_turns,
+                    getattr(opts, "temporal", True))}]
+    name = "uafreview-%d-%s" % (os.getpid(), case["id"])
+    try:
+        with Sandbox(opts.image, source_dir, name, opts.memory) as sandbox:
+            reviews, status, turns, rejections, usage = dialogue(
+                messages, REVIEW_TOOLS,
+                lambda args: check_review(kept, args.get("reviews"), index),
+                "reviews", sandbox, index, client, opts, log)
+    except Exception as error:  # keep the other cases running
+        say("%s failed: %s: %s" % (case["id"], type(error).__name__, error))
+        reviews, status, turns, rejections, usage = {}, "error", 0, 0, {}
+    result = finish_review(judged, kept, reviews, status, turns, rejections,
+                           usage)
+    result["seconds"] = round(time.time() - started, 1)
+    if status != "error":
+        result_path.write_text(json.dumps(result, indent=1) + "\n")
+    tally = collections.Counter(use["review"] for use in result["uses"])
+    say("%s %s:%d review %s in %d turns, %.0f s: %s" % (
+        case["id"], case["free"]["file"], case["free"]["line"], status,
+        turns, result["seconds"],
+        ", ".join("%d %s" % (count, review)
+                  for review, count in sorted(tally.items()))))
     return result
 
 
@@ -394,6 +460,10 @@ def main():
                           help="time after which a case is told to finish")
         mode.add_argument("--max-tokens", type=int, default=16000,
                           help="output limit of one turn")
+        mode.add_argument("--timeout", type=int, default=300,
+                          help="seconds to wait for the next piece of an "
+                          "answer. A busy endpoint queues requests, and a "
+                          "retry goes to the back of the queue")
         mode.add_argument("--image", default="cs6215-uaf")
         mode.add_argument("--memory", default="1g",
                           help="memory limit of one sandbox")
@@ -403,6 +473,9 @@ def main():
         mode.add_argument("--all-tiers", action="store_true",
                           help="judge tier 1 pairs as well, which are "
                           "otherwise reported without the agent")
+        mode.add_argument("--review", action="store_true",
+                          help="do not judge. Let a second agent try to "
+                          "refute the pairs an earlier run kept")
         mode.add_argument("--only", nargs="*",
                           help="run only the cases with these ids")
         mode.add_argument("--reverse", action="store_true",
@@ -414,13 +487,15 @@ def main():
 
     from openai import OpenAI  # imported late so --help needs no package
     client = OpenAI(base_url=os.environ["SOCLAAS_BASE_URL"],
-                    api_key=os.environ["SOCLAAS_API_KEY"], timeout=300,
-                    max_retries=0)
+                    api_key=os.environ["SOCLAAS_API_KEY"],
+                    timeout=opts.timeout, max_retries=0)
 
     if opts.work is None:
         opts.work = HERE.parent / "build" / "agent" / opts.out.name
-    (opts.out / "cases").mkdir(parents=True, exist_ok=True)
-    (opts.work / "transcripts").mkdir(parents=True, exist_ok=True)
+    for folder in ("cases", "reviews"):
+        (opts.out / folder).mkdir(parents=True, exist_ok=True)
+    for folder in ("transcripts", "review_transcripts"):
+        (opts.work / folder).mkdir(parents=True, exist_ok=True)
     jobs, pairs = project_jobs(opts) if opts.mode == "project" \
         else juliet_jobs(opts)
     if pairs is not None:  # Juliet pairs are not stored anywhere else
@@ -432,10 +507,15 @@ def main():
         jobs.reverse()
     say("%d cases, %d pairs, %d at a time" % (
         len(jobs), sum(len(job[0]["uses"]) for job in jobs), opts.jobs))
+    work = review_case if opts.review else run_case
     with concurrent.futures.ThreadPoolExecutor(opts.jobs) as pool:
-        results = list(pool.map(lambda job: run_case(job, client, opts),
-                                jobs))
-    if not opts.only:
+        results = list(pool.map(lambda job: work(job, client, opts), jobs))
+    if opts.review:
+        results = [result for result in results if result]
+        say("%d cases reviewed" % len(results))
+        if not opts.only:
+            say(write_review_summary(opts.out, results))
+    elif not opts.only:
         write_summary(opts, results)
     return 0
 

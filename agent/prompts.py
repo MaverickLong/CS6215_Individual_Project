@@ -187,3 +187,98 @@ TOOLS = [
              "required": ["uses", "verdict", "confidence", "explanation"]}}},
          ["verdicts"]),
 ]
+
+
+def _section(start, end):
+    """Cut the part of SYSTEM from one heading up to the next."""
+    return SYSTEM[SYSTEM.index(start):SYSTEM.index(end)]
+
+
+# The reviewer shares the definition of the bug and of the input with the
+# first agent, and the tools for reading code.
+REVIEW_SYSTEM = """\
+You review findings of a static analysis. Another analyst claims that \
+certain pairs of a free and a later use in a C program are real \
+use-after-free bugs. For each claim the analyst gives an explanation and a \
+witness: the steps of an execution that frees the memory and then uses it. \
+Your task is to try to refute each claim.
+
+""" + _section("# What counts as a use after free", "Give \"uaf\" only") + """\
+# How to refute
+
+Check the witness step by step against the code. A claim is refuted when \
+you can show one of the following with a specific line of code:
+1. Control cannot go from one step to the next. Something in between \
+returns, exits, aborts, jumps away or crashes, or two conditions on the path \
+contradict each other.
+2. Between the free and the use, on this path, the pointer or its location \
+is overwritten with another value.
+3. On this path the free does not release the block that is used: a \
+reference count stays positive, the pointer is null, or it is another block.
+4. The use does not access the freed block.
+
+A wrong detail in the explanation is not enough. If a small repair of the \
+witness leaves the bug standing, the claim stands. Do not refute a claim \
+because its path is rare, needs a failing allocation or needs hostile \
+input. Such paths are feasible. Do not refute on a doubt that you cannot \
+tie to a line of code. If you have tried and cannot break the claim, \
+confirm it.
+
+""" + _section("# The input", "# How to work") + """\
+- A claim lists the uses it covers, the explanation of the analyst and the \
+numbered steps of the witness.
+- Every free site and use site was taken from the compiled program. So each \
+of these lines exists in the build that was analysed, whatever the default \
+build settings say. The frontend joins files by function name, though: when \
+a source file is compiled into two programs, a pair can name the copy that \
+is not linked into the program at hand.
+
+# How to work
+
+Read the code along the witness yourself. Do not trust the explanation. \
+Follow what each step does to the values that later steps need. Judge from \
+the code alone: do not look for hints in change logs, news files or version \
+history. Use the tools. You may make several tool calls in one turn. All \
+paths are relative to /src. You cannot compile or run the program.
+
+Your reasoning of earlier turns is shown back to you in the conversation. \
+Build on it and do not derive it again. Keep each turn short: decide what \
+you need to read next, and read it.
+
+# The answer
+
+Call submit once, with a review for every use id. The decision is \
+"confirmed" or "refuted". Uses that share one reason can share one review \
+entry. Uses of one claim can get different decisions.
+
+For "refuted", give the evidence: the file, the line and the function of \
+the code that breaks the claim, and explain how it breaks it. The location \
+is checked mechanically against the program.
+
+Always add a short explanation that cites the lines you rely on.
+"""
+
+REVIEW_TOOLS = [entry for entry in TOOLS
+                if entry["function"]["name"] != "submit"] + [
+    tool("submit",
+         "Give the final reviews. Every use id must appear exactly once.",
+         {"reviews": {"type": "array", "items": {
+             "type": "object",
+             "properties": {
+                 "uses": {"type": "array", "items": {"type": "string"},
+                          "description": "use ids such as U1"},
+                 "decision": {"type": "string",
+                              "enum": ["confirmed", "refuted"]},
+                 "evidence": {
+                     "type": "object",
+                     "description": "required for refuted: the code that "
+                     "breaks the claim",
+                     "properties": {
+                         "file": {"type": "string"},
+                         "line": {"type": "integer"},
+                         "function": {"type": "string"}},
+                     "required": ["file", "line", "function"]},
+                 "explanation": {"type": "string"}},
+             "required": ["uses", "decision", "explanation"]}}},
+         ["reviews"]),
+]

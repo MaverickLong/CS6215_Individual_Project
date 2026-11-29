@@ -118,6 +118,19 @@ class FactsIndex:
             rows.append("... and %d more" % (len(sites) - MAX_ROWS))
         return "\n".join(rows)
 
+    def check_location(self, name, file, line):
+        """Return why (file, line) is not inside function `name`, or None."""
+        found = self._find(name, file)
+        if not found:
+            return "no function %s in the facts" % name
+        if any(same_file(func.file, file)
+               and func.line - SLACK <= line <= func.end + SLACK
+               for func in found):
+            return None
+        return "%s:%s is not inside %s (%s)" % (
+            file, line, name, ", ".join("%s lines %d to %d" % (
+                func.file, func.line, func.end) for func in found))
+
     def _find(self, name, file):
         """Return the definitions of `name`, preferring the one in `file`."""
         found = self.functions.get(name, [])
