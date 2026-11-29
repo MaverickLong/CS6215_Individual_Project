@@ -10,14 +10,18 @@ import collections
 from facts_index import chain_points
 
 
-def build_cases(bundles, prefix):
-    """Return the cases of the free-site bundles of one program."""
+def build_cases(bundles, prefix, tiers=(2,)):
+    """Return the cases of the free-site bundles of one program.
+
+    Tier 1 pairs are reported without the agent, so by default only tier 2
+    pairs become cases.
+    """
     cases = []
     for bundle in bundles:
         groups = collections.OrderedDict()
         for use in bundle["uses"]:
-            if use["tier"] != 2:
-                continue  # tier 1 pairs are reported without the agent
+            if use["tier"] not in tiers:
+                continue
             caller = use["common_caller"]
             key = (caller["function"], caller["file"])
             groups.setdefault(key, []).append(use)

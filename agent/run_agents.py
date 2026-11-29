@@ -159,6 +159,12 @@ def converse(case, sandbox, index, client, opts, log):
                 args = None
             if not isinstance(args, dict):
                 output = "error: the arguments are not a JSON object"
+            elif reply["finish"] == "length":
+                # The turn hit the output limit, so the call is incomplete.
+                output = ("error: your turn was cut off before this call "
+                          "was complete. Call it again. Think less in this "
+                          "turn, and let uses that share one witness share "
+                          "one verdict entry.")
             elif call["name"] == "submit":
                 verdicts, problems = check_submission(
                     case, args.get("verdicts"), index)
@@ -249,6 +255,10 @@ def run_case(job, client, opts):
     return result
 
 
+def tiers_of(opts):
+    return (1, 2) if opts.all_tiers else (2,)
+
+
 def project_jobs(opts):
     """Cases of a real-world subject, read from the frontend's pairs."""
     bundles = json.loads(opts.pairs.read_text())["free_sites"]
@@ -269,7 +279,7 @@ def project_jobs(opts):
         return path[len(prefix):] if prefix and path.startswith(prefix) \
             else path
     index = FactsIndex(collect_fact_files([str(opts.facts)]), rename)
-    cases = build_cases(bundles, "c")
+    cases = build_cases(bundles, "c", tiers_of(opts))
     for case in cases:
         case["subject"] = opts.name
     return [(case, opts.source.resolve(), index) for case in cases], None
@@ -286,7 +296,7 @@ def juliet_jobs(opts):
         pairs = rename_files(find_pairs(files, options_from(opts)),
                              os.path.basename)
         pairs_of[unit] = bundle(pairs)
-        cases = build_cases(pairs_of[unit], unit + "_c")
+        cases = build_cases(pairs_of[unit], unit + "_c", tiers_of(opts))
         if not cases:
             continue
         stage = stage_root / unit
@@ -390,8 +400,14 @@ def main():
         mode.add_argument("--model",
                           default=os.environ.get("SOCLAAS_MODEL", ""))
         mode.add_argument("--reasoning-effort", default="max")
+        mode.add_argument("--all-tiers", action="store_true",
+                          help="judge tier 1 pairs as well, which are "
+                          "otherwise reported without the agent")
         mode.add_argument("--only", nargs="*",
                           help="run only the cases with these ids")
+        mode.add_argument("--reverse", action="store_true",
+                          help="start with the last case, so that a second "
+                          "process can help a running one from the other end")
         mode.add_argument("--force", action="store_true",
                           help="run cases again that already have a result")
     opts = parser.parse_args()
@@ -412,6 +428,8 @@ def main():
             json.dumps(pairs, indent=1) + "\n")
     if opts.only:
         jobs = [job for job in jobs if job[0]["id"] in opts.only]
+    if opts.reverse:
+        jobs.reverse()
     say("%d cases, %d pairs, %d at a time" % (
         len(jobs), sum(len(job[0]["uses"]) for job in jobs), opts.jobs))
     with concurrent.futures.ThreadPoolExecutor(opts.jobs) as pool:
