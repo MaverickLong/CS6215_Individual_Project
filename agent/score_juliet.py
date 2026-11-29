@@ -50,7 +50,7 @@ def main():
     pairs = json.loads((args.run_dir / "pairs.json").read_text())
 
     counts = collections.Counter()
-    found = set()
+    passed, found = set(), set()  # units found by tier 1, by a judged pair
     for unit, bundles in pairs.items():
         for bundle in bundles:
             for use in bundle["uses"]:
@@ -58,15 +58,19 @@ def main():
                 kind = "real" if real else "false"
                 counts["tier%d_%s" % (use["tier"], kind)] += 1
                 if use["tier"] == 1 and real:
-                    found.add(unit)
+                    passed.add(unit)
     rows = []
+    judged_tier1 = collections.Counter()
     for path in sorted((args.run_dir / "cases").glob("*.json")):
         case = json.loads(path.read_text())
         unit = case["subject"]
         for use in case["uses"]:
             real = is_real(use, flaws.get(unit))
             result = outcome(use)
-            counts["%s_%s" % (result, "real" if real else "false")] += 1
+            kind = "real" if real else "false"
+            counts["%s_%s" % (result, kind)] += 1
+            if use["tier"] == 1:  # only with --all-tiers
+                judged_tier1[kind] += 1
             if real and result in REPORTED:
                 found.add(unit)
             rows.append({
@@ -86,7 +90,13 @@ def main():
 
     judged = sum(counts["%s_%s" % (result, kind)] for result in OUTCOMES
                  for kind in ("real", "false"))
-    not_judged = counts["tier2_real"] + counts["tier2_false"] - judged
+    not_judged = counts["tier1_real"] + counts["tier1_false"] \
+        + counts["tier2_real"] + counts["tier2_false"] - judged
+    # Tier 1 pairs the agent did not judge are reported as they are.
+    passed_real = counts["tier1_real"] - judged_tier1["real"]
+    passed_false = counts["tier1_false"] - judged_tier1["false"]
+    if not judged_tier1:
+        found |= passed
     totals = collections.OrderedDict([
         ("known_uafs", len(flawed)),
         ("tier1_pairs", counts["tier1_real"] + counts["tier1_false"]),
@@ -94,7 +104,8 @@ def main():
         ("tier2_pairs", counts["tier2_real"] + counts["tier2_false"]),
         ("tier2_real_pairs", counts["tier2_real"]),
         ("tier2_false_pairs", counts["tier2_false"]),
-        ("tier2_pairs_not_judged", not_judged),
+        ("pairs_judged", judged),
+        ("pairs_not_judged", not_judged),
         ("agent_kept_real", counts["kept_real"]),
         ("agent_kept_false", counts["kept_false"]),
         ("agent_rejected_real", counts["rejected_real"]),
@@ -103,10 +114,10 @@ def main():
         ("agent_unverified_false", counts["unverified_false"]),
         ("agent_unresolved_real", counts["unresolved_real"]),
         ("agent_unresolved_false", counts["unresolved_false"]),
-        ("final_pairs", counts["tier1_real"] + counts["tier1_false"]
+        ("final_pairs", passed_real + passed_false
          + counts["kept_real"] + counts["kept_false"]
          + counts["unresolved_real"] + counts["unresolved_false"]),
-        ("final_false_pairs", counts["tier1_false"] + counts["kept_false"]
+        ("final_false_pairs", passed_false + counts["kept_false"]
          + counts["unresolved_false"]),
         ("final_uafs_found", len(found & flawed)),
         ("final_uafs_missed", len(flawed - found)),
