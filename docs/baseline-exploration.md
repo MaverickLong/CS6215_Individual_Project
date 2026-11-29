@@ -85,8 +85,9 @@ Warning locations:
 | gzip | `lib/vasnprintf.c:5203` |
 | phptrace | `cmdtool/trace_count.c:207` |
 
-These seven warnings have not been triaged yet. There were no double free
-warnings.
+There were no double free warnings. The seven warnings were later checked
+by reading the code: four are real and three are false. The verdicts are in
+`subjects/reference_points.csv` and discussed in [agent.md](agent.md).
 
 ## Observations
 
@@ -108,8 +109,9 @@ warnings.
    match our sources, so the versions are right.
 6. The redis example looks unreachable. `json_check_encode_depth` frees the
    buffer and then calls `luaL_error`, which ends in `luaD_throw` and does not
-   return. This needs confirming during triage. The paper's bug counts should
-   be read as a reference, not as ground truth.
+   return. The frontend's `noreturn` rule and the agent later came to the same
+   conclusion. The paper's bug counts should be read as a reference, not as
+   ground truth.
 7. The paper lists gzip at 644 KLOC. We count 48 KLOC. The other four subjects
    are within 10 percent of the paper's figures.
 
@@ -137,8 +139,7 @@ test must not be able to read it.
 
 ## Open points
 
-1. Triage the seven baseline warnings.
-2. redis is built with libc malloc, so jemalloc is not analysed.
-3. Cross translation unit analysis is off. Turning it on may change the
+1. redis is built with libc malloc, so jemalloc is not analysed.
+2. Cross translation unit analysis is off. Turning it on may change the
    results for Juliet variants 63 and 64.
-4. The Dockerfile uses image tags, not digests.
+3. The Dockerfile uses image tags, not digests.
