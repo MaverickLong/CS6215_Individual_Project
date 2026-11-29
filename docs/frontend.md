@@ -4,8 +4,8 @@ The pair frontend is the mechanical first half of the neuro-symbolic analyzer.
 It uses no language model. It reads the C sources of a program and proposes
 candidate pairs: a place where memory is freed and a later place where the same
 memory may be used. Each pair comes with a witness: the common caller and the
-call chains down to the free and to the use. An agent filters the tier 2 pairs
-afterwards. It is described in [agent.md](agent.md).
+call chains down to the free and to the use. Two agents filter the tier 2
+pairs afterwards. They are described in [agent.md](agent.md).
 
 Versions and build settings are in [environment.md](environment.md).
 
@@ -14,7 +14,7 @@ Versions and build settings are in [environment.md](environment.md).
 | Term | Meaning |
 |---|---|
 | Step 1 | Strict mechanical pairs with few false ones. They are reported without an agent |
-| Step 2 | Loose mechanical pairs that miss little, followed by the agent that filters them |
+| Step 2 | Loose mechanical pairs that miss little, followed by the agents that filter them |
 | Tier 1 | The pairs that step 1 produces |
 | Tier 2 | The pairs that the mechanical half of step 2 produces |
 | Pruning rules | `noreturn`, `kill`, `temporal` and `redefine`. They drop a pair when the use cannot come after the free. They apply to both tiers |
@@ -196,15 +196,16 @@ only the free sites the agent reports were checked. They are listed in
 |---|---|---|
 | sed | `lib/regexec.c:4282` | Real. The bug the paper shows. Reported in tier 2 with uses at lines 4292, 4294 and 4295 |
 | sed | `lib/regcomp.c:3289` | Real. The only tier 1 pair. `free_charset` is called again at line 3305 when `create_token_tree` fails |
-| sed | `lib/regcomp.c:3713`, `3720` | Real. The same double free, seen on two fields |
+| sed | `lib/regcomp.c:3720` | Real. The same double free, seen on the field `char_classes` |
+| sed | `lib/regcomp.c:3713` | False. On the path that frees twice the field `mbchars` is null, so nothing is freed here |
 | sed | `lib/regcomp.c:1733` | False. The freed set is assigned again in every iteration before its use |
 | sed | `sed/execute.c:780` | False. `ck_mkstemp` assigns the name again before the next use |
 | gzip | `lib/vasnprintf.c:5199` | Real. `dp->conversion` is read at line 5203 after the directive array is freed |
 | gzip | `lib/printf-parse.c:619`, `621`, `627`, `629` | False. The function frees and returns an error, and the caller returns at once on that error |
 
-So 5 of the 11 free sites of sed and gzip hold a real pair and 6 do not. The
-false ones need a branch to be related to an earlier one, or a store on some
-paths only. This is what the agent is for.
+So 4 of the 11 free sites of sed and gzip hold a real pair and 7 do not. The
+false ones need a branch to be related to an earlier one, a store on some
+paths only, or the value of a field. This is what the agents are for.
 
 The witness for the sed bug matches the path in the paper's figure: the loop in
 `re_search_internal` calls `check_matching` at line 862, and five calls further
