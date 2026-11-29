@@ -20,7 +20,8 @@ python3 frontend/run_tests.py "$plugin" "$build/tests" |
 python3 frontend/extract_juliet.py subjects/juliet_stripped \
     subjects/src/juliet/C "$plugin" "$build/facts/juliet"
 python3 frontend/eval_juliet.py "$build/facts/juliet" \
-    subjects/juliet_labels.csv "$results/juliet/units.csv" |
+    subjects/juliet_labels.csv subjects/juliet_flaws.csv \
+    "$results/juliet/units.csv" |
     tee "$results/juliet/summary.txt"
 
 for entry in ed:ed-1.1 sed:sed-4.2 gzip:gzip-1.6 redis:redis-3.2.6 \
@@ -38,5 +39,6 @@ done
 python3 frontend/check_references.py subjects/reference_points.csv \
     "$results" "$results/references.csv" | tee "$results/references.txt"
 python3 frontend/ablation.py "$build/facts" subjects/juliet_labels.csv \
-    subjects/reference_points.csv "$results/ablation.csv" |
+    subjects/juliet_flaws.csv subjects/reference_points.csv \
+    "$results/ablation.csv" |
     tee "$results/ablation.txt"
