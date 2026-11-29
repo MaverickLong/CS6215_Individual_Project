@@ -4,13 +4,15 @@ All numbers of the baseline and of the pair frontend come from the Docker image
 defined in `docker/Dockerfile`.
 Why Docker and not the host is explained in
 [baseline-exploration.md](baseline-exploration.md).
+The agent is driven from the host and gives every agent a container of the
+same image as its sandbox.
 
 ## Versions
 
 | Component | Version |
 |---|---|
 | Host | macOS 27.2.1 on Apple Silicon (arm64) |
-| Docker | 28.5.1 |
+| Docker | 28.5.1, with 40 GB of memory and 18 CPUs for its virtual machine |
 | Container platform | linux/arm64 |
 | Base image | `ubuntu:24.04` (Ubuntu 24.04.5 LTS) |
 | C library | glibc 2.39 (package 2.39-0ubuntu8.12) |
@@ -22,6 +24,8 @@ Why Docker and not the host is explained in
 | GNU Make | 4.3 |
 | Autoconf, Automake | 2.71, 1.16.5 |
 | PHP headers | 5.6.40, copied from `php:5.6-cli` |
+| Host Python for the agent | 3.12.16, started through uv 0.12.6 |
+| Model client | `openai` Python package 3.60.0 |
 
 Image digests at the time of the run:
 
@@ -102,9 +106,18 @@ of every subject.
 | phptrace | `-fcommon` | The command line tool does not link without it |
 | all | Give every file in the build copy the same timestamp | Git does not keep timestamps. Otherwise make tries to regenerate autotools files |
 
-## Model endpoint
+## Agent settings
 
-The neuro-symbolic analyzer will use SoCLaaS through its OpenAI-compatible API.
-The configured model id is `x-test-2` (DeepSeek V4.1 Flash 1017) with reasoning
-effort `max`. A tool-calling round trip was checked with the `openai` Python
-client. The baseline does not use the endpoint.
+1. The agent uses SoCLaaS through its OpenAI-compatible API. The model id is
+   `x-test-2` (DeepSeek V4.1 Flash 1017) with reasoning effort `max`. No
+   temperature or seed is set.
+2. Answers are streamed. One turn may produce at most 16000 tokens.
+3. The endpoint is read from the variables `SOCLAAS_BASE_URL`,
+   `SOCLAAS_API_KEY` and `SOCLAAS_MODEL`.
+4. Each agent has a sandbox container with no network, a read-only file
+   system, 1 GB of memory and one CPU. An idle sandbox uses about 1 MB.
+5. 12 agents run at the same time. The endpoint, not the host, is the limit:
+   with more than about 12 open requests each one gets slower.
+6. The other limits are listed in [agent.md](agent.md).
+
+The baseline and the pair frontend do not use the endpoint.
