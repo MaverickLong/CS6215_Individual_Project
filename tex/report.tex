@@ -1,0 +1,1141 @@
+\documentclass[sigconf]{acmart}
+
+% A course report, not a publication: no copyright block, no ACM reference
+% format, plain page numbers.
+\settopmatter{printacmref=false, printccs=false, printfolios=true}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\acmConference[CS6215 Project]{CS6215 Advanced Topics in Program
+  Analysis}{Fall 2026}{National University of Singapore}
+\acmDOI{}
+\acmISBN{}
+
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, fit}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  columns=fullflexible,
+  keepspaces=true,
+  numbers=none,
+  xleftmargin=0pt,
+  aboveskip=2pt,
+  belowskip=0pt,
+  language=C,
+  commentstyle=\upshape,
+  showstringspaces=false
+}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\emergencystretch=1.5em
+\newcommand{\tool}{\textsc{PairAsk}}
+% TODO before submission: fill in the NUS student identifier.
+\newcommand{\studentid}{AXXXXXXXX}
+\newcommand{\repourl}{https://github.com/MaverickLong/CS6215_Individual_Project}
+
+\begin{document}
+
+\title{Pair First, Then Ask: A Neuro-Symbolic Static Analyzer for
+  Use-After-Free Bugs in C}
+
+\author{Maverick Long}
+\authornote{Student ID: \studentid. Individual course project of CS6215,
+  Fall 2026. Artifact: \url{\repourl}}
+\affiliation{%
+  \institution{National University of Singapore}
+  \city{Singapore}
+  \country{Singapore}}
+
+\begin{abstract}
+A use-after-free (UAF) bug is hard to find statically because the free and
+the later use are often several calls apart and joined only through a struct
+field. This project compares a symbolic baseline, the Clang Static Analyzer,
+with a self-designed neuro-symbolic analyzer, \tool{}, on subjects of the CRED
+paper: the 138 C test cases of Juliet CWE-416 and five real-world programs.
+\tool{} uses the UAF pair as the interface between its two sides. A mechanical
+frontend reads LLVM IR and proposes pairs of a free and a use in two tiers:
+strict pairs that are reported as they are, and loose pairs that need
+judgment. A first language-model agent judges every loose pair in a sandbox
+and must support a positive verdict with a witness path, which is checked
+against the call graph and the control flow graphs. A second agent tries to
+refute what the first one kept. On Juliet, \tool{} finds 138 of 138 bugs with
+no false pair, and the baseline finds 36. On the real programs it reports 59
+pairs at 17 free sites that go back to five root causes, among them the sed
+bug shown in the CRED paper. The baseline reports seven warnings there, four
+of them real. On sed the two tools find different bugs. The report measures
+what each part contributes, shows where the first agent is noisy, and lists
+what the analyzer misses.
+\end{abstract}
+
+\keywords{use-after-free, static analysis, neuro-symbolic analysis, LLM
+  agents}
+
+\maketitle
+
+\section{Introduction}
+
+A use-after-free bug dereferences a pointer after the memory behind it has
+been released. Such bugs corrupt data silently, crash programs and are a
+common starting point of exploits. Dynamic tools such as
+AddressSanitizer~\cite{asan} find them precisely, but only on the paths a
+test happens to run. Static detection covers all paths in principle, yet it
+has to answer two hard questions at once: do the freed and the used pointer
+refer to the same object, and can the use execute after the free?
+
+CRED~\cite{cred} states the problem in a form that this project builds on. It
+looks at a \emph{pair} of a free site and a use site and asks for a
+spatio-temporal correlation: one feasible path on which the two pointers
+alias and the free comes first. CRED answers with a demand-driven pointer
+analysis in three stages of rising cost. It finds 85 bugs in ten programs,
+but it has no public release, so it cannot serve as the baseline. The baseline
+of this project is the Clang Static Analyzer~\cite{csa}, one of the four tools
+CRED was compared against and a widely used symbolic analyzer.
+
+A language model can read code the way a reviewer does. It can see that an
+error code is dropped, or that a function never returns. It is also
+expensive, slow and able to state a wrong path with confidence. The design
+question of this project is therefore where the model should sit. The answer
+explored here keeps the pair as the unit of work:
+
+\begin{enumerate}
+  \item A mechanical frontend enumerates candidate pairs from LLVM
+        IR~\cite{llvm}. It is cheap and deliberately over-approximate.
+  \item A first agent judges the candidates that the frontend cannot settle.
+        A positive verdict needs a witness path, and the witness is checked
+        mechanically against facts taken from the compiler.
+  \item A second agent, the reviewer, tries to refute every pair the first
+        agent kept.
+\end{enumerate}
+
+The analyzer is called \tool{} in this report. The comparison gives three
+main findings. First, on the 138 Juliet cases \tool{} finds every bug with no
+false pair, while the baseline finds 36, the same number CRED reports for
+Clang. Second, on five real programs the two tools are complementary. \tool{}
+reports the sed bug that the CRED paper shows, a second sed bug, the gzip bug
+and two redis bugs. The baseline finds the gzip bug and two other sed bugs
+that \tool{} misses. Third, neither neural part is enough alone. The first
+agent removes 1832 of 1987 loose pairs but over-reports on redis, and the
+reviewer removes all 76 pairs that a source-level triage labels false without
+losing a pair labelled real.
+
+The contributions are the two-tier pair frontend with switchable pruning
+rules, the agent protocol with a mechanically checked witness, the refuting
+reviewer, an evaluation with ablations and triaged labels that also reports
+the failures, and a public artifact that reproduces every number.
+
+\section{Preliminaries}
+\label{sec:prelim}
+
+\subsection{Problem}
+
+Let $\mathit{free}(p)$ at line $l_f$ and $\mathit{use}(q)$ at line $l_u$ be
+two statements of a C program, where a use is a load or a store through $q$,
+or a call that dereferences or frees $q$. Following CRED~\cite{cred}, the
+pair $(l_f, l_u)$ is a UAF bug when a feasible execution reaches $l_f$ and
+later $l_u$, and on that execution $p$ at $l_f$ and $q$ at $l_u$ point to the
+same object. The two conditions must hold on the same path. A pair whose use
+is another free is a double free and counts as a bug too.
+
+An analyzer for this problem reports pairs. Three units are used in this
+report. A \emph{pair} is one free site with one use site. A \emph{free site}
+groups all pairs with the same free. A \emph{root cause} groups the free
+sites that one fix would repair. One root cause often shows up as many pairs,
+because every line that dereferences the dangling pointer is its own use.
+
+\subsection{The Reference Method: CRED}
+
+CRED~\cite{cred} starts from a fast, imprecise Andersen-style pre-analysis
+that yields candidate pairs, and then filters them in two stages built on a
+demand-driven pointer analysis in SVF~\cite{svf, supa}. The first stage is
+calling-context reduction. A full calling context from \code{main} is
+replaced by the short context that starts at a \emph{common caller}, a
+function from which the allocation, the free and the use are all reached.
+The prefix above the common caller cannot separate the two sites, so it is
+dropped, which keeps the precision of full context sensitivity at a small
+cost. The second stage adds path guards to the contexts and discards pairs
+whose guards an SMT solver~\cite{z3} finds contradictory. On ten programs the
+pre-analysis gives 41,843 candidate pairs, the first stage leaves 5,685, and
+the second leaves 132 warnings, of which the authors judge 85 to be bugs.
+
+This project takes two ideas from CRED: the pair as the unit of analysis,
+and the common caller as the place where a pair is decided. It does not
+reuse CRED's pointer analysis, and no implementation of CRED was available.
+
+\subsection{The Baseline: Clang Static Analyzer}
+
+The Clang Static Analyzer~\cite{csa} executes each function symbolically.
+It explores the paths of a translation unit one by one and keeps, for every
+path, a store that maps memory regions to symbolic values together with the
+constraints collected at branches~\cite{csamemory}. Checkers observe this
+exploration. The \code{unix.Malloc} checker gives every heap symbol a state:
+allocated, released or escaped. A \code{free} moves the symbol to released.
+A later dereference, or a second \code{free}, of a released symbol on the
+same path produces a warning with the full path.
+
+The method is path-sensitive, so a warning comes with consistent branch
+decisions. This is why its warnings are rarely false on simple code. The
+price is a set of budgets. Callees are analysed by inlining, only inside one
+translation unit and only up to a size and depth limit. A loop is unrolled
+at most four times, after which the path is abandoned. When a pointer is
+passed to code the analyzer cannot see, the symbol escapes and is no longer
+tracked. So the analyzer misses a bug whose free and use lie in different
+files, behind a long loop, or behind a pointer that is reloaded from a
+struct field after an opaque call.
+
+In this project the analyzer is run through \code{scan-build} of clang
+18.1.3 with the default checkers, one translation unit at a time. Two
+messages count as UAF warnings: ``Use of memory after it is freed'' and
+``Attempt to free released memory''.
+
+\subsection{Language-Model Agents}
+
+An agent is a language model in a loop~\cite{react}. In each turn the model
+either calls a tool, such as reading a file, and gets the output back, or it
+gives its final answer. The model used here is not deterministic, so two
+runs on the same input can differ. Section~\ref{sec:stability} measures this.
+
+\section{Evaluation Setting}
+\label{sec:setting}
+
+\paragraph{Subjects}
+Table~\ref{tab:subjects} lists the subjects. All come from the CRED paper,
+so results can be set beside published numbers. Juliet~\cite{juliet,
+juliet13} gives ground truth: each of the 138 C test cases of CWE-416 holds
+one known bug in a flawed function and none in its fixed variants. The five
+programs are half of CRED's ten. They were chosen to cover every outcome in
+that paper: many bugs with a published example (sed, redis), a single bug
+(gzip, phptrace) and only false alarms (ed). The line numbers of the two
+examples printed in the paper match the sources used here, which confirms
+the versions. The other five programs were left out for time. Two of them,
+ghostscript and zfs, are far larger or need a kernel build.
+
+\begin{table}[t]
+  \caption{Evaluation subjects. Sizes are counted lines of \code{.c} and
+    \code{.h} files.}
+  \label{tab:subjects}
+  \small
+  \begin{tabular}{llrl}
+    \toprule
+    Subject & Version & Size & In the CRED paper \\
+    \midrule
+    Juliet CWE-416 (C) & 1.3 & 138 cases & 138 known bugs \\
+    ed & 1.1 & 3 KLOC & 2 warnings, 0 bugs \\
+    sed & 4.2 & 35 KLOC & 29 warnings, 26 bugs \\
+    gzip & 1.6 & 48 KLOC & 1 warning, 1 bug \\
+    redis & 3.2.6 & 130 KLOC & 20 warnings, 16 bugs \\
+    phptrace & 0.3.0 & 6 KLOC & 1 warning, 1 bug \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Label-free Juliet units}
+Juliet reveals its answers in the source. Function names contain \code{bad}
+or \code{good}, comments say FLAW or FIX, and fixed code prints a telling
+string. A language model could answer from these hints. Each test case is
+therefore split into two units, one with only the flawed code and one with
+only the fixed code. Comments and the test driver are removed, and every
+identifier, string and file name that carries a label is replaced. The 276
+units get shuffled opaque names. The baseline gives the same verdicts on the
+stripped units as on the originals.
+
+\paragraph{Ground truth}
+Juliet marks the flawed free and the flawed use of each bug with comments.
+Their positions in the stripped files are kept in a file the analyzer cannot
+read. A pair is \emph{real} when it connects these two lines, and
+\emph{false} otherwise. A bug with no real pair is \emph{missed}. The real
+programs have no ground truth. Their labels come from a source-level triage:
+every free site of sed and gzip, every redis free site that an agent kept,
+and every baseline warning was read against the source and labelled real or
+false. Nothing was executed. Section~\ref{sec:threats} discusses how far
+these labels can be trusted.
+
+\paragraph{Setup}
+The baseline and the frontend run in one Docker image: Ubuntu 24.04 with
+clang and LLVM 18.1.3, on an Apple Silicon host. Each subject is built with
+its own build system in a scratch copy, and both tools see the same build
+configuration. The agents run on the host and use DeepSeek V4.1 Flash,
+served by the school's SoCLaaS endpoint under the model name
+\code{x-test-2}, with reasoning effort \code{max} and default sampling.
+Twelve agents run at the same time by default.
+
+\paragraph{Budget and scope}
+SoCLaaS has no token quota, so the limit was time. The endpoint slows down
+beyond about twelve open requests and was unreachable twice. One complete
+run of all agent experiments used 45.7 million input tokens and 4.8 million
+output tokens and took about three hours of wall time with up to 19 agents
+at once. For this reason every agent
+experiment was run once, on five programs. Run-to-run variation is measured
+only where the subjects repeat a case by themselves.
+
+\paragraph{Questions}
+RQ1: How do the baseline and \tool{} compare on Juliet, where truth is
+known? RQ2: How do they compare on real programs, and against what CRED
+reports? RQ3: What does each part of \tool{} contribute? RQ4: What does the
+neural side cost, and how stable is it?
+
+\section{Approach}
+\label{sec:approach}
+
+\begin{figure*}[t]
+  \centering
+  \begin{tikzpicture}[
+      font=\small,
+      box/.style={draw, rounded corners=2pt, align=center, inner sep=4pt,
+        minimum height=9mm},
+      sym/.style={box, fill=black!6},
+      neu/.style={box, fill=black!18},
+      data/.style={align=center, inner sep=2pt},
+      arr/.style={-{Stealth[length=2mm]}, semithick},
+      chk/.style={{Stealth[length=1.6mm]}-{Stealth[length=1.6mm]}, dashed},
+      node distance=6mm and 7mm]
+    \node[data] (src) {C sources\\and build};
+    \node[sym, right=of src] (ext) {Fact extractor\\(LLVM pass)};
+    \node[sym, right=of ext] (pairs) {Pair analysis:\\summaries, tiers,\\
+      pruning rules};
+    \node[neu, right=14mm of pairs] (judge) {First agent\\judges each
+      pair};
+    \node[neu, right=14mm of judge] (rev) {Reviewer\\tries to refute};
+    \node[data, right=10mm of rev] (out) {Reported\\pairs};
+    \node[sym, below=8mm of judge] (wit) {Witness check};
+    \node[sym, below=8mm of rev] (evi) {Evidence check};
+    \node[data, below=8mm of pairs] (facts) {Facts: call graph,\\control
+      flow graphs};
+    \draw[arr] (src) -- (ext);
+    \draw[arr] (ext) -- (pairs);
+    \draw[arr] (pairs) -- node[above, font=\scriptsize] {tier 2} (judge);
+    \draw[arr] (judge) -- node[above, font=\scriptsize] {kept} (rev);
+    \draw[arr] (rev) -- node[above, font=\scriptsize] {not} node[below,
+      font=\scriptsize] {refuted} (out);
+    \draw[arr] (pairs.north) -- ++(0, 5mm) -| node[pos=0.25, above,
+      font=\scriptsize] {tier 1: reported without an agent} (out.north);
+    \draw[chk] (judge) -- (wit);
+    \draw[chk] (rev) -- (evi);
+    \draw[arr] (ext.south) |- (facts.west);
+    \draw[arr] (facts) -- (wit);
+    \draw[arr] (wit) -- (evi);
+    \node[draw, dotted, inner sep=3pt, fit=(ext) (pairs) (facts),
+      label={[font=\scriptsize]below:Step 1 and the mechanical half of
+      step 2}] {};
+    \node[draw, dotted, inner sep=3pt, fit=(judge) (rev) (wit) (evi),
+      label={[font=\scriptsize]below:The agent half of step 2, one sandbox
+      per agent}] {};
+  \end{tikzpicture}
+  \caption{The workflow of \tool{}. Light boxes are symbolic, dark boxes are
+    neural. Dashed arrows are mechanical checks that an agent's answer must
+    pass.}
+  \Description{A pipeline from C sources through a fact extractor and a
+    pair analysis to a first agent and a reviewer. Tier 1 pairs bypass the
+    agents. A witness check and an evidence check use the extracted facts.}
+  \label{fig:overview}
+\end{figure*}
+
+\subsection{Overview and Design Rationale}
+
+The workflow, shown in Figure~\ref{fig:overview}, has two steps. Step 1 is a
+strict mechanical search that should report few false pairs and may miss
+bugs. Step 2 is a loose mechanical search that should miss little, followed
+by agents that filter its output. The pairs of step 1 are called
+\emph{tier 1} and those of the mechanical half of step 2 \emph{tier 2}. A
+pair has exactly one tier. The final report is tier 1, plus the tier 2 pairs
+that the first agent keeps and the reviewer does not refute.
+
+Four decisions shape the design.
+
+\emph{The pair is the interface.} The frontend never decides whether a tier
+2 pair is a bug, and an agent never has to find a pair in 130 KLOC. Each side
+does what it is good at: the frontend enumerates, the agent judges one small
+question with the code in front of it.
+
+\emph{Two mechanical searches with opposite errors.} A single search has to
+pick one point between precision and recall. Two searches allow the obvious
+cases to bypass the model, and the model's budget to go to the rest.
+
+\emph{The model proposes, a check disposes.} An agent's positive verdict is
+only accepted with a witness that names functions, lines and calls. A program
+checks the witness against facts from the compiler. A hallucinated call or
+an impossible order of two lines is rejected mechanically.
+
+\emph{A second opinion that argues the other side.} The reviewer does not
+repeat the first agent's task. It gets the claim and tries to break it.
+
+The first two decisions were fixed before any code was written. The witness
+check grew during the project, and the reviewer was added after the first
+real-world results. Section~\ref{sec:iterations} tells that history.
+
+\subsection{Fact Extraction}
+
+Every C file is compiled a second time by a wrapper around the project's own
+compiler command, without optimisation and with debug information, and put
+into SSA form by \code{mem2reg}. An LLVM pass written for this project dumps
+facts for each file as JSON: the block graph of every function, its calls,
+loads, stores and returns in order with source lines, and how every pointer
+value is derived, for example as a parameter, a global, the address of a
+struct field, a loaded value or a phi node.
+
+The analysis joins the files of a program by symbol name. No linking is
+needed, so a source tree that builds several programs, such as redis with
+its server, client and benchmark, is analysed in one go. This choice has a
+cost that shows up in the evaluation: when a file is compiled into two
+programs, the frontend cannot tell which copy a call reaches.
+
+\subsection{Summaries and Pairing}
+
+A pointer is described by an \emph{access path}: a root, which is a
+parameter, a global or a local, and up to four steps, each a field of a named
+struct, an array element or a load. The path \code{arg0->ctx\#9*} reads
+as: the pointer stored in field 9 of the struct \code{ctx} that the first
+parameter points to.
+
+The analysis runs four passes over the joined facts.
+
+\begin{enumerate}
+  \item It finds the functions that never return, starting from library
+        functions such as \code{exit} and propagating over the call graph.
+  \item For every function it computes the locations that the function
+        overwrites on every returning path.
+  \item For every function it computes a summary by a fixed point over the
+        call graph: the access paths it frees, on all returning paths or on
+        some; the access paths it dereferences; and whether it returns a
+        pointer it has freed.
+  \item In every function it pairs each free with the uses it can reach.
+        Frees and uses that happen inside callees enter through the
+        summaries, translated to the caller's own values.
+\end{enumerate}
+
+So the free and the use of a pair may lie several calls below the function
+in which they are paired. That function plays the role of CRED's common
+caller, and the two call chains from it to the free and to the use are
+stored with the pair as the frontend's own witness. The summaries are
+context-insensitive below the common caller. The dereferences made by
+library functions come from a small table, and the helpers of a test suite,
+such as Juliet's \code{printLine}, are learned from their code like any
+other function.
+
+Figure~\ref{fig:sed} shows how this plays out on real code. The summary of
+\code{match\_ctx\_add\_entry} says that it may free the pointer in field 9 of
+its first parameter, and that it dereferences the same path. Five summaries
+further up, \code{check\_matching} says the same about its own parameter.
+In \code{re\_search\_internal} the call to \code{check\_matching} sits in a
+loop, so the free of one call reaches the uses of the next, and the pair is
+made there.
+
+\paragraph{Tier 1} A tier 1 pair needs both of the following. The free is
+unconditional: a call to \code{free}, or to a wrapper that frees its argument
+on every returning path, possibly after a null check. And the use is on the
+same SSA value, followed through phi and select nodes along the edges that
+the free can reach, or on the result of a call that returns a freed pointer.
+
+\paragraph{Tier 2} Every other pair is tier 2. The free may be conditional
+inside a wrapper, such as a reference count that reaches zero. The use may
+be a call to a function with no body. Most importantly, the use may reload
+the pointer from the \emph{location} it was freed through, which is how real
+code looks: \code{free(ctx->buf)} here and \code{ctx->buf[i]} three calls
+away share an access path, not an SSA value. Tier 2 also covers a pointer
+stored in a location before the free and loaded from it afterwards, and a
+cursor derived from a freed array.
+
+\paragraph{Pruning rules} Four rules drop a pair when the use cannot follow
+the free. They apply to both tiers, and each is a switch so that its effect
+can be measured. \code{temporal}: the use must be reachable from the free in
+the control flow graph of the common caller. \code{kill}: a store to the
+location ends a tier 2 pair, and so does a callee that overwrites it on every
+returning path, or a \code{memset} over the enclosing object.
+\code{redefine}: when the definition of a value runs again, as in the next
+loop iteration, the value is a new pointer. \code{noreturn}: a call that
+never returns ends the path. Four more switches widen the search: indirect
+calls resolved by signature, array elements merged, \code{realloc} as a
+free, and frees through a cursor. They are off by default because each adds
+many pairs, as Section~\ref{sec:rq3} shows.
+
+\subsection{The First Agent}
+\label{sec:agent}
+
+\paragraph{Cases} A case is one free site, one common caller, and all tier 2
+uses paired with that free under that caller. The uses share the code around
+the free, so one agent judges them together. Agents share nothing with each
+other.
+
+\paragraph{Sandbox} Each agent gets its own Docker container, removed when
+it ends. The sources are mounted read-only, there is no network, and the only
+writable directory cannot hold executables. The agent can read and search
+the code but cannot build or run the program, so the analysis stays static.
+
+\paragraph{Tools} The agent can read numbered lines of a file, search with a
+regular expression, and run shell commands for anything else. Two further
+tools are answered from the frontend's facts and not from text: where a
+function is defined, and which call sites call it. These let the neural side
+lean on the symbolic side during its work.
+
+\paragraph{Instructions} The agent is told what the frontend knows about
+each pair: the two sites, the kind of use, the rule that matched, the access
+path, both call chains, and whether the order was checked. It is given the
+definition of Section~\ref{sec:prelim}, with three clarifications that
+matter in practice: error paths are feasible and an allocation may fail;
+code after a call that never returns is not reached; a rare path is still a
+bug, and suspicion is not a bug. It is told to judge from the code alone.
+
+\paragraph{Harness} The loop around the model was written for this project.
+A case may take 40 turns and about 25 minutes. Answers are streamed. The
+endpoint does not keep the model's reasoning between turns, so the harness
+hands it back as text. All transcripts are stored.
+
+\paragraph{Verdict and witness} For each use the agent answers \code{uaf} or
+\code{not\_uaf}. A rejection carries one of six reasons, such as
+\code{reassigned} or \code{no\_path}. A \code{uaf} verdict must carry a
+witness: the ordered steps of an execution, each with a file, a line, the
+function containing it and a kind. The submission tool checks the witness
+against the facts:
+
+\begin{enumerate}
+  \item every step lies inside the function it names;
+  \item every call step is a call that exists at that line, to the named
+        callee;
+  \item one step is the free of the pair, and a later step is the use;
+  \item two steps in the same call of a function are in an order that its
+        control flow graph allows, unless a call step re-enters the function
+        in between.
+\end{enumerate}
+
+Figure~\ref{fig:case} shows a complete case from Juliet. In a trial run the
+agent first cited the call to \code{printWLine} at line 7, and the check
+answered ``no call at part\_b.c:7''. A failed submission is handed back with
+the list of problems, up to three times. A pair is \emph{kept} only if its verdict is \code{uaf} and the
+witness holds. A \code{uaf} whose witness never held is dropped. A pair with
+no verdict, for example after a timeout, stays in the report, because
+silence is not evidence.
+
+The check covers structure, not data. It cannot tell whether the branch
+conditions along a witness can hold together. That would need a constraint
+solver, as in CRED's second stage. This gap is what the reviewer addresses.
+
+\begin{figure}[t]
+\begin{lstlisting}[language={}]
+Free site: part_a.c:17 in func_2
+Common caller: func_2 in part_a.c
+Order: the frontend found a control flow path from the
+  free to each use. It did not check that it is feasible.
+U1: io.c:23 in printWLine, kind callee, rule location,
+    pointer local1*
+    free path: func_2 (part_a.c:17)
+    use path:  func_2 (part_a.c:18) -> func_1 (part_b.c:9)
+               -> printWLine (io.c:23)
+
+Witness submitted for U1 with the verdict uaf:
+1 other     part_a.c:12 func_2      data = malloc(...)
+2 free      part_a.c:17 func_2      free(data)
+3 call      part_a.c:18 func_2      func_1(&data)
+4 other     part_b.c:7  func_1      data = *dataPtr
+5 call      part_b.c:9  func_1      printWLine(data)
+6 condition io.c:21     printWLine  line != NULL holds
+7 use       io.c:23     printWLine  wprintf reads the block
+\end{lstlisting}
+\caption{A tier 2 case of a label-free Juliet unit as the first agent
+  receives it, shortened, and the witness it submits. The check accepts
+  it: steps 3 and 5 are calls in the facts, and line 18 follows line 17.}
+\label{fig:case}
+\Description{The text of one agent case and a seven step witness.}
+\end{figure}
+
+\subsection{The Reviewer}
+\label{sec:reviewer}
+
+For every case in which the first agent kept a pair, a new agent starts in a
+fresh sandbox with the same tools. It sees the kept pairs with the first
+agent's explanation and numbered witness, and nothing else of that
+conversation. Its task is to refute. A claim is refuted when the reviewer
+can point to a line of code that shows one of four things: control cannot
+pass from one witness step to the next; the pointer or its location is
+overwritten in between; the free does not release the block that is used; or
+the use does not touch the freed block. A rare path, a failing allocation or
+hostile input is no ground for refutation, and neither is a doubt without a
+line. If the reviewer cannot break a claim, it confirms it.
+
+A refutation must name its evidence as a file, a line and a function, and
+the tool checks that the line lies in that function. The reasoning itself is
+not checked. A refuted pair is not reported. The reviewer cannot bring back
+a pair that the first agent rejected.
+
+\subsection{Implementation}
+
+The fact extractor is 380 lines of C++ against the LLVM 18 pass interface.
+The pair analysis is 1,600 lines of Python with no dependency. The agents,
+their checks and the scoring scripts are 2,100 lines of Python and use the
+OpenAI-compatible chat API with tool calls. The frontend has 22 small C
+tests, one per rule and switch, and the mechanical checks have 16 tests.
+The artifact is public at \url{\repourl}. It holds the sources of all
+subjects, the scripts, the instructions of both agents in
+\code{agent/prompts.py}, every verdict with its witness, the transcripts of
+all agent conversations, and the triage labels. Its README gives the three
+commands that reproduce the baseline, the frontend and the agent results.
+
+\subsection{Design Iterations}
+\label{sec:iterations}
+
+The design changed several times, each time because a measurement failed.
+
+\emph{From field names to access paths.} The first plan for tier 2 matched
+any free of a struct field with any use of the same field anywhere in the
+program. This pairs every destructor with every method. The implemented rule
+requires the same access path under a common caller, which is why the
+counts stay in the thousands.
+
+\emph{Stronger kills.} The first \code{kill} rule only saw a direct store.
+phptrace then had 66 false pairs from a loop that builds and destroys a
+record. Kills through callees that always overwrite a field, and through
+\code{memset}, removed all of them.
+
+\emph{Wrappers as free sites.} redis frees all memory through one wrapper.
+At first every redis pair had its free inside that wrapper, so all free
+sites collapsed into one line. A wrapper that always frees its argument is
+now reported at the call.
+
+\emph{Scoring pairs, not units.} The first Juliet score counted a unit as
+found when it had any pair. This hid a false tier 1 pair: a call that
+returns a freed pointer paired with itself in a loop. Labels for single
+pairs exposed it, and the frontend was fixed.
+
+\emph{Keeping the model's reasoning.} The endpoint does not keep the model's
+reasoning between turns. The first agents re-derived their whole analysis in
+every turn and needed over fifteen minutes for a small sed case. Handing the
+reasoning back as text cut this to about five minutes. The first harness
+also sent one long request per turn, and on real code some requests never
+came back. Streaming the answers made the runs observable. Later two
+outages of the endpoint made every review of sed and redis fail, and a
+patient retry was added.
+
+\emph{An order rule for the witness.} In an early run on Juliet pairs
+without pruning, an agent kept two false pairs by claiming that two lines
+before the free ran after it. The instructions had wrongly told it that the
+order was already checked. The instructions were corrected, and rule 4 was
+added to the witness check. It rejects exactly those two witnesses and no
+other from that run.
+
+\emph{The reviewer.} The first complete run on redis showed that the first
+agent kept many uses that the program cannot reach
+(Section~\ref{sec:rq3}). The reviewer was added in response. Its
+instructions were written after those results were known and adjusted once
+after a trial on six cases, a point taken up in Section~\ref{sec:threats}.
+
+\section{Evaluation}
+\label{sec:evaluation}
+
+\subsection{RQ1: Juliet}
+
+\begin{table}[t]
+  \caption{Juliet CWE-416, 138 known bugs. Rows marked with an asterisk are
+    quoted from the CRED paper~\cite{cred} and were not rerun.}
+  \label{tab:juliet}
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    Tool & Found & Missed & False \\
+    \midrule
+    CBMC~\cite{cbmc}* & 138 & 0 & 0 \\
+    Coccinelle~\cite{coccinelle}* & 126 & 12 & 0 \\
+    Supa~\cite{supa}* & 138 & 0 & 0 \\
+    CRED* & 138 & 0 & 0 \\
+    Clang* & 36 & 102 & 0 \\
+    \midrule
+    Baseline: Clang Static Analyzer 18.1.3 & 36 & 102 & 0 \\
+    \tool{}, tier 1 only (no model) & 126 & 12 & 0 \\
+    \tool{}, complete & 138 & 0 & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:juliet} gives the result. The baseline finds 36 of the 138
+bugs, exactly the number that CRED reports for the Clang of 2018. The 36
+are the \code{char} and \code{wchar\_t}
+families in flow variants 01 to 18. Of the 102 misses, 98 are cases in which
+a loop runs before the \code{free}: the analyzer abandons a path after four
+iterations and never reaches the free. Raising the loop bound to 200 makes
+it find the bug in a sample case from three families. The other 4 misses are
+variants 63 and 64, where the free and the use are in different files and
+each file is analysed alone. No fixed unit gets a warning.
+
+\tool{} finds all 138 with no false pair. Tier 1 alone finds 126 without any
+model call. The remaining 12 are variants 63 and 64 of the six families,
+where the callee reaches the freed pointer through the address of a local.
+These are tier 2 pairs. The first agent keeps all 12 and the reviewer
+confirms all 12.
+
+This result must be read with care. With pruning on, the frontend leaves no
+false pair on Juliet, so the agents can only keep or lose the 12 real ones.
+Juliet shows that the frontend covers the patterns of the suite and that
+the agents do not damage a clean input. Whether the agents can remove false
+pairs is measured in Section~\ref{sec:rq3}.
+
+\subsection{RQ2: Real Programs}
+
+\begin{table*}[t]
+  \caption{Real programs with the default switches. T1 and T2 are tier 1
+    and tier 2. Baseline warnings and reported free sites are labelled by a
+    source-level triage. CRED columns are quoted from its paper; its units
+    are pairs after its own filtering.}
+  \label{tab:real}
+  \small
+  \begin{tabular}{l rr rrr rr rrr rr}
+    \toprule
+    & \multicolumn{2}{c}{Baseline} & \multicolumn{3}{c}{Frontend}
+    & \multicolumn{2}{c}{Agents} & \multicolumn{3}{c}{\tool{} report}
+    & \multicolumn{2}{c}{CRED} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-6} \cmidrule(lr){7-8}
+    \cmidrule(lr){9-11} \cmidrule(lr){12-13}
+    Subject & Warnings & Real & T1 pairs & T2 pairs & T2 sites
+    & Kept & Refuted & Pairs & Free sites & Root causes & Warnings & Bugs \\
+    \midrule
+    ed & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 2 & 0 \\
+    sed & 5 & 3 & 1 & 49 & 5 & 41 & 1 & 41 & 3 & 2 & 29 & 26 \\
+    gzip & 1 & 1 & 0 & 223 & 5 & 1 & 0 & 1 & 1 & 1 & 1 & 1 \\
+    redis & 0 & 0 & 0 & 1715 & 67 & 113 & 96 & 17 & 13 & 2 & 20 & 16 \\
+    phptrace & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 1 \\
+    \midrule
+    Total & 7 & 4 & 1 & 1987 & 77 & 155 & 97 & 59 & 17 & 5 & 53 & 44 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+Table~\ref{tab:real} summarises the five programs. The frontend proposes one
+tier 1 pair and 1987 tier 2 pairs at 77 free sites. The first agent keeps
+155, the reviewer refutes 97 of those, and 59 pairs at 17 free sites are
+reported. By the triage they go back to five root causes. The baseline
+reports seven warnings. Four are real and go back to three root causes.
+
+\subsubsection{Bugs \tool{} reports}
+
+\begin{figure}[t]
+\begin{lstlisting}
+// lib/regexec.c of sed 4.2, shortened
+static reg_errcode_t match_ctx_add_entry (...) {
+  if (mctx->nbkref_ents >= mctx->abkref_ents) {
+    new_entry = re_realloc (mctx->bkref_ents, ...);  // 4278
+    if (new_entry == NULL) {
+      re_free (mctx->bkref_ents);                    // 4282 free
+      return REG_ESPACE;        // the field is not cleared
+    } ...
+  }
+  mctx->bkref_ents[mctx->nbkref_ents - 1].more = 1;  // 4292 use
+static reg_errcode_t get_subexp (...) {
+  err = get_subexp_sub (mctx, ...);                  // 2853
+  if (err == REG_NOMATCH) continue;                  // 2855
+}                              // REG_ESPACE is dropped here
+static reg_errcode_t re_search_internal (...) {
+  for (;; match_first += incr) {
+    match_last = check_matching (&mctx, ...);        //  862
+    match_ctx_clean (&mctx);   // 895: resets the count only
+  }
+ free_return:
+  match_ctx_free (&mctx);      // 971: frees bkref_ents again
+\end{lstlisting}
+\caption{The sed bug shown in the CRED paper. The free and the use are six
+  calls below their common caller \code{re\_search\_internal}.}
+\Description{A shortened listing of three functions of the sed regex
+  matcher with the free at line 4282 and a use at line 4292.}
+\label{fig:sed}
+\end{figure}
+
+\emph{sed, the backreference cache.} Figure~\ref{fig:sed} shows the bug that
+the CRED paper prints. When \code{realloc} fails, the cache is freed but the
+field keeps the stale pointer. The frontend pairs the free at line 4282 with
+39 uses through the access path of the field, under the common caller
+\code{re\_search\_internal}, and its call chain to the free is the one in the
+paper's figure. The first agent keeps all 39. Its witnesses rest on three
+facts that the triage confirmed in the source: one caller drops the error at
+line 2855 so matching continues, \code{match\_ctx\_clean} resets the entry
+count but not the pointer so later calls write into the freed array, and the
+cleanup at \code{free\_return} frees the array a second time. The reviewer
+confirms all 39. The baseline is silent: the free and the uses are joined by
+a struct field and up to six calls.
+
+\emph{sed, a double free in the regex compiler.} \code{parse\_bracket\_exp}
+calls \code{free\_charset} and then, if the next allocation fails, jumps to
+an error label that calls it again. Tier 1 reports the pair of the two
+calls. Tier 2 adds pairs on two fields of the freed struct. The first agent
+kept both. The reviewer refuted one: on the path that frees twice, the field
+\code{mbchars} is always null, so nothing is freed at that line. The triage
+had labelled this pair real. Reading the source again showed that the
+reviewer was right, and the label was corrected. The paper does not mention
+this bug.
+
+\emph{gzip.} In \code{vasnprintf}, an error path frees the array of parsed
+directives and then reads one of them. Both tools report it, and it is the
+one bug CRED reports for gzip. The other four gzip free sites, with 222
+pairs, follow one pattern: a function frees and returns an error, and its
+only caller returns at once. The frontend cannot relate the return value to
+the caller's branch. The first agent rejects all 222 with the reason
+\code{no\_path}.
+
+\emph{redis, the benchmark.} \code{redis-benchmark} formats a command, runs
+it and frees it, at seventeen places inside two loops. When the formatter fails to
+allocate, it leaves the pointer unchanged and returns $-1$, which the caller
+does not check. The stale pointer and the length $-1$ are then passed on and
+a string routine reads the freed command. This is real on an allocation
+failure only.
+
+\emph{redis, the cluster link.} While a cluster packet is processed, a
+gossip entry can make the server free the very link the packet arrived on,
+and the reply is then written to the freed link. The frontend offered this
+pair with a call chain that is infeasible. One of two agents that judged the
+same code found the feasible route through the gossip handler on its own.
+The path needs a misbehaving cluster peer. It is real by reading the code,
+but it was not confirmed by a run or by an upstream report.
+
+\subsubsection{What \tool{} misses, and what the baseline finds}
+
+On sed the baseline reports five warnings in two files. Two are false: a
+file name is freed, but it is always assigned again before the next use.
+Both are tier 2 candidates, and the first agent rejects them with that
+reason.
+Three are real and belong to two bugs. In one, a list node is freed while a
+global still points to it and an error handler walks the list. In the other,
+a pointer still aims into a buffer that \code{realloc} has moved. \tool{}
+has no candidate for either. The first needs aliasing between a local cursor
+and a global list head, and the second needs \code{realloc} as a free of an
+aliased pointer. Access paths cannot express either. A pointer analysis
+would, and a symbolic executor that tracks concrete regions on one path does
+so as well. Here the baseline's path-sensitive store beats the frontend's
+cheap abstraction.
+
+The baseline's phptrace warning is false, a standard hash-table deletion
+idiom. CRED reports one real bug in phptrace. The frontend has no candidate
+there, so that bug is missed.
+
+\subsubsection{Against the numbers of the CRED paper}
+
+The paper lists no bugs beyond its two printed examples, so only counts can
+be compared, and the units differ. For gzip the counts agree. For ed, CRED
+has two false warnings and \tool{} none. For sed, \tool{} reports 41 pairs
+against CRED's 26 bugs, and the 39 pairs of the shown bug cover the three
+that the paper prints. For redis the two reports are probably about
+different code. The paper's printed redis example is a free followed by a
+call to \code{luaL\_error} and then a use. \code{luaL\_error} never returns,
+so the \code{noreturn} rule removes the pair. As a probe, the 36 pairs that
+only this rule removes were given to the first agent anyway. It rejected all
+36 with the reason \code{no\_path}. The two sides of \tool{} agree that this
+example is unreachable, and the paper's count for redis should be read with
+that in mind.
+
+\subsection{RQ3: What Each Part Contributes}
+\label{sec:rq3}
+
+\begin{table}[t]
+  \caption{Effect of the frontend switches. Juliet columns give pairs and,
+    in brackets, false pairs. The other columns give pairs. No configuration
+    misses a Juliet bug.}
+  \label{tab:ablation}
+  \small
+  \setlength{\tabcolsep}{2.6pt}
+  \begin{tabular}{l rr rrrrr}
+    \toprule
+    & \multicolumn{2}{c}{Juliet} & & & & & \\
+    \cmidrule(lr){2-3}
+    Configuration & T1 & T2 & ed & sed & gzip & redis & phpt. \\
+    \midrule
+    default & 126 (0) & 12 (0) & 0 & 50 & 223 & 1715 & 0 \\
+    no pruning & 612 (486) & 48 (36) & 48 & 2406 & 1050 & 13079 & 163 \\
+    \midrule
+    no \code{temporal} & 612 (486) & 48 (36) & 46 & 2254 & 876 & 13019 & 103
+      \\
+    no \code{redefine} & 157 (31) & 12 (0) & 6 & 121 & 238 & 3650 & 24 \\
+    no \code{kill} & 126 (0) & 12 (0) & 32 & 380 & 223 & 3500 & 76 \\
+    no \code{noreturn} & 126 (0) & 12 (0) & 0 & 50 & 223 & 1751 & 0 \\
+    \midrule
+    with indirect calls & 126 (0) & 12 (0) & 0 & 50 & 223 & 5852 & 0 \\
+    with \code{realloc} & 126 (0) & 12 (0) & 87 & 520 & 473 & 1839 & 2 \\
+    with elements & 126 (0) & 12 (0) & 0 & 81 & 223 & 1785 & 0 \\
+    with cursors & 126 (0) & 12 (0) & 5 & 54 & 223 & 1900 & 3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Pruning rules} Table~\ref{tab:ablation} switches the rules of the
+frontend one at a time. Without any pruning the frontend only matches
+pointers. Juliet then has 522 false pairs and the five programs have 16,746
+pairs, the same order of magnitude as the 13,961 candidate pairs of CRED's
+pre-analysis on these programs. The four rules together remove every false
+Juliet pair and 88\% of the real-program pairs, and lose no Juliet bug.
+\code{temporal} matters most. \code{kill} and \code{redefine} each halve the
+redis pairs. \code{noreturn} removes only 36 pairs, among them the paper's
+redis example. The widening switches show why they are off: resolving
+indirect calls by signature more than triples the redis pairs.
+
+\paragraph{The two tiers} On Juliet the tiers divide the work as intended:
+tier 1 finds 126 bugs with no false pair and no model. On real code tier 1
+is almost empty, with one pair in five programs. Real frees and uses are
+joined through struct fields, which only tier 2 follows. The value of tier 1
+is therefore in simple code, and the real programs depend on step 2.
+
+\begin{table}[t]
+  \caption{The neural parts against labels. The Juliet runs use the
+    frontend without pruning, so that there are false pairs to remove.
+    ``Other'' are redis pairs that name a copy of a file the program does
+    not link (9) or that were not labelled one by one (17).}
+  \label{tab:neural}
+  \small
+  \setlength{\tabcolsep}{2.1pt}
+  \begin{tabular}{l r rrr rrr}
+    \toprule
+    & & \multicolumn{3}{c}{First agent keeps}
+    & \multicolumn{3}{c}{Reviewer refutes} \\
+    \cmidrule(lr){3-5} \cmidrule(lr){6-8}
+    Pairs judged & Total & Real & False & Other & Real & False & Other \\
+    \midrule
+    Juliet T2, unpruned & 48 & 12 & 0 & 0 & 0 & 0 & 0 \\
+    Juliet T1+T2, unpr. & 660 & 138 & 0 & 0 & 0 & 0 & 0 \\
+    sed & 49 & 40 & 1 & 0 & 0 & 1 & 0 \\
+    gzip & 223 & 1 & 0 & 0 & 0 & 0 & 0 \\
+    redis & 1715 & 12 & 75 & 26 & 0 & 75 & 21 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{The first agent as a filter} With pruning off, the agents face
+false pairs on Juliet. Table~\ref{tab:neural} shows two such runs. In the
+first, which follows the workflow, the first agent rejects all 36 false tier
+2 pairs and keeps the 12 real ones. The second run is outside the workflow:
+it also hands the tier 1 pairs to the agent. The agent rejects all 522 false
+pairs and keeps all 138 real ones. So on Juliet the first agent alone does
+what the four pruning rules do. The rules do it in seconds with no model.
+The agent needs 360 cases and 3.2 million tokens. This is the clearest
+argument in the project for doing mechanically whatever can be done
+mechanically.
+
+On the real programs the first agent rejects 1832 of 1987 pairs. Its
+reasons are \code{no\_path} for 813, \code{reassigned} for 512,
+\code{different\_object} for 311, \code{not\_freed} for 181 and
+\code{not\_a\_use} for 15. On sed and
+gzip it is right on all 230 rejections, and of the 42 pairs it keeps only one
+is false. On redis it keeps 113 pairs, of which the triage labels only 12
+real. 75 are false. They come from the benchmark: after the read described above, the program crashes, because the
+length is $-1$, so the later frees of the same pointer are never
+reached. Several agents kept them all the same. Their witnesses pass the
+check, because each step is a real line in the right order. The flaw is in
+the data, which the check does not see.
+
+\paragraph{The witness check} Over all runs 22 submissions of the first
+agent were handed back by the check and repaired. No \code{uaf} verdict was
+left without a valid witness. The check's main recorded effect is the order
+rule of Section~\ref{sec:iterations}.
+
+\paragraph{The reviewer} The right half of Table~\ref{tab:neural} shows what
+the reviewer changes. It refutes all 76 pairs labelled false and none of the
+215 pairs labelled real, which include all 162 Juliet pairs and the 39 pairs
+of the sed bug. Its reason for the 75 benchmark pairs is the one the triage
+found: the call in between crashes. It also refutes 9 redis pairs for a
+reason the triage had not looked for: they name a copy of \code{sds.c} that
+the benchmark does not link. redis compiles that file twice, and the
+frontend's join by name cannot tell the copies apart. The reviewer works it
+out from the Makefiles. The 17 pairs of the cluster link were not labelled
+one by one. The reviewer keeps 5 and refutes 12, 8 of them for naming the
+wrong copy. Every one of the 17 reported free sites keeps at least one pair,
+so no bug is lost. After the review, 54 of the 59 reported pairs are
+labelled real, 5 are the unlabelled cluster pairs and none is labelled
+false.
+
+The reviewer cannot repair the first agent's false negatives. Of the 17
+benchmark frees, the first agent reported 12 and rejected 5 with the reason
+that the pointer is reassigned. These agents did not consider that the
+formatter can fail. The triage counts six real redis free sites dropped in
+this way.
+
+\subsection{RQ4: Cost and Stability}
+\label{sec:stability}
+
+\begin{table}[t]
+  \caption{Cost of one run. Tokens are in millions, input and output. Time
+    is the mean per case. The last two rows sum the two Juliet runs without
+    pruning. The baseline and the frontend use no model.}
+  \label{tab:cost}
+  \small
+  \setlength{\tabcolsep}{2.4pt}
+  \begin{tabular}{ll rrr rr}
+    \toprule
+    Run & Pass & Cases & Pairs & Turns & Tokens & Time \\
+    \midrule
+    Juliet & first & 12 & 12 & 29 & 0.09 / 0.01 & 44 s \\
+    & review & 12 & 12 & 40 & 0.14 / 0.02 & 43 s \\
+    sed & first & 5 & 49 & 49 & 1.43 / 0.21 & 15 min \\
+    & review & 3 & 41 & 31 & 1.02 / 0.10 & 19 min \\
+    gzip & first & 5 & 223 & 34 & 0.52 / 0.08 & 7 min \\
+    & review & 1 & 1 & 8 & 0.10 / 0.01 & 3 min \\
+    redis & first & 116 & 1715 & 1131 & 31.06 / 3.25 & 13 min \\
+    & review & 13 & 113 & 176 & 6.09 / 0.57 & 20 min \\
+    \midrule
+    Juliet, unpr. & first & 384 & 708 & 1040
+      & 3.07 / 0.36 & 2 min \\
+    & review & 150 & 150 & 564
+      & 1.91 / 0.18 & 1 min \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Cost} The baseline analyses all subjects in three minutes. The
+frontend extracts facts and pairs all five programs in 32 seconds.
+Table~\ref{tab:cost} gives the cost of the agents. The first pass over the
+real programs takes 33 million input tokens and about two hours with twelve
+agents, almost all of it on redis. The review adds about a quarter. A case
+costs between 44 seconds and 20 minutes, several orders of magnitude more
+than the frontend spends on a pair. CRED reports 5,102 seconds for sed and 13,551
+for redis on its own hardware, so the wall time of \tool{} is in the same
+range, though for a different reason.
+
+\paragraph{Stability} redis offers two repeat measurements of the first
+agent. First, 9 cases exist twice, because \code{sds.c} is compiled twice,
+and two agents judge the same code. They agree on 8. On the ninth, the
+cluster link, one agent finds the bug and the other rejects all 17 pairs
+after checking only the route the frontend gave. Second, the 17 benchmark
+frees are one pattern. 12 agents report it and 5 reject it, and of the 12,
+7 keep only the real read while 5 also keep the unreachable frees. So on
+redis the first agent misses a real pattern in about one case in three and
+over-reports in about one in three. On sed, gzip and Juliet no such
+variation was seen.
+
+The reviewer is steadier. In all 12 benchmark cases it confirms exactly the
+one read through the linked copy and refutes the rest. It is not
+deterministic either: in a trial it confirmed the \code{mbchars} pair of
+sed, and in the final run it refuted it.
+
+\subsection{Discussion}
+
+\paragraph{What the comparison shows} The baseline is precise where it
+fires and cheap, and it follows concrete memory on one path, which lets it
+find the list and \code{realloc} bugs of sed. Its limits are fixed budgets:
+four loop iterations, one translation unit, inlining depth. Within them it
+does not reach a use that is six calls and a struct field away from the
+free. The frontend of \tool{} has the opposite profile.
+Summaries over access paths cross files and calls at almost no cost, but they
+know nothing of branch conditions or return codes, so on real code most of
+their pairs are false. The agents close exactly that gap. Their rejections
+are about conditions: an error that makes the caller return, a field that is
+assigned again, a function that never returns. Where the frontend's
+abstraction has no candidate, the agents cannot help, because they are never
+asked.
+
+\paragraph{Lessons for neuro-symbolic design} Three observations carry over
+to other analyses. A mechanical rule that does the same job as the model
+should always be preferred. The Juliet experiment shows equal effect at a
+vastly lower cost. A structural check on the model's answer is cheap and
+catches real errors, but it leaves data-dependent errors, and a second agent
+with the opposite goal removed those here. And the model's errors are not
+symmetric: a second pass can prune, but a rejected real pair is gone, so the
+first agent should lean towards keeping.
+
+\paragraph{A strengthened workflow} The findings point to three changes that
+were not implemented. A review of rejected pairs for free sites with mixed
+verdicts would address the false negatives on redis. Link information in
+the facts would remove duplicated cases. And the baseline's warnings could be
+fed in as extra tier 2 candidates. The first agent already rejects the two
+false sed warnings correctly, which suggests that a combined tool could keep
+the baseline's real warnings and filter its false ones.
+
+\subsection{Threats to Validity}
+\label{sec:threats}
+
+\emph{Labels.} The real-program labels come from reading source code,
+carried out with an AI coding assistant as described in the AI Usage
+Statement, and nothing was executed. One label was wrong and was found only
+because the reviewer disagreed. Others may be wrong. The 48 redis free sites
+that the first agent rejects completely were not triaged, so the number of
+real redis bugs that \tool{} misses is unknown beyond the six that were
+found.
+
+\emph{The reviewer was not tested blind.} Its instructions were written
+after the first-pass results on redis and adjusted after a trial on four
+redis and two sed cases. Its numbers on redis are therefore optimistic. The
+138 unpruned Juliet pairs and the gzip pair were not part of that tuning.
+
+\emph{One run.} Every agent experiment ran once, and the model is not
+deterministic. The repeat measurements show that single redis verdicts would
+change in another run.
+
+\emph{Comparison with CRED.} CRED could not be run. Its counts are quoted,
+its units differ from ours, and its bugs are not listed. The baseline is a
+different tool from the reference method, though one that CRED itself was
+compared with.
+
+\emph{Scope.} Five of CRED's ten programs were analysed, on one platform,
+with one model. Juliet is synthetic, and its patterns are the ones the
+frontend was built to cover.
+
+\section{Related Work}
+
+Among static UAF detectors, CRED~\cite{cred} and Tac~\cite{tac} build on
+pointer analysis in SVF~\cite{svf}. Tac uses machine learning to guess
+aliases in a typestate analysis. CBMC~\cite{cbmc} checks bounded models and
+Coccinelle~\cite{coccinelle} matches patterns. Dynamic tools such as
+AddressSanitizer~\cite{asan} detect the bug at run time.
+
+Several recent systems combine language models with static analysis.
+LLift~\cite{llift} lets a model judge the reports of a static analyzer for
+use-before-initialisation bugs in the Linux kernel. LLMDFA~\cite{llmdfa}
+decomposes dataflow analysis into subtasks that a model solves, with
+synthesised code and a solver checking path feasibility.
+RepoAudit~\cite{repoaudit} is an agent that explores a repository on demand
+and validates its findings. None of these was used, adapted or run in this
+project. \tool{} shares with them the general idea that a model's claim
+should be checked. It differs in its concrete design: the candidates are UAF
+pairs from our own LLVM frontend, the first agent's claim is a witness
+checked against the call graph and control flow graphs of that frontend, and
+a second agent argues against the first.
+
+\section{Conclusion}
+
+This project compared the Clang Static Analyzer with a self-designed
+neuro-symbolic analyzer for use-after-free bugs. The symbolic baseline is
+fast and its warnings are mostly right, but its budgets confine it to bugs
+that sit within one file and a few loop iterations: 36 of 138 Juliet bugs,
+and three root causes in five programs. The neuro-symbolic analyzer reaches
+all 138 Juliet bugs and five root causes, including a bug six calls deep
+that the reference paper shows, at a cost of hours and tens of millions of
+tokens. Its strength comes from the division of labour. The frontend makes
+the question small, the agents answer it by reading conditions that the
+frontend ignores, and mechanical checks and a refuting reviewer catch much
+of what the first agent gets wrong. Its weaknesses are just as clear. It
+cannot find what its frontend does not propose, it loses about a third of
+the instances of one real pattern on redis to a first agent that rejects too
+quickly, and its labels and its stability rest on one run. The two tools
+find different bugs on the same program, which is the strongest practical
+conclusion: they are better combined than ranked.
+
+\section*{AI Usage Statement}
+
+\emph{Tools.} The project was carried out with Claude Code (Anthropic) as a
+coding assistant. The analyzer itself calls DeepSeek V4.1 Flash through
+SoCLaaS. That model is a component of the method and not an assistant.
+
+\emph{What I did.} I chose the topic and the reference paper. I designed the
+workflow: two mechanical searches with opposite error profiles, the first
+reported directly and the second only matching pointers and filtered by
+agents, and one sandbox per agent. I decided that every pruning rule is an
+independent switch so that it can be ablated, that the agents run with
+pruning on, how many agents may run at once, and how results are presented:
+by subject and tier, with false and missed counts for Juliet. I approved the
+baseline and the subjects that the assistant proposed, and reviewed the
+plans and the results at each stage.
+
+\emph{What the assistant did under my direction.} It proposed the baseline
+and the subjects and set them up. It implemented the fact extractor, the
+pair analysis, the agent harness, the mechanical checks and the scoring
+scripts, and worked out technical details within my design, such as the
+access-path summaries, the individual kill rules and the rules of the
+witness check. It ran all experiments. It carried out the source-level
+triage of the real-program pairs and of the baseline warnings by reading the
+code. It proposed the refuting reviewer after the first redis results. I
+decided to try it and to keep it only if it proved itself. It wrote the
+repository documentation and drafted this report from the documented
+results.
+
+\emph{Where I intervened.} I corrected the presentation when early result
+tables mixed units and made the frontend look like a finished detector. I
+fixed the terms step, tier and pruning rule after a draft confused them. I
+asked for the experiments without pruning to be kept apart as ablations.
+The triage labels are the assistant's reading of the code. They were not
+verified by execution, which Section~\ref{sec:threats} states as a threat.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{report}
+
+\end{document}
