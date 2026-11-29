@@ -8,6 +8,9 @@ agent keeps it: the verdict is uaf and the witness holds. A uaf verdict
 whose witness never held is unverified and not reported. A pair with no
 verdict is unresolved and stays reported. A pair is real when it is the
 known use after free of its unit, as in frontend/eval_juliet.py.
+
+When the run has reviews, the score is given a second time with the pairs
+the reviewer refuted taken out.
 """
 
 import argparse
@@ -18,9 +21,11 @@ import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "frontend"))
 
 from eval_juliet import is_real, load_flaws  # noqa: E402
+from review import load_reviews  # noqa: E402
 
 
 OUTCOMES = ("kept", "rejected", "unverified", "unresolved")
@@ -60,6 +65,8 @@ def main():
                 if use["tier"] == 1 and real:
                     passed.add(unit)
     rows = []
+    reviews = load_reviews(args.run_dir)
+    found_reviewed = set()
     judged_tier1 = collections.Counter()
     for path in sorted((args.run_dir / "cases").glob("*.json")):
         case = json.loads(path.read_text())
@@ -73,6 +80,12 @@ def main():
                 judged_tier1[kind] += 1
             if real and result in REPORTED:
                 found.add(unit)
+            review = reviews.get((case["id"], use["id"]), "") \
+                if result == "kept" else ""
+            if review:
+                counts["review_%s_%s" % (review, kind)] += 1
+            if real and result in REPORTED and review != "refuted":
+                found_reviewed.add(unit)
             rows.append({
                 "unit": unit, "case": case["id"],
                 "free_file": case["free"]["file"],
@@ -80,7 +93,7 @@ def main():
                 "use_file": use["use"]["file"],
                 "use_line": use["use"]["line"],
                 "real": int(real), "outcome": result,
-                "reason": use["reason"]})
+                "reason": use["reason"], "review": review})
     with (args.run_dir / "scored.csv").open("w", newline="") as handle:
         writer = csv.DictWriter(
             handle, lineterminator="\n",
@@ -97,6 +110,7 @@ def main():
     passed_false = counts["tier1_false"] - judged_tier1["false"]
     if not judged_tier1:
         found |= passed
+        found_reviewed |= passed
     totals = collections.OrderedDict([
         ("known_uafs", len(flawed)),
         ("tier1_pairs", counts["tier1_real"] + counts["tier1_false"]),
@@ -122,6 +136,23 @@ def main():
         ("final_uafs_found", len(found & flawed)),
         ("final_uafs_missed", len(flawed - found)),
     ])
+    if reviews:
+        refuted_real = counts["review_refuted_real"]
+        refuted_false = counts["review_refuted_false"]
+        totals.update([
+            ("review_confirmed_real", counts["review_confirmed_real"]),
+            ("review_confirmed_false", counts["review_confirmed_false"]),
+            ("review_refuted_real", refuted_real),
+            ("review_refuted_false", refuted_false),
+            ("review_unreviewed", counts["review_unreviewed_real"]
+             + counts["review_unreviewed_false"]),
+            ("reviewed_pairs", totals["final_pairs"] - refuted_real
+             - refuted_false),
+            ("reviewed_false_pairs", totals["final_false_pairs"]
+             - refuted_false),
+            ("reviewed_uafs_found", len(found_reviewed & flawed)),
+            ("reviewed_uafs_missed", len(flawed - found_reviewed)),
+        ])
     text = "".join("%s: %d\n" % item for item in totals.items())
     (args.run_dir / "score.txt").write_text(text)
     print(text, end="")
