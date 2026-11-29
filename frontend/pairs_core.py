@@ -835,6 +835,9 @@ class Program:
                     for use in by_value.get(value, ()):
                         if self._is_artifact(fact, use):
                             continue
+                        if self.options.redefine and \
+                                func.def_pos.get(value) == use.pos:
+                            continue  # defined here: a new pointer
                         if any(reach.contains(use.pos) for reach in reaches):
                             same_value.add(id(use))
                             strict = fact.must and use.kind != "extern"
