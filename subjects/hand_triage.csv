@@ -1,0 +1,31 @@
+subject,free_file,free_line,verdict,note
+sed,lib/regcomp.c,3289,real,free_charset runs a second time at line 3305 when create_token_tree fails
+sed,lib/regcomp.c,3713,real,the same double free seen on the field mbchars
+sed,lib/regcomp.c,3720,real,the same double free seen on the field char_classes
+sed,lib/regexec.c,4282,real,bkref_ents is freed on a failed realloc and not cleared. The error is dropped at line 2855 and the array is used and freed again
+sed,lib/regcomp.c,1733,false,eclosure_elem is assigned again in every iteration before it is used
+sed,sed/execute.c,780,false,out_file_name is assigned again by ck_mkstemp before the next closedown uses it
+gzip,lib/vasnprintf.c,5199,real,dp points into the directive array that CLEANUP has freed
+gzip,lib/printf-parse.c,619,false,the function frees and returns -1 and the caller returns at once
+gzip,lib/printf-parse.c,621,false,the function frees and returns -1 and the caller returns at once
+gzip,lib/printf-parse.c,627,false,the function frees and returns -1 and the caller returns at once
+gzip,lib/printf-parse.c,629,false,the function frees and returns -1 and the caller returns at once
+redis,src/redis-benchmark.c,712,real,when redisFormatCommand fails it leaves cmd unchanged and its result is not checked so sdscatlen reads the freed command. Only on an allocation failure. The later frees are not reached because that read crashes
+redis,src/redis-benchmark.c,730,real,when redisFormatCommand fails it leaves cmd unchanged and its result is not checked so sdscatlen reads the freed command. Only on an allocation failure. The later frees are not reached because that read crashes
+redis,src/redis-benchmark.c,736,real,when redisFormatCommand fails it leaves cmd unchanged and its result is not checked so sdscatlen reads the freed command. Only on an allocation failure. The later frees are not reached because that read crashes
+redis,src/redis-benchmark.c,742,real,when redisFormatCommand fails it leaves cmd unchanged and its result is not checked so sdscatlen reads the freed command. Only on an allocation failure. The later frees are not reached because that read crashes
+redis,src/redis-benchmark.c,748,real,when redisFormatCommand fails it leaves cmd unchanged and its result is not checked so sdscatlen reads the freed command. Only on an allocation failure. The later frees are not reached because that read crashes
+redis,src/redis-benchmark.c,754,real,when redisFormatCommand fails it leaves cmd unchanged and its result is not checked so sdscatlen reads the freed command. Only on an allocation failure. The later frees are not reached because that read crashes
+redis,src/redis-benchmark.c,760,real,when redisFormatCommand fails it leaves cmd unchanged and its result is not checked so sdscatlen reads the freed command. Only on an allocation failure. The later frees are not reached because that read crashes
+redis,src/redis-benchmark.c,766,real,when redisFormatCommand fails it leaves cmd unchanged and its result is not checked so sdscatlen reads the freed command. Only on an allocation failure. The later frees are not reached because that read crashes
+redis,src/redis-benchmark.c,772,real,when redisFormatCommand fails it leaves cmd unchanged and its result is not checked so sdscatlen reads the freed command. Only on an allocation failure. The later frees are not reached because that read crashes
+redis,src/redis-benchmark.c,779,real,when redisFormatCommand fails it leaves cmd unchanged and its result is not checked so sdscatlen reads the freed command. Only on an allocation failure. The later frees are not reached because that read crashes
+redis,src/redis-benchmark.c,785,real,when redisFormatCommand fails it leaves cmd unchanged and its result is not checked so sdscatlen reads the freed command. Only on an allocation failure. The later frees are not reached because that read crashes
+redis,src/redis-benchmark.c,796,real,when redisFormatCommand fails it leaves cmd unchanged and its result is not checked so sdscatlen reads the freed command. Only on an allocation failure. The later frees are not reached because that read crashes
+redis,src/redis-benchmark.c,802,real,when redisFormatCommand fails it leaves cmd unchanged and its result is not checked so sdscatlen reads the freed command. Only on an allocation failure. The later frees are not reached because that read crashes
+redis,src/redis-benchmark.c,808,real,when redisFormatCommand fails it leaves cmd unchanged and its result is not checked so sdscatlen reads the freed command. Only on an allocation failure. The later frees are not reached because that read crashes
+redis,src/redis-benchmark.c,814,real,when redisFormatCommand fails it leaves cmd unchanged and its result is not checked so sdscatlen reads the freed command. Only on an allocation failure. The later frees are not reached because that read crashes
+redis,src/redis-benchmark.c,820,real,when redisFormatCommand fails it leaves cmd unchanged and its result is not checked so sdscatlen reads the freed command. Only on an allocation failure. The later frees are not reached because that read crashes
+redis,src/redis-benchmark.c,832,real,when redisFormatCommand fails it leaves cmd unchanged and its result is not checked so sdscatlen reads the freed command. Only on an allocation failure. The later frees are not reached because that read crashes
+redis,deps/hiredis/sds.c,157,real,under clusterReadHandler a gossip entry can make clusterProcessGossipSection free the link that is being processed and clusterSendPing then uses its send buffer. Needs a misbehaving cluster peer
+redis,src/sds.c,157,real,the same code as deps/hiredis/sds.c compiled a second time
