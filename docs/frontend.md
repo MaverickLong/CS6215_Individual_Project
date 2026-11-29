@@ -188,16 +188,23 @@ Extraction and pairing of all five subjects take 32 seconds in total.
 
 ### Pairs checked by hand
 
-Only these have been read against the source. The other 2 free sites of sed
-and all 67 of redis are not triaged.
+Every free site of sed and gzip has been read against the source. For redis
+only the free sites the agent reports were checked. They are listed in
+[agent.md](agent.md). The verdicts are in `subjects/hand_triage.csv`.
 
 | Subject | Free site | Verdict |
 |---|---|---|
-| sed | `lib/regexec.c:4282` | The bug the paper shows. Reported in tier 2 with uses at lines 4292, 4294 and 4295 |
+| sed | `lib/regexec.c:4282` | Real. The bug the paper shows. Reported in tier 2 with uses at lines 4292, 4294 and 4295 |
 | sed | `lib/regcomp.c:3289` | Real. The only tier 1 pair. `free_charset` is called again at line 3305 when `create_token_tree` fails |
-| sed | `lib/regcomp.c:3713`, `3720` | Same double free, seen on two fields |
+| sed | `lib/regcomp.c:3713`, `3720` | Real. The same double free, seen on two fields |
+| sed | `lib/regcomp.c:1733` | False. The freed set is assigned again in every iteration before its use |
+| sed | `sed/execute.c:780` | False. `ck_mkstemp` assigns the name again before the next use |
 | gzip | `lib/vasnprintf.c:5199` | Real. `dp->conversion` is read at line 5203 after the directive array is freed |
-| gzip | `lib/printf-parse.c:619`, `621`, `627`, `629` | Not feasible. The function frees and returns an error, and the caller returns at once on that error |
+| gzip | `lib/printf-parse.c:619`, `621`, `627`, `629` | False. The function frees and returns an error, and the caller returns at once on that error |
+
+So 5 of the 11 free sites of sed and gzip hold a real pair and 6 do not. The
+false ones need a branch to be related to an earlier one, or a store on some
+paths only. This is what the agent is for.
 
 The witness for the sed bug matches the path in the paper's figure: the loop in
 `re_search_internal` calls `check_matching` at line 862, and five calls further
@@ -206,25 +213,26 @@ down `match_ctx_add_entry` frees at line 4282 and, on the next call, uses.
 ### Reference points
 
 The reference points are the bugs the paper shows and the seven baseline
-warnings. They are listed in `subjects/reference_points.csv`.
+warnings. They are listed in `subjects/reference_points.csv`, with a verdict
+from reading the code.
 
-| Subject | Source | Free to use | Reported |
-|---|---|---|---|
-| sed | Paper | `regexec.c` 4282 to 4292, 4294, 4295 | Yes, tier 2 |
-| redis | Paper | `strbuf.c` 113 to `strbuf.h` 119 | Only with `noreturn` off |
-| gzip | Baseline | `vasnprintf.c` 5199 to 5203 | Yes, tier 2 |
-| sed | Baseline | `execute.c` 780 to 775, 779 | Yes, tier 2 |
-| sed | Baseline | `utils.c` 501 to 112 | No |
-| sed | Baseline | `utils.c` 470 to 366, 391 | No |
-| phptrace | Baseline | `trace_count.c` 208 to 207 | Only with `cursors` on |
+| Subject | Source | Free to use | By hand | Reported |
+|---|---|---|---|---|
+| sed | Paper | `regexec.c` 4282 to 4292, 4294, 4295 | Real | Yes, tier 2 |
+| redis | Paper | `strbuf.c` 113 to `strbuf.h` 119 | Not reachable | Only with `noreturn` off |
+| gzip | Baseline | `vasnprintf.c` 5199 to 5203 | Real | Yes, tier 2 |
+| sed | Baseline | `execute.c` 780 to 775, 779 | False | Yes, tier 2 |
+| sed | Baseline | `utils.c` 501 to 112 | Real | No |
+| sed | Baseline | `utils.c` 470 to 366, 391 | Real | No |
+| phptrace | Baseline | `trace_count.c` 208 to 207 | False | Only with `cursors` on |
 
 1. The redis point is pruned on purpose. The free is followed by `luaL_error`,
    which never returns. With `noreturn` off the frontend reports it.
 2. The `utils.c` 501 point goes through a linked list of open files. The
-   frontend does not follow list links.
+   frontend does not follow list links. So this real bug is missed.
 3. The `utils.c` 470 points start at a `realloc` inside a wrapper. The
    frontend does not count `realloc` as a free by default, and the `realloc`
-   switch does not reach these two either.
+   switch does not reach these two either. So this real bug is missed too.
 4. Of CRED's 44 bugs in these five subjects, the paper only shows the sed and
    redis ones. The paper says the single bug Clang finds in gzip is also found
    by CRED, which is probably the `vasnprintf.c` one. The frontend reports
