@@ -1,13 +1,13 @@
-ed       tier 1 0, tier 2 0 pairs at 0 free sites; agent kept 0 pairs at 0 free sites (by hand: none), rejected 0, unverified 0, unresolved 0; reported 0 pairs at 0 free sites, by hand 0 real, 0 false, 0 unchecked, 0 real ones dropped; CRED 2 warnings, 0 bugs
-         after the review: 0 pairs refuted (by hand: none); reported 0 pairs at 0 free sites, by hand 0 real, 0 false, 0 unchecked, 0 real ones dropped
-sed      tier 1 1, tier 2 49 pairs at 5 free sites; agent kept 41 pairs at 3 free sites (by hand: 40 real, 1 false), rejected 8, unverified 0, unresolved 0; reported 42 pairs at 4 free sites, by hand 3 real, 1 false, 0 unchecked, 0 real ones dropped; CRED 29 warnings, 26 bugs
-         after the review: 1 pairs refuted (by hand: 1 false); reported 41 pairs at 3 free sites, by hand 3 real, 0 false, 0 unchecked, 0 real ones dropped
-gzip     tier 1 0, tier 2 223 pairs at 5 free sites; agent kept 1 pairs at 1 free sites (by hand: 1 real), rejected 222, unverified 0, unresolved 0; reported 1 pairs at 1 free sites, by hand 1 real, 0 false, 0 unchecked, 0 real ones dropped; CRED 1 warnings, 1 bugs
-         after the review: 0 pairs refuted (by hand: none); reported 1 pairs at 1 free sites, by hand 1 real, 0 false, 0 unchecked, 0 real ones dropped
-redis    tier 1 0, tier 2 1715 pairs at 67 free sites; agent kept 113 pairs at 13 free sites (by hand: 12 real, 9 twin, 75 false, 17 unlabelled), rejected 1602, unverified 0, unresolved 0; reported 113 pairs at 13 free sites, by hand 13 real, 0 false, 0 unchecked, 6 real ones dropped; CRED 20 warnings, 16 bugs
-         after the review: 96 pairs refuted (by hand: 9 twin, 75 false, 12 unlabelled); reported 17 pairs at 13 free sites, by hand 13 real, 0 false, 0 unchecked, 6 real ones dropped
-phptrace tier 1 0, tier 2 0 pairs at 0 free sites; agent kept 0 pairs at 0 free sites (by hand: none), rejected 0, unverified 0, unresolved 0; reported 0 pairs at 0 free sites, by hand 0 real, 0 false, 0 unchecked, 0 real ones dropped; CRED 1 warnings, 1 bugs
-         after the review: 0 pairs refuted (by hand: none); reported 0 pairs at 0 free sites, by hand 0 real, 0 false, 0 unchecked, 0 real ones dropped
+ed       tier 1 0, tier 2 0 pairs at 0 free sites; agent kept 0 pairs at 0 free sites (by hand: none), rejected 0, unverified 0, unresolved 0; reported 0 pairs at 0 free sites, by hand 0 real, 0 twin, 0 false, 0 unchecked, 0 real ones dropped; CRED 2 warnings, 0 bugs
+         after the review: 0 pairs refuted (by hand: none); reported 0 pairs at 0 free sites, by hand 0 real, 0 twin, 0 false, 0 unchecked, 0 real ones dropped
+sed      tier 1 1, tier 2 49 pairs at 5 free sites; agent kept 41 pairs at 3 free sites (by hand: 40 real, 1 false), rejected 8, unverified 0, unresolved 0; reported 42 pairs at 4 free sites, by hand 3 real, 0 twin, 1 false, 0 unchecked, 0 real ones dropped; CRED 29 warnings, 26 bugs
+         after the review: 1 pairs refuted (by hand: 1 false); reported 41 pairs at 3 free sites, by hand 3 real, 0 twin, 0 false, 0 unchecked, 0 real ones dropped
+gzip     tier 1 0, tier 2 223 pairs at 5 free sites; agent kept 1 pairs at 1 free sites (by hand: 1 real), rejected 222, unverified 0, unresolved 0; reported 1 pairs at 1 free sites, by hand 1 real, 0 twin, 0 false, 0 unchecked, 0 real ones dropped; CRED 1 warnings, 1 bugs
+         after the review: 0 pairs refuted (by hand: none); reported 1 pairs at 1 free sites, by hand 1 real, 0 twin, 0 false, 0 unchecked, 0 real ones dropped
+redis    tier 1 0, tier 2 1715 pairs at 67 free sites; agent kept 113 pairs at 13 free sites (by hand: 12 real, 26 twin, 75 false), rejected 1602, unverified 0, unresolved 0; reported 113 pairs at 13 free sites, by hand 12 real, 1 twin, 0 false, 0 unchecked, 6 real ones dropped; CRED 20 warnings, 16 bugs
+         after the review: 96 pairs refuted (by hand: 21 twin, 75 false); reported 17 pairs at 13 free sites, by hand 12 real, 1 twin, 0 false, 0 unchecked, 6 real ones dropped
+phptrace tier 1 0, tier 2 0 pairs at 0 free sites; agent kept 0 pairs at 0 free sites (by hand: none), rejected 0, unverified 0, unresolved 0; reported 0 pairs at 0 free sites, by hand 0 real, 0 twin, 0 false, 0 unchecked, 0 real ones dropped; CRED 1 warnings, 1 bugs
+         after the review: 0 pairs refuted (by hand: none); reported 0 pairs at 0 free sites, by hand 0 real, 0 twin, 0 false, 0 unchecked, 0 real ones dropped
 sed      paper figure 12a regexec.c:4282 -> regexec.c:4292  frontend tier 2, kept by the agent, reviewer: confirmed
 sed      paper figure 12a regexec.c:4282 -> regexec.c:4294  frontend tier 2, kept by the agent, reviewer: confirmed
 sed      paper figure 12a regexec.c:4282 -> regexec.c:4295  frontend tier 2, kept by the agent, reviewer: confirmed
