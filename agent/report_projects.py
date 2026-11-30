@@ -16,9 +16,11 @@ A probe is an extra agent run on pairs that the pruning rules remove. It
 does not change the counts. It only tells what the agent says about a
 reference point that the frontend pruned.
 
-The triage file holds free sites that were checked by hand. A site is real
-or false. For a real site it can list which uses are real and which only
-name the twin copy of code that is compiled into two programs. With it the
+The triage file holds free sites that were checked by hand. A site is real,
+false or twin. A twin site is the copy of a real site in a file that the
+program at hand does not link, so none of its pairs is correctly located.
+For a real site the file can list which uses are real and which only name
+the twin copy of code that is compiled into two programs. With it the
 report counts the kept and the refuted pairs by their hand label.
 """
 
@@ -57,6 +59,8 @@ def pair_label(entry, use):
     """The hand label of one pair, given the triage entry of its site."""
     if entry is None:
         return "unchecked"
+    if entry["verdict"] == "twin":
+        return "twin"  # the free itself is in the copy that is not linked
     if entry["verdict"] != "real":
         return "false"
     real, twin = entry["real_uses"].split(), entry["twin_uses"].split()
@@ -121,6 +125,7 @@ def subject_row(subject, frontend, cases, reviews, cred, triage):
          + counts["unresolved"]),
         ("reported_free_sites", len(before)),
         ("reported_sites_real", checked["real"]),
+        ("reported_sites_twin", checked["twin"]),
         ("reported_sites_false", checked["false"]),
         ("reported_sites_unchecked", checked["unchecked"]),
         ("real_sites_dropped", dropped),
@@ -135,6 +140,7 @@ def subject_row(subject, frontend, cases, reviews, cred, triage):
          - counts["refuted"] + counts["unresolved"]),
         ("reviewed_free_sites", len(after)),
         ("reviewed_sites_real", checked_after["real"]),
+        ("reviewed_sites_twin", checked_after["twin"]),
         ("reviewed_sites_false", checked_after["false"]),
         ("reviewed_sites_unchecked", checked_after["unchecked"]),
         ("reviewed_real_sites_dropped", dropped_after),
@@ -199,24 +205,24 @@ def describe(row):
         "%-8s tier 1 %d, tier 2 %d pairs at %d free sites; agent kept %d "
         "pairs at %d free sites (by hand: %s), rejected %d, unverified %d, "
         "unresolved %d; reported %d pairs at %d free sites, by hand %d "
-        "real, %d false, %d unchecked, %d real ones dropped; CRED %s "
-        "warnings, %s bugs" % (
+        "real, %d twin, %d false, %d unchecked, %d real ones dropped; "
+        "CRED %s warnings, %s bugs" % (
             row["subject"], row["tier1_pairs"], row["tier2_pairs"],
             row["tier2_free_sites"], row["agent_kept_pairs"],
             row["agent_kept_free_sites"], labels or "none",
             row["agent_rejected_pairs"], row["agent_unverified_pairs"],
             row["agent_unresolved_pairs"], row["reported_pairs"],
             row["reported_free_sites"], row["reported_sites_real"],
-            row["reported_sites_false"], row["reported_sites_unchecked"],
-            row["real_sites_dropped"], row["cred_warnings"],
-            row["cred_bugs"]),
+            row["reported_sites_twin"], row["reported_sites_false"],
+            row["reported_sites_unchecked"], row["real_sites_dropped"],
+            row["cred_warnings"], row["cred_bugs"]),
         "%-8s after the review: %d pairs refuted (by hand: %s); reported "
-        "%d pairs at %d free sites, by hand %d real, %d false, %d "
+        "%d pairs at %d free sites, by hand %d real, %d twin, %d false, %d "
         "unchecked, %d real ones dropped" % (
             "", row["review_refuted_pairs"], refuted or "none",
             row["reviewed_pairs"], row["reviewed_free_sites"],
-            row["reviewed_sites_real"], row["reviewed_sites_false"],
-            row["reviewed_sites_unchecked"],
+            row["reviewed_sites_real"], row["reviewed_sites_twin"],
+            row["reviewed_sites_false"], row["reviewed_sites_unchecked"],
             row["reviewed_real_sites_dropped"]),
     ]
 
