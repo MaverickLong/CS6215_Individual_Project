@@ -75,3 +75,9 @@ $python agent/run_agents.py project redis build/agent/redis_no_noreturn.json \
 $python agent/report_projects.py results/frontend "$results" \
     subjects/reference_points.csv subjects/cred_reported.csv "$results" \
     --probe "redis=$results/redis_noreturn" --triage subjects/hand_triage.csv
+
+# What the stored results can and cannot show: the hint of the variant that
+# the stripped Juliet units keep, how often the model names the suite, and
+# the kept pairs that share the witness of another pair.
+$python agent/audit.py "$results" subjects/juliet_stripped \
+    subjects/juliet_labels.csv "$results/audit.txt"

@@ -1,0 +1,16 @@
+label cue: distinct generated function names per unit
+  flawed units: 108 with 1, 29 with 2, 1 with 3; lines min 19, median 31, max 72
+  fixed units: 35 with 3, 13 with 4, 90 with 5; lines min 38, median 105, max 167
+  the rule 'at most 2 names means flawed' is right on 275 of 276 units, wrong on: unit_180
+  on the 660 pairs of the run without pruning, both tiers:
+    the rule: false pairs kept 214, real pairs lost 1
+    the first agent: false pairs kept 0, real pairs lost 0
+    false pairs the first agent rejects: 216 in flawed units, 306 in fixed units
+recognition: Juliet transcripts in which the model writes 'Juliet'
+  first agent: 4 of 396
+  reviewer: 20 of 162
+  both passes: 24 of 558, 24 in flawed units and 0 in fixed units
+shared witnesses: kept pairs with no use step on their own use chain
+  redis c080, free at src/redis-benchmark.c:730: 14 of 16 kept pairs; reviewer: 14 refuted
+  all runs: 14 of 317 kept pairs
+  kept pairs whose use step names another copy of the file: 3 (redis c090 U17, redis c091 U1, redis c093 U1)
