@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dump the facts of every label-free Juliet unit and of the support file.
+"""Dump the facts of every label-stripped Juliet unit and of the support file.
 
 Usage: extract_juliet.py <stripped units dir> <juliet C dir> <plugin .so>
                          <output dir>

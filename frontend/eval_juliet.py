@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Score the pair frontend on the label-free Juliet units.
+"""Score the pair frontend on the label-stripped Juliet units.
 
 Usage: eval_juliet.py <facts dir> <labels csv> <flaws csv> <output csv>
                       [switches]

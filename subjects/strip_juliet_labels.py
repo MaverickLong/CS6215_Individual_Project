@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Produce label-free copies of the Juliet CWE-416 C test cases.
+"""Produce label-stripped copies of the Juliet CWE-416 C test cases.
 
 Juliet marks its ground truth in the source itself: function names contain
 "bad"/"good", comments say "FLAW"/"FIX", and file names carry the CWE number.
@@ -120,7 +120,7 @@ def flaw_points(text, stripped):
     """Find the flawed statements of a unit file.
 
     `text` is the selected source with its comments and `stripped` is the
-    final label-free text. Stripping only removes and merges blank lines, so
+    final label-stripped text. Stripping only removes and merges blank lines, so
     the n-th code line of one is the n-th code line of the other. Returns
     (role, line) pairs with lines numbered as in `stripped`.
     """
