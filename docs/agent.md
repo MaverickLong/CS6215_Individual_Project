@@ -45,7 +45,7 @@ project and removed when the agent ends.
 Nothing writable is executable, so the agent can read and search the code but
 cannot build and run the program. The agent stays a static analysis.
 
-For a Juliet unit the sandbox holds the label-free unit and the support
+For a Juliet unit the sandbox holds the label-stripped unit and the support
 files. For a real-world subject it holds the unmodified source tree.
 
 ## Tools
@@ -84,6 +84,13 @@ the witness against the frontend facts.
 5. Two steps in the same call of a function are in an order that its control
    flow graph allows. A call step into the function in between starts a new
    call.
+
+The check has two limits that matter in the results.
+
+1. One verdict may cover several uses with one witness. Rule 4 then asks for
+   a use step of at least one of these uses, not of each.
+2. Files are compared by base name. The check cannot tell two copies of a
+   file apart.
 
 A submission that fails is handed back with the list of problems. After three
 failed repairs the submission is taken as it is. Every pair then has one of
@@ -178,8 +185,11 @@ This is the configuration of the analyzer.
 | Known bugs missed | 0 | 102 |
 | False pairs or false warnings | 0 | 0 |
 
-With pruning on the frontend leaves no false pair on Juliet. So here the
-agents can only keep or lose the 12 real tier 2 pairs. Both keep all 12.
+With pruning on the frontend leaves no false pair on Juliet. Before any model
+call it holds exactly the 138 real pairs. Tier 1 reports 126 of them and the
+agents are asked about the other 12. So here the agents can only keep or lose
+those 12. Both keep all 12. This result shows how the work is divided. It does
+not show that the agents can filter.
 
 ### Pruning off
 
@@ -198,9 +208,41 @@ keeps every real one. Of the 522 rejections, 520 give the reason `no_path`
 and 2 give `reassigned`. The reviewer then confirms every kept pair: 12 of 12
 and 138 of 138.
 
+What reaches the output without pruning depends on the routing.
+
+| Routing | Real pairs reported | False pairs reported |
+|---|---|---|
+| The workflow: tier 1 reported as it is, tier 2 to the agents | 138 | 486 |
+| The extra run: both tiers to the agents | 138 | 0 |
+
+In the workflow the 486 false tier 1 pairs never meet an agent, so they are
+reported. The filtering of the first agent shows only in the extra run.
+
 So on Juliet the first agent alone does what the four pruning rules do. The
 rules do it in seconds and without a model. The agent needs 360 cases and
 about 3.2 million tokens.
+
+### What the stripped units still tell
+
+The units are label-stripped, not blind. `agent/audit.py` measures what is
+left. Its output is `results/agent/audit.txt`.
+
+1. The number of generated function names tells the variant. Every fixed unit
+   has at least three `func_N` names. 137 of the 138 flawed units have one or
+   two. The rule is right on 275 of 276 units. The exception is `unit_180`.
+2. Fixed units are longer: 105 lines in the median against 31.
+3. The support files keep their names, so the suite can be recognised. The
+   model writes "Juliet" in 24 of the 558 Juliet transcripts: 4 of 396 of the
+   first agent and 20 of 162 of the reviewer. The model has most likely seen
+   Juliet in training.
+
+Whether the model used the cue is not known. No transcript counts functions.
+The cue alone does not explain the result. On the 660 pairs of the extra run
+the rule on function names would keep 214 false pairs and lose one real pair.
+The first agent keeps no false pair and loses none. 216 of the 522 false pairs
+lie in flawed units, beside the real pair of the same unit, and the agent
+rejects all of them. For the 306 false pairs in fixed units the cue cannot be
+ruled out as a help.
 
 ## Results on the real-world subjects
 
@@ -241,13 +283,20 @@ keeps, was checked by reading the code. Nothing was run. The verdicts are in
 | sed | `sed/execute.c:780` | Rejected, 3 pairs | | False. `ck_mkstemp` assigns `out_file_name` again before the next use |
 | gzip | `lib/vasnprintf.c:5199` | Kept, 1 pair | Confirms | Real. `dp` points into the directive array that `CLEANUP` has freed |
 | gzip | `lib/printf-parse.c:619`, `621`, `627`, `629` | Rejected, 222 pairs | | False. The function frees and returns an error, and the caller returns at once |
-| redis | `deps/hiredis/sds.c:157` under `clusterReadHandler` | Kept, 17 pairs | Confirms 5, refutes 12 | Real by the code. A gossip entry can make `clusterProcessGossipSection` free the link that is being processed at line 1343, and `clusterSendPing` uses it at line 1681. It needs a misbehaving cluster peer |
+| redis | `deps/hiredis/sds.c:157` under `clusterReadHandler` | Kept, 17 pairs | Confirms 5, refutes 12 | Wrong copy. The server links `src/sds.c`, so this free does not run there. The path the agent gives is the one of the next row |
+| redis | `src/sds.c:157` under `clusterReadHandler` | Rejected, 17 pairs | | Real by the code. A gossip entry can make `clusterProcessGossipSection` free the link that is being processed at line 1343, and `clusterSendPing` uses it at line 1681. It needs a misbehaving cluster peer |
 | redis | `src/redis-benchmark.c`, 12 of 17 frees of `cmd` | Kept, 96 pairs | Confirms 12, refutes 84 | 12 pairs are real, 9 name the wrong copy of `sds.c`, 75 are false. See below |
 
-The `regcomp.c:3713` pair was first labelled real by hand. The reviewer
-refuted it, and its reason holds in the source, so the hand label was
-corrected. The same check was made for every other pair the reviewer refutes
-against a hand label. There is none.
+Two hand labels were corrected later.
+
+1. The `regcomp.c:3713` pair was first labelled real. The reviewer refuted
+   it, and its reason holds in the source. So the agreement between the
+   reviewer and this label is not independent. The same check was made for
+   every other pair the reviewer refutes against a hand label. There is none.
+2. The cluster link site in the hiredis copy was first labelled real, and its
+   five surviving pairs were counted as a detection. A check of the report
+   showed that their free site is in the copy the server does not link. The
+   site now has the label `twin`.
 
 The benchmark pattern: `redisFormatCommand` leaves `cmd` unchanged when an
 allocation fails, and its result is not checked. In a looping run `cmd` then
@@ -260,40 +309,53 @@ The wrong copy: `sds.c` exists twice, in `src` and in `deps/hiredis`, and each
 program links one of them. The frontend joins files by function name and
 cannot tell which. So a pair can name the copy that the program at hand does
 not contain. The benchmark links the hiredis copy and the server links the
-`src` copy. In the result files such a pair has the label `twin`.
+`src` copy. In the result files such a pair has the label `twin`. A pair is
+a twin when its use is in the wrong copy, or when its free is.
 
 ### What the reviewer changes
 
 The hand labels of the pairs the first agent keeps, and of the ones the
 reviewer then refutes:
 
-| | Pairs | Real | Wrong copy | False | Not labelled |
-|---|---|---|---|---|---|
-| sed, kept by the first agent | 41 | 40 | 0 | 1 | 0 |
-| sed, refuted by the reviewer | 1 | 0 | 0 | 1 | 0 |
-| gzip, kept by the first agent | 1 | 1 | 0 | 0 | 0 |
-| gzip, refuted by the reviewer | 0 | 0 | 0 | 0 | 0 |
-| redis, kept by the first agent | 113 | 12 | 9 | 75 | 17 |
-| redis, refuted by the reviewer | 96 | 0 | 9 | 75 | 12 |
-| Juliet, three runs, kept | 162 | 162 | 0 | 0 | 0 |
-| Juliet, three runs, refuted | 0 | 0 | 0 | 0 | 0 |
+| | Pairs | Real | Wrong copy | False |
+|---|---|---|---|---|
+| sed, kept by the first agent | 41 | 40 | 0 | 1 |
+| sed, refuted by the reviewer | 1 | 0 | 0 | 1 |
+| gzip, kept by the first agent | 1 | 1 | 0 | 0 |
+| gzip, refuted by the reviewer | 0 | 0 | 0 | 0 |
+| redis, kept by the first agent | 113 | 12 | 26 | 75 |
+| redis, refuted by the reviewer | 96 | 0 | 21 | 75 |
+| Juliet, three runs, kept | 162 | 162 | 0 | 0 |
+| Juliet, three runs, refuted | 0 | 0 | 0 | 0 |
 
-The 17 pairs that are not labelled are the cluster link case. The bug is real
-by the code, but its pairs were not labelled one by one. The reviewer refutes
-the 8 that name the hiredis copy, which the server does not link, and 4 of the
-other 9. For those 4 it argues that the send buffer always has one header type,
-so the code for the other types is not reached with it.
+Of the 26 wrong copy pairs, 9 belong to the benchmark and 17 are the cluster
+link case. All 17 have their free in the hiredis copy, which the server does
+not link. The reviewer refutes the 8 whose use is in the hiredis copy as well,
+and 4 of the other 9. For those 4 it argues that the send buffer always has
+one header type, so the code for the other types is not reached with it. It
+confirms 5 pairs whose use is in the `src` copy. It did not see that their
+free is in the wrong copy.
 
-1. The reviewer removes all 76 false pairs and all 9 wrong copy pairs.
-2. It refutes none of the 215 pairs labelled real.
-3. Every reported free site keeps at least one pair, so no bug is lost.
-4. After the review, 54 of the 59 reported real-world pairs are labelled real
-   and 5 are the unlabelled cluster pairs. None is labelled false.
+1. The reviewer removes all 76 pairs labelled false. 75 are the one benchmark
+   pattern. The other is the sed pair whose label was corrected after the
+   reviewer refuted it.
+2. It removes 21 of the 26 wrong copy pairs.
+3. It refutes none of the 215 pairs labelled real.
+4. After the review, 54 of the 59 reported real-world pairs are labelled
+   real. They lie at 16 free sites and go back to four bugs. The other 5 are
+   the cluster pairs with the wrongly located free. None is labelled false.
+
+14 of the 75 false pairs passed the witness check without a use step of
+their own. They belong to one benchmark case, `c080`. Its agent gave one
+witness for 15 later frees, and the use step of that witness is only the
+first of them. The reviewer refuted all 15.
 
 The reviewer cannot bring back what the first agent rejected. The 6 real redis
-free sites the first agent dropped stay dropped. One of them is the cluster
-link bug in the `src` copy, which is the copy the server links. The analyzer
-reports that bug only through its hiredis twin.
+free sites the first agent dropped stay dropped. Five are benchmark frees. The
+sixth is the cluster link bug in the `src` copy, which is the copy the server
+links. The agent of that case rejected all 17 pairs. So the analyzer reports
+that bug only through its hiredis twin. This is a lead for a reader, not a
+correctly located pair.
 
 The reviewer is kept as part of the analyzer.
 
@@ -302,9 +364,10 @@ The reviewer is kept as part of the analyzer.
 Redis gives two natural repeat measurements of the first agent.
 
 1. `sds.c` is compiled twice, so 9 cases exist twice and two agents judge the
-   same code. They agree on 8 of the 9. They differ on the cluster link: one
-   agent finds the route through the gossip section and keeps 17 pairs, the
-   other only checks the route the frontend gave and rejects all 17.
+   same code. They agree on 8 of the 9. They differ on the cluster link: the
+   agent with the hiredis copy finds the route through the gossip section and
+   keeps 17 pairs. The agent with the `src` copy, the one the server links,
+   only checks the route the frontend gave and rejects all 17.
 2. The 17 frees of `cmd` in the benchmark are the same pattern. 12 agents
    report it and 5 reject it. Of the 12, 7 keep only the real read and 5 also
    keep the 15 or 16 later frees.
@@ -329,8 +392,13 @@ Free sites and root causes are the fairer units.
 | ed | 2 | 0 | 0 | 0 | 0 |
 | sed | 29 | 26 | 41 | 3 | 2 |
 | gzip | 1 | 1 | 1 | 1 | 1 |
-| redis | 20 | 16 | 17 | 13 | 2 |
+| redis | 20 | 16 | 17 | 13 | 1 |
 | phptrace | 1 | 1 | 0 | 0 | 0 |
+
+The redis root cause is the benchmark bug, with 12 pairs at 12 free sites.
+The other 5 redis pairs, at one free site, are the cluster link lead. They
+are not counted as a root cause because their free site is in the wrong copy
+of `sds.c`. In total the analyzer reports four correctly located bugs.
 
 The cases the paper shows:
 
@@ -411,22 +479,27 @@ free ran after it. Rule 5 was added for that and rejects such a witness.
    along the witness can hold together. A constraint solver would be needed.
    The 75 false redis pairs pass the check for this reason. The reviewer now
    catches them, but by reading, not by proof.
-2. A check of the reviewer's reasoning. Only the location of its evidence is
+2. A witness per pair. One witness can stand for several uses. A replay of
+   all stored witnesses with a rule that asks every pair for a use step of
+   its own drops 14 of the 317 kept pairs. All 14 are labelled false. The
+   rule was not built in, because the runs were finished.
+3. A check of the reviewer's reasoning. Only the location of its evidence is
    checked. A wrong refutation would remove a real pair unnoticed. None was
    found among the labelled pairs.
-3. A review of rejected pairs. The reviewer only sees what the first agent
+4. A review of rejected pairs. The reviewer only sees what the first agent
    kept, so it cannot recover a real pair that was rejected. On redis the
    first agent drops about one real pattern in three.
-4. Link information. The frontend does not know which copy of a file a
+5. Link information. The frontend does not know which copy of a file a
    program links. The reviewer works this out from the Makefiles case by
-   case.
-5. Shared knowledge between agents. The 17 benchmark cases are judged 17
+   case. It did so for the use sites, not for the free site of the
+   cluster case.
+6. Shared knowledge between agents. The 17 benchmark cases are judged 17
    times from scratch.
-6. Tier 1 through the agents. Tier 1 pairs are reported as they are. The
+7. Tier 1 through the agents. Tier 1 pairs are reported as they are. The
    extra Juliet run shows the agents would handle them, at a cost.
-7. Running code. The sandbox cannot execute anything, so no verdict is
+8. Running code. The sandbox cannot execute anything, so no verdict is
    confirmed by a run.
-8. The route to the free. An agent may reach the free site by another route
+9. The route to the free. An agent may reach the free site by another route
    than the frontend gave, as in the redis cluster case. The check accepts
    this as long as the free and the use are the ones of the pair.
 
@@ -452,6 +525,7 @@ The script and its requirements are described in the
 | `juliet*/pairs.json` | The Juliet pairs the frontend proposed in that run |
 | `juliet*/score.txt`, `scored.csv` | The Juliet score per run and per pair, before and after the review |
 | `projects.csv`, `references.csv` | The real-world subjects next to the paper, and the reference points |
+| `audit.txt` | The hint of the variant that the stripped Juliet units keep, how often the model names the suite, and the kept pairs without a use step of their own |
 | `tests.txt` | The tests of the mechanical checks |
 
 The runs are `juliet`, `juliet_unpruned`, `juliet_unpruned_all`, one per

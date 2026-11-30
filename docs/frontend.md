@@ -119,7 +119,7 @@ Only Juliet has ground truth, so only Juliet has a false and a missed count.
 ### Juliet
 
 Juliet holds 138 known bugs, one in each flawed unit. The 138 fixed units hold
-none. The units are the label-free ones described in
+none. The units are the label-stripped ones described in
 [baseline-exploration.md](baseline-exploration.md). Juliet marks the flawed
 free and the flawed use of every bug. `subjects/juliet_flaws.csv` lists these
 two lines per flawed unit. A pair is real when the flawed free is on its free

@@ -36,7 +36,7 @@ first agent keeps and the reviewer does not refute.
 | `docker/` | Dockerfile of the analysis environment |
 | `subjects/src/` | Sources of the evaluation subjects |
 | `subjects/build_subject.sh` | Build recipe shared by the baseline and the frontend |
-| `subjects/juliet_stripped/` | Juliet test cases with the ground-truth labels removed |
+| `subjects/juliet_stripped/` | Juliet test cases with the ground-truth labels stripped. A hint of the variant is left, see [docs/agent.md](docs/agent.md) |
 | `subjects/juliet_labels.csv` | Mapping from the stripped units back to Juliet |
 | `subjects/juliet_flaws.csv` | The flawed free and the flawed use of every flawed unit |
 | `subjects/strip_juliet_labels.py` | Script that produces the stripped units |
@@ -145,8 +145,8 @@ The tests should report 33 runs and 0 failures.
 
 ## Expected agent output
 
-`results/agent/` holds one directory per run and the files `projects.csv` and
-`references.csv`. The numbers are explained in
+`results/agent/` holds one directory per run and the files `projects.csv`,
+`references.csv` and `audit.txt`. The numbers are explained in
 [docs/agent.md](docs/agent.md). The agents are not deterministic, so a fresh
 run can differ from these.
 
@@ -160,10 +160,17 @@ run can differ from these.
 | phptrace | 0 | 0 | 0 | 0 | 0 | 0 |
 
 On Juliet the analyzer finds 138 of 138 known bugs with no false pair. The
-baseline finds 36. On the real-world subjects 54 of the 59 reported pairs are
-real by a hand check, 5 are not labelled one by one, and none is labelled
-false. The tests of the mechanical checks should report 16 tests and 0
-failures.
+baseline finds 36. The frontend alone already holds exactly these 138 pairs.
+Tier 1 reports 126 and the agents only have to keep the other 12. That the
+first agent can filter shows in the runs without pruning, where it rejects all
+522 false Juliet pairs.
+
+On the real-world subjects 54 of the 59 reported pairs are real by a hand
+check. They lie at 16 free sites and go back to four bugs. The other 5 pairs
+point at a fifth bug in redis, but their free site is in a copy of `sds.c`
+that the server does not link, so they are not counted as a detection. None
+of the 59 is labelled false. The tests of the mechanical checks should report
+16 tests and 0 failures.
 
 ## Other commands
 

@@ -115,7 +115,7 @@ by reading the code: four are real and three are false. The verdicts are in
 7. The paper lists gzip at 644 KLOC. We count 48 KLOC. The other four subjects
    are within 10 percent of the paper's figures.
 
-## Label-free Juliet units
+## Label-stripped Juliet units
 
 Juliet reveals its ground truth in the source: function names contain `bad` or
 `good`, comments say FLAW or FIX, and fixed code prints "Benign, fixed string".
@@ -136,6 +136,17 @@ Checks on the 276 units:
 
 The mapping back to Juliet is `subjects/juliet_labels.csv`. The analyzer under
 test must not be able to read it.
+
+The units are stripped of labels, not blind. Three hints of the variant are
+left. They were found after the agent runs.
+
+1. A fixed unit holds more generated function names. Every fixed unit has at
+   least three `func_N` names and 137 of 138 flawed units have one or two.
+2. A fixed unit is longer: 105 lines in the median against 31.
+3. The support files keep their names, such as `std_testcase.h` and
+   `printLine`, so a model can recognise the suite.
+
+[agent.md](agent.md) says what this means for the agent results.
 
 ## Open points
 
